@@ -61,7 +61,20 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
       app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(shareUrl))),
       app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); }),
       app('البريد', icon('mail', 26), 'mail', () => { location.href = 'mailto:?subject=' + enc('NEXORA') + '&body=' + enc(text); }),
-      app('نسخ الرابط', icon('link', 26), 'copy', async () => {\n        try {\n          const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;\n          if (nativeClipboard?.write) { await nativeClipboard.write({ text: shareUrl }); }\n          else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); }\n          else {\n            const input = h('textarea', { readonly: true, value: shareUrl, style: { position: 'fixed', top: '0', left: '-9999px', opacity: '0' } });\n            document.body.append(input); input.focus(); input.select(); input.setSelectionRange(0, input.value.length);\n            const copied = document.execCommand('copy'); input.remove();\n            if (!copied) throw new Error('copy command failed');\n          }\n          toast('تم نسخ رابط الفيديو', 'ok');\n        } catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }\n      }),
+      app('نسخ الرابط', icon('link', 26), 'copy', async () => {
+        try {
+          const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
+          if (nativeClipboard?.write) { await nativeClipboard.write({ text: shareUrl }); }
+          else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); }
+          else {
+            const input = h('textarea', { readonly: true, value: shareUrl, style: { position: 'fixed', top: '0', left: '-9999px', opacity: '0' } });
+            document.body.append(input); input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
+            const copied = document.execCommand('copy'); input.remove();
+            if (!copied) throw new Error('copy command failed');
+          }
+          toast('تم نسخ رابط الفيديو', 'ok');
+        } catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }
+      }),
       app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
 
     const act = (label, ic, fn) => h('button', { class: 'share-item', type: 'button', onclick: fn }, h('span', { class: 'share-ic act' }, ic), h('span', { class: 'share-name' }, label));
