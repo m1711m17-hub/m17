@@ -30,6 +30,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NotificationSoundPlugin.class);
         registerPlugin(IncomingCallAccessPlugin.class);
         registerPlugin(UpdateInstallerPlugin.class);
+        registerPlugin(ClipboardPlugin.class);
         super.onCreate(savedInstanceState);
     }
 
