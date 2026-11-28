@@ -687,3 +687,5 @@ body.in-chat .tabbar{display:none}
 .store-actions{display:flex;gap:8px;margin-top:10px}.store-actions .btn{flex:1}
 .store-proof-link{display:inline-block;color:var(--cyan);font-size:.8rem;margin:7px 8px}
 @media(max-width:420px){.store-services{gap:6px}.store-service{padding:11px 8px}.store-service small{font-size:.65rem}}
+
+.store-qr{display:block;width:min(220px,100%);max-height:220px;object-fit:contain;margin:10px auto;border-radius:12px;background:#fff;padding:8px}.store-card input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
