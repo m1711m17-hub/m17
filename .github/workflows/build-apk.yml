@@ -19,6 +19,8 @@ jobs:
         run: node native/patch-push-service.mjs
       - name: Add Android platform
         run: npx cap add android
+      - name: Configure NEXORA Google OAuth deep link
+        run: node native/patch-oauth-deeplink.mjs
       - name: Firebase config + manifest permissions
         run: |
           if [ -f firebase/google-services.json ]; then
