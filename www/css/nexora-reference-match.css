@@ -442,3 +442,17 @@
  :root[data-theme="pink"] .auth-reference .auth-crown,:root[data-theme="blue"] .auth-reference .auth-crown svg{width:24px;height:24px}
  :root[data-theme="pink"] .auth-reference .auth-panel,:root[data-theme="blue"] .auth-reference .auth-panel{padding:13px!important}
 }
+
+:root[data-theme="pink"] .settings-page .settings-profile-card,:root[data-theme="blue"] .settings-page .settings-profile-card{
+ position:relative;overflow:hidden;min-height:102px;padding:17px!important;border-radius:24px!important;
+}
+:root[data-theme="pink"] .settings-page .settings-profile-card::after,:root[data-theme="blue"] .settings-page .settings-profile-card::after{
+ content:"";position:absolute;inset:auto -20px -48px auto;width:150px;height:110px;border-radius:50%;
+ background:var(--glow);filter:blur(24px);pointer-events:none;
+}
+:root[data-theme="pink"] .settings-page .settings-profile-caption,:root[data-theme="blue"] .settings-page .settings-profile-caption{
+ color:var(--accent2);font-size:11px;font-weight:800;margin-top:5px;letter-spacing:.4px;
+}
+:root[data-theme="pink"] .settings-page .settings-profile-card>svg,:root[data-theme="blue"] .settings-page .settings-profile-card>svg{
+ color:var(--accent2);margin-inline-start:auto;
+}
