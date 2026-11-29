@@ -4,7 +4,7 @@ import { sb } from '../api.js';
 export function authPage(root, onDone) {
   let mode = 'login';
   const err = h('div', { class: 'form-err auth-error', role: 'alert' });
-  const user = h('input', { class: 'input', placeholder: 'رقم الهاتف أو اسم المستخدم', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'auto', maxlength: 40 });
+  const user = h('input', { class: 'input', placeholder: 'اسم المستخدم', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'auto', maxlength: 20 });
   const name = h('input', { class: 'input', placeholder: 'الاسم الظاهر', maxlength: 50, autocomplete: 'name' });
   const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'ltr' });
   const pass2 = h('input', { class: 'input', type: 'password', placeholder: 'تأكيد كلمة المرور', autocomplete: 'new-password', dir: 'ltr' });
@@ -23,13 +23,13 @@ export function authPage(root, onDone) {
 
   function set(m) {
     mode = m; err.textContent = '';
-    tabL.classList.toggle('on', m === 'login'); tabR.classList.toggle('on', m === 'register');
+    tabL.classList.toggle('on', m === 'register'); tabR.classList.toggle('on', m === 'login');\n    switchText.textContent = m === 'login' ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟';\n    switchRow.replaceChildren(switchText, m === 'login' ? tabR : tabL);
     regOnly.forEach((e) => { e.closest('.auth-field').style.display = m === 'register' ? '' : 'none'; });
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
     btn.textContent = m === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
     pass.type = 'password'; passEye.textContent = 'إظهار';
   }
-  const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
+  const switchText = h('span', null, 'ليس لديك حساب؟');\n  const switchRow = h('div', { class: 'auth-switch-row' }, switchText, tabR);\n  const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
     const u = user.value.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(u)) return (err.textContent = 'اسم المستخدم: 3-20 حرفاً إنجليزياً أو أرقاماً أو _');
