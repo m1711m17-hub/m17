@@ -5,10 +5,10 @@
 .pf-head{display:flex;align-items:center;gap:18px;padding:14px 4px 6px}
 .pf-av{position:relative;flex:none}
 .pf-av-btn{display:grid;padding:3px;border-radius:50%;background:transparent;border:0}
-.pf-av-btn.story{background:conic-gradient(from 200deg,#22e0ff,#8b5cf6,#ff4fa3,#ffb340,#22e0ff)}
+.pf-av-btn.story{background:conic-gradient(from 200deg,var(--accent2),var(--accent),#ff4fa3,#ffb340,var(--accent2))}
 .pf-av-btn.seen{background:var(--surface2)}
-.pf-av-btn .avatar{border:3px solid var(--bg);box-shadow:0 0 0 2px #2f6bff55,0 0 22px #22b8ff44}
-.pf-av-plus{position:absolute;inset-inline-start:2px;bottom:2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#22b8ff,#2f6bff);border:3px solid var(--bg);padding:0}
+.pf-av-btn .avatar{border:3px solid var(--bg);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 33%,transparent),0 0 22px #22b8ff44}
+.pf-av-plus{position:absolute;inset-inline-start:2px;bottom:2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#22b8ff,var(--accent));border:3px solid var(--bg);padding:0}
 .pf-stats{flex:1;display:flex;justify-content:space-around;gap:4px;min-width:0}
 .pf-stat{display:flex;flex-direction:column;align-items:center;background:none;border:0;color:var(--text);padding:4px 2px;min-width:0}
 .pf-stat b{font-size:1.35rem;line-height:1.2}
@@ -19,12 +19,12 @@
 .pf-insights{margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#142346,#0e1933);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .pf-actions{display:flex;gap:8px;margin:4px 0 14px}
 .pf-btn,.pf-actions .btn{flex:1;min-width:0;height:38px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.92rem;color:var(--text);text-decoration:none;background:var(--surface2);border:1px solid var(--line);box-shadow:none}
-.pf-actions .btn.primary{background:linear-gradient(135deg,#22b8ff,#2f6bff);border-color:transparent;color:#fff}
+.pf-actions .btn.primary{background:linear-gradient(135deg,#22b8ff,var(--accent));border-color:transparent;color:#fff}
 .pf-actions .btn.lg{font-size:.92rem}
 .pf-stories{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 14px;scrollbar-width:none}
 .pf-stories::-webkit-scrollbar{display:none}
 .pf-circle{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);font-size:.78rem}
-.pf-ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 200deg,#22e0ff,#8b5cf6,#ff4fa3,#ffb340,#22e0ff)}
+.pf-ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 200deg,var(--accent2),var(--accent),#ff4fa3,#ffb340,var(--accent2))}
 .pf-ring .avatar{border:3px solid var(--bg)}
 .pf-ring.seen{background:var(--surface2)}
 .pf-ring.new{background:transparent;border:1.5px dashed #8da2c8;color:var(--text)}

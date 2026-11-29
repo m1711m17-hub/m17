@@ -107,7 +107,7 @@ function postsViewer(rows, start, onDeleted) {
   const t = list.querySelector(`[data-i="${start}"]`); if (t) list.scrollTop = Math.max(0, t.offsetTop - 4);
 }
 
-const TABS = [['all', 'grid', 'الكل'], ['video', 'video', 'الفيديو'], ['image', 'image', 'الصور'], ['text', 'text', 'النصوص']];
+const TABS = [['all', 'grid', 'المنشورات'], ['video', 'video', 'الريلز'], ['image', 'image', 'الصور']];
 const kindOf = (r) => (r.media_url ? (r.media_type === 'video' ? 'video' : 'image') : 'text');
 const GRADS = ['linear-gradient(135deg,#123a6b,#2f6bff)', 'linear-gradient(135deg,#3b1d63,#8b5cf6)', 'linear-gradient(135deg,#0f4c5c,#22e0ff)', 'linear-gradient(135deg,#5c1d3b,#ff4fa3)'];
 
@@ -138,7 +138,7 @@ export async function profilePage(root, params) {
   const pick = (accept, story) => { asStory = story; fileIn.accept = accept; fileIn.click(); };
 
   const p = await sb.from('profiles').select('*').eq('username', uname).one();
-  const topbar = (right, left) => h('header', { class: 'topbar pf-top' }, left, h('div', { class: 'topbar-title pf-user' }, p ? h('span', null, p.username, verifiedBadge(p.is_verified)) : '@' + uname), h('div', { class: 'row' }, right));
+  const topbar = (rightBtn, leftBtn) => h('header', { class: 'topbar pf-top' }, rightBtn, h('div', { class: 'topbar-title pf-user' }), h('div', { class: 'row' }, leftBtn));
   const back = h('button', { class: 'icon-btn', 'aria-label': 'رجوع', onclick: () => (history.length > 1 ? history.back() : (location.hash = '#/home')) }, icon('back', 22));
 
   if (!p) { root.append(topbar([], isMe ? null : back), box); clear(box); return box.append(h('div', { class: 'empty' }, icon('user', 44), h('h3', null, 'المستخدم غير موجود'))); }
@@ -170,23 +170,22 @@ export async function profilePage(root, params) {
     });
   }
 
-  const menu = h('button', { class: 'icon-btn', 'aria-label': 'القائمة', onclick: () => actionSheet('القائمة', [
+  const menu = h('button', { class: 'icon-btn', 'aria-label': 'الإعدادات والقائمة', onclick: () => actionSheet('القائمة', [
     { label: 'الإعدادات', icon: 'settings', run: () => (location.hash = '#/settings') },
     state.perms.length ? { label: 'الإدارة', icon: 'shield', run: () => (location.hash = '#/admin') } : null,
     !p.is_verified ? { label: 'طلب توثيق الحساب', icon: 'check', run: verificationSheet } : null,
-  ]) }, icon('menu', 24));
-  const plus = h('button', { class: 'icon-btn', 'aria-label': 'إنشاء', onclick: () => actionSheet('إنشاء', [
     { label: 'منشور نصي', icon: 'edit', run: () => (location.hash = '#/compose') },
-    { label: 'صورة', icon: 'image', run: () => pick('image/*', false) },
-    { label: 'فيديو', icon: 'video', run: () => pick('video/*', false) },
-    { label: 'حالة', icon: 'plus', run: () => pick('image/*,video/*', true) },
-  ]) }, icon('plus', 24));
+    { label: 'نشر صورة', icon: 'image', run: () => pick('image/*', false) },
+    { label: 'نشر فيديو', icon: 'video', run: () => pick('video/*', false) },
+    { label: 'إضافة حالة', icon: 'plus', run: () => pick('image/*,video/*', true) },
+  ]) }, icon('settings', 22));
+  const shareTop = h('button', { class: 'icon-btn', 'aria-label': 'مشاركة الملف الشخصي', onclick: () => shareProfileSheet(p) }, icon('share', 22));
   const more = h('button', { class: 'icon-btn', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + p.username, [
     { label: 'إبلاغ عن الحساب', icon: 'flag', run: () => reportDialog('user', p.id) },
     { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(p)) location.hash = '#/home'; } },
   ]) }, icon('more', 22));
 
-  root.append(isMe ? topbar(plus, menu) : topbar(more, back), box, fileIn);
+  root.append(isMe ? topbar(shareTop, menu) : topbar(back, more), box, fileIn);
   clear(box);
 
   const [nPosts, nFollowers, nFollowing] = await Promise.all([
@@ -206,24 +205,23 @@ export async function profilePage(root, params) {
   const stat = (n, label, fn) => h('button', { class: 'pf-stat', type: 'button', onclick: fn }, h('b', null, compact(n)), h('span', null, label));
   const av = h('div', { class: 'pf-av' },
     h('button', { class: 'pf-av-btn' + (hasStory ? (groups[gi].allViewed ? ' seen' : ' story') : ''), type: 'button', 'aria-label': 'الصورة الشخصية',
-      onclick: () => (hasStory ? openStory() : (p.avatar_url ? viewImage(p.avatar_url) : null)) }, avatar(p, 86)),
+      onclick: () => (hasStory ? openStory() : (p.avatar_url ? viewImage(p.avatar_url) : null)) }, avatar(p, 108)),
     p.is_verified ? h('span', { class: 'pf-av-ver', title: 'حساب موثّق بموافقة المالك', 'aria-label': 'حساب موثّق' }, '✓')
       : (isMe ? h('button', { class: 'pf-av-plus', type: 'button', 'aria-label': 'إضافة حالة', onclick: () => pick('image/*,video/*', true) }, icon('plus', 14)) : null));
 
-  box.append(h('div', { class: 'pf-head' }, av,
-    h('div', { class: 'pf-stats' }, stat(nPosts, 'منشورات', () => document.querySelector('.pf-tabs')?.scrollIntoView({ behavior: 'smooth' })),
-      stat(nFollowers, 'المتابعون', () => userListSheet('المتابِعون', p.id, 'followers')),
-      stat(nFollowing, 'متابعة', () => userListSheet('يتابع', p.id, 'following')))));
-  box.append(h('div', { class: 'pf-bio' },
-    h('div', { class: 'pf-name' }, p.display_name || p.username, badge(p.role)),
-    h('div', { class: 'muted small', dir: 'ltr', style: { textAlign: 'start' } }, '@' + p.username + (p.is_private ? ' · 🔒 حساب خاص' : '')),
+  box.append(h('div', { class: 'pf-hero' }, av,
+    h('div', { class: 'pf-name' }, p.display_name || p.username, verifiedBadge(p.is_verified), badge(p.role)),
+    h('div', { class: 'pf-handle', dir: 'ltr' }, '@' + p.username + (p.is_private ? ' · 🔒' : '')),
+    h('div', { class: 'pf-stats' }, stat(nPosts, 'منشور', () => document.querySelector('.pf-tabs')?.scrollIntoView({ behavior: 'smooth' })),
+      stat(nFollowers, 'متابعين', () => userListSheet('المتابِعون', p.id, 'followers')),
+      stat(nFollowing, 'متابع', () => userListSheet('يتابع', p.id, 'following'))),
     p.bio && h('p', { class: 'bio' }, p.bio)));
 
   const insights = isMe ? h('div', { class: 'pf-insights' }, h('b', null, 'لوحة المعلومات الخاصة بك'), h('span', { class: 'muted small' }, 'جارٍ الحساب...')) : null;
   if (insights) box.append(insights);
 
   box.append(isMe
-    ? h('div', { class: 'pf-actions' }, h('button', { class: 'pf-btn', onclick: () => editProfileSheet(refresh) }, 'تعديل الملف الشخصي'), h('button', { class: 'pf-btn', onclick: () => shareProfileSheet(p) }, 'مشاركة الملف الشخصي'))
+    ? h('div', { class: 'pf-actions' }, h('button', { class: 'pf-btn wide', onclick: () => editProfileSheet(refresh) }, 'تعديل الملف الشخصي', icon('edit', 16)))
     : h('div', { class: 'pf-actions' }, followButton(p, { onChange: (f) => { amFollowing = f; } }), h('a', { class: 'pf-btn', href: `#/chat/${p.username}` }, 'مراسلة'), h('button', { class: 'pf-btn', onclick: () => shareProfileSheet(p) }, 'مشاركة')));
 
   if (hasStory || isMe) {
@@ -247,7 +245,7 @@ export async function profilePage(root, params) {
       postsViewer(nonVideo, nonVideo.indexOf(r), (d) => { rows = rows.filter((x) => x.id !== d.id); paintGrid(); });
     })));
   };
-  const paintTabs = () => { clear(tabs); TABS.forEach(([k, ic, label]) => tabs.append(h('button', { class: 'pf-tab' + (k === cur ? ' on' : ''), type: 'button', 'aria-label': label, onclick: () => { cur = k; paintTabs(); paintGrid(); } }, icon(ic, 24)))); };
+  const paintTabs = () => { clear(tabs); TABS.forEach(([k, ic, label]) => tabs.append(h('button', { class: 'pf-tab' + (k === cur ? ' on' : ''), type: 'button', 'aria-label': label, onclick: () => { cur = k; paintTabs(); paintGrid(); } }, label))); };
   paintTabs();
   grid.append(h('div', { class: 'skeleton post-sk' }));
   try {
