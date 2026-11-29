@@ -23,13 +23,17 @@ export function authPage(root, onDone) {
 
   function set(m) {
     mode = m; err.textContent = '';
-    tabL.classList.toggle('on', m === 'register'); tabR.classList.toggle('on', m === 'login');\n    switchText.textContent = m === 'login' ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟';\n    switchRow.replaceChildren(switchText, m === 'login' ? tabR : tabL);
+    tabL.classList.toggle('on', m === 'register'); tabR.classList.toggle('on', m === 'login');
+    switchText.textContent = m === 'login' ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟';
+    switchRow.replaceChildren(switchText, m === 'login' ? tabR : tabL);
     regOnly.forEach((e) => { e.closest('.auth-field').style.display = m === 'register' ? '' : 'none'; });
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
     btn.textContent = m === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
     pass.type = 'password'; passEye.textContent = 'إظهار';
   }
-  const switchText = h('span', null, 'ليس لديك حساب؟');\n  const switchRow = h('div', { class: 'auth-switch-row' }, switchText, tabR);\n  const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
+  const switchText = h('span', null, 'ليس لديك حساب؟');
+  const switchRow = h('div', { class: 'auth-switch-row' }, switchText, tabR);
+  const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
     const u = user.value.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(u)) return (err.textContent = 'اسم المستخدم: 3-20 حرفاً إنجليزياً أو أرقاماً أو _');
