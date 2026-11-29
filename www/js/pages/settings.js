@@ -97,9 +97,13 @@ export async function settingsPage(root, params, ctx) {
   }
 
   box.append(
-    h('h4', { class: 'sec' }, 'المظهر'),
-    h('div', { class: 'card-list' }, row('palette', 'ألوان التطبيق', 'اختر الوضع الزهري الليلي أو الألوان الأصلية', null, themeSheet)),
-    h('div', { class: 'user-row big settings-profile-card' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name), h('div', { class: 'muted' }, '@' + state.me.username))),
+    h('div', { class: 'user-row big settings-profile-card' },
+      avatar(state.me, 66),
+      h('div', { class: 'grow' },
+        h('b', null, state.me.display_name),
+        h('div', { class: 'muted' }, '@' + state.me.username),
+        h('div', { class: 'settings-profile-caption' }, 'NEXORA • ملفك الشخصي')),
+      icon('chevron-left', 19)),
     h('h4', { class: 'sec' }, 'الحساب'),
     h('div', { class: 'card-list' },
       row('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والصورة', null, () => editProfileSheet(() => ctx.rerender())),
@@ -110,6 +114,11 @@ export async function settingsPage(root, params, ctx) {
       row('shield', 'تغيير كلمة المرور', null, null, passwordSheet)),
     state.perms.length ? h('h4', { class: 'sec' }, 'الإدارة') : null,
     state.perms.length ? h('div', { class: 'card-list' }, row('shield', 'لوحة الإدارة', 'حسب صلاحيات دورك', null, () => (location.hash = '#/admin'))) : null);
+
+  box.append(
+    h('h4', { class: 'sec' }, 'المظهر'),
+    h('div', { class: 'card-list' },
+      row('palette', 'ألوان التطبيق', 'الزهري الليلي أو الأزرق الكهربائي', null, themeSheet)));
 
   // offer owner activation only while no owner exists
   try { if (state.me.role !== 'OWNER' && !(await sb.rpc('owner_exists'))) box.append(h('div', { class: 'card-list' }, row('shield', 'تفعيل حساب المالك', 'لديك رمز المالك؟', null, claimSheet))); } catch {}
