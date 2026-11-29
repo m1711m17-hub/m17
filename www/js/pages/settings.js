@@ -72,25 +72,25 @@ export async function settingsPage(root, params, ctx) {
 
   function themeSheet() {
     sheet('مظهر NEXORA', (body, close) => {
-      const current = localStorage.getItem('nexora.theme') || 'default';
+      const current = localStorage.getItem('nexora.theme') || 'pink';
       const choices = [
-        ['default', 'الألوان الأصلية', 'الوضع الحالي'],
-        ['pink', 'الزهري الليلي', 'أسود مع زهري نيون ولمسات بنفسجية']
+        ['pink', 'الزهري الليلي', 'أسود مع توهج زهري نيون'],
+        ['blue', 'الأزرق الكهربائي', 'أسود مع توهج أزرق وسماوي']
       ];
       choices.forEach(([value, title, sub]) => {
         const active = current === value;
+        const color = value === 'pink' ? '#ff299b' : '#078cff';
         body.append(h('button', { class: 'set-row', style: { width: '100%', textAlign: 'right', cursor: 'pointer' }, onclick: () => {
           try {
-            if (value === 'default') localStorage.removeItem('nexora.theme');
-            else localStorage.setItem('nexora.theme', value);
-            document.documentElement.dataset.theme = value === 'pink' ? 'pink' : '';
+            localStorage.setItem('nexora.theme', value);
+            document.documentElement.dataset.theme = value;
             toast('تم تغيير المظهر', 'ok');
             close();
           } catch (e) { toast('تعذر حفظ المظهر', 'err'); }
         } },
-          h('span', { class: 'set-ico', style: { color: value === 'pink' ? '#ff4fa3' : 'var(--muted)' } }, icon(active ? 'check-circle' : 'circle', 21)),
+          h('span', { class: 'set-ico', style: { color } }, icon(active ? 'check-circle' : 'circle', 21)),
           h('div', { class: 'grow' }, h('b', null, title), h('div', { class: 'muted small' }, sub)),
-          value === 'pink' ? h('span', { style: { width: '24px', height: '24px', borderRadius: '50%', background: 'linear-gradient(135deg,#ff4fa3,#b83280)', boxShadow: '0 0 14px #ff4fa388' } }) : null
+          h('span', { style: { width: '24px', height: '24px', borderRadius: '50%', background: color, boxShadow: '0 0 14px ' + color + '88' } })
         ));
       });
     });
