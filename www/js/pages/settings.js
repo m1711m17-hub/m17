@@ -79,7 +79,7 @@ export async function settingsPage(root, params, ctx) {
       ];
       choices.forEach(([value, title, sub]) => {
         const active = current === value;
-        const color = value === 'pink' ? '#ff299b' : '#078cff';
+        const color = '#078cff';
         body.append(h('button', { class: 'set-row', style: { width: '100%', textAlign: 'right', cursor: 'pointer' }, onclick: () => {
           try {
             localStorage.setItem('nexora.theme', value);
@@ -118,7 +118,7 @@ export async function settingsPage(root, params, ctx) {
   box.append(
     h('h4', { class: 'sec' }, 'المظهر'),
     h('div', { class: 'card-list' },
-      row('palette', 'ألوان التطبيق', 'الزهري الليلي أو الأزرق الكهربائي', null, themeSheet)));
+      row('palette', 'ألوان التطبيق', 'الأسود والأزرق النيوني فقط', null, themeSheet)));
 
   // offer owner activation only while no owner exists
   try { if (state.me.role !== 'OWNER' && !(await sb.rpc('owner_exists'))) box.append(h('div', { class: 'card-list' }, row('shield', 'تفعيل حساب المالك', 'لديك رمز المالك؟', null, claimSheet))); } catch {}
