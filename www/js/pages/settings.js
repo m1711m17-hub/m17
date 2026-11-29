@@ -72,10 +72,9 @@ export async function settingsPage(root, params, ctx) {
 
   function themeSheet() {
     sheet('مظهر NEXORA', (body, close) => {
-      const current = localStorage.getItem('nexora.theme') || 'pink';
+      const current = 'blue';
       const choices = [
-        ['pink', 'الزهري الليلي', 'أسود مع توهج زهري نيون'],
-        ['blue', 'الأزرق الكهربائي', 'أسود مع توهج أزرق وسماوي']
+        ['blue', 'الأزرق النيوني', 'أسود كامل مع توهج أزرق كهربائي']
       ];
       choices.forEach(([value, title, sub]) => {
         const active = current === value;
