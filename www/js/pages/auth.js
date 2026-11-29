@@ -17,6 +17,14 @@ export function authPage(root, onDone) {
   const nameField = h('label', { class: 'auth-field auth-register-only' }, h('span', { class: 'auth-field-icon' }, icon('id-card', 20)), name);
   const passField = h('label', { class: 'auth-field' }, h('span', { class: 'auth-field-icon' }, icon('lock-keyhole', 20)), pass, passEye);
   const pass2Field = h('label', { class: 'auth-field auth-register-only' }, h('span', { class: 'auth-field-icon' }, icon('shield-check', 20)), pass2);
+  const googleBtn = h('button', { type: 'button', class: 'auth-google-btn', onclick: async () => {
+    err.textContent = '';
+    googleBtn.disabled = true;
+    googleBtn.classList.add('loading');
+    try { await sb.auth.signInWithGoogle(); }
+    catch (ex) { err.textContent = ex.message || 'تعذر بدء تسجيل الدخول باستخدام Google'; }
+    finally { googleBtn.disabled = false; googleBtn.classList.remove('loading'); }
+  } }, h('span', { class: 'google-g', 'aria-hidden': 'true' }, 'G'), 'المتابعة باستخدام Google');
   const switchText = h('span', null, 'ليس لديك حساب؟');
   const switchAction = h('button', { type: 'button', class: 'seg-btn', onclick: () => setMode(mode === 'login' ? 'register' : 'login') }, 'إنشاء حساب');
   const switchRow = h('div', { class: 'auth-switch-row' }, switchText, switchAction);
@@ -56,7 +64,7 @@ export function authPage(root, onDone) {
       h('div', { class: 'auth-wordmark' }, 'NEX', h('span', null, 'ORA')),
       h('p', null, 'تواصل • تفاعل • بدون حدود')),
     h('div', { class: 'auth-panel' },
-      panelTitle, form, switchRow,
+      panelTitle, form, googleBtn, switchRow,
       h('p', { class: 'auth-terms' }, 'بتسجيلك أنت توافق على قواعد مجتمع NEXORA.'))));
   setMode('login');
 }
