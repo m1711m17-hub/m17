@@ -276,3 +276,6 @@
 :root[data-theme="pink"] .settings-page .set-ico,:root[data-theme="blue"] .settings-page .set-ico{width:34px;height:34px;display:grid;place-items:center;border-radius:11px!important}
 :root[data-theme="pink"] .settings-page .switch,:root[data-theme="blue"] .settings-page .switch{flex:0 0 auto}
 @media(max-height:740px){:root[data-theme="pink"] .auth-reference,:root[data-theme="blue"] .auth-reference{gap:14px!important;padding-top:15px!important}:root[data-theme="pink"] .auth-brand .brand-logo,:root[data-theme="blue"] .auth-brand .brand-logo{width:65px;height:65px}}
+
+:root[data-theme="pink"] .auth-switch-row,:root[data-theme="blue"] .auth-switch-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px auto 0;color:#d5c3d1;font-size:13px}
+:root[data-theme="pink"] .auth-switch-row button,:root[data-theme="blue"] .auth-switch-row button{padding:4px 2px;border:0!important;background:transparent!important;color:var(--accent2)!important;font-weight:900;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
