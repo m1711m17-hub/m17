@@ -70,7 +70,35 @@ export async function settingsPage(root, params, ctx) {
     });
   }
 
+  function themeSheet() {
+    sheet('مظهر NEXORA', (body, close) => {
+      const current = localStorage.getItem('nexora.theme') || 'default';
+      const choices = [
+        ['default', 'الألوان الأصلية', 'الوضع الحالي'],
+        ['pink', 'الزهري الليلي', 'أسود مع زهري نيون ولمسات بنفسجية']
+      ];
+      choices.forEach(([value, title, sub]) => {
+        const active = current === value;
+        body.append(h('button', { class: 'set-row', style: { width: '100%', textAlign: 'right', cursor: 'pointer' }, onclick: () => {
+          try {
+            if (value === 'default') localStorage.removeItem('nexora.theme');
+            else localStorage.setItem('nexora.theme', value);
+            document.documentElement.dataset.theme = value === 'pink' ? 'pink' : '';
+            toast('تم تغيير المظهر', 'ok');
+            close();
+          } catch (e) { toast('تعذر حفظ المظهر', 'err'); }
+        } },
+          h('span', { class: 'set-ico', style: { color: value === 'pink' ? '#ff4fa3' : 'var(--muted)' } }, icon(active ? 'check-circle' : 'circle', 21)),
+          h('div', { class: 'grow' }, h('b', null, title), h('div', { class: 'muted small' }, sub)),
+          value === 'pink' ? h('span', { style: { width: '24px', height: '24px', borderRadius: '50%', background: 'linear-gradient(135deg,#ff4fa3,#b83280)', boxShadow: '0 0 14px #ff4fa388' } }) : null
+        ));
+      });
+    });
+  }
+
   box.append(
+    h('h4', { class: 'sec' }, 'المظهر'),
+    h('div', { class: 'card-list' }, row('palette', 'ألوان التطبيق', 'اختر الوضع الزهري الليلي أو الألوان الأصلية', null, themeSheet)),
     h('div', { class: 'user-row big' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name), h('div', { class: 'muted' }, '@' + state.me.username))),
     h('h4', { class: 'sec' }, 'الحساب'),
     h('div', { class: 'card-list' },
