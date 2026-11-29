@@ -52,8 +52,8 @@ export function authPage(root, onDone) {
       h('div', { class: 'auth-wordmark' }, 'NEX', h('span', null, 'ORA')),
       h('p', null, '💗 مرحباً بك في عالم نكسورا 💗')),
     h('div', { class: 'auth-panel' },
-      h('div', { class: 'auth-tabs' }, tabL, tabR),
       form,
+      switchRow,
       h('p', { class: 'auth-terms' }, 'بإنشاء حساب فأنت توافق على قواعد المجتمع.'))));
   set('login');
 }
