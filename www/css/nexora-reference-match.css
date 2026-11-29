@@ -388,3 +388,57 @@
  :root[data-theme="pink"] .auth-reference .brand-logo,:root[data-theme="blue"] .auth-reference .brand-logo{width:70px!important;height:70px!important}
  :root[data-theme="pink"] .auth-reference .auth-wordmark,:root[data-theme="blue"] .auth-reference .auth-wordmark{font-size:34px}
 }
+
+
+/* NEXORA authentication screen: rebuilt composition */
+:root[data-theme="pink"] .auth-reference,:root[data-theme="blue"] .auth-reference{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:100dvh!important;height:auto!important;overflow:auto!important;
+ padding:22px 18px calc(26px + var(--safe-b))!important;gap:15px!important;
+}
+:root[data-theme="pink"] .auth-reference .auth-crown,:root[data-theme="blue"] .auth-reference .auth-crown{
+ display:grid;place-items:center;color:var(--accent2);filter:drop-shadow(0 0 13px var(--glow));margin-bottom:-8px;
+}
+:root[data-theme="pink"] .auth-reference .auth-brand,:root[data-theme="blue"] .auth-reference .auth-brand{
+ gap:3px!important;margin:0!important;
+}
+:root[data-theme="pink"] .auth-reference .brand-logo,:root[data-theme="blue"] .auth-reference .brand-logo{
+ width:78px!important;height:78px!important;margin:0!important;border-radius:22px;
+}
+:root[data-theme="pink"] .auth-reference .auth-wordmark,:root[data-theme="blue"] .auth-reference .auth-wordmark{
+ font-size:clamp(34px,9vw,43px)!important;line-height:1.05!important;
+}
+:root[data-theme="pink"] .auth-reference .auth-brand p,:root[data-theme="blue"] .auth-reference .auth-brand p{
+ margin:4px 0 0!important;letter-spacing:.15px;
+}
+:root[data-theme="pink"] .auth-reference .auth-panel,:root[data-theme="blue"] .auth-reference .auth-panel{
+ width:100%;max-width:440px;padding:19px 15px 14px!important;border-radius:25px!important;
+}
+:root[data-theme="pink"] .auth-reference .auth-panel-title,:root[data-theme="blue"] .auth-reference .auth-panel-title{
+ text-align:center;font-size:17px;font-weight:900;color:var(--text);margin:0 0 15px;
+}
+:root[data-theme="pink"] .auth-reference .auth-field[hidden],:root[data-theme="blue"] .auth-reference .auth-field[hidden]{display:none!important}
+:root[data-theme="pink"] .auth-reference .auth-field,:root[data-theme="blue"] .auth-reference .auth-field{
+ min-height:53px;border-radius:17px;padding-inline:12px;
+}
+:root[data-theme="pink"] .auth-reference .auth-field .input,:root[data-theme="blue"] .auth-reference .auth-field .input{
+ font-size:14px;direction:ltr;text-align:left;
+}
+:root[data-theme="pink"] .auth-reference .auth-submit,:root[data-theme="blue"] .auth-reference .auth-submit{
+ display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;
+}
+:root[data-theme="pink"] .auth-reference .auth-error,:root[data-theme="blue"] .auth-reference .auth-error{
+ color:#ff789d;text-align:center;font-size:12px;line-height:1.5;
+}
+:root[data-theme="pink"] .auth-reference .auth-switch-row,:root[data-theme="blue"] .auth-reference .auth-switch-row{
+ margin-top:14px;gap:6px;
+}
+:root[data-theme="pink"] .auth-reference .auth-switch-row .seg-btn,:root[data-theme="blue"] .auth-reference .auth-switch-row .seg-btn{
+ border:0!important;background:transparent!important;color:var(--accent2)!important;padding:5px 3px;
+}
+@media(max-height:700px){
+ :root[data-theme="pink"] .auth-reference,:root[data-theme="blue"] .auth-reference{padding-top:10px!important;gap:8px!important}
+ :root[data-theme="pink"] .auth-reference .brand-logo,:root[data-theme="blue"] .auth-reference .brand-logo{width:56px!important;height:56px!important}
+ :root[data-theme="pink"] .auth-reference .auth-crown,:root[data-theme="blue"] .auth-reference .auth-crown svg{width:24px;height:24px}
+ :root[data-theme="pink"] .auth-reference .auth-panel,:root[data-theme="blue"] .auth-reference .auth-panel{padding:13px!important}
+}
