@@ -7,7 +7,7 @@ if (xml.includes('com.m17.social') && xml.includes('android:host="auth"')) {
   console.log('NEXORA OAuth deep link already configured');
   process.exit(0);
 }
-const activity = /<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>[\\s\\S]*?<\\/activity>/;
+const activity = /<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>[\s\S]*?<\/activity>/;
 if (!activity.test(xml)) throw new Error('MainActivity block not found in AndroidManifest.xml');
 xml = xml.replace(activity, (block) => block.replace('</activity>', `    <intent-filter>
         <action android:name="android.intent.action.VIEW" />
