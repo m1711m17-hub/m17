@@ -176,7 +176,7 @@ export function createClient(url, key, loginDomain) {
       async signInWithGoogle() {
         const bytes = new Uint8Array(32);
         crypto.getRandomValues(bytes);
-        const verifier = btoa(String.fromCharCode(...bytes)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+        const verifier = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
         const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
         localStorage.setItem('nexora.google.pkce', verifier);
@@ -199,7 +199,7 @@ export function createClient(url, key, loginDomain) {
       async handleOAuthCallback(callbackUrl) {
         const callback = new URL(callbackUrl);
         const error = callback.searchParams.get('error_description') || callback.searchParams.get('error');
-        if (error) { localStorage.removeItem('nexora.google.pkce'); throw new Error(decodeURIComponent(error.replace(/\\+/g, ' '))); }
+        if (error) { localStorage.removeItem('nexora.google.pkce'); throw new Error(decodeURIComponent(error.replaceAll('+', ' '))); }
         const code = callback.searchParams.get('code');
         const verifier = localStorage.getItem('nexora.google.pkce');
         if (!code || !verifier) throw new Error('تعذر إكمال تسجيل الدخول عبر Google. أعد المحاولة.');
