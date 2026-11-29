@@ -138,6 +138,23 @@ bus.addEventListener('rt:notification', () => refreshBadges());
 
 // Android hardware back button: close overlays first, then navigate, never just kill the app
 const CapApp = window.Capacitor?.Plugins?.App;
+async function handleOAuthDeepLink(url) {
+  if (!url || !url.startsWith('com.m17.social://auth/callback')) return;
+  try {
+    await sb.auth.handleOAuthCallback(url);
+    await loadMe();
+    try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
+    await boot();
+  } catch (e) {
+    try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
+    toast(e.message || 'تعذر إكمال تسجيل الدخول عبر Google');
+  }
+}
+CapApp?.addListener?.('appUrlOpen', ({ url }) => handleOAuthDeepLink(url));
+CapApp?.getLaunchUrl?.().then((launch) => {
+  if (launch?.url) handleOAuthDeepLink(launch.url);
+}).catch(() => {});
+
 CapApp?.addListener?.('backButton', () => {
   const sv = document.querySelector('.story-view'); if (sv) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }
   const ov = [...document.querySelectorAll('.cam-screen,.call-screen,.live-screen,.lightbox,.pv-overlay,.sm-overlay,.sheet-back')].pop(); if (ov) { ov.dispatchEvent(new CustomEvent('m17:back', { bubbles: false })); if (ov.isConnected) ov.click(); return; }
