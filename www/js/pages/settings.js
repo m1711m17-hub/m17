@@ -9,7 +9,7 @@ import { checkForUpdates, updateState, getWhatsappUrl, openExternal, updateCard 
 import { setSoundFromFile, soundName, resetSound, previewSound, setSoundPreset, getSoundPresets, selectedSoundPreset, hasCustomSound } from '../sounds.js';
 
 export async function settingsPage(root, params, ctx) {
-  const box = h('div', { class: 'page' });
+  const box = h('div', { class: 'page settings-page' });
   root.append(headerBar('الإعدادات', { back: true }), box);
 
   const row = (ic, title, sub, right, onclick) => h('div', { class: 'set-row', onclick }, h('div', { class: 'set-ico' }, icon(ic, 20)), h('div', { class: 'grow' }, h('b', null, title), sub && h('div', { class: 'muted small' }, sub)), right);
@@ -99,7 +99,7 @@ export async function settingsPage(root, params, ctx) {
   box.append(
     h('h4', { class: 'sec' }, 'المظهر'),
     h('div', { class: 'card-list' }, row('palette', 'ألوان التطبيق', 'اختر الوضع الزهري الليلي أو الألوان الأصلية', null, themeSheet)),
-    h('div', { class: 'user-row big' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name), h('div', { class: 'muted' }, '@' + state.me.username))),
+    h('div', { class: 'user-row big settings-profile-card' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name), h('div', { class: 'muted' }, '@' + state.me.username))),
     h('h4', { class: 'sec' }, 'الحساب'),
     h('div', { class: 'card-list' },
       row('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والصورة', null, () => editProfileSheet(() => ctx.rerender())),
@@ -208,5 +208,5 @@ export async function settingsPage(root, params, ctx) {
         try { await sb.rpc('delete_my_account'); await sb.auth.signOut(); ctx.rerender(); } catch (e) { toast(e.message, 'err'); }
       })),
     h('p', { class: 'muted small center' }, 'NEXORA · الإصدار 1.0'));
-  [...box.querySelectorAll('.set-row')].find((r) => r.textContent.includes('حذف حسابي نهائياً'))?.classList.add('danger-row');
+  const profileCard = box.querySelector('.settings-profile-card');\n  if (profileCard) box.insertBefore(profileCard, box.firstChild);\n  const firstHeading = box.querySelector('.sec');\n  if (firstHeading && firstHeading.textContent.trim() === 'المظهر') firstHeading.textContent = 'المظهر والتخصيص';\n  const accountHeading = [...box.querySelectorAll('.sec')].find((x) => x.textContent.trim() === 'الحساب');\n  if (accountHeading) accountHeading.textContent = 'الخصوصية والأمان';\n  [...box.querySelectorAll('.set-row')].find((r) => r.textContent.includes('حذف حسابي نهائياً'))?.classList.add('danger-row');
 }
