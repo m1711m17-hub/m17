@@ -279,3 +279,112 @@
 
 :root[data-theme="pink"] .auth-switch-row,:root[data-theme="blue"] .auth-switch-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px auto 0;color:#d5c3d1;font-size:13px}
 :root[data-theme="pink"] .auth-switch-row button,:root[data-theme="blue"] .auth-switch-row button{padding:4px 2px;border:0!important;background:transparent!important;color:var(--accent2)!important;font-weight:900;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
+
+
+/* Reference-board alignment pass: actual auth/settings DOM */
+:root[data-theme="pink"] .auth-reference,:root[data-theme="blue"] .auth-reference{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ min-height:100dvh!important;padding:26px 20px calc(30px + var(--safe-b))!important;gap:18px!important;
+ background:
+ radial-gradient(ellipse at 50% 7%,var(--glow),transparent 38%),
+ radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 42%),
+ #020205!important;
+}
+:root[data-theme="pink"] .auth-reference .auth-art-glow,:root[data-theme="blue"] .auth-reference .auth-art-glow{
+ position:absolute;inset:0;pointer-events:none;opacity:.42;
+ background:repeating-linear-gradient(155deg,transparent 0 105px,color-mix(in srgb,var(--accent) 11%,transparent) 106px 108px,transparent 110px 180px);
+ mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 85%,transparent);
+}
+:root[data-theme="pink"] .auth-reference .auth-brand,:root[data-theme="blue"] .auth-reference .auth-brand{
+ position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;
+ width:100%;max-width:440px;margin:0!important;padding:2px 0 4px;
+}
+:root[data-theme="pink"] .auth-reference .brand-logo,:root[data-theme="blue"] .auth-reference .brand-logo{
+ width:92px!important;height:92px!important;object-fit:contain;border-radius:25px;
+ filter:drop-shadow(0 0 13px var(--glow))!important;
+}
+:root[data-theme="pink"] .auth-reference .auth-wordmark,:root[data-theme="blue"] .auth-reference .auth-wordmark{
+ direction:ltr;font-size:clamp(35px,10vw,48px);line-height:1.05;font-weight:1000;letter-spacing:1px;
+ color:var(--text);text-shadow:0 0 18px var(--glow);
+}
+:root[data-theme="pink"] .auth-reference .auth-wordmark span,:root[data-theme="blue"] .auth-reference .auth-wordmark span{color:var(--accent2)}
+:root[data-theme="pink"] .auth-reference .auth-brand p,:root[data-theme="blue"] .auth-reference .auth-brand p{
+ color:var(--text)!important;font-size:14px;font-weight:700;margin:9px 0 0;
+}
+:root[data-theme="pink"] .auth-reference .auth-panel,:root[data-theme="blue"] .auth-reference .auth-panel{
+ position:relative;z-index:1;width:100%;max-width:440px;padding:17px 15px 15px;
+ border:1px solid var(--line);border-radius:26px;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--surface2) 90%,transparent),rgba(3,4,9,.97));
+ box-shadow:0 10px 32px #000b,0 0 22px var(--glow),inset 0 1px 0 #ffffff12;
+}
+:root[data-theme="pink"] .auth-reference .auth-form,:root[data-theme="blue"] .auth-reference .auth-form{
+ display:flex;flex-direction:column;gap:12px!important;width:100%;max-width:none;margin:0;
+}
+:root[data-theme="pink"] .auth-reference .auth-field,:root[data-theme="blue"] .auth-reference .auth-field{
+ display:flex;align-items:center;gap:10px;min-height:54px;padding:0 13px;
+ border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:18px;
+ background:rgba(2,4,10,.84);box-shadow:inset 0 0 12px #0009,0 0 12px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+:root[data-theme="pink"] .auth-reference .auth-field-icon,:root[data-theme="blue"] .auth-reference .auth-field-icon{
+ display:grid;place-items:center;flex:0 0 23px;color:var(--accent2);font-size:21px;
+}
+:root[data-theme="pink"] .auth-reference .auth-field .input,:root[data-theme="blue"] .auth-reference .auth-field .input{
+ flex:1;min-width:0;width:100%;min-height:50px;padding:0 4px!important;border:0!important;
+ background:transparent!important;box-shadow:none!important;border-radius:0!important;
+}
+:root[data-theme="pink"] .auth-reference .auth-eye,:root[data-theme="blue"] .auth-reference .auth-eye{
+ display:grid;place-items:center;width:35px;height:35px;border:0;background:transparent;color:var(--accent2);
+}
+:root[data-theme="pink"] .auth-reference .auth-submit,:root[data-theme="blue"] .auth-reference .auth-submit{
+ min-height:54px;border-radius:18px!important;font-size:16px;font-weight:900;
+}
+:root[data-theme="pink"] .auth-reference .auth-switch-row,:root[data-theme="blue"] .auth-reference .auth-switch-row{
+ display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;
+ color:var(--muted);font-size:13px;
+}
+:root[data-theme="pink"] .auth-reference .auth-switch-row .seg-btn,:root[data-theme="blue"] .auth-reference .auth-switch-row .seg-btn{
+ color:var(--accent2);font-weight:900;background:transparent;border:0;padding:6px;
+}
+:root[data-theme="pink"] .auth-reference .auth-terms,:root[data-theme="blue"] .auth-reference .auth-terms{
+ text-align:center;color:var(--muted);font-size:11px;margin:11px 0 0;
+}
+:root[data-theme="pink"] .settings-page,:root[data-theme="blue"] .settings-page{padding-top:12px}
+:root[data-theme="pink"] .settings-page .settings-profile-card,:root[data-theme="blue"] .settings-page .settings-profile-card{
+ display:flex;align-items:center;gap:14px;min-height:88px;margin:4px 0 20px;padding:15px 16px;
+ border:1px solid var(--line);border-radius:23px;
+ background:radial-gradient(ellipse at 12% 0%,var(--glow),transparent 65%),linear-gradient(130deg,var(--surface2),#03050b)!important;
+ box-shadow:0 8px 25px #0009,0 0 19px var(--glow);
+}
+:root[data-theme="pink"] .settings-page .settings-profile-card .avatar,:root[data-theme="blue"] .settings-page .settings-profile-card .avatar{
+ border:2px solid var(--accent2);box-shadow:0 0 0 3px #05050a,0 0 17px var(--glow);
+}
+:root[data-theme="pink"] .settings-page .sec,:root[data-theme="blue"] .settings-page .sec{
+ display:flex;align-items:center;gap:9px;margin:22px 4px 10px;padding-inline:4px;
+ font-size:14px;font-weight:950;color:var(--accent2);
+}
+:root[data-theme="pink"] .settings-page .sec::before,:root[data-theme="blue"] .settings-page .sec::before{
+ content:"";width:4px;height:19px;border-radius:9px;background:var(--grad);box-shadow:0 0 10px var(--glow);
+}
+:root[data-theme="pink"] .settings-page .card-list,:root[data-theme="blue"] .settings-page .card-list{
+ overflow:hidden;border:1px solid var(--line)!important;border-radius:21px!important;
+ background:linear-gradient(145deg,rgba(14,12,20,.98),rgba(3,5,10,.98))!important;
+ box-shadow:0 8px 23px #0009,0 0 13px color-mix(in srgb,var(--accent) 12%,transparent)!important;
+}
+:root[data-theme="pink"] .settings-page .set-row,:root[data-theme="blue"] .settings-page .set-row{
+ min-height:60px;padding:11px 13px;border-bottom:1px solid var(--line)!important;
+ background:transparent!important;
+}
+:root[data-theme="pink"] .settings-page .set-row:last-child,:root[data-theme="blue"] .settings-page .set-row:last-child{border-bottom:0!important}
+:root[data-theme="pink"] .settings-page .set-ico,:root[data-theme="blue"] .settings-page .set-ico{
+ width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:13px!important;
+ background:color-mix(in srgb,var(--accent) 13%,#080a12)!important;
+}
+:root[data-theme="pink"] .settings-page .danger-row,:root[data-theme="blue"] .settings-page .danger-row{
+ color:#ff6d83!important;background:linear-gradient(90deg,rgba(255,40,90,.08),transparent)!important;
+}
+:root[data-theme="pink"] .settings-page .muted.small,:root[data-theme="blue"] .settings-page .muted.small{line-height:1.55}
+@media(max-height:720px){
+ :root[data-theme="pink"] .auth-reference,:root[data-theme="blue"] .auth-reference{gap:10px!important;padding-top:12px!important}
+ :root[data-theme="pink"] .auth-reference .brand-logo,:root[data-theme="blue"] .auth-reference .brand-logo{width:70px!important;height:70px!important}
+ :root[data-theme="pink"] .auth-reference .auth-wordmark,:root[data-theme="blue"] .auth-reference .auth-wordmark{font-size:34px}
+}
