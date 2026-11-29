@@ -178,7 +178,7 @@ export function createClient(url, key, loginDomain) {
         crypto.getRandomValues(bytes);
         const verifier = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-        const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+        const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
         localStorage.setItem('nexora.google.pkce', verifier);
         const redirectTo = 'com.m17.social://auth/callback';
         const qs = new URLSearchParams({
