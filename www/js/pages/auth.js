@@ -1,4 +1,4 @@
-import { h, clear } from '../lib/dom.js';
+import { h, clear, icon } from '../lib/dom.js';
 import { sb } from '../api.js';
 
 export function authPage(root, onDone) {
@@ -13,11 +13,11 @@ export function authPage(root, onDone) {
   const tabR = h('button', { type: 'button', class: 'seg-btn', onclick: () => set('register') }, 'إنشاء حساب');
   const passEye = h('button', { type: 'button', class: 'auth-eye', 'aria-label': 'إظهار كلمة المرور', onclick: () => {
     const show = pass.type === 'password'; pass.type = show ? 'text' : 'password';
-    passEye.textContent = show ? 'إخفاء' : 'إظهار';
-  } }, 'إظهار');
+    passEye.replaceChildren(icon(show ? 'eye-off' : 'eye', 18));
+  } }, icon('eye', 18));
   const regOnly = [name, pass2];
-  const nameField = h('label', { class: 'auth-field auth-register-only' }, h('span', { class: 'auth-field-icon' }, '♙'), name);
-  const pass2Field = h('label', { class: 'auth-field auth-register-only' }, h('span', { class: 'auth-field-icon' }, '▣'), pass2);
+  const nameField = h('label', { class: 'auth-field auth-register-only' }, h('span', { class: 'auth-field-icon' }, icon('user', 20)), name);
+  const pass2Field = h('label', { class: 'auth-field auth-register-only' }, h('span', { class: 'auth-field-icon' }, icon('lock', 20)), pass2);
   const userField = h('label', { class: 'auth-field' }, h('span', { class: 'auth-field-icon' }, '♙'), user);
   const passField = h('label', { class: 'auth-field auth-password-field' }, h('span', { class: 'auth-field-icon' }, '▣'), pass, passEye);
 
@@ -29,7 +29,7 @@ export function authPage(root, onDone) {
     regOnly.forEach((e) => { e.closest('.auth-field').style.display = m === 'register' ? '' : 'none'; });
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
     btn.textContent = m === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
-    pass.type = 'password'; passEye.textContent = 'إظهار';
+    pass.type = 'password'; passEye.replaceChildren(icon('eye', 18));
   }
   const switchText = h('span', null, 'ليس لديك حساب؟');
   const switchRow = h('div', { class: 'auth-switch-row' }, switchText, tabR);
