@@ -28,6 +28,8 @@ async function saveToken(tok) {
 
 export async function initPush() {
   if (!pushSupported() || !state.me) return pushStatus;
+  // Diagnostic build: keep FCM native initialization off until the post-login crash is isolated.
+  return pushStatus;
   const pn = P();
   try {
     if (!wired) {
