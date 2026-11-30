@@ -1,0 +1,87 @@
+name: Build NEXORA 41 + Google sign-in only
+on:
+  push:
+    branches: [nexora-google-only]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Configure Google OAuth deep link
+        run: node native/patch-oauth-deeplink.mjs
+      - name: Keep NEXORA app identity and icon
+        run: |
+          R=android/app/src/main/res
+          for d in branding/res/mipmap-*; do
+            [ -d "$d" ] || continue
+            mkdir -p "$R/$(basename "$d")"
+            cp "$d"/*.png "$R/$(basename "$d")/" 2>/dev/null || true
+          done
+          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">NEXORA</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">NEXORA</string>|' "$R/values/strings.xml"
+      - run: npx cap sync android
+      - name: Set update version
+        run: |
+          G=android/app/build.gradle
+          sed -i 's/versionCode [0-9]*/versionCode 42/; s/versionName "[^"]*"/versionName "1.0.42"/' "$G"
+      - name: Configure the same NEXORA signing key
+        env:
+          NEXORA_KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
+          NEXORA_KEYSTORE_PASSWORD: ${{ secrets.NEXORA_KEYSTORE_PASSWORD }}
+          NEXORA_KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
+          NEXORA_KEY_PASSWORD: ${{ secrets.NEXORA_KEY_PASSWORD }}
+        run: |
+          test -n "$NEXORA_KEYSTORE_B64"
+          echo "$NEXORA_KEYSTORE_B64" | base64 --decode > /tmp/nexora-release.jks
+          cat >> android/app/build.gradle <<'GRADLE'
+          android {
+            signingConfigs {
+              nexoraRelease {
+                storeFile file('/tmp/nexora-release.jks')
+                storePassword System.getenv('NEXORA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('NEXORA_KEY_ALIAS')
+                keyPassword System.getenv('NEXORA_KEY_PASSWORD')
+              }
+            }
+            buildTypes {
+              release {
+                signingConfig signingConfigs.nexoraRelease
+              }
+            }
+          }
+          GRADLE
+      - name: Build and verify APK signature
+        working-directory: android
+        env:
+          NEXORA_KEYSTORE_PASSWORD: ${{ secrets.NEXORA_KEYSTORE_PASSWORD }}
+          NEXORA_KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
+          NEXORA_KEY_PASSWORD: ${{ secrets.NEXORA_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../NEXORA.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --verbose --print-certs ../NEXORA.apk | tee /tmp/signature.txt
+          grep -qi "f382241166ff0520959d732c66488e5968b339a0fc5b1a7a17b1a084b0c4d8cd" /tmp/signature.txt || { echo "::error::Signing key does not match installed NEXORA (41)."; exit 1; }
+          "$BT/zipalign" -c -v 4 ../NEXORA.apk
+          test "$(stat -c%s ../NEXORA.apk)" -gt 1000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-42-Google-only
+          path: NEXORA.apk
+      - name: Publish separate test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nexora-google-only-42 --cleanup-tag -y || true
+          gh release create nexora-google-only-42 NEXORA.apk --title "NEXORA 42 - Google sign-in only" --notes "نسخة مطابقة لـ NEXORA 41 مع إضافة تسجيل الدخول عبر Google فقط."
