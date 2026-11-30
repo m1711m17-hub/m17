@@ -60,6 +60,7 @@ async function route() {
   root.querySelector('.shell').prepend(view);
   tabbar.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === match.tab));
   document.body.classList.toggle('in-chat', /^\/chat\//.test(path));
+  document.body.classList.toggle('in-ai', path === '/ai');
   window.scrollTo(0, 0);
   try {
     const c = await match.fn(view, { ...match.params, ...q }, ctx);
@@ -89,7 +90,7 @@ async function boot() {
     document.getElementById('splash')?.remove(); clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة'))); return;
   }
   document.getElementById('splash')?.remove();
-  document.body.classList.remove('in-chat');
+  document.body.classList.remove('in-chat', 'in-ai');
   if (!state.me) {
     authPage(root, async () => { await loadMe(); location.hash = '#/home'; boot(); });
     if (err) root.querySelector('.form-err').textContent = err;
