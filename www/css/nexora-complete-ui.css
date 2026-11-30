@@ -3,7 +3,7 @@
  --bg:#05050b;--bg2:#0b0d18;--surface:#101321;--surface2:#171d30;--line:rgba(255,255,255,.11);
  --text:#f7f8ff;--muted:#a5acc0;--r:22px;
 }
-:root[data-theme="pink"]{--accent:#ff299b;--accent2:#ff78c4;--glow:rgba(255,41,155,.38);--grad:linear-gradient(135deg,#ff299b,#b90070)}
+:root[data-theme="pink"]{--accent:#299bff;--accent2:#78c0ff;--glow:rgba(41,155,255,.38);--grad:linear-gradient(135deg,#299bff,#0062b9)}
 :root[data-theme="blue"]{--accent:#078cff;--accent2:#62caff;--glow:rgba(0,139,255,.4);--grad:linear-gradient(135deg,#087cff,#00c8ff)}
 :root[data-theme="pink"] body,:root[data-theme="blue"] body{background:var(--bg);color:var(--text)}
 :root[data-theme="pink"] body::before,:root[data-theme="blue"] body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 10% 0%,var(--glow),transparent 42%),radial-gradient(ellipse at 95% 100%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 42%);opacity:.48}

@@ -1,4 +1,5 @@
-import { h, icon, clear, toast } from './lib/dom.js';
+import { h, icon, clear, toast, actionSheet } from './lib/dom.js';
+import { pending } from './pages/quickcompose.js';
 import { initPush } from './push.js';
 import { sb, state, loadMe, refreshBadges, bus, emit, rt, startRealtime, stopRealtime, touchPresence, goOffline, PROFILE_MINI } from './api.js';
 import { POLL_BADGE_MS } from './config.js';
@@ -36,11 +37,23 @@ function parseHash() {
   return { path: path || '/home', q: Object.fromEntries(new URLSearchParams(qs || '')) };
 }
 
+function addSheet() {
+  const f = h('input', { type: 'file', style: { display: 'none' } });
+  document.body.append(f);
+  const pick = (accept, story) => { f.accept = accept; f.onchange = () => { const file = f.files[0]; f.remove(); if (!file) return; pending.file = file; pending.story = story; location.hash = '#/compose' + (story ? '?story=1' : ''); }; f.click(); };
+  actionSheet('إضافة', [
+    { label: 'منشور نصي', icon: 'edit', run: () => (location.hash = '#/compose') },
+    { label: 'صورة', icon: 'image', run: () => pick('image/*', false) },
+    { label: 'فيديو', icon: 'video', run: () => pick('video/*', false) },
+    { label: 'قصة', icon: 'plus', run: () => pick('image/*,video/*', true) },
+    { label: 'بث مباشر', icon: 'live', run: () => openLive() },
+  ]);
+}
 function buildTabbar() {
   const tab = (key, ic, label, href) => h('a', { class: 'tab', 'data-tab': key, href }, h('span', { class: 'tab-ico' }, icon(ic, 24), h('span', { class: 'dot', 'data-badge': key })), h('span', null, label));
   return h('nav', { class: 'tabbar' },
     tab('home', 'home', 'الرئيسية', '#/home'), tab('explore', 'compass', 'استكشاف', '#/explore'),
-    h('a', { class: 'tab-fab tab-live', href: '#/home', 'aria-label': 'بث مباشر', onclick: (e) => { e.preventDefault(); openLive(); } }, h('i', { class: 'fab-dot' }), h('span', null, 'LIVE')),
+    h('button', { class: 'tab-fab tab-add', type: 'button', 'aria-label': 'إضافة منشور', onclick: () => addSheet() }, icon('plus', 30)),
     tab('messages', 'chat', 'الرسائل', '#/messages'), tab('profile', 'user', 'حسابي', '#/profile'));
 }
 function paintBadges() {

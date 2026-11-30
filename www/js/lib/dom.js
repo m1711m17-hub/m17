@@ -101,7 +101,7 @@ export function icon(name, size = 22, cls = '') {
 }
 
 // -------- avatar with deterministic gradient fallback --------
-const GRADS = [['#00c6ff', '#7b5cff'], ['#ff5ca8', '#ff9a3c'], ['#22d3a6', '#2f8cff'], ['#a855f7', '#ec4899'], ['#f59e0b', '#ef4444'], ['#06b6d4', '#8b5cf6']];
+const GRADS = [['#00c6ff', '#5c8cff'], ['#5cb2ff', '#3ca4ff'], ['#22d3a6', '#2f8cff'], ['#5485f7', '#489fec'], ['#0a87f5', '#449fee'], ['#06b6d4', '#5b8af6']];
 export function avatar(p, size = 44, ring = false) {
   const name = p?.display_name || p?.username || '?';
   const g = GRADS[[...(p?.username || name)].reduce((a, c) => a + c.charCodeAt(0), 0) % GRADS.length];

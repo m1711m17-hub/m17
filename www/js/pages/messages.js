@@ -41,14 +41,22 @@ export async function messagesPage(root) {
   root.classList.add('messages-page');
   const list = h('div', { class: 'card-list' });
   const newBtn = h('button', { class: 'icon-btn', 'aria-label': 'محادثة جديدة', onclick: newChat }, icon('edit', 22));
-  const logBtn = h('button', { class: 'icon-btn', 'aria-label': 'سجل المكالمات', onclick: () => (location.hash = '#/calls') }, icon('phone', 22));
-  const groupsBtn = h('button', { class: 'icon-btn', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, icon('users', 22));
+  const _unusedLog = h('button', { class: 'icon-btn', 'aria-label': 'سجل المكالمات', onclick: () => (location.hash = '#/calls') }, icon('phone', 22));
+  const _unusedGroups = h('button', { class: 'icon-btn', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, icon('users', 22));
   const aiRow = h('a', { class: 'user-row conv ai-conv', href: '#/ai' },
     h('span', { class: 'ai-chat-avatar' }, icon('bolt', 25)),
     h('div', { class: 'grow' },
       h('div', { class: 'row between' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
       h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
-  root.append(headerBar('الرسائل', { right: [groupsBtn, logBtn, newBtn, bellButton()] }), h('div', { class: 'page' }, aiRow, list));
+  const searchIn = h('input', { class: 'input search conv-search', type: 'search', placeholder: 'ابحث في المحادثات...', hidden: true });
+  const searchBtn = h('button', { class: 'icon-btn', 'aria-label': 'بحث', onclick: () => { searchIn.hidden = !searchIn.hidden; if (!searchIn.hidden) searchIn.focus(); else { searchIn.value = ''; filterList(); } } }, icon('search', 22));
+  const filterList = () => { const q = searchIn.value.trim().toLowerCase(); list.querySelectorAll('.user-row.conv').forEach((r) => { r.hidden = !!q && !r.textContent.toLowerCase().includes(q); }); };
+  searchIn.addEventListener('input', filterList);
+  const chips = h('div', { class: 'chips conv-tabs' },
+    h('button', { class: 'chip on', type: 'button' }, 'الكل'),
+    h('button', { class: 'chip', type: 'button', onclick: () => (location.hash = '#/groups') }, icon('users', 16), 'المجموعات'),
+    h('button', { class: 'chip', type: 'button', onclick: () => (location.hash = '#/calls') }, icon('phone', 16), 'المكالمات'));
+  root.append(headerBar('الدردشات', { right: [searchBtn, newBtn] }), h('div', { class: 'page' }, chips, searchIn, aiRow, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {

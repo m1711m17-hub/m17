@@ -2,8 +2,8 @@ import { h, icon, avatar, timeAgo, confirmBox, toast, clear } from '../lib/dom.j
 import { sb, state, PROFILE_MINI, rt } from '../api.js';
 
 export const STORY_BGS = {
-  g1: 'linear-gradient(135deg,#22e0ff,#2f6bff 50%,#8b5cf6)', g2: 'linear-gradient(135deg,#ff4fa3,#ffb340)', g3: 'linear-gradient(135deg,#8b5cf6,#ff4fa3)',
-  g4: 'linear-gradient(135deg,#2fe3a3,#22e0ff)', g5: 'linear-gradient(135deg,#ffb340,#ff4d6d)', g6: 'linear-gradient(160deg,#0a1226,#2f6bff)',
+  g1: 'linear-gradient(135deg,#22e0ff,#2f6bff 50%,#5b8af6)', g2: 'linear-gradient(135deg,#4facfe,#40a5ff)', g3: 'linear-gradient(135deg,#5b8af6,#4facfe)',
+  g4: 'linear-gradient(135deg,#2fe3a3,#22e0ff)', g5: 'linear-gradient(135deg,#40a5ff,#4dabfe)', g6: 'linear-gradient(160deg,#0a1226,#2f6bff)',
 };
 export const bgCss = (k) => STORY_BGS[k] || STORY_BGS.g1;
 export const VIS_LABEL = { everyone: 'الجميع', followers: 'المتابعون', custom: 'أشخاص محددون' };

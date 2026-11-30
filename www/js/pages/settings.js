@@ -72,14 +72,13 @@ export async function settingsPage(root, params, ctx) {
 
   function themeSheet() {
     sheet('مظهر NEXORA', (body, close) => {
-      const current = localStorage.getItem('nexora.theme') || 'pink';
+      const current = 'blue';
       const choices = [
-        ['pink', 'الزهري الليلي', 'أسود مع توهج زهري نيون'],
         ['blue', 'الأزرق الكهربائي', 'أسود مع توهج أزرق وسماوي']
       ];
       choices.forEach(([value, title, sub]) => {
         const active = current === value;
-        const color = value === 'pink' ? '#ff299b' : '#078cff';
+        const color = value === 'pink' ? '#299bff' : '#078cff';
         body.append(h('button', { class: 'set-row', style: { width: '100%', textAlign: 'right', cursor: 'pointer' }, onclick: () => {
           try {
             localStorage.setItem('nexora.theme', value);

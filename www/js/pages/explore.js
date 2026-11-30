@@ -1,7 +1,7 @@
 import { h, icon, avatar, clear, toast, badge } from '../lib/dom.js';
-import { sb, state, PROFILE_MINI } from '../api.js';
+import { sb, state, PROFILE_MINI, enrichPosts, POST_SELECT } from '../api.js';
 import { headerBar, bellButton } from './home.js';
-import { followButton } from './profile.js';
+import { followButton, tile, postsViewer } from './profile.js';
 import { reelsView } from './reels.js';
 
 export function userRow(p, extra) {
@@ -14,22 +14,39 @@ export async function explorePage(root) {
   const results = h('div'), discover = h('div');
   const reelsHost = h('div', { class: 'reels-host', hidden: true });
   const wrap = h('div', { class: 'search-wrap' }, icon('search', 20), input);
-  let tab = 'posts', stopReels = null;
+  let tab = 'all', stopReels = null, media = null;
   const tabs = h('div', { class: 'chips explore-tabs' });
+  const grid = h('div', { class: 'pg-grid ex-grid' });
+  const TABS_EX = [['all', 'الكل', 'grid'], ['reels', 'الريلز', 'video'], ['posts', 'المنشورات', 'image'], ['clips', 'المقاطع', 'play'], ['people', 'الأشخاص', 'users']];
   function paintTabs() {
-    clear(tabs).append(...[['posts', 'الأشخاص', 'users'], ['reels', 'ريلز', 'video']].map(([k, l, ic]) => h('button', { class: 'chip' + (tab === k ? ' on' : ''), type: 'button', onclick: () => setTab(k) }, icon(ic, 16), l)));
+    clear(tabs).append(...TABS_EX.map(([k, l, ic]) => h('button', { class: 'chip' + (tab === k ? ' on' : ''), type: 'button', onclick: () => setTab(k) }, icon(ic, 16), l)));
+  }
+  async function paintGrid() {
+    clear(grid);
+    if (!media) {
+      grid.append(h('div', { class: 'skeleton post-sk' }));
+      try { media = (await enrichPosts(await sb.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(90))).filter((r) => r.media_url); }
+      catch (e) { return clear(grid).append(h('div', { class: 'empty small' }, e.message)); }
+    }
+    const list = media.filter((r) => tab === 'all' || (tab === 'clips' ? r.media_type === 'video' : r.media_type !== 'video'));
+    clear(grid);
+    if (!list.length) return grid.append(h('div', { class: 'empty small' }, 'لا يوجد محتوى بعد'));
+    list.forEach((r, i) => grid.append(tile(r, () => postsViewer(list, i))));
   }
   function setTab(k) {
     tab = k; paintTabs();
-    const r = k === 'reels';
-    wrap.hidden = r; results.hidden = r; discover.hidden = r; reelsHost.hidden = !r;
+    const r = k === 'reels', ppl = k === 'people', g = !r && !ppl;
+    wrap.hidden = !ppl; results.hidden = !ppl; discover.hidden = !ppl; reelsHost.hidden = !r; grid.hidden = !g;
     document.body.classList.toggle('reels-on', r);
     if (r && !stopReels) stopReels = reelsView(reelsHost);
     if (!r && stopReels) { stopReels(); stopReels = null; }
+    if (g) paintGrid();
+    if (ppl) input.focus();
   }
-  root.append(headerBar('استكشاف', { right: [h('button', { class: 'icon-btn accent', 'aria-label': 'NEXORA AI', title: 'NEXORA AI', onclick: () => (location.hash = '#/ai') }, icon('bolt', 22)), bellButton()] }),
-    h('div', { class: 'page' }, tabs, wrap, results, discover, reelsHost));
-  paintTabs();
+  root.append(headerBar('استكشاف', { right: [h('button', { class: 'icon-btn', 'aria-label': 'بحث', onclick: () => setTab('people') }, icon('search', 22)), h('button', { class: 'icon-btn accent', 'aria-label': 'NEXORA AI', title: 'NEXORA AI', onclick: () => (location.hash = '#/ai') }, icon('bolt', 22)), bellButton()] }),
+    h('div', { class: 'page' }, tabs, wrap, results, discover, grid, reelsHost));
+  wrap.hidden = true; results.hidden = true; discover.hidden = true;
+  paintTabs(); paintGrid();
 
   async function loadDiscover() {
     try {

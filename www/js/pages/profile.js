@@ -96,7 +96,7 @@ function shareProfileSheet(p) {
 }
 
 // ---------- full-screen posts viewer (tap a tile) ----------
-function postsViewer(rows, start, onDeleted) {
+export function postsViewer(rows, start, onDeleted) {
   const ov = h('div', { class: 'pv-overlay' });
   const close = () => { if (ov.isConnected) ov.remove(); window.removeEventListener('hashchange', close); };
   ov.addEventListener('m17:back', close); window.addEventListener('hashchange', close);
@@ -109,9 +109,9 @@ function postsViewer(rows, start, onDeleted) {
 
 const TABS = [['all', 'grid', 'المنشورات'], ['video', 'video', 'الريلز'], ['image', 'image', 'الصور']];
 const kindOf = (r) => (r.media_url ? (r.media_type === 'video' ? 'video' : 'image') : 'text');
-const GRADS = ['linear-gradient(135deg,#123a6b,#2f6bff)', 'linear-gradient(135deg,#3b1d63,#8b5cf6)', 'linear-gradient(135deg,#0f4c5c,#22e0ff)', 'linear-gradient(135deg,#5c1d3b,#ff4fa3)'];
+const GRADS = ['linear-gradient(135deg,#123a6b,#2f6bff)', 'linear-gradient(135deg,#193066,#5b8af6)', 'linear-gradient(135deg,#0f4c5c,#22e0ff)', 'linear-gradient(135deg,#183e60,#4facfe)'];
 
-function tile(r, onOpen) {
+export function tile(r, onOpen) {
   const k = kindOf(r);
   const t = h('button', { class: 'pg-tile ' + k, type: 'button', onclick: onOpen, 'aria-label': 'فتح المنشور' });
   if (k === 'video') t.append(h('video', { src: r.media_url + '#t=0.1', preload: 'metadata', muted: true, playsinline: true, tabindex: -1 }));
