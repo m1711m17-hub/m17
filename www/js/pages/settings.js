@@ -1,6 +1,7 @@
 import { h, icon, avatar, clear, toast, sheet, confirmBox } from '../lib/dom.js';
 import { goOffline, touchPresence, sb, state, loadMe, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
+import { recoveryEmailSheet } from './recovery.js';
 import { pickPeople } from './people.js';
 import { VIS_LABEL } from './stories.js';
 import { pushSupported, pushStatus, initPush, dropPushToken, applyNotificationSound } from '../push.js';
@@ -9,36 +10,11 @@ import { checkForUpdates, updateState, getWhatsappUrl, openExternal, updateCard 
 import { setSoundFromFile, soundName, resetSound, previewSound, setSoundPreset, getSoundPresets, selectedSoundPreset, hasCustomSound } from '../sounds.js';
 
 export async function settingsPage(root, params, ctx) {
-  const box = h('div', { class: 'page settings-page' });
+  const box = h('div', { class: 'page' });
   root.append(headerBar('الإعدادات', { back: true }), box);
 
   const row = (ic, title, sub, right, onclick) => h('div', { class: 'set-row', onclick }, h('div', { class: 'set-ico' }, icon(ic, 20)), h('div', { class: 'grow' }, h('b', null, title), sub && h('div', { class: 'muted small' }, sub)), right);
   const sw = (on, onChange) => { const b = h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on, onclick: async (e) => { e.stopPropagation(); const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); try { await onChange(v); } catch (er) { b.classList.toggle('on', !v); toast(er.message, 'err'); } } }, h('i')); return b; };
-
-  function accountInfoSheet() {
-    const authUser = sb.session?.user || {};
-    const provider = authUser.app_metadata?.provider || authUser.app_metadata?.providers?.[0] || 'password';
-    const isGoogle = provider === 'google';
-    const created = authUser.created_at ? new Date(authUser.created_at).toLocaleDateString('ar') : 'غير متاح';
-    const emailStatus = authUser.email_confirmed_at ? 'تم تأكيد البريد الإلكتروني' : 'لم يتم تأكيد البريد الإلكتروني';
-    sheet('معلومات الحساب', (body) => {
-      const info = (label, value, direction) => h('div', { class: 'set-row' },
-        h('div', { class: 'grow' }, h('div', { class: 'muted small' }, label), h('b', { dir: direction || 'auto' }, value || 'غير متاح')));
-      const details = [
-        info('اسم المستخدم', '@' + (state.me.username || '')),
-        info('طريقة تسجيل الدخول', isGoogle ? 'حساب Google' : 'اسم المستخدم وكلمة المرور'),
-        ...(isGoogle ? [info('البريد الإلكتروني', authUser.email, 'ltr'), info('حالة البريد', emailStatus)] : []),
-        info('تاريخ إنشاء الحساب', created),
-        info('رقم الحساب', authUser.id || state.me.id, 'ltr')
-      ];
-      body.append(
-        h('div', { class: 'user-row big' }, avatar(state.me, 58),
-          h('div', { class: 'grow' }, h('b', null, state.me.display_name || state.me.username),
-            h('div', { class: 'muted small', dir: 'ltr' }, '@' + state.me.username))),
-        h('div', { class: 'card-list' }, ...details),
-        h('p', { class: 'muted small', style: { marginTop: '12px' } }, 'لأمان حسابك، كلمة المرور لا تظهر داخل التطبيق. يمكنك تغييرها من خيار تغيير كلمة المرور.'));
-    });
-  }
 
   async function storyPrivacySheet() {
     sheet('خصوصية الحالات', async (body, close) => {
@@ -74,13 +50,18 @@ export async function settingsPage(root, params, ctx) {
   }
   function passwordSheet() {
     sheet('تغيير كلمة المرور', (body, close) => {
+      const cur = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور الحالية', dir: 'ltr', autocomplete: 'current-password' });
       const p1 = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور الجديدة', dir: 'ltr', autocomplete: 'new-password' });
       const p2 = h('input', { class: 'input', type: 'password', placeholder: 'تأكيد كلمة المرور', dir: 'ltr', autocomplete: 'new-password' });
-      body.append(p1, p2, h('button', { class: 'btn primary block lg', onclick: async (e) => {
+      body.append(cur, p1, p2, h('button', { class: 'btn primary block lg', onclick: async (e) => {
+        if (!cur.value) return toast('اكتب كلمة المرور الحالية', 'err');
         if (p1.value.length < 6) return toast('6 أحرف على الأقل', 'err');
         if (p1.value !== p2.value) return toast('كلمتا المرور غير متطابقتين', 'err');
         e.target.disabled = true;
-        try { await sb.auth.updatePassword(p1.value); toast('تم تغيير كلمة المرور', 'ok'); close(); } catch (er) { toast(er.message, 'err'); e.target.disabled = false; }
+        try {
+          try { await sb.auth.signIn(state.me.username, cur.value); } catch { throw new Error('كلمة المرور الحالية غير صحيحة'); }
+          await sb.auth.updatePassword(p1.value); toast('تم تغيير كلمة المرور', 'ok'); close();
+        } catch (er) { toast(er.message, 'err'); e.target.disabled = false; }
       } }, 'حفظ'));
     });
   }
@@ -95,55 +76,19 @@ export async function settingsPage(root, params, ctx) {
     });
   }
 
-  function themeSheet() {
-    sheet('مظهر NEXORA', (body, close) => {
-      const current = 'blue';
-      const choices = [
-        ['blue', 'الأزرق النيوني', 'أسود كامل مع توهج أزرق كهربائي']
-      ];
-      choices.forEach(([value, title, sub]) => {
-        const active = current === value;
-        const color = '#078cff';
-        body.append(h('button', { class: 'set-row', style: { width: '100%', textAlign: 'right', cursor: 'pointer' }, onclick: () => {
-          try {
-            localStorage.setItem('nexora.theme', value);
-            document.documentElement.dataset.theme = value;
-            toast('تم تغيير المظهر', 'ok');
-            close();
-          } catch (e) { toast('تعذر حفظ المظهر', 'err'); }
-        } },
-          h('span', { class: 'set-ico', style: { color } }, icon(active ? 'check-circle' : 'circle', 21)),
-          h('div', { class: 'grow' }, h('b', null, title), h('div', { class: 'muted small' }, sub)),
-          h('span', { style: { width: '24px', height: '24px', borderRadius: '50%', background: color, boxShadow: '0 0 14px ' + color + '88' } })
-        ));
-      });
-    });
-  }
-
   box.append(
-    h('div', { class: 'user-row big settings-profile-card' },
-      avatar(state.me, 66),
-      h('div', { class: 'grow' },
-        h('b', null, state.me.display_name),
-        h('div', { class: 'muted' }, '@' + state.me.username),
-        h('div', { class: 'settings-profile-caption' }, 'NEXORA • ملفك الشخصي')),
-      icon('chevron-left', 19)),
+    h('div', { class: 'user-row big' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name), h('div', { class: 'muted' }, '@' + state.me.username))),
     h('h4', { class: 'sec' }, 'الحساب'),
     h('div', { class: 'card-list' },
       row('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والصورة', null, () => editProfileSheet(() => ctx.rerender())),
-      row('user-round', 'معلومات الحساب', 'البريد الإلكتروني وطريقة تسجيل الدخول', null, accountInfoSheet),
       row('lock', 'حساب خاص', 'فقط من تتابعهم يرون منشوراتك', sw(state.me.is_private, async (v) => { await sb.from('profiles').update({ is_private: v }).eq('id', state.me.id); state.me.is_private = v; })),
       row('users', 'حالة الاتصال وآخر ظهور', 'إظهار "متصل الآن" وآخر ظهور. إذا أخفيتها لن ترى حالة الآخرين أيضاً', sw(state.me.show_presence !== false, async (v) => { await sb.from('profiles').update({ show_presence: v }).eq('id', state.me.id); state.me.show_presence = v; if (v) touchPresence(); else goOffline(); })),
       row('eye', 'خصوصية الحالات', 'من يرى حالاتك ومن تُخفى عنه', null, storyPrivacySheet),
       row('block', 'المحظورون', 'إدارة قائمة الحظر', null, blockedSheet),
-      row('shield', 'تغيير كلمة المرور', null, null, passwordSheet)),
+      row('shield', 'تغيير كلمة المرور', null, null, passwordSheet),
+      row('mail', 'البريد الإلكتروني للأمان', 'لاستعادة كلمة المرور إذا نسيتها', null, recoveryEmailSheet)),
     state.perms.length ? h('h4', { class: 'sec' }, 'الإدارة') : null,
     state.perms.length ? h('div', { class: 'card-list' }, row('shield', 'لوحة الإدارة', 'حسب صلاحيات دورك', null, () => (location.hash = '#/admin'))) : null);
-
-  box.append(
-    h('h4', { class: 'sec' }, 'المظهر'),
-    h('div', { class: 'card-list' },
-      row('palette', 'ألوان التطبيق', 'الأسود والأزرق النيوني فقط', null, themeSheet)));
 
   // offer owner activation only while no owner exists
   try { if (state.me.role !== 'OWNER' && !(await sb.rpc('owner_exists'))) box.append(h('div', { class: 'card-list' }, row('shield', 'تفعيل حساب المالك', 'لديك رمز المالك؟', null, claimSheet))); } catch {}
@@ -242,24 +187,5 @@ export async function settingsPage(root, params, ctx) {
         try { await sb.rpc('delete_my_account'); await sb.auth.signOut(); ctx.rerender(); } catch (e) { toast(e.message, 'err'); }
       })),
     h('p', { class: 'muted small center' }, 'NEXORA · الإصدار 1.0'));
-  const profileCard = box.querySelector('.settings-profile-card');
-  if (profileCard) box.insertBefore(profileCard, box.firstChild);
-  const firstHeading = box.querySelector('.sec');
-  if (firstHeading && firstHeading.textContent.trim() === 'المظهر') firstHeading.textContent = 'المظهر والتخصيص';
-  const accountHeading = [...box.querySelectorAll('.sec')].find((x) => x.textContent.trim() === 'الحساب');
-  if (accountHeading) accountHeading.textContent = 'الخصوصية والأمان';
-  const allSettingsNodes = [...box.children];
-  const orderedSettingsNodes = [];
-  const usedSettingsNodes = new Set();
-  if (profileCard) { orderedSettingsNodes.push(profileCard); usedSettingsNodes.add(profileCard); }
-  for (const label of ['الخصوصية والأمان', 'الإشعارات', 'المظهر والتخصيص', 'التطبيق', 'الجلسة']) {
-    const heading = allSettingsNodes.find((node) => node.classList?.contains('sec') && node.textContent.trim() === label);
-    if (!heading) continue;
-    orderedSettingsNodes.push(heading); usedSettingsNodes.add(heading);
-    const next = heading.nextElementSibling;
-    if (next?.classList.contains('card-list')) { orderedSettingsNodes.push(next); usedSettingsNodes.add(next); }
-  }
-  allSettingsNodes.forEach((node) => { if (!usedSettingsNodes.has(node)) orderedSettingsNodes.push(node); });
-  orderedSettingsNodes.forEach((node) => box.append(node));
   [...box.querySelectorAll('.set-row')].find((r) => r.textContent.includes('حذف حسابي نهائياً'))?.classList.add('danger-row');
 }

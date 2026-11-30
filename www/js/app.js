@@ -18,7 +18,7 @@ import { postPage } from './pages/postpage.js';
 import { callsPage, initCalls, stopCalls, inCall } from './pages/calls.js';
 import { openLive, endLiveOnExit, initInvites } from './pages/live.js';
 import { checkForUpdates } from './update.js';
-import { initButtonMotion } from './lib/nexora-motion.js';
+import { storePage } from './pages/store.js';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -26,7 +26,7 @@ const ROUTES = [
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
-  [/^\/admin$/, 'profile', adminPage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']],
+  [/^\/admin$/, 'profile', adminPage], [/^\/store$/, 'none', storePage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']],
 ];
 let view = null, cleanup = null, nav = 0, tabbar = null, badgeTimer = null;
 const ctx = { rerender: () => boot() };
@@ -41,7 +41,7 @@ function buildTabbar() {
   const tab = (key, ic, label, href) => h('a', { class: 'tab', 'data-tab': key, href }, h('span', { class: 'tab-ico' }, icon(ic, 24), h('span', { class: 'dot', 'data-badge': key })), h('span', null, label));
   return h('nav', { class: 'tabbar' },
     tab('home', 'home', 'الرئيسية', '#/home'), tab('explore', 'compass', 'استكشاف', '#/explore'),
-    h('a', { class: 'tab-fab', href: '#/compose', 'aria-label': 'إضافة منشور' }, icon('plus', 30)),
+    h('a', { class: 'tab-fab tab-live', href: '#/home', 'aria-label': 'بث مباشر', onclick: (e) => { e.preventDefault(); openLive(); } }, h('i', { class: 'fab-dot' }), h('span', null, 'LIVE')),
     tab('messages', 'chat', 'الرسائل', '#/messages'), tab('profile', 'user', 'حسابي', '#/profile'));
 }
 function paintBadges() {
@@ -79,7 +79,7 @@ async function route() {
 function restoreRoute() {
   try {
     const r = JSON.parse(localStorage.getItem('m17.route') || 'null');
-    if (r && Date.now() - r.t < 6 * 3600e3 && /^#\/(chat\/|group\/|groups|u\/|post\/|messages|explore|profile|notifications|settings|ai)/.test(r.h)) return r.h;
+    if (r && Date.now() - r.t < 6 * 3600e3 && /^#\/(chat\/|group\/|groups|u\/|post\/|messages|explore|profile|notifications|settings|ai|store)/.test(r.h)) return r.h;
   } catch {}
   return null;
 }
@@ -140,6 +140,8 @@ bus.addEventListener('rt:notification', () => refreshBadges());
 // Android hardware back button: close overlays first, then navigate, never just kill the app
 const CapApp = window.Capacitor?.Plugins?.App;
 async function handleOAuthDeepLink(url) {
+  const pm = /^com\.m17\.social:\/\/post\/([0-9a-f-]{36})/i.exec(url || '');
+  if (pm) { location.hash = '#/post/' + pm[1]; return; }
   if (!url || !url.startsWith('com.m17.social://auth/callback')) return;
   try {
     await sb.auth.handleOAuthCallback(url);
@@ -155,7 +157,6 @@ CapApp?.addListener?.('appUrlOpen', ({ url }) => handleOAuthDeepLink(url));
 CapApp?.getLaunchUrl?.().then((launch) => {
   if (launch?.url) handleOAuthDeepLink(launch.url);
 }).catch(() => {});
-
 CapApp?.addListener?.('backButton', () => {
   const sv = document.querySelector('.story-view'); if (sv) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }
   const ov = [...document.querySelectorAll('.cam-screen,.call-screen,.live-screen,.lightbox,.pv-overlay,.sm-overlay,.sheet-back')].pop(); if (ov) { ov.dispatchEvent(new CustomEvent('m17:back', { bubbles: false })); if (ov.isConnected) ov.click(); return; }
@@ -165,7 +166,6 @@ CapApp?.addListener?.('backButton', () => {
   CapApp.minimizeApp?.();
 });
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.message) console.warn(e.reason); });
-initButtonMotion();
 boot();
 // Check for a newer NEXORA release after the first screen has had time to load.
 setTimeout(() => checkForUpdates(), 6000);
