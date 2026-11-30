@@ -15,6 +15,27 @@ export async function settingsPage(root, params, ctx) {
   const row = (ic, title, sub, right, onclick) => h('div', { class: 'set-row', onclick }, h('div', { class: 'set-ico' }, icon(ic, 20)), h('div', { class: 'grow' }, h('b', null, title), sub && h('div', { class: 'muted small' }, sub)), right);
   const sw = (on, onChange) => { const b = h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on, onclick: async (e) => { e.stopPropagation(); const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); try { await onChange(v); } catch (er) { b.classList.toggle('on', !v); toast(er.message, 'err'); } } }, h('i')); return b; };
 
+  function accountInfoSheet() {
+    const authUser = sb.session?.user || {};
+    const provider = authUser.app_metadata?.provider || authUser.app_metadata?.providers?.[0] || 'email';
+    const providerLabel = provider === 'google' ? 'Google' : 'البريد الإلكتروني وكلمة المرور';
+    const created = authUser.created_at ? new Date(authUser.created_at).toLocaleDateString('ar') : 'غير متاح';
+    const emailStatus = authUser.email_confirmed_at ? 'تم تأكيد البريد الإلكتروني' : 'لم يتم تأكيد البريد الإلكتروني';
+    sheet('معلومات الحساب', (body) => {
+      const info = (label, value, direction) => h('div', { class: 'set-row' },
+        h('div', { class: 'grow' }, h('div', { class: 'muted small' }, label), h('b', { dir: direction || 'auto' }, value || 'غير متاح')));
+      body.append(
+        h('div', { class: 'user-row big' }, avatar(state.me, 58),
+          h('div', { class: 'grow' }, h('b', null, state.me.display_name || state.me.username),
+            h('div', { class: 'muted small', dir: 'ltr' }, '@' + state.me.username))),
+        h('div', { class: 'card-list' },
+          info('البريد الإلكتروني', authUser.email, 'ltr'),
+          info('طريقة تسجيل الدخول', providerLabel),
+          info('حالة البريد', emailStatus),
+          info('تاريخ إنشاء الحساب', created)));
+    });
+  }
+
   async function storyPrivacySheet() {
     sheet('خصوصية الحالات', async (body, close) => {
       const cur = ['everyone', 'followers', 'custom'].includes(state.me.story_default) ? state.me.story_default : 'everyone';
@@ -106,6 +127,7 @@ export async function settingsPage(root, params, ctx) {
     h('h4', { class: 'sec' }, 'الحساب'),
     h('div', { class: 'card-list' },
       row('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والصورة', null, () => editProfileSheet(() => ctx.rerender())),
+      row('user-round', 'معلومات الحساب', 'البريد الإلكتروني وطريقة تسجيل الدخول', null, accountInfoSheet),
       row('lock', 'حساب خاص', 'فقط من تتابعهم يرون منشوراتك', sw(state.me.is_private, async (v) => { await sb.from('profiles').update({ is_private: v }).eq('id', state.me.id); state.me.is_private = v; })),
       row('users', 'حالة الاتصال وآخر ظهور', 'إظهار "متصل الآن" وآخر ظهور. إذا أخفيتها لن ترى حالة الآخرين أيضاً', sw(state.me.show_presence !== false, async (v) => { await sb.from('profiles').update({ show_presence: v }).eq('id', state.me.id); state.me.show_presence = v; if (v) touchPresence(); else goOffline(); })),
       row('eye', 'خصوصية الحالات', 'من يرى حالاتك ومن تُخفى عنه', null, storyPrivacySheet),
