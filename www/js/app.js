@@ -134,20 +134,33 @@ bus.addEventListener('rt:notification', () => refreshBadges());
 
 // Android hardware back button: close overlays first, then navigate, never just kill the app
 const CapApp = window.Capacitor?.Plugins?.App;
+// Android can deliver the same OAuth callback through both appUrlOpen and
+// getLaunchUrl during a cold start. Process each callback once and serialize
+// handling so a second event cannot consume an already-used PKCE verifier.
+const handledOAuthUrls = new Set();
+let oauthCallbackTask = null;
 async function handleOAuthDeepLink(url) {
   if (!url || !url.startsWith('com.m17.social://auth/callback')) return;
-  try {
-    await sb.auth.handleOAuthCallback(url);
-    await loadMe();
-    try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
-    await boot();
-  } catch (e) {
-    try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
-    toast(e.message || 'تعذر إكمال تسجيل الدخول عبر Google');
-  }
+  if (handledOAuthUrls.has(url)) return;
+  if (oauthCallbackTask) return oauthCallbackTask;
+  handledOAuthUrls.add(url);
+  oauthCallbackTask = (async () => {
+    try {
+      // The callback exchange stores the session. boot() performs loadMe()
+      // itself; calling loadMe() here as well caused overlapping startup runs.
+      if (!sb.session?.access_token) await sb.auth.handleOAuthCallback(url);
+      await boot();
+    } catch (e) {
+      toast(e.message || 'تعذر إكمال تسجيل الدخول عبر Google');
+    } finally {
+      try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
+      oauthCallbackTask = null;
+    }
+  })();
+  return oauthCallbackTask;
 }
-CapApp?.addListener?.('appUrlOpen', ({ url }) => handleOAuthDeepLink(url));
-CapApp?.getLaunchUrl?.().then((launch) => { if (launch?.url) handleOAuthDeepLink(launch.url); }).catch(() => {});
+CapApp?.addListener?.('appUrlOpen', ({ url }) => { void handleOAuthDeepLink(url); });
+CapApp?.getLaunchUrl?.().then((launch) => { if (launch?.url) void handleOAuthDeepLink(launch.url); }).catch(() => {});
 
 CapApp?.addListener?.('backButton', () => {
   const sv = document.querySelector('.story-view'); if (sv) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }
