@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/nexora-reference-v2.css?v=1">
 <link rel="stylesheet" href="css/nexora-screen-system.css?v=1">
 <link rel="stylesheet" href="css/nexora-google-auth.css?v=1">
+<link rel="stylesheet" href="css/nexora-motion.css?v=1">
 </head>
 <body>
 <div id="splash"><img class="brand-logo" src="logo.png" alt="NEXORA"></div>
@@ -33,6 +34,7 @@ window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(
 setTimeout(function(){var sp=document.getElementById('splash');if(!sp)return;var d=document.createElement('div');d.style.cssText='position:absolute;bottom:60px;left:20px;right:20px;text-align:center;color:#fff;font:14px system-ui';d.innerHTML='<p>يتأخر فتح التطبيق… تحقق من الإنترنت</p><p dir="ltr" style="opacity:.6;font-size:12px"></p><button style="padding:10px 22px;border-radius:20px;border:0;background:#2f7cff;color:#fff;font-size:15px">إعادة المحاولة</button>';d.querySelector('p[dir]').textContent=window.__errs.slice(0,2).join(' | ');d.querySelector('button').onclick=function(){location.reload()};sp.appendChild(d)},9000);
 </script>
 <script>try{var t=localStorage.getItem("nexora.theme");document.documentElement.dataset.theme="blue"}catch(e){document.documentElement.dataset.theme="blue"}</script>
+<script src="js/lib/tweenjs.min.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
