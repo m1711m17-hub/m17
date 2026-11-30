@@ -4,6 +4,7 @@ import { sb, state, loadMe, refreshBadges, bus, emit, rt, startRealtime, stopRea
 import { POLL_BADGE_MS } from './config.js';
 import { authPage } from './pages/auth.js';
 import { homePage } from './pages/home.js';
+import { aiPage } from './pages/ai.js';
 import { explorePage } from './pages/explore.js';
 import { composePage } from './pages/compose.js';
 import { messagesPage, chatPage } from './pages/messages.js';
@@ -17,7 +18,7 @@ import { openLive, endLiveOnExit, initInvites } from './pages/live.js';
 
 const root = document.getElementById('root');
 const ROUTES = [
-  [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/compose$/, 'compose', composePage],
+  [/^\/home$/, 'home', homePage], [/^\/ai$/, 'none', aiPage], [/^\/explore$/, 'explore', explorePage], [/^\/compose$/, 'compose', composePage],
   [/^\/messages$/, 'messages', messagesPage], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
