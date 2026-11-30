@@ -18,6 +18,7 @@ import { postPage } from './pages/postpage.js';
 import { callsPage, initCalls, stopCalls, inCall } from './pages/calls.js';
 import { openLive, endLiveOnExit, initInvites } from './pages/live.js';
 import { checkForUpdates } from './update.js';
+import { initButtonMotion } from './lib/nexora-motion.js';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -164,6 +165,7 @@ CapApp?.addListener?.('backButton', () => {
   CapApp.minimizeApp?.();
 });
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.message) console.warn(e.reason); });
+initButtonMotion();
 boot();
 // Check for a newer NEXORA release after the first screen has had time to load.
 setTimeout(() => checkForUpdates(), 6000);
