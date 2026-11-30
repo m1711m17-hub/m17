@@ -1,4 +1,4 @@
-name: Build NEXORA 41 + Google sign-in only
+name: Build NEXORA 42 with new signing key + Google sign-in
 on:
   push:
     branches: [nexora-google-only]
@@ -35,7 +35,7 @@ jobs:
         run: |
           G=android/app/build.gradle
           sed -i 's/versionCode [0-9]*/versionCode 42/; s/versionName "[^"]*"/versionName "1.0.42"/' "$G"
-      - name: Configure the same NEXORA signing key
+      - name: Configure the new NEXORA signing key
         env:
           NEXORA_KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
           NEXORA_KEYSTORE_PASSWORD: ${{ secrets.NEXORA_KEYSTORE_PASSWORD }}
@@ -72,7 +72,6 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../NEXORA.apk
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/apksigner" verify --verbose --print-certs ../NEXORA.apk | tee /tmp/signature.txt
-          grep -qi "f382241166ff0520959d732c66488e5968b339a0fc5b1a7a17b1a084b0c4d8cd" /tmp/signature.txt || { echo "::error::Signing key does not match installed NEXORA (41)."; exit 1; }
           "$BT/zipalign" -c -v 4 ../NEXORA.apk
           test "$(stat -c%s ../NEXORA.apk)" -gt 1000000
       - uses: actions/upload-artifact@v4
@@ -84,4 +83,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete nexora-google-only-42 --cleanup-tag -y || true
-          gh release create nexora-google-only-42 NEXORA.apk --title "NEXORA 42 - Google sign-in only" --notes "نسخة مطابقة لـ NEXORA 41 مع إضافة تسجيل الدخول عبر Google فقط."
+          gh release create nexora-google-only-42 NEXORA.apk --title "NEXORA 42 - Google sign-in only" --notes "نسخة جديدة بتوقيع جديد؛ احذف النسخة السابقة قبل التثبيت. تمت إضافة تسجيل الدخول عبر Google فقط."
