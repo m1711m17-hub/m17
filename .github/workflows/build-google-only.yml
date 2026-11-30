@@ -1,4 +1,4 @@
-name: Build NEXORA 43 with Google callback fix
+name: Build NEXORA 44 with Google callback fix
 on:
   push:
     branches: [nexora-google-only]
@@ -34,7 +34,7 @@ jobs:
       - name: Set update version
         run: |
           G=android/app/build.gradle
-          sed -i 's/versionCode [0-9]*/versionCode 43/; s/versionName "[^"]*"/versionName "1.0.43"/' "$G"
+          sed -i 's/versionCode [0-9]*/versionCode 44/; s/versionName "[^"]*"/versionName "1.0.44"/' "$G"
       - name: Configure the new NEXORA signing key
         env:
           NEXORA_KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
@@ -76,11 +76,11 @@ jobs:
           test "$(stat -c%s ../NEXORA.apk)" -gt 1000000
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXORA-43-Google-only
+          name: NEXORA-44-Google-only
           path: NEXORA.apk
       - name: Publish separate test release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete nexora-google-only-43 --cleanup-tag -y || true
-          gh release create nexora-google-only-43 NEXORA.apk --title "NEXORA 43 - Google callback fix" --notes "نسخة جديدة بتوقيع جديد؛ احذف النسخة السابقة قبل التثبيت. تمت إضافة تسجيل الدخول عبر Google فقط."
+          gh release delete nexora-google-only-44 --cleanup-tag -y || true
+          gh release create nexora-google-only-44 NEXORA.apk --title "NEXORA 44 - Google callback fix" --notes "نسخة جديدة بتوقيع جديد؛ احذف النسخة السابقة قبل التثبيت. تمت إضافة تسجيل الدخول عبر Google فقط."
