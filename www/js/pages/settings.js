@@ -17,22 +17,26 @@ export async function settingsPage(root, params, ctx) {
 
   function accountInfoSheet() {
     const authUser = sb.session?.user || {};
-    const provider = authUser.app_metadata?.provider || authUser.app_metadata?.providers?.[0] || 'email';
-    const providerLabel = provider === 'google' ? 'Google' : 'البريد الإلكتروني وكلمة المرور';
+    const provider = authUser.app_metadata?.provider || authUser.app_metadata?.providers?.[0] || 'password';
+    const isGoogle = provider === 'google';
     const created = authUser.created_at ? new Date(authUser.created_at).toLocaleDateString('ar') : 'غير متاح';
     const emailStatus = authUser.email_confirmed_at ? 'تم تأكيد البريد الإلكتروني' : 'لم يتم تأكيد البريد الإلكتروني';
     sheet('معلومات الحساب', (body) => {
       const info = (label, value, direction) => h('div', { class: 'set-row' },
         h('div', { class: 'grow' }, h('div', { class: 'muted small' }, label), h('b', { dir: direction || 'auto' }, value || 'غير متاح')));
+      const details = [
+        info('اسم المستخدم', '@' + (state.me.username || '')),
+        info('طريقة تسجيل الدخول', isGoogle ? 'حساب Google' : 'اسم المستخدم وكلمة المرور'),
+        ...(isGoogle ? [info('البريد الإلكتروني', authUser.email, 'ltr'), info('حالة البريد', emailStatus)] : []),
+        info('تاريخ إنشاء الحساب', created),
+        info('رقم الحساب', authUser.id || state.me.id, 'ltr')
+      ];
       body.append(
         h('div', { class: 'user-row big' }, avatar(state.me, 58),
           h('div', { class: 'grow' }, h('b', null, state.me.display_name || state.me.username),
             h('div', { class: 'muted small', dir: 'ltr' }, '@' + state.me.username))),
-        h('div', { class: 'card-list' },
-          info('البريد الإلكتروني', authUser.email, 'ltr'),
-          info('طريقة تسجيل الدخول', providerLabel),
-          info('حالة البريد', emailStatus),
-          info('تاريخ إنشاء الحساب', created)));
+        h('div', { class: 'card-list' }, ...details),
+        h('p', { class: 'muted small', style: { marginTop: '12px' } }, 'لأمان حسابك، كلمة المرور لا تظهر داخل التطبيق. يمكنك تغييرها من خيار تغيير كلمة المرور.'));
     });
   }
 
