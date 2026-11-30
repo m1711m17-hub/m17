@@ -50,13 +50,18 @@ export async function settingsPage(root, params, ctx) {
   }
   function passwordSheet() {
     sheet('تغيير كلمة المرور', (body, close) => {
+      const cur = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور الحالية', dir: 'ltr', autocomplete: 'current-password' });
       const p1 = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور الجديدة', dir: 'ltr', autocomplete: 'new-password' });
       const p2 = h('input', { class: 'input', type: 'password', placeholder: 'تأكيد كلمة المرور', dir: 'ltr', autocomplete: 'new-password' });
-      body.append(p1, p2, h('button', { class: 'btn primary block lg', onclick: async (e) => {
+      body.append(cur, p1, p2, h('button', { class: 'btn primary block lg', onclick: async (e) => {
+        if (!cur.value) return toast('اكتب كلمة المرور الحالية', 'err');
         if (p1.value.length < 6) return toast('6 أحرف على الأقل', 'err');
         if (p1.value !== p2.value) return toast('كلمتا المرور غير متطابقتين', 'err');
         e.target.disabled = true;
-        try { await sb.auth.updatePassword(p1.value); toast('تم تغيير كلمة المرور', 'ok'); close(); } catch (er) { toast(er.message, 'err'); e.target.disabled = false; }
+        try {
+          try { await sb.auth.signIn(state.me.username, cur.value); } catch { throw new Error('كلمة المرور الحالية غير صحيحة'); }
+          await sb.auth.updatePassword(p1.value); toast('تم تغيير كلمة المرور', 'ok'); close();
+        } catch (er) { toast(er.message, 'err'); e.target.disabled = false; }
       } }, 'حفظ'));
     });
   }
