@@ -1,6 +1,7 @@
 import { h, icon, avatar, clear, toast, sheet, confirmBox } from '../lib/dom.js';
 import { goOffline, touchPresence, sb, state, loadMe, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
+import { recoveryEmailSheet } from './recovery.js';
 import { pickPeople } from './people.js';
 import { VIS_LABEL } from './stories.js';
 import { pushSupported, pushStatus, initPush, dropPushToken, applyNotificationSound } from '../push.js';
@@ -79,7 +80,8 @@ export async function settingsPage(root, params, ctx) {
       row('users', 'حالة الاتصال وآخر ظهور', 'إظهار "متصل الآن" وآخر ظهور. إذا أخفيتها لن ترى حالة الآخرين أيضاً', sw(state.me.show_presence !== false, async (v) => { await sb.from('profiles').update({ show_presence: v }).eq('id', state.me.id); state.me.show_presence = v; if (v) touchPresence(); else goOffline(); })),
       row('eye', 'خصوصية الحالات', 'من يرى حالاتك ومن تُخفى عنه', null, storyPrivacySheet),
       row('block', 'المحظورون', 'إدارة قائمة الحظر', null, blockedSheet),
-      row('shield', 'تغيير كلمة المرور', null, null, passwordSheet)),
+      row('shield', 'تغيير كلمة المرور', null, null, passwordSheet),
+      row('mail', 'البريد الإلكتروني للأمان', 'لاستعادة كلمة المرور إذا نسيتها', null, recoveryEmailSheet)),
     state.perms.length ? h('h4', { class: 'sec' }, 'الإدارة') : null,
     state.perms.length ? h('div', { class: 'card-list' }, row('shield', 'لوحة الإدارة', 'حسب صلاحيات دورك', null, () => (location.hash = '#/admin'))) : null);
 
