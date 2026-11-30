@@ -1,0 +1,6 @@
+TweenJS
+Copyright (c) 2011-2015 gskinner.com, inc.
+Source: https://github.com/CreateJS/TweenJS
+Browser build: lib/tweenjs.min.js
+Distributed under the MIT License.
+The upstream license notice is retained in the vendored JavaScript file.
