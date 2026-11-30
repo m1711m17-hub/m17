@@ -534,3 +534,8 @@ body.in-chat .tabbar{display:none}
 .lx-sidetools{position:absolute;z-index:8;left:12px;top:30%;display:flex;flex-direction:column;gap:12px}
 .lx-sbtn{width:46px;height:46px;border-radius:50%;background:rgba(20,22,34,.65);border:1.5px solid rgba(255,255,255,.28);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
 .lx-sbtn.off{background:#e5384f;border-color:#e5384f}
+
+/* Google sign-in button: additive only */
+.auth-google-btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;min-height:48px}
+.auth-google-btn[hidden]{display:none!important}
+.auth-google-mark{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900;font-family:Arial,sans-serif}
