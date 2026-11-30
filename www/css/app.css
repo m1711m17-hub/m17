@@ -539,3 +539,6 @@ body.in-chat .tabbar{display:none}
 .auth-google-btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;min-height:48px}
 .auth-google-btn[hidden]{display:none!important}
 .auth-google-mark{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900;font-family:Arial,sans-serif}
+
+/* The global bottom navigation is hidden only while the AI chat route is open. */
+body.in-ai .tabbar{display:none!important}
