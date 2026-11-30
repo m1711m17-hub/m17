@@ -17,11 +17,16 @@ function lastText(c) {
 }
 
 export async function messagesPage(root) {
+  root.classList.add('messages-page');
   const list = h('div', { class: 'card-list' });
   const newBtn = h('button', { class: 'icon-btn', 'aria-label': 'محادثة جديدة', onclick: newChat }, icon('edit', 22));
   const logBtn = h('button', { class: 'icon-btn', 'aria-label': 'سجل المكالمات', onclick: () => (location.hash = '#/calls') }, icon('phone', 22));
-  const aiBtn = h('button', { class: 'icon-btn accent', 'aria-label': 'NEXORA AI', title: 'NEXORA AI', onclick: () => (location.hash = '#/ai') }, icon('zap', 22));
-  root.append(headerBar('الرسائل', { right: [aiBtn, logBtn, newBtn, bellButton()] }), h('div', { class: 'page' }, list));
+  const aiRow = h('a', { class: 'user-row conv ai-conv', href: '#/ai', 'aria-label': 'محادثة AI' },
+    h('span', { class: 'ai-chat-avatar' }, icon('bolt', 25)),
+    h('div', { class: 'grow' },
+      h('div', { class: 'row between' }, h('b', null, 'AI'), h('span', { class: 'ai-chat-tag' }, 'مساعد ذكي')),
+      h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
+  root.append(headerBar('الرسائل', { right: [logBtn, newBtn, bellButton()] }), h('div', { class: 'page' }, aiRow, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {
