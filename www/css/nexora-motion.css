@@ -1,0 +1,11 @@
+/* NEXORA motion layer — subtle touch feedback; layout and colors remain unchanged. */
+.nexora-motion-target{position:relative;transform-origin:center;touch-action:manipulation}
+.nexora-motion-target::after{content:"";position:absolute;left:var(--nexora-ripple-x,50%);top:var(--nexora-ripple-y,50%);width:14px;height:14px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(76,205,255,.18) 48%,transparent 74%);transform:translate(-50%,-50%) scale(.1)}
+.nexora-motion-target.nexora-ripple-active::after{animation:nexora-ripple .58s cubic-bezier(.16,1,.3,1) both}
+@keyframes nexora-ripple{0%{opacity:.8;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(12)}}
+.nexora-like-pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3;font-size:1.35em;color:#ff5478;text-shadow:0 2px 14px rgba(255,65,125,.65);animation:nexora-like-pop .62s cubic-bezier(.2,1.5,.45,1) both}
+@keyframes nexora-like-pop{0%{opacity:0;transform:scale(.25) rotate(-18deg)}35%{opacity:1;transform:scale(1.28) rotate(8deg)}100%{opacity:0;transform:scale(1.75) translateY(-9px)}}
+.nexora-motion-target.nexora-send-feedback{filter:brightness(1.12)}
+.nexora-motion-target.nexora-send-feedback::before{content:"✦";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;color:#b8f7ff;font-size:1.25em;text-shadow:0 0 12px #28cfff;animation:nexora-send .48s ease-out both}
+@keyframes nexora-send{0%{opacity:0;transform:scale(.4) translateY(5px)}35%{opacity:1;transform:scale(1.15) translateY(-2px)}100%{opacity:0;transform:scale(1.7) translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.nexora-motion-target::after,.nexora-like-pop,.nexora-motion-target.nexora-send-feedback::before{animation:none!important;display:none!important}}
