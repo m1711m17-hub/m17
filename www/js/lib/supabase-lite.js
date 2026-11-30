@@ -170,6 +170,33 @@ export function createClient(url, key, loginDomain) {
         setSession(normalize(d));
         return session;
       },
+      async signInWithGoogle() {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        const verifier = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+        const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+        localStorage.setItem('nexora.google.pkce', verifier);
+        const qs = new URLSearchParams({ provider: 'google', redirect_to: 'com.m17.social://auth/callback', code_challenge: challenge, code_challenge_method: 's256', prompt: 'select_account' });
+        const authUrl = url + '/auth/v1/authorize?' + qs.toString();
+        const browser = window.Capacitor?.Plugins?.Browser;
+        if (window.Capacitor?.isNativePlatform?.() && browser?.open) await browser.open({ url: authUrl });
+        else window.location.assign(authUrl);
+      },
+      async handleOAuthCallback(callbackUrl) {
+        const callback = new URL(callbackUrl);
+        const error = callback.searchParams.get('error_description') || callback.searchParams.get('error');
+        if (error) { localStorage.removeItem('nexora.google.pkce'); throw new Error(error.replace(/\\+/g, ' ')); }
+        const code = callback.searchParams.get('code');
+        const verifier = localStorage.getItem('nexora.google.pkce');
+        if (!code || !verifier) throw new Error('تعذر إكمال تسجيل الدخول عبر Google. أعد المحاولة.');
+        const r = await fetch(url + '/auth/v1/token?grant_type=pkce', { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ auth_code: code, code_verifier: verifier }) });
+        const d = await parse(r);
+        if (!r.ok) { localStorage.removeItem('nexora.google.pkce'); throw fail(r, d); }
+        localStorage.removeItem('nexora.google.pkce');
+        setSession(normalize(d));
+        return session;
+      },
       async signOut() {
         try { if (session) await fetch(`${url}/auth/v1/logout`, { method: 'POST', headers: headers() }); } catch {}
         setSession(null);
