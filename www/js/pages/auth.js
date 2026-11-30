@@ -19,6 +19,7 @@ export function authPage(root, onDone) {
     regOnly.forEach((e) => (e.style.display = m === 'register' ? '' : 'none'));
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
     btn.textContent = m === 'login' ? 'دخول' : 'إنشاء الحساب';
+    googleBtn.hidden = m !== 'login';
   }
   const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
@@ -34,11 +35,17 @@ export function authPage(root, onDone) {
     } catch (ex) { err.textContent = ex.message; }
     finally { btn.disabled = false; btn.classList.remove('loading'); }
   } }, user, name, pass, pass2, err, btn);
+  const googleBtn = h('button', { type: 'button', class: 'btn block auth-google-btn', onclick: async () => {
+    err.textContent = ''; googleBtn.disabled = true; googleBtn.classList.add('loading');
+    try { await sb.auth.signInWithGoogle(); }
+    catch (ex) { err.textContent = ex.message || 'تعذر بدء تسجيل الدخول باستخدام Google'; }
+    finally { googleBtn.disabled = false; googleBtn.classList.remove('loading'); }
+  } }, h('span', { class: 'auth-google-mark' }, 'G'), 'المتابعة باستخدام Google');
 
   clear(root).append(h('div', { class: 'auth' },
     h('div', { class: 'auth-glow' }),
     h('div', { class: 'brand' }, h('img', { class: 'brand-logo', src: 'logo.png', alt: 'NEXORA' }), h('p', null, 'تواصل مع من تحب، شارك لحظاتك')),
-    h('div', { class: 'seg' }, tabL, tabR), form,
+    h('div', { class: 'seg' }, tabL, tabR), form, googleBtn,
     h('p', { class: 'muted small center' }, 'بإنشاء حساب فأنت توافق على قواعد المجتمع.')));
   set('login');
 }
