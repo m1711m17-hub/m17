@@ -1,6 +1,0 @@
-/* NEXORA Google sign-in */
-.auth-google-btn{width:100%;min-height:52px;margin-top:14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.055);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font:600 15px inherit;cursor:pointer;transition:.2s}
-.auth-google-btn:active{transform:scale(.985);background:rgba(255,255,255,.1)}
-.auth-google-btn:disabled{opacity:.6}
-.auth-google-btn .google-g{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#4285f4;font:700 18px Arial,sans-serif}
-.auth-google-btn.loading{opacity:.7}
