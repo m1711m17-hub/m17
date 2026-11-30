@@ -12,6 +12,7 @@
     "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2",
     "@capacitor/push-notifications": "^6.0.3",
-    "@capacitor/app": "^6.0.2"
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/browser": "^6.0.3"
   }
 }
