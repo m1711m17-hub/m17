@@ -32,7 +32,16 @@ main{width:min(100%,620px)}header{text-align:center;margin-bottom:22px}header b{
   const safeUrl=(value)=>{try{const u=new URL(value);return ['https:'].includes(u.protocol)?u.href:null}catch{return null}};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   async function load(){
-    const id=new URLSearchParams(location.search).get('id');
+    const params = new URLSearchParams(location.search);
+    let id = params.get('id');
+    const slug = params.get('s');
+    if (!id && slug) {
+      try {
+        const normalized = slug.replace(/-/g, '+').replace(/_/g, '/');
+        const binary = atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
+        if (binary.length === 16) id = [...binary].map((ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('').replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5');
+      } catch {}
+    }
     if(!id||!/^[0-9a-f-]{16,64}$/i.test(id)){status.textContent='رابط المنشور غير صالح.';return}
     try{
       const response=await fetch(API+'/functions/v1/public-post?id='+encodeURIComponent(id),{
