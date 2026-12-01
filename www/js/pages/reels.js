@@ -58,7 +58,6 @@ export function reelsView(host) {
     };
     sBtn.type = 'button';
     sBtn.setAttribute('aria-label', 'مشاركة الفيديو');
-    sBtn.addEventListener('pointerup', openShare, { passive: false });
     sBtn.addEventListener('click', openShare);
     const playIcon = h('div', { class: 'reel-pause', hidden: true }, icon('play', 54));
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
