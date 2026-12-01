@@ -11,8 +11,10 @@ function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.s
 // TikTok-style share sheet: people (in-app DM) / apps / actions.
 export function sharePostSheet(post, { onShared, onHidden } = {}) {
   const a = post.author || {};
-  // Share the public media URL so it opens directly in a browser or media player.
-  const shareUrl = post.media_url || APK;
+  // Share a public NEXORA post page (GitHub Pages), not the raw Storage media URL.
+  const shareUrl = post.id
+    ? `https://m1711m17-hub.github.io/m17/share/?id=${encodeURIComponent(post.id)}`
+    : APK;
   const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\n«${post.body.slice(0, 120)}»` : '') + `\n${shareUrl}`;
   let counted = post.shared;
   const count = async () => { if (counted) return; counted = true; try { await sb.from('shares').insert({ post_id: post.id, user_id: state.me.id }); post.shared = true; post.nShares++; onShared?.(); } catch {} };
@@ -72,7 +74,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
             const copied = document.execCommand('copy'); input.remove();
             if (!copied) throw new Error('copy command failed');
           }
-          toast('تم نسخ رابط الفيديو', 'ok');
+          toast('تم نسخ رابط المنشور', 'ok');
         } catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }
       }),
       app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
