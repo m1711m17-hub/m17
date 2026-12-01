@@ -8,6 +8,16 @@ const hiddenKey = 'nexora.reels.hidden';
 export function hiddenReels() { try { return new Set(JSON.parse(localStorage.getItem(hiddenKey) || '[]')); } catch { return new Set(); } }
 function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.setItem(hiddenKey, JSON.stringify([...s].slice(-500))); } catch {} }
 
+async function copyText(text) {
+  const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
+  if (nativeClipboard?.write) { await nativeClipboard.write({ text }); return; }
+  if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return; }
+  const input = h('textarea', { readonly: true, value: text, style: { position: 'fixed', top: '0', left: '-9999px', opacity: '0' } });
+  document.body.append(input); input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
+  const copied = document.execCommand('copy'); input.remove();
+  if (!copied) throw new Error('copy command failed');
+}
+
 // TikTok-style share sheet: people (in-app DM) / apps / actions.
 export function sharePostSheet(post, { onShared, onHidden } = {}) {
   const a = post.author || {};
@@ -15,7 +25,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
   const shareUrl = post.id
     ? `https://m1711m17-hub.github.io/m17/share/?id=${encodeURIComponent(post.id)}`
     : APK;
-  const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\n«${post.body.slice(0, 120)}»` : '') + `\n${shareUrl}`;
+  const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\\n«${post.body.slice(0, 120)}»` : '') + `\\n${shareUrl}`;
   let counted = post.shared;
   const count = async () => { if (counted) return; counted = true; try { await sb.from('shares').insert({ post_id: post.id, user_id: state.me.id }); post.shared = true; post.nShares++; onShared?.(); } catch {} };
 
@@ -34,7 +44,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
         btn.onclick = async () => {
           if (btn.dataset.sent) return; btn.disabled = true;
           try {
-            await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: `${post.media_type === 'video' ? '🎬' : '📝'} ${shareUrl}\n${post.body ? post.body.slice(0, 100) : ''}`.trim() });
+            await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: `${post.media_type === 'video' ? '🎬' : '📝'} ${shareUrl}\\n${post.body ? post.body.slice(0, 100) : ''}`.trim() });
             btn.dataset.sent = '1'; btn.classList.add('sent'); toast('تم الإرسال إلى ' + (p.display_name || p.username), 'ok'); count();
           } catch (e) { toast(e.message, 'err'); }
           btn.disabled = false;
@@ -59,28 +69,22 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
     const enc = encodeURIComponent;
     const apps = h('div', { class: 'share-row apps' },
       app('واتساب', icon('chat', 26), 'wa', () => openExternal('https://wa.me/?text=' + enc(text))),
-      app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(shareUrl) + '&text=' + enc(text.split('\n')[0]))),
+      app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(shareUrl) + '&text=' + enc(text.split('\\n')[0]))),
       app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(shareUrl))),
       app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); }),
       app('البريد', icon('mail', 26), 'mail', () => { location.href = 'mailto:?subject=' + enc('NEXORA') + '&body=' + enc(text); }),
       app('نسخ الرابط', icon('link', 26), 'copy', async () => {
-        try {
-          const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
-          if (nativeClipboard?.write) { await nativeClipboard.write({ text: shareUrl }); }
-          else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); }
-          else {
-            const input = h('textarea', { readonly: true, value: shareUrl, style: { position: 'fixed', top: '0', left: '-9999px', opacity: '0' } });
-            document.body.append(input); input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
-            const copied = document.execCommand('copy'); input.remove();
-            if (!copied) throw new Error('copy command failed');
-          }
-          toast('تم نسخ رابط المنشور', 'ok');
-        } catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }
+        try { await copyText(shareUrl); toast('تم نسخ رابط المنشور', 'ok'); }
+        catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }
       }),
-      app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
+      app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
 
     const act = (label, ic, fn) => h('button', { class: 'share-item', type: 'button', onclick: fn }, h('span', { class: 'share-ic act' }, ic), h('span', { class: 'share-name' }, label));
     const actions = h('div', { class: 'share-row actions' },
+      post.media_type === 'video' && post.media_url ? act('نسخ رابط الفيديو كاملاً', icon('link', 24), async () => {
+        try { await copyText(post.media_url); toast('تم نسخ رابط الفيديو كاملاً', 'ok'); }
+        catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر نسخ رابط الفيديو، حاول مرة أخرى', 'err'); }
+      }) : null,
       post.media_type === 'video' && post.media_url ? act('تنزيل', icon('download', 24), () => { openExternal(post.media_url).catch(() => toast('تعذّر فتح الفيديو', 'err')); }) : null,
       post.author_id !== state.me.id ? act('غير مهتم', icon('heartoff', 24), () => { hideReel(post.id); close(); onHidden?.(post); toast('لن نعرض لك هذا الفيديو مجدداً', 'ok'); }) : null,
       post.author_id !== state.me.id ? act('إبلاغ', icon('flag', 24), () => { close(); reportDialog('post', post.id); }) : null);
