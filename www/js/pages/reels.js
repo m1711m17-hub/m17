@@ -42,7 +42,7 @@ export function reelsView(host) {
       catch (e) { post.liked = was; post.nLikes += was ? 1 : -1; paint(); toast(e.message, 'err'); }
     };
     cBtn.onclick = () => openComments(post, (d) => { post.nComments += d; paint(); });
-    sBtn.onclick = () => sharePostSheet(post, { onShared: paint, onHidden: () => { el.remove(); io.unobserve(el); if (!box.querySelector('.reel')) loadMore(); } });
+    sBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); sharePostSheet(post, { onShared: paint, onHidden: () => { el.remove(); io.unobserve(el); if (!box.querySelector('.reel')) loadMore(); } }); };
     const playIcon = h('div', { class: 'reel-pause', hidden: true }, icon('play', 54));
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
