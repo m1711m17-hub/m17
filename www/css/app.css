@@ -622,8 +622,8 @@ body.in-chat .tabbar{display:none}
 .reels::-webkit-scrollbar{display:none}
 .reel{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
 .reel-video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
-.reel.bad::after{content:"تعذّر تشغيل الفيديو";position:absolute;inset:0;display:grid;place-items:center;color:#fff9}
-.reel-side{position:absolute;left:10px;bottom:90px;z-index:5;display:flex;flex-direction:column;gap:18px;align-items:center;pointer-events:auto}
+.reel.bad::after{content:"تعذّر تشغيل الفيديو";position:absolute;inset:0;display:grid;place-items:center;color:#fff9;pointer-events:none}
+.reel-side{position:absolute;left:10px;bottom:90px;z-index:20;display:flex;flex-direction:column;gap:18px;align-items:center;pointer-events:auto;touch-action:manipulation}
 .reel-act{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;text-shadow:0 1px 6px #000a;filter:drop-shadow(0 1px 4px #000a)}
 .reel-act.on{color:#ff4d6d}
 .reel-act.on svg{fill:#ff4d6d}
