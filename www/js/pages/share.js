@@ -29,9 +29,7 @@ async function copyText(text) {
 export function sharePostSheet(post, { onShared, onHidden } = {}) {
   const a = post.author || {};
   // Share a public NEXORA post page (GitHub Pages), not the raw Storage media URL.
-  const shareUrl = post.id
-    ? `https://m1711m17-hub.github.io/m17/share/?id=${encodeURIComponent(post.id)}`
-    : APK;
+  const shareUrl = post.id ? shortPostUrl(post.id) : APK;
   const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\\n«${post.body.slice(0, 120)}»` : '') + `\\n${shareUrl}`;
   let counted = post.shared;
   const count = async () => { if (counted) return; counted = true; try { await sb.from('shares').insert({ post_id: post.id, user_id: state.me.id }); post.shared = true; post.nShares++; onShared?.(); } catch {} };
