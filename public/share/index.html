@@ -35,11 +35,15 @@ main{width:min(100%,620px)}header{text-align:center;margin-bottom:22px}header b{
     const id=new URLSearchParams(location.search).get('id');
     if(!id||!/^[0-9a-f-]{16,64}$/i.test(id)){status.textContent='رابط المنشور غير صالح.';return}
     try{
-      const url=API+'/rest/v1/posts?select=id,body,media_url,media_type,created_at,author:profiles!posts_author_id_fkey(username,display_name,avatar_url,is_private)&id=eq.'+encodeURIComponent(id)+'&limit=1';
-      const response=await fetch(url,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-      if(!response.ok)throw new Error('fetch failed');
-      const rows=await response.json();const p=rows[0];
-      if(!p||p.author?.is_private){status.textContent='المنشور غير متاح أو أن صاحبه يستخدم حساباً خاصاً.';return}
+      const response=await fetch(API+'/functions/v1/public-post?id='+encodeURIComponent(id),{
+        headers:{apikey:KEY}
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.post){
+        status.textContent=response.status===404?'المنشور غير متاح أو أن صاحبه يستخدم حساباً خاصاً.':'تعذّر تحميل المنشور حالياً. حاول مرة أخرى لاحقاً.';
+        return;
+      }
+      const p=result.post;
       root.replaceChildren();
       const author=el('div','author');
       const avatar=el('img','avatar');const avatarUrl=safeUrl(p.author?.avatar_url);if(avatarUrl)avatar.src=avatarUrl;avatar.alt='';
