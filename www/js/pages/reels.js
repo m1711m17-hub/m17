@@ -53,7 +53,7 @@ export function reelsView(host) {
         sharePostSheet(post, { onShared: paint, onHidden: () => { el.remove(); io.unobserve(el); if (!box.querySelector('.reel')) loadMore(); } });
       } catch (error) {
         console.error('[NEXORA reel share]', error);
-        toast('تعذّر فتح المشاركة، حاول مرة أخرى', 'err');
+        toast('خطأ المشاركة: ' + (error?.message || String(error)), 'err');
       }
     };
     sBtn.type = 'button';
