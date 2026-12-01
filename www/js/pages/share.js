@@ -12,7 +12,7 @@ function shortPostUrl(id) {
   if (!/^[0-9a-f]{32}$/i.test(hex)) return `https://m1711m17-hub.github.io/m17/share/?id=${encodeURIComponent(id || '')}`;
   const bytes = hex.match(/../g).map((part) => parseInt(part, 16));
   const slug = btoa(String.fromCharCode(...bytes)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
-  return `https://m1711m17-hub.github.io/m17/v/${slug}`;
+  return `https://m1711m17-hub.github.io/m17/share/?s=${slug}`;
 }
 
 async function copyText(text) {
