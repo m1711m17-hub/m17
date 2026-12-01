@@ -88,9 +88,9 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
 
     const act = (label, ic, fn) => h('button', { class: 'share-item', type: 'button', onclick: fn }, h('span', { class: 'share-ic act' }, ic), h('span', { class: 'share-name' }, label));
     const actions = h('div', { class: 'share-row actions' },
-      post.media_type === 'video' && post.media_url ? act('نسخ رابط الفيديو كاملاً', icon('link', 24), async () => {
-        try { await copyText(post.media_url); toast('تم نسخ رابط الفيديو كاملاً', 'ok'); }
-        catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر نسخ رابط الفيديو، حاول مرة أخرى', 'err'); }
+      post.media_type === 'video' && post.media_url ? act('نسخ رابط الفيديو القصير', icon('link', 24), async () => {
+        try { await copyText(shareUrl); toast('تم نسخ رابط الفيديو القصير', 'ok'); }
+        catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر نسخ الرابط، حاول مرة أخرى', 'err'); }
       }) : null,
       post.media_type === 'video' && post.media_url ? act('تنزيل', icon('download', 24), () => { openExternal(post.media_url).catch(() => toast('تعذّر فتح الفيديو', 'err')); }) : null,
       post.author_id !== state.me.id ? act('غير مهتم', icon('heartoff', 24), () => { hideReel(post.id); close(); onHidden?.(post); toast('لن نعرض لك هذا الفيديو مجدداً', 'ok'); }) : null,
