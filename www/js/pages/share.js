@@ -60,12 +60,15 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
     search.addEventListener('input', paintPeople);
     (async () => {
       try {
-        const [fo, fr] = await Promise.all([
+        const [foRes, frRes] = await Promise.all([
           sb.from('follows').select('following_id').eq('follower_id', state.me.id).limit(60),
           sb.from('follows').select('follower_id').eq('following_id', state.me.id).limit(60),
         ]);
-        const ids = [...new Set([...fo.map((r) => r.following_id), ...fr.map((r) => r.follower_id)])].filter((i) => i !== state.me.id).slice(0, 60);
-        list = ids.length ? await sb.from('profiles').select(PROFILE_MINI).in('id', ids).limit(60) : [];
+        const fo = Array.isArray(foRes?.data) ? foRes.data : [];
+        const fr = Array.isArray(frRes?.data) ? frRes.data : [];
+        const ids = [...new Set([...fo.map((r) => r.following_id), ...fr.map((r) => r.follower_id)])].filter((i) => i && i !== state.me.id).slice(0, 60);
+        const peopleRes = ids.length ? await sb.from('profiles').select(PROFILE_MINI).in('id', ids).limit(60) : { data: [] };
+        list = Array.isArray(peopleRes?.data) ? peopleRes.data : [];
       } catch { list = []; }
       paintPeople();
     })();
