@@ -7,6 +7,13 @@ const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA
 const hiddenKey = 'nexora.reels.hidden';
 export function hiddenReels() { try { return new Set(JSON.parse(localStorage.getItem(hiddenKey) || '[]')); } catch { return new Set(); } }
 function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.setItem(hiddenKey, JSON.stringify([...s].slice(-500))); } catch {} }
+function shortPostUrl(id) {
+  const hex = String(id || '').replace(/-/g, '');
+  if (!/^[0-9a-f]{32}$/i.test(hex)) return `https://m1711m17-hub.github.io/m17/share/?id=${encodeURIComponent(id || '')}`;
+  const bytes = hex.match(/../g).map((part) => parseInt(part, 16));
+  const slug = btoa(String.fromCharCode(...bytes)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return `https://m1711m17-hub.github.io/m17/v/${slug}`;
+}
 
 async function copyText(text) {
   const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
