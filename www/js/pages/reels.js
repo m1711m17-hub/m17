@@ -42,7 +42,24 @@ export function reelsView(host) {
       catch (e) { post.liked = was; post.nLikes += was ? 1 : -1; paint(); toast(e.message, 'err'); }
     };
     cBtn.onclick = () => openComments(post, (d) => { post.nComments += d; paint(); });
-    sBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); sharePostSheet(post, { onShared: paint, onHidden: () => { el.remove(); io.unobserve(el); if (!box.querySelector('.reel')) loadMore(); } }); };
+    let shareOpenedAt = 0;
+    const openShare = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - shareOpenedAt < 650) return;
+      shareOpenedAt = now;
+      try {
+        sharePostSheet(post, { onShared: paint, onHidden: () => { el.remove(); io.unobserve(el); if (!box.querySelector('.reel')) loadMore(); } });
+      } catch (error) {
+        console.error('[NEXORA reel share]', error);
+        toast('تعذّر فتح المشاركة، حاول مرة أخرى', 'err');
+      }
+    };
+    sBtn.type = 'button';
+    sBtn.setAttribute('aria-label', 'مشاركة الفيديو');
+    sBtn.addEventListener('pointerup', openShare, { passive: false });
+    sBtn.addEventListener('click', openShare);
     const playIcon = h('div', { class: 'reel-pause', hidden: true }, icon('play', 54));
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
