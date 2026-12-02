@@ -2,8 +2,8 @@ import { h, icon, avatar, clear, toast, sheet } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI } from '../api.js';
 import { reportDialog } from './postcard.js';
 import { openExternal } from '../update.js';
+import { postUrl } from '../lib/postlink.js';
 
-const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk';
 const hiddenKey = 'nexora.reels.hidden';
 export function hiddenReels() { try { return new Set(JSON.parse(localStorage.getItem(hiddenKey) || '[]')); } catch { return new Set(); } }
 function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.setItem(hiddenKey, JSON.stringify([...s].slice(-500))); } catch {} }
@@ -11,8 +11,8 @@ function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.s
 // TikTok-style share sheet: people (in-app DM) / apps / actions.
 export function sharePostSheet(post, { onShared, onHidden } = {}) {
   const a = post.author || {};
-  // Share the public media URL so it opens directly in a browser or media player.
-  const shareUrl = post.media_url || APK;
+  // Short public link: opens a NEXORA page that plays the post and offers "open in the app".
+  const shareUrl = postUrl(post.id);
   const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\n«${post.body.slice(0, 120)}»` : '') + `\n${shareUrl}`;
   let counted = post.shared;
   const count = async () => { if (counted) return; counted = true; try { await sb.from('shares').insert({ post_id: post.id, user_id: state.me.id }); post.shared = true; post.nShares++; onShared?.(); } catch {} };
@@ -72,7 +72,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
             const copied = document.execCommand('copy'); input.remove();
             if (!copied) throw new Error('copy command failed');
           }
-          toast('تم نسخ رابط الفيديو', 'ok');
+          toast(post.media_type === 'video' ? 'تم نسخ رابط الفيديو' : 'تم نسخ رابط المنشور', 'ok');
         } catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }
       }),
       app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
