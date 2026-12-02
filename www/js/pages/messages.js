@@ -8,6 +8,8 @@ import { createRecorder, recorderSupported, voiceBubble, fmtDur, decodeWave } fr
 import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
 import { openCamera, cameraSupported } from './camera.js';
 import { placeCall } from './calls.js';
+import { postLinkRe, postIdOfMatch, rawMediaRe, isVideoUrl, friendlyBody } from '../lib/postlink.js';
+import { openExternal } from '../update.js';
 
 function readCallEvent(body) {
   const m = /^NEXORA_CALL\|([^|]+)\|(audio|video)\|(completed|missed|rejected|cancelled)\|(\d+)$/.exec(String(body || ''));
@@ -27,13 +29,20 @@ function lastText(c) {
   if (c.last_kind === 'audio') return '🎙️ رسالة صوتية';
   if (c.last_kind === 'sticker') return '🙂 ملصق';
   if (c.last_kind === 'story_reply') return '↩️ رد على حالة' + (c.last_body ? ': ' + c.last_body : '');
-  return c.last_body || (c.last_media_type === 'video' ? '🎬 فيديو' : '🖼️ صورة');
+  return friendlyBody(c.last_body) || (c.last_media_type === 'video' ? '🎬 فيديو' : '🖼️ صورة');
 }
 
-// "nexora://post/<id>" (sent by the share sheet) becomes a tappable in-app link.
+// A shared-post link (public page link or legacy "nexora://post/<id>") becomes a tappable in-app button;
+// a raw storage URL from older versions becomes a "watch" button instead of a long ugly address.
 function bodyParts(text) {
-  const out = []; const re = /nexora:\/\/post\/([0-9a-f-]{36})/gi; let last = 0, x;
-  while ((x = re.exec(text))) { if (x.index > last) out.push(text.slice(last, x.index)); out.push(h('a', { class: 'post-link', href: '#/post/' + x[1] }, 'عرض المنشور ›')); last = x.index + x[0].length; }
+  const out = []; const re = new RegExp(postLinkRe().source + '|' + rawMediaRe().source, 'gi'); let last = 0, x;
+  while ((x = re.exec(text))) {
+    if (x.index > last) out.push(text.slice(last, x.index));
+    const url = x[0];
+    if (x[1] || x[2] || x[3]) { const id = postIdOfMatch(x); out.push(id ? h('a', { class: 'post-link', href: '#/post/' + id }, 'عرض المنشور ›') : url); }
+    else out.push(h('a', { class: 'post-link', href: url, onclick: (e) => { e.preventDefault(); openExternal(url).catch(() => {}); } }, isVideoUrl(url) ? '▶ مشاهدة الفيديو ›' : '🖼️ عرض الصورة ›'));
+    last = x.index + url.length;
+  }
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
@@ -181,7 +190,7 @@ export async function chatPage(root, params) {
     const call = readCallEvent(m.body); if (call) return callEventPreview(call);
     if (m.audio_url) return '🎙️ رسالة صوتية';
     if (m.sticker) return '🙂 ملصق' + (stickerParts(m.sticker).label ? ' · ' + stickerParts(m.sticker).label : '');
-    if (m.body) return m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body;
+    if (m.body) { const b = friendlyBody(m.body); return b.length > 90 ? b.slice(0, 90) + '…' : b; }
     return m.media_type === 'video' ? '🎬 فيديو' : '🖼️ صورة';
   }
   const nameOf = (m) => (m.sender_id === state.me.id ? 'أنت' : (peer.display_name || peer.username));

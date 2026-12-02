@@ -2,69 +2,191 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#060b1a">
-<meta name="description" content="شاهد منشوراً من NEXORA، مساحة التواصل الخاصة بك.">
-<meta property="og:site_name" content="NEXORA">
-<meta property="og:title" content="منشور على NEXORA">
-<meta property="og:description" content="افتح الرابط لمشاهدة المنشور.">
-<meta property="og:type" content="article">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>منشور على NEXORA</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050914">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NEXORA">
+<meta property="og:title" content="شاهد هذا المنشور على NEXORA">
+<meta property="og:description" content="افتحه في تطبيق NEXORA أو شاهده مباشرة هنا.">
+<meta property="og:image" content="https://m1711m17-hub.github.io/m17/og.png">
+<link rel="icon" href="../logo.png">
 <style>
-:root{color-scheme:dark;--bg:#060b1a;--panel:#0d1630;--line:#1b3158;--blue:#3987ff;--muted:#9aaac6}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#142d58 0,transparent 55%),var(--bg);color:#f4f7ff;font:16px system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:22px}
-main{width:min(100%,620px)}header{text-align:center;margin-bottom:22px}header b{font-size:25px;letter-spacing:2px;color:#78b5ff;text-shadow:0 0 22px #287dff88}header p,.muted{color:var(--muted)}article{background:linear-gradient(145deg,#101d39,#0a1226);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 60px #0008}
-.author{display:flex;align-items:center;gap:11px;margin-bottom:16px}.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#172b4d;border:2px solid #3987ff}.name{font-weight:700}.handle{font-size:13px;color:var(--muted)}.body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:12px 0}.media{width:100%;max-height:70vh;object-fit:contain;border-radius:15px;background:#02050c}.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}a.button{display:inline-flex;justify-content:center;text-decoration:none;background:linear-gradient(100deg,#236bdb,#398dff);color:white;padding:11px 18px;border-radius:13px;font-weight:700}.status{text-align:center;padding:36px 14px;color:var(--muted)}footer{text-align:center;margin-top:18px;color:var(--muted);font-size:13px}
+:root{--bg:#050914;--bg2:#0a1226;--surface:#0e1933;--surface2:#142346;--line:rgba(120,165,255,.18);--text:#eaf1ff;--muted:#8da2c8;--neon:#2f9bff;--cyan:#22e0ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic','Noto Naskh Arabic',Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 55% at 50% -8%,rgba(47,155,255,.24),transparent 62%),var(--bg)}
+.wrap{max-width:480px;margin:0 auto;padding:14px 16px calc(100px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+header img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 18px rgba(47,155,255,.45)}
+header b{font-size:20px;letter-spacing:.6px}
+header span{margin-inline-start:auto;color:var(--muted);font-size:13px}
+.card{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.author{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--surface2);object-fit:cover;flex:none;border:2px solid rgba(47,155,255,.6)}
+.names{min-width:0}
+.names b{display:flex;align-items:center;gap:6px;font-size:16px;overflow-wrap:anywhere}
+.names small{display:block;color:var(--muted);direction:ltr;text-align:right;unicode-bidi:plaintext;overflow-wrap:anywhere}
+.badge{width:16px;height:16px;flex:none}
+.caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 12px;font-size:16px}
+.media video,.media img{display:block;width:100%;max-height:68vh;object-fit:contain;background:#000;border-radius:16px}
+.state{text-align:center;padding:30px 8px;color:var(--muted)}
+.state h2{color:var(--text);font-size:18px;margin:0 0 6px}
+.state p{margin:0}
+.state .btn{display:inline-flex;margin-top:14px;padding:0 22px;flex:none}
+.sk{display:block;border-radius:10px;background:linear-gradient(90deg,var(--surface2),#1b2f5c,var(--surface2));background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.card>[data-for]{display:none}
+.card[data-state=ok]>[data-for~=ok],.card[data-state=loading]>[data-for~=loading],.card[data-state=gone]>[data-for~=gone],.card[data-state=error]>[data-for~=error]{display:block}
+.card[data-state=ok]>.author[data-for~=ok]{display:flex}
+.bar{position:fixed;inset-inline:0;bottom:0;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,9,20,0),rgba(5,9,20,.94) 42%)}
+.bar .in{max-width:480px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:15px;font:inherit;font-weight:700;text-decoration:none;color:var(--text);background:var(--surface2);border:1px solid var(--line);cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,#34a3ff,#1c6dff);border-color:transparent;color:#fff;box-shadow:0 6px 22px rgba(47,155,255,.5)}
+.btn[hidden]{display:none}
+.note{margin:12px 2px 0;color:var(--muted);font-size:13px;text-align:center}
+.note[hidden]{display:none}
 </style>
 </head>
 <body>
-<main>
-<header><b>NEXORA</b><p>منشور تمت مشاركته معك</p></header>
-<article id="post"><div class="status" id="status">جارٍ تحميل المنشور…</div></article>
-<footer>تواصل مع أصدقائك على NEXORA</footer>
-</main>
+<div class="wrap">
+  <header>
+    <img src="../logo.png" alt="" width="40" height="40">
+    <b>NEXORA</b>
+    <span>منشور مُشارَك</span>
+  </header>
+
+  <main class="card" id="card" data-state="loading">
+    <div class="author" data-for="ok">
+      <img class="avatar" id="avatar" alt="" hidden>
+      <div class="names">
+        <b><span id="name"></span>
+          <svg class="badge" id="verified" viewBox="0 0 24 24" role="img" aria-label="حساب موثّق" hidden><circle cx="12" cy="12" r="11" fill="#2f9bff"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </b>
+        <small id="user"></small>
+      </div>
+    </div>
+    <p class="caption" id="caption" data-for="ok" hidden></p>
+    <div class="media" id="media" data-for="ok" hidden></div>
+
+    <div data-for="loading" aria-busy="true" aria-label="جارٍ التحميل">
+      <span class="sk" style="width:55%;height:18px;margin:6px 0 14px"></span>
+      <span class="sk" style="width:100%;height:280px;border-radius:16px"></span>
+    </div>
+
+    <div class="state" data-for="gone">
+      <h2>هذا المنشور غير متاح</h2>
+      <p>ربما حُذف، أو أن صاحبه جعل حسابه خاصاً.</p>
+    </div>
+
+    <div class="state" data-for="error">
+      <h2>تعذّر تحميل المنشور</h2>
+      <p>تحقق من الاتصال بالإنترنت ثم حاول مجدداً.</p>
+      <button class="btn" id="retry" type="button">إعادة المحاولة</button>
+    </div>
+  </main>
+
+  <noscript><p class="note">فعّل JavaScript لمشاهدة المنشور هنا، أو حمّل التطبيق لمشاهدته.</p></noscript>
+  <p class="note" id="note" hidden>تطبيق NEXORA متوفر حالياً لأجهزة أندرويد.</p>
+</div>
+
+<div class="bar">
+  <div class="in">
+    <a class="btn primary" id="open" href="#" hidden>افتح في NEXORA</a>
+    <a class="btn" id="dl" href="https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk" rel="noopener">تحميل التطبيق</a>
+  </div>
+</div>
+
 <script>
-(() => {
-  const API='https://zjxpsjgqtfoianxafsue.supabase.co';
-  const KEY='sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp';
-  const root=document.getElementById('post');
-  const status=document.getElementById('status');
-  const safeUrl=(value)=>{try{const u=new URL(value);return ['https:'].includes(u.protocol)?u.href:null}catch{return null}};
-  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  async function load(){
-    let id=new URLSearchParams(location.search).get('id');
-    if (!id) {
-      const slug = location.pathname.split('/').filter(Boolean).pop() || '';
-      try {
-        const normalized = slug.replace(/-/g, '+').replace(/_/g, '/');
-        const binary = atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
-        if (binary.length === 16) id = [...binary].map((ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('').replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5');
-      } catch {}
-    }
-    if(!id||!/^[0-9a-f-]{16,64}$/i.test(id)){status.textContent='رابط المنشور غير صالح.';return}
-    try{
-      const response=await fetch(API+'/functions/v1/public-post?id='+encodeURIComponent(id),{
-        headers:{apikey:KEY}
-      });
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok||!result.post){
-        status.textContent=response.status===404?'المنشور غير متاح أو أن صاحبه يستخدم حساباً خاصاً.':'تعذّر تحميل المنشور حالياً. حاول مرة أخرى لاحقاً.';
-        return;
-      }
-      const p=result.post;
-      root.replaceChildren();
-      const author=el('div','author');
-      const avatar=el('img','avatar');const avatarUrl=safeUrl(p.author?.avatar_url);if(avatarUrl)avatar.src=avatarUrl;avatar.alt='';
-      const info=el('div');info.append(el('div','name',p.author?.display_name||p.author?.username||'مستخدم NEXORA'),el('div','handle','@'+(p.author?.username||'')));
-      author.append(avatar,info);root.append(author);
-      if(p.body)root.append(el('p','body',p.body));
-      const mediaUrl=safeUrl(p.media_url);
-      if(mediaUrl&&p.media_type==='image'){const img=el('img','media');img.src=mediaUrl;img.alt='صورة المنشور';img.loading='lazy';root.append(img)}
-      if(mediaUrl&&p.media_type==='video'){const video=el('video','media');video.src=mediaUrl;video.controls=true;video.playsInline=true;video.preload='metadata';root.append(video)}
-      const actions=el('div','actions');const download=el('a','button','تحميل NEXORA');download.href='https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk';actions.append(download);root.append(actions);
-      document.title=(p.author?.display_name||'منشور')+' على NEXORA';
-    }catch(e){status.textContent='تعذّر تحميل المنشور حالياً. حاول مرة أخرى لاحقاً.'}
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://zjxpsjgqtfoianxafsue.supabase.co';
+  var KEY = 'sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp';
+  var APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk';
+  var PKG = 'com.m17.social';
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  // short link: ?s=<base64url of the 16 UUID bytes>
+  function slugToId(slug) {
+    try {
+      var n = String(slug || '').replace(/-/g, '+').replace(/_/g, '/');
+      var bin = atob(n + '='.repeat((4 - n.length % 4) % 4));
+      if (bin.length !== 16) return '';
+      var hex = '';
+      for (var i = 0; i < 16; i++) hex += ('0' + bin.charCodeAt(i).toString(16)).slice(-2);
+      return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+    } catch (e) { return ''; }
   }
+  var id = params.get('id') || slugToId(params.get('s')) || '';
+  var android = /android/i.test(navigator.userAgent);
+  var card = $('card');
+
+  function setState(s) { card.setAttribute('data-state', s); }
+  // لا نحمّل إلا ملفات من تخزين المشروع نفسه عبر https
+  function safeUrl(u) {
+    try { var x = new URL(u); return x.protocol === 'https:' && x.origin === SUPABASE_URL ? x.href : ''; } catch (e) { return ''; }
+  }
+
+  $('dl').href = APK;
+  if (android && UUID.test(id)) {
+    $('open').href = 'intent://post/' + id + '#Intent;scheme=' + PKG + ';package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(APK) + ';end';
+    $('open').hidden = false;
+  }
+  if (!android) $('note').hidden = false;
+
+  function render(p) {
+    var a = p.author || {};
+    var name = String(a.display_name || a.username || '');
+    $('name').textContent = name;
+    $('user').textContent = a.username ? '@' + a.username : '';
+    $('verified').toggleAttribute('hidden', !a.is_verified); // SVG لا يملك خاصية hidden
+    var av = safeUrl(a.avatar_url);
+    if (av) { $('avatar').src = av; $('avatar').hidden = false; } else { $('avatar').hidden = true; }
+    var body = String(p.body || '');
+    $('caption').textContent = body;
+    $('caption').hidden = !body;
+    var media = $('media');
+    media.textContent = '';
+    var mu = safeUrl(p.media_url);
+    if (mu && p.media_type === 'video') {
+      var v = document.createElement('video');
+      v.controls = true; v.preload = 'metadata';
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.src = mu + '#t=0.1';
+      media.appendChild(v);
+    } else if (mu && p.media_type === 'image') {
+      var im = document.createElement('img');
+      im.alt = ''; im.src = mu;
+      media.appendChild(im);
+    }
+    media.hidden = !media.firstChild;
+    document.title = name ? name + ' على NEXORA' : 'منشور على NEXORA';
+  }
+
+  function load() {
+    if (!UUID.test(id)) { setState('gone'); return; }
+    setState('loading');
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    fetch(SUPABASE_URL + '/functions/v1/public-post?id=' + encodeURIComponent(id), {
+      headers: { apikey: KEY },
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (r.status === 404 || r.status === 400) return { gone: true };
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (res) {
+      clearTimeout(timer);
+      var p = res && res.post;
+      if (!p || !p.id) { setState('gone'); return; }
+      render(p); setState('ok');
+    }).catch(function () { clearTimeout(timer); setState('error'); });
+  }
+
+  $('retry').addEventListener('click', load);
   load();
 })();
 </script>

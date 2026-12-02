@@ -2,19 +2,12 @@ import { h, icon, avatar, clear, toast, sheet } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI } from '../api.js';
 import { reportDialog } from './postcard.js';
 import { openExternal } from '../update.js';
+import { postUrl as shortPostUrl } from '../lib/postlink.js';
 
 const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk';
 const hiddenKey = 'nexora.reels.hidden';
 export function hiddenReels() { try { return new Set(JSON.parse(localStorage.getItem(hiddenKey) || '[]')); } catch { return new Set(); } }
 function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.setItem(hiddenKey, JSON.stringify([...s].slice(-500))); } catch {} }
-function shortPostUrl(id) {
-  const hex = String(id || '').replace(/-/g, '');
-  if (!/^[0-9a-f]{32}$/i.test(hex)) return `https://m1711m17-hub.github.io/m17/share/?id=${encodeURIComponent(id || '')}`;
-  const bytes = hex.match(/../g).map((part) => parseInt(part, 16));
-  const slug = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-  return `https://m1711m17-hub.github.io/m17/share/?s=${slug}`;
-}
-
 async function copyText(text) {
   const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
   if (nativeClipboard?.write) { await nativeClipboard.write({ text }); return; }
@@ -30,7 +23,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
   const a = post.author || {};
   // Share a public NEXORA post page (GitHub Pages), not the raw Storage media URL.
   const shareUrl = post.id ? shortPostUrl(post.id) : APK;
-  const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\\n«${post.body.slice(0, 120)}»` : '') + `\\n${shareUrl}`;
+  const text = `شاهد ${post.media_type === 'video' ? 'هذا الفيديو' : 'هذا المنشور'} على NEXORA من @${a.username || ''}` + (post.body ? `\n«${post.body.slice(0, 120)}»` : '') + `\n${shareUrl}`;
   let counted = post.shared;
   const count = async () => { if (counted) return; counted = true; try { await sb.from('shares').insert({ post_id: post.id, user_id: state.me.id }); post.shared = true; post.nShares++; onShared?.(); } catch {} };
 
@@ -49,7 +42,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
         btn.onclick = async () => {
           if (btn.dataset.sent) return; btn.disabled = true;
           try {
-            await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: `${post.media_type === 'video' ? '🎬' : '📝'} ${shareUrl}\\n${post.body ? post.body.slice(0, 100) : ''}`.trim() });
+            await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: `${post.media_type === 'video' ? '🎬' : '📝'} ${shareUrl}\n${post.body ? post.body.slice(0, 100) : ''}`.trim() });
             btn.dataset.sent = '1'; btn.classList.add('sent'); toast('تم الإرسال إلى ' + (p.display_name || p.username), 'ok'); count();
           } catch (e) { toast(e.message, 'err'); }
           btn.disabled = false;
@@ -64,11 +57,10 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
           sb.from('follows').select('following_id').eq('follower_id', state.me.id).limit(60),
           sb.from('follows').select('follower_id').eq('following_id', state.me.id).limit(60),
         ]);
-        const fo = Array.isArray(foRes?.data) ? foRes.data : [];
-        const fr = Array.isArray(frRes?.data) ? frRes.data : [];
+        const rows = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : []); // supabase-lite returns plain arrays
+        const fo = rows(foRes), fr = rows(frRes);
         const ids = [...new Set([...fo.map((r) => r.following_id), ...fr.map((r) => r.follower_id)])].filter((i) => i && i !== state.me.id).slice(0, 60);
-        const peopleRes = ids.length ? await sb.from('profiles').select(PROFILE_MINI).in('id', ids).limit(60) : { data: [] };
-        list = Array.isArray(peopleRes?.data) ? peopleRes.data : [];
+        list = ids.length ? rows(await sb.from('profiles').select(PROFILE_MINI).in('id', ids).limit(60)) : [];
       } catch { list = []; }
       paintPeople();
     })();
@@ -77,7 +69,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
     const enc = encodeURIComponent;
     const apps = h('div', { class: 'share-row apps' },
       app('واتساب', icon('chat', 26), 'wa', () => openExternal('https://wa.me/?text=' + enc(text))),
-      app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(shareUrl) + '&text=' + enc(text.split('\\n')[0]))),
+      app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(shareUrl) + '&text=' + enc(text.split('\n')[0]))),
       app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(shareUrl))),
       app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); }),
       app('البريد', icon('mail', 26), 'mail', () => { location.href = 'mailto:?subject=' + enc('NEXORA') + '&body=' + enc(text); }),
@@ -85,7 +77,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
         try { await copyText(shareUrl); toast('تم نسخ رابط المنشور', 'ok'); }
         catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر النسخ، حاول مرة أخرى', 'err'); }
       }),
-      app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
+      app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ title: 'NEXORA', text: text.split('\n')[0], url: shareUrl }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); }));
 
     const act = (label, ic, fn) => h('button', { class: 'share-item', type: 'button', onclick: fn }, h('span', { class: 'share-ic act' }, ic), h('span', { class: 'share-name' }, label));
     const actions = h('div', { class: 'share-row actions' },

@@ -18,6 +18,7 @@ import { postPage } from './pages/postpage.js';
 import { callsPage, initCalls, stopCalls, inCall } from './pages/calls.js';
 import { openLive, endLiveOnExit, initInvites } from './pages/live.js';
 import { checkForUpdates } from './update.js';
+import { friendlyBody } from './lib/postlink.js';
 import { storePage } from './pages/store.js';
 
 const root = document.getElementById('root');
@@ -132,7 +133,7 @@ bus.addEventListener('rt:message', async (e) => {
   const m = e.detail; refreshBadges(); if (!m || document.hidden) return;
   const p = await senderOf(m.sender_id); if (!p) return;
   if (location.hash === '#/chat/' + p.username) return;
-  const txt = m.audio_url ? '🎙️ رسالة صوتية' : m.sticker ? '🙂 ملصق' : m.media_url ? (m.media_type === 'video' ? '🎬 فيديو' : '🖼️ صورة') : (m.body || '').slice(0, 60);
+  const txt = m.audio_url ? '🎙️ رسالة صوتية' : m.sticker ? '🙂 ملصق' : m.media_url ? (m.media_type === 'video' ? '🎬 فيديو' : '🖼️ صورة') : friendlyBody(m.body || '').slice(0, 60);
   toast(`💬 ${p.display_name || p.username}: ${txt}`);
 });
 bus.addEventListener('rt:notification', () => refreshBadges());
