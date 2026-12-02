@@ -74,8 +74,22 @@ main.wrap,footer{width:min(960px,calc(100% - 300px));margin-left:24px;margin-rig
 <button class="btn" id="adminSubmit" type="submit" style="width:100%;cursor:pointer">تسجيل الدخول</button>
 <p id="adminMessage" role="status" aria-live="polite" class="muted" style="margin:0;text-align:center"></p>
 </form>
-<div id="adminPanel" hidden style="margin-top:18px">
-<h3>مرحباً بك في لوحة المدير</h3><p class="muted">تم التحقق من صلاحية دخول المدير بنجاح.</p>
+<div id="adminPanel" hidden style="margin-top:22px;text-align:right">
+<h3 style="text-align:center">لوحة تحكم NEXORA</h3><p class="muted" style="text-align:center">أهلاً بك، هذه لوحة الإدارة الخاصة بك.</p>
+<div id="adminStats" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:16px 0">
+<article class="card"><small class="muted">كل الزيارات</small><h2 id="statVisits">—</h2></article>
+<article class="card"><small class="muted">الزوار المميزون</small><h2 id="statUnique">—</h2></article>
+<article class="card"><small class="muted">زيارات اليوم</small><h2 id="statToday">—</h2></article>
+<article class="card"><small class="muted">زوار اليوم</small><h2 id="statTodayUnique">—</h2></article>
+</div>
+<div class="card" style="margin:14px 0"><h3>الصفحات الأكثر زيارة</h3><div id="adminTopPages" class="muted">جارٍ تحميل الإحصائيات…</div><button class="btn secondary" id="adminRefresh" type="button">تحديث الإحصائيات</button></div>
+<div class="card" style="margin:14px 0"><h3>إدارة إعلان الموقع</h3><p class="muted">اكتب إعلاناً يظهر أعلى صفحات الموقع للزوار.</p>
+<label for="announcementText">نص الإعلان</label><textarea id="announcementText" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#09152a;color:white;font:inherit"></textarea>
+<label for="announcementLink">رابط اختياري</label><input id="announcementLink" placeholder="https://..." style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#09152a;color:white;font:inherit">
+<label for="announcementLabel">نص الرابط</label><input id="announcementLabel" placeholder="اعرف المزيد" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#09152a;color:white;font:inherit">
+<label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="announcementEnabled" checked> تفعيل الإعلان</label>
+<button class="btn" id="saveAnnouncement" type="button">حفظ ونشر الإعلان</button><p id="contentMessage" class="muted" role="status"></p>
+</div>
 <button class="btn secondary" id="adminLogout" type="button">تسجيل الخروج</button>
 </div>
 </section>
@@ -83,10 +97,15 @@ main.wrap,footer{width:min(960px,calc(100% - 300px));margin-left:24px;margin-rig
 <script>(function(){document.body.classList.add('cs-collapsed');const t=document.getElementById('csToggle');if(t)t.addEventListener('click',()=>{document.body.classList.toggle('cs-collapsed');t.textContent=document.body.classList.contains('cs-collapsed')?'›':'‹'});const s=document.getElementById('csSearch');if(s)s.addEventListener('input',()=>{const q=s.value.trim().toLowerCase();document.querySelectorAll('#csLinks .cs-link').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'flex':'none')});})();</script><script>
 (()=>{const endpoint="https://zjxpsjgqtfoianxafsue.supabase.co/functions/v1/nexora-admin-auth";const publicKey="sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp";const form=document.getElementById("adminLoginForm");if(!form)return;const msg=document.getElementById("adminMessage"),panel=document.getElementById("adminPanel"),submit=document.getElementById("adminSubmit"),tokenKey="nexora_site_admin_token";
 async function call(payload){const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"تعذر إتمام الطلب");return d}
-function loggedIn(){form.hidden=true;panel.hidden=false;msg.textContent=""}
+async function adminCall(payload){return call({...payload,token:sessionStorage.getItem(tokenKey)})}
+async function loadStats(){const box=document.getElementById("adminTopPages");box.textContent="جارٍ التحميل…";try{const d=await adminCall({action:"stats"}),s=d.stats||{};document.getElementById("statVisits").textContent=Number(s.total_visits||0).toLocaleString("ar");document.getElementById("statUnique").textContent=Number(s.unique_visitors||0).toLocaleString("ar");document.getElementById("statToday").textContent=Number(s.today_visits||0).toLocaleString("ar");document.getElementById("statTodayUnique").textContent=Number(s.today_visitors||0).toLocaleString("ar");box.replaceChildren();(s.pages||[]).forEach(p=>{const row=document.createElement("p");row.style.cssText="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;margin:0";const name=document.createElement("span");name.textContent=p.page;const count=document.createElement("b");count.textContent=Number(p.views).toLocaleString("ar");row.append(name,count);box.append(row)});if(!(s.pages||[]).length)box.textContent="لا توجد زيارات مسجلة بعد."}catch(e){box.textContent=e.message}}
+async function loadAnnouncement(){try{const d=await adminCall({action:"get_content"});const row=(d.items||[]).find(x=>x.content_key==="announcement");const a=row?.content_value||{};document.getElementById("announcementText").value=a.message||"";document.getElementById("announcementLink").value=a.link||"";document.getElementById("announcementLabel").value=a.link_label||"";document.getElementById("announcementEnabled").checked=a.enabled!==false}catch(e){document.getElementById("contentMessage").textContent=e.message}}
+function loggedIn(){form.hidden=true;panel.hidden=false;msg.textContent="";loadStats();loadAnnouncement()}
 function loggedOut(){form.hidden=false;panel.hidden=true;sessionStorage.removeItem(tokenKey)}
 form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;msg.textContent="جارٍ التحقق من البيانات…";try{const d=await call({action:"login",username:document.getElementById("adminUser").value,password:document.getElementById("adminPass").value});sessionStorage.setItem(tokenKey,d.token);document.getElementById("adminPass").value="";loggedIn()}catch(err){msg.textContent=err.message}finally{submit.disabled=false}});
 document.getElementById("adminLogout").addEventListener("click",loggedOut);
+document.getElementById("adminRefresh").addEventListener("click",loadStats);
+document.getElementById("saveAnnouncement").addEventListener("click",async()=>{const b=document.getElementById("saveAnnouncement"),m=document.getElementById("contentMessage");b.disabled=true;m.textContent="جارٍ الحفظ…";try{await adminCall({action:"save_content",content_key:"announcement",content_value:{message:document.getElementById("announcementText").value.trim(),link:document.getElementById("announcementLink").value.trim(),link_label:document.getElementById("announcementLabel").value.trim(),enabled:document.getElementById("announcementEnabled").checked}});m.textContent="تم حفظ الإعلان. سيظهر للزوار عند تحديث صفحات الموقع."}catch(e){m.textContent=e.message}finally{b.disabled=false}});
 const saved=sessionStorage.getItem(tokenKey);if(saved){call({action:"verify",token:saved}).then(()=>loggedIn()).catch(()=>loggedOut())}
 })();
-</script></body></html>
+</script><script src="nexora-analytics.js?v=1" defer></script></body></html>
