@@ -1,4 +1,4 @@
-name: Deploy NEXORA public share pages # redeploy socials
+name: Deploy NEXORA public share pages # redeploy NEXORA full multi-page site
 on:
   push:
     branches: [main]
