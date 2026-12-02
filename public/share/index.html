@@ -29,17 +29,28 @@ main{width:min(100%,620px)}header{text-align:center;margin-bottom:22px}header b{
   const KEY='sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp';
   const root=document.getElementById('post');
   const status=document.getElementById('status');
-  const safeUrl=(value)=>{try{const u=new URL(value);return ['https:'].includes(u.protocol)?u.href:null}catch{return null}};
+  const safeUrl=(value)=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:null}catch{return null}};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  async function load(){
-    const id=new URLSearchParams(location.search).get('id');
-    if(!id||!/^[0-9a-f-]{16,64}$/i.test(id)){status.textContent='رابط المنشور غير صالح.';return}
+  const decodeShortId=(slug)=>{
+    if(!/^[A-Za-z0-9_-]{22}$/.test(slug||''))return null;
     try{
-      const url=API+'/rest/v1/posts?select=id,body,media_url,media_type,created_at,author:profiles!posts_author_id_fkey(username,display_name,avatar_url,is_private)&id=eq.'+encodeURIComponent(id)+'&limit=1';
-      const response=await fetch(url,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-      if(!response.ok)throw new Error('fetch failed');
-      const rows=await response.json();const p=rows[0];
-      if(!p||p.author?.is_private){status.textContent='المنشور غير متاح أو أن صاحبه يستخدم حساباً خاصاً.';return}
+      const raw=atob(slug.replace(/-/g,'+').replace(/_/g,'/')+'==');
+      if(raw.length!==16)return null;
+      const hex=Array.from(raw,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+      return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+    }catch{return null}
+  };
+  async function load(){
+    const params=new URLSearchParams(location.search);
+    const id=params.get('id')||decodeShortId(params.get('s'));
+    if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){status.textContent='رابط المنشور غير صالح.';return}
+    try{
+      const response=await fetch(API+'/functions/v1/public-post?id='+encodeURIComponent(id),{headers:{apikey:KEY}});
+      const payload=await response.json().catch(()=>null);
+      if(response.status===404){status.textContent='المنشور غير متاح أو أن صاحبه يستخدم حساباً خاصاً.';return}
+      if(!response.ok)throw new Error('public post request failed');
+      const p=payload?.post;
+      if(!p){status.textContent='المنشور غير متاح.';return}
       root.replaceChildren();
       const author=el('div','author');
       const avatar=el('img','avatar');const avatarUrl=safeUrl(p.author?.avatar_url);if(avatarUrl)avatar.src=avatarUrl;avatar.alt='';
