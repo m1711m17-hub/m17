@@ -40,6 +40,8 @@ function bodyParts(text) {
 export async function messagesPage(root) {
   root.classList.add('messages-page');
   const list = h('div', { class: 'card-list' });
+  const searchInput = h('input', { class: 'input search', type: 'search', placeholder: 'ابحث في المحادثات...', 'aria-label': 'البحث في المحادثات' });
+  const searchWrap = h('div', { class: 'search-wrap' }, icon('search', 18), searchInput);
   const newBtn = h('button', { class: 'icon-btn', 'aria-label': 'محادثة جديدة', onclick: newChat }, icon('edit', 22));
   const logBtn = h('button', { class: 'icon-btn', 'aria-label': 'سجل المكالمات', onclick: () => (location.hash = '#/calls') }, icon('phone', 22));
   const groupsBtn = h('button', { class: 'icon-btn', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, icon('users', 22));
@@ -48,7 +50,7 @@ export async function messagesPage(root) {
     h('div', { class: 'grow' },
       h('div', { class: 'row between' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
       h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
-  root.append(headerBar('الرسائل', { right: [groupsBtn, logBtn, newBtn, bellButton()] }), h('div', { class: 'page' }, aiRow, list));
+  root.append(headerBar('الرسائل', { right: [groupsBtn, logBtn, newBtn, bellButton()] }), h('div', { class: 'page' }, aiRow, searchWrap, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {
@@ -73,24 +75,61 @@ export async function messagesPage(root) {
   }
 
   let unwatchList = () => {};
+  let renderedConversations = [];
+  const noMatches = h('div', { class: 'empty small', hidden: true }, 'لا توجد محادثات مطابقة');
+  function filterConversations() {
+    const q = searchInput.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    renderedConversations.forEach(({ el, search }) => {
+      const match = !q || search.includes(q);
+      el.hidden = !match;
+      el.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    const showNoMatches = !!q && visible === 0 && renderedConversations.length > 0;
+    noMatches.hidden = !showNoMatches;
+    noMatches.style.display = showNoMatches ? '' : 'none';
+  }
+  searchInput.addEventListener('input', filterConversations);
+
   async function load() {
     try {
-      const rows = await sb.rpc('my_conversations');
+      const rows = (await sb.rpc('my_conversations')) || [];
       clear(list);
+      renderedConversations = [];
+      noMatches.hidden = true;
+      noMatches.style.display = 'none';
       if (!rows.length) list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, 'لا توجد محادثات'), h('p', null, 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
       let pres = new Map();
       try { (await sb.rpc('get_presence', { ids: rows.map((r) => r.partner_id) }) || []).forEach((p) => pres.set(p.user_id, p)); } catch {}
       unwatchList(); unwatchList = watchPresence(rows.map((r) => r.partner_id), (r) => { const d = list.querySelector(`.online-dot[data-uid="${r.user_id}"]`); if (d) d.hidden = !r.online; });
-      rows.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !pres.get(c.partner_id)?.online })),
-        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
-          h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
-    } catch (e) { clear(list).append(h('div', { class: 'empty' }, e.message)); }
+      rows.forEach((c) => {
+        const preview = (c.last_from_me ? 'أنت: ' : '') + lastText(c);
+        const row = h('a', { class: 'user-row conv', href: `#/chat/${c.username}` },
+          h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !pres.get(c.partner_id)?.online })),
+          h('div', { class: 'grow' },
+            h('div', { class: 'row between' }, h('b', null, c.display_name || c.username), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
+            h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, preview), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)));
+        renderedConversations.push({
+          el: row,
+          search: [c.display_name, c.username, preview].filter(Boolean).join(' ').toLocaleLowerCase(),
+        });
+        list.append(row);
+      });
+      list.append(noMatches);
+      filterConversations();
+    } catch (e) {
+      renderedConversations = [];
+      noMatches.hidden = true;
+      noMatches.style.display = 'none';
+      clear(list).append(h('div', { class: 'empty' }, e.message));
+    }
   }
   await load();
   let t = null; const soon = () => { clearTimeout(t); t = setTimeout(load, 350); };
   ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.addEventListener(e, soon));
   const iv = setInterval(() => { if (!document.hidden && !rtLive()) load(); }, 6000);
-  return () => { unwatchList(); clearInterval(iv); clearTimeout(t); ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.removeEventListener(e, soon)); root.classList.remove('messages-page'); };
+  return () => { unwatchList(); clearInterval(iv); clearTimeout(t); searchInput.removeEventListener('input', filterConversations); ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.removeEventListener(e, soon)); root.classList.remove('messages-page'); };
 }
 
 export async function chatPage(root, params) {
