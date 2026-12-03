@@ -63,7 +63,7 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
 
     audioContext = new AudioContext();
     await audioContext.resume();
-    socket = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(tokenData.token));
+    socket = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(tokenData.token));
 
     await new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('انتهت مهلة الاتصال بالمساعد')), 15000);
