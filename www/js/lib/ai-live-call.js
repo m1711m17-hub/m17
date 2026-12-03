@@ -70,7 +70,7 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
 
     audioContext = new AudioContext();
     await audioContext.resume();
-    socket = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(tokenData.token));
+    socket = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + tokenData.token);
 
     await new Promise((resolve, reject) => {
       let settled = false;
@@ -86,7 +86,7 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
         reject(new Error(message));
       };
       socket.onopen = () => {
-        onStatus('تم فتح القناة الآمنة — ننتظر تهيئة Gemini…');
+        onStatus('تم فتح القناة الآمنة — نرسل إعداد المكالمة إلى Gemini…');
         try {
           socket.send(JSON.stringify({ setup: {
             model: MODEL,
@@ -104,10 +104,12 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
         if (!closed && e.code !== 1000) onStatus('انقطع الاتصال');
         fail(e.reason ? 'رفض Gemini الاتصال: ' + e.reason : 'أُغلق اتصال Gemini قبل تهيئة المكالمة (رمز ' + e.code + ')');
       };
-      socket.onmessage = (event) => {
+      socket.onmessage = async (event) => {
         let msg;
-        try { msg = JSON.parse(event.data); } catch { return; }
-        if (msg.error) {
+        try { msg = await parseLiveMessage(event.data); } catch { return; }
+        receivedServerMessage = true;
+        onStatus('وصل رد من Gemini: ' + Object.keys(msg).join(', '));
+        if (msg.error || msg.serverError) {
           fail(msg.error?.message || msg.serverError?.message || 'رفض Gemini إعداد المكالمة');
           return;
         }
@@ -119,9 +121,9 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
       };
     });
 
-    socket.onmessage = (event) => {
+    socket.onmessage = async (event) => {
       let msg;
-      try { msg = JSON.parse(event.data); } catch { return; }
+      try { msg = await parseLiveMessage(event.data); } catch { return; }
       const server = msg.serverContent;
       if (!server) return;
       if (server.interrupted) {
