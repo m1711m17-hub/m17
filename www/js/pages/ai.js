@@ -12,8 +12,9 @@ export async function aiPage(root) {
   const feed = h('div', { class: 'ai-feed', 'aria-live': 'polite' });
   const input = h('textarea', { class: 'input ai-input', rows: 1, placeholder: 'اكتب سؤالك هنا...', maxlength: 4000 });
   const send = h('button', { class: 'ai-send', type: 'button', 'aria-label': 'إرسال' }, icon('send', 20));
+  const imageMode = h('button', { class: 'ai-image-mode', type: 'button', 'aria-label': 'إنشاء صورة', title: 'إنشاء صورة' }, icon('image', 19));
   const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXORA' }, icon('phone', 20));
-  const composer = h('div', { class: 'ai-composer' }, input, callStart, send);
+  const composer = h('div', { class: 'ai-composer' }, input, imageMode, callStart, send);
   const callPanel = h('div', { class: 'ai-call-panel', hidden: true });
   const callState = h('span', { class: 'ai-call-state' }, 'المكالمة الصوتية');
   const muteBtn = h('button', { class: 'ai-call-control', type: 'button', 'aria-label': 'كتم المايك' }, icon('mic', 19));
@@ -57,13 +58,33 @@ export async function aiPage(root) {
   }
   function paint() {
     clear(feed);
-    messages.forEach((m) => feed.append(bubble(m.role, m.content)));
+    messages.forEach((m) => {
+      if (m.imageData) {
+        const item = h('article', { class: 'ai-message bot ai-image-result' });
+        item.append(h('div', { class: 'ai-message-label' }, 'NEXORA · صورة منشأة'));
+        item.append(h('img', { class: 'ai-generated-image', src: 'data:image/png;base64,' + m.imageData, alt: m.prompt || 'صورة منشأة بواسطة NEXORA' }));
+        const save = h('button', { class: 'ai-image-save', type: 'button' }, icon('download', 17), ' حفظ الصورة');
+        save.addEventListener('click', () => {
+          const a = document.createElement('a'); a.href = 'data:image/png;base64,' + m.imageData;
+          a.download = 'NEXORA-image.png'; document.body.append(a); a.click(); a.remove();
+        });
+        item.append(save); feed.append(item);
+      } else feed.append(bubble(m.role, m.content));
+    });
     feed.scrollTop = feed.scrollHeight;
   }
   paint();
 
   let busy = false;
+  let imageModeOn = false;
   let liveCall = null;
+  imageMode.addEventListener('click', () => {
+    imageModeOn = !imageModeOn;
+    imageMode.classList.toggle('active', imageModeOn);
+    input.placeholder = imageModeOn ? 'اكتب وصف الصورة التي تريدها...' : 'اكتب سؤالك هنا...';
+    status.textContent = imageModeOn ? 'وضع إنشاء الصور مفعّل — اكتب وصف الصورة' : 'متصل بمساعد NEXORA الذكي';
+    input.focus();
+  });
   let muted = false;
   async function beginCall() {
     if (liveCall) return;
@@ -96,12 +117,28 @@ export async function aiPage(root) {
     const text = input.value.trim();
     if (!text || busy) return;
     if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام NEXORA', 'err');
+    const makeImage = imageModeOn;
     messages.push({ role: 'user', content: text });
     input.value = ''; resize(); paint();
-    busy = true; send.disabled = true; status.textContent = 'يفكر الآن…';
+    busy = true; send.disabled = true; imageMode.disabled = true; status.textContent = makeImage ? 'جارٍ إنشاء صورتك…' : 'يفكر الآن…';
     const waiting = h('div', { class: 'ai-thinking' }, h('i'), h('i'), h('i'), ' NEXORA يكتب');
     feed.append(waiting); feed.scrollTop = feed.scrollHeight;
     try {
+      if (makeImage) {
+        const response = await fetch(SUPABASE_URL + '/functions/v1/nexora-image', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + sb.session.access_token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: text }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'تعذر إنشاء الصورة');
+        if (typeof data.image !== 'string' || !data.image) throw new Error('لم تصل الصورة من الخادم');
+        messages.push({ role: 'assistant', imageData: data.image, prompt: text });
+        status.textContent = 'تم إنشاء الصورة — يمكنك حفظها على هاتفك';
+        imageModeOn = false; imageMode.classList.remove('active'); input.placeholder = 'اكتب سؤالك هنا...';
+        paint();
+        return;
+      }
       const response = await fetch(SUPABASE_URL + '/functions/v1/nexora-ai', {
         method: 'POST',
         headers: {
@@ -128,7 +165,7 @@ export async function aiPage(root) {
       status.textContent = 'تعذر الاتصال بالخادم — حاول مجدداً';
       input.value = text; resize();
     } finally {
-      busy = false; send.disabled = false; input.focus();
+      busy = false; send.disabled = false; imageMode.disabled = false; input.focus();
     }
   }
   send.addEventListener('click', submit);
