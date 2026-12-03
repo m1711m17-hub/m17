@@ -17,11 +17,12 @@ export async function aiPage(root) {
   const editFile = h('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'اختر صورة' });
   const imagePreview = h('div', { class: 'ai-edit-preview', hidden: true });
   const previewThumb = h('img', { alt: 'الصورة المختارة للتعديل' });
-  const previewLabel = h('span', {}, 'جاهزة للتعديل');
+  const previewLabel = h('span', {}, 'الصورة مرفقة');
   const clearEditImage = h('button', { class: 'ai-edit-clear', type: 'button', 'aria-label': 'إزالة الصورة' }, icon('x', 16));
   imagePreview.append(previewThumb, previewLabel, clearEditImage);
+  editUpload.replaceChildren(icon('plus', 21));
   const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXORA' }, icon('phone', 20));
-  const composer = h('div', { class: 'ai-composer' }, input, editUpload, imageMode, send);
+  const composer = h('div', { class: 'ai-composer' }, imagePreview, editUpload, input, imageMode, send);
   const callPanel = h('div', { class: 'ai-call-panel', hidden: true });
   const callState = h('span', { class: 'ai-call-state' }, 'المكالمة الصوتية');
   const muteBtn = h('button', { class: 'ai-call-control', type: 'button', 'aria-label': 'كتم المايك' }, icon('mic', 19));
@@ -36,7 +37,7 @@ export async function aiPage(root) {
     ['📝 لخّص نصاً', 'لخّص النص التالي بنقاط واضحة: '],
   ];
   suggestions.forEach(([label, prompt]) => quick.append(h('button', { class: 'chip', type: 'button', onclick: () => { input.value = prompt; input.focus(); resize(); } }, label)));
-  page.append(quick, callPanel, feed, status, imagePreview, composer, editFile);
+  page.append(quick, callPanel, feed, status, composer, editFile);
   const topbar = headerBar('NEXORA', { back: true });
   topbar.append(callStart);
   root.append(topbar, page);
