@@ -2,6 +2,7 @@ import { h, icon, clear, toast } from '../lib/dom.js';
 import { sb, state } from '../api.js';
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 import { headerBar } from './home.js';
+import { startNexoraLiveCall } from '../lib/ai-live-call.js';
 
 const STARTER = 'أهلاً! أنا NEXORA 🤖\nكيف أقدر أساعدك اليوم؟';
 
@@ -11,7 +12,13 @@ export async function aiPage(root) {
   const feed = h('div', { class: 'ai-feed', 'aria-live': 'polite' });
   const input = h('textarea', { class: 'input ai-input', rows: 1, placeholder: 'اكتب سؤالك هنا...', maxlength: 4000 });
   const send = h('button', { class: 'ai-send', type: 'button', 'aria-label': 'إرسال' }, icon('send', 20));
-  const composer = h('div', { class: 'ai-composer' }, input, send);
+  const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXORA' }, icon('phone', 20));
+  const composer = h('div', { class: 'ai-composer' }, input, callStart, send);
+  const callPanel = h('div', { class: 'ai-call-panel', hidden: true });
+  const callState = h('span', { class: 'ai-call-state' }, 'المكالمة الصوتية');
+  const muteBtn = h('button', { class: 'ai-call-control', type: 'button', 'aria-label': 'كتم المايك' }, icon('mic', 19));
+  const endBtn = h('button', { class: 'ai-call-control ai-call-end', type: 'button', 'aria-label': 'إنهاء المكالمة' }, icon('phone-off', 19));
+  callPanel.append(callState, muteBtn, endBtn);
   const status = h('div', { class: 'ai-status muted small' }, 'متصل بمساعد NEXORA الذكي');
   const quick = h('div', { class: 'ai-quick' });
   const suggestions = [
@@ -21,7 +28,7 @@ export async function aiPage(root) {
     ['📝 لخّص نصاً', 'لخّص النص التالي بنقاط واضحة: '],
   ];
   suggestions.forEach(([label, prompt]) => quick.append(h('button', { class: 'chip', type: 'button', onclick: () => { input.value = prompt; input.focus(); resize(); } }, label)));
-  page.append(quick, feed, status, composer);
+  page.append(quick, callPanel, feed, status, composer);
   root.append(headerBar('NEXORA', { back: true }), page);
 
   // Give the AI screen a dedicated flex viewport so the composer and feed
@@ -55,7 +62,7 @@ export async function aiPage(root) {
   }
   paint();
 
-  let busy = false;
+  let busy = false;\n  let liveCall = null;\n  let muted = false;\n  async function beginCall() {\n    if (liveCall) return;\n    if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام المكالمة', 'err');\n    callStart.disabled = true; callState.textContent = 'جارٍ الاتصال…'; callPanel.hidden = false;\n    try {\n      liveCall = await startNexoraLiveCall({\n        accessToken: sb.session.access_token,\n        onStatus: (value) => { callState.textContent = value; status.textContent = value; },\n        onText: (role, value) => {\n          if (!value || !value.trim()) return;\n          messages.push({ role, content: value.trim() });\n          if (messages.length > 40) messages.splice(1, messages.length - 40);\n          paint();\n        }\n      });\n      muted = false; muteBtn.replaceChildren(icon('mic', 19));\n    } catch (e) {\n      callPanel.hidden = true;\n      toast(e.message || 'تعذر بدء المكالمة الصوتية', 'err');\n      status.textContent = 'تعذر بدء المكالمة';\n    } finally { callStart.disabled = false; }\n  }\n  function endCall() {\n    if (liveCall) liveCall.close();\n    liveCall = null; muted = false; callPanel.hidden = true;\n    muteBtn.replaceChildren(icon('mic', 19));\n  }
   async function submit() {
     const text = input.value.trim();
     if (!text || busy) return;
@@ -95,7 +102,7 @@ export async function aiPage(root) {
       busy = false; send.disabled = false; input.focus();
     }
   }
-  send.addEventListener('click', submit);
+  send.addEventListener('click', submit);\n  callStart.addEventListener('click', beginCall);\n  endBtn.addEventListener('click', endCall);\n  muteBtn.addEventListener('click', () => {\n    if (!liveCall) return;\n    muted = !muted; liveCall.setMuted(muted);\n    muteBtn.replaceChildren(icon(muted ? 'mic-off' : 'mic', 19));\n  });
   input.addEventListener('input', resize);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
   return () => {
