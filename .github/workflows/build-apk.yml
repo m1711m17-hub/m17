@@ -45,12 +45,16 @@ jobs:
           npm install --no-save --no-package-lock sharp
           node --input-type=module <<'NODE'
           import sharp from 'sharp';
-          import { mkdir, writeFile } from 'node:fs/promises';
+          import { mkdir, writeFile, readFile } from 'node:fs/promises';
           const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
           for (const [density, size] of Object.entries(sizes)) {
             const dir = `branding/res/mipmap-${density}`;
             await mkdir(dir, { recursive: true });
-            const png = await sharp('public/nexora-icon.svg').resize(size, size).png().toBuffer();
+            const svg = await readFile('public/nexora-icon.svg', 'utf8');
+            const match = svg.match(/href="data:image\\/(?:jpeg|png);base64,([^"]+)"/);
+            if (!match) throw new Error('Embedded NEXCHAT icon image not found in SVG');
+            const source = Buffer.from(match[1], 'base64');
+            const png = await sharp(source).resize(size, size, { fit: 'contain' }).png().toBuffer();
             for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
               await writeFile(`${dir}/${name}`, png);
             }
