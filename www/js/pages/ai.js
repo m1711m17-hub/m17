@@ -62,7 +62,36 @@ export async function aiPage(root) {
   }
   paint();
 
-  let busy = false;\n  let liveCall = null;\n  let muted = false;\n  async function beginCall() {\n    if (liveCall) return;\n    if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام المكالمة', 'err');\n    callStart.disabled = true; callState.textContent = 'جارٍ الاتصال…'; callPanel.hidden = false;\n    try {\n      liveCall = await startNexoraLiveCall({\n        accessToken: sb.session.access_token,\n        onStatus: (value) => { callState.textContent = value; status.textContent = value; },\n        onText: (role, value) => {\n          if (!value || !value.trim()) return;\n          messages.push({ role, content: value.trim() });\n          if (messages.length > 40) messages.splice(1, messages.length - 40);\n          paint();\n        }\n      });\n      muted = false; muteBtn.replaceChildren(icon('mic', 19));\n    } catch (e) {\n      callPanel.hidden = true;\n      toast(e.message || 'تعذر بدء المكالمة الصوتية', 'err');\n      status.textContent = 'تعذر بدء المكالمة';\n    } finally { callStart.disabled = false; }\n  }\n  function endCall() {\n    if (liveCall) liveCall.close();\n    liveCall = null; muted = false; callPanel.hidden = true;\n    muteBtn.replaceChildren(icon('mic', 19));\n  }
+  let busy = false;
+  let liveCall = null;
+  let muted = false;
+  async function beginCall() {
+    if (liveCall) return;
+    if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام المكالمة', 'err');
+    callStart.disabled = true; callState.textContent = 'جارٍ الاتصال…'; callPanel.hidden = false;
+    try {
+      liveCall = await startNexoraLiveCall({
+        accessToken: sb.session.access_token,
+        onStatus: (value) => { callState.textContent = value; status.textContent = value; },
+        onText: (role, value) => {
+          if (!value || !value.trim()) return;
+          messages.push({ role, content: value.trim() });
+          if (messages.length > 40) messages.splice(1, messages.length - 40);
+          paint();
+        }
+      });
+      muted = false; muteBtn.replaceChildren(icon('mic', 19));
+    } catch (e) {
+      callPanel.hidden = true;
+      toast(e.message || 'تعذر بدء المكالمة الصوتية', 'err');
+      status.textContent = 'تعذر بدء المكالمة';
+    } finally { callStart.disabled = false; }
+  }
+  function endCall() {
+    if (liveCall) liveCall.close();
+    liveCall = null; muted = false; callPanel.hidden = true;
+    muteBtn.replaceChildren(icon('mic', 19));
+  }
   async function submit() {
     const text = input.value.trim();
     if (!text || busy) return;
@@ -102,7 +131,14 @@ export async function aiPage(root) {
       busy = false; send.disabled = false; input.focus();
     }
   }
-  send.addEventListener('click', submit);\n  callStart.addEventListener('click', beginCall);\n  endBtn.addEventListener('click', endCall);\n  muteBtn.addEventListener('click', () => {\n    if (!liveCall) return;\n    muted = !muted; liveCall.setMuted(muted);\n    muteBtn.replaceChildren(icon(muted ? 'mic-off' : 'mic', 19));\n  });
+  send.addEventListener('click', submit);
+  callStart.addEventListener('click', beginCall);
+  endBtn.addEventListener('click', endCall);
+  muteBtn.addEventListener('click', () => {
+    if (!liveCall) return;
+    muted = !muted; liveCall.setMuted(muted);
+    muteBtn.replaceChildren(icon(muted ? 'mic-off' : 'mic', 19));
+  });
   input.addEventListener('input', resize);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
   return () => {
