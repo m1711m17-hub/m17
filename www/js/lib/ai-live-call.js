@@ -74,6 +74,7 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
 
     await new Promise((resolve, reject) => {
       let settled = false;
+      let receivedServerMessage = false;
       const timeout = setTimeout(() => {
         if (settled) return;
         settled = true;
