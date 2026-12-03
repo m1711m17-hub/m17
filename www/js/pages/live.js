@@ -83,7 +83,7 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
 }
 const me = () => ({ u: state.me.id, n: state.me.display_name || state.me.username, a: state.me.avatar_url || null });
 const shareLive = async (host, title) => {
-  const text = `${host?.display_name || host?.username || ''} في بث مباشر الآن على NEXORA${title ? ' — ' + title : ''}`;
+  const text = `${host?.display_name || host?.username || ''} في بث مباشر الآن على NEXCHAT${title ? ' — ' + title : ''}`;
   try { if (navigator.share) return await navigator.share({ title: 'بث مباشر', text }); } catch { return; }
   try { await navigator.clipboard.writeText(text); toast('تم نسخ رابط/نص البث'); } catch { toast(text); }
 };
