@@ -39,7 +39,7 @@ serve(async (req) => {
     });
     const result = await imageRes.json().catch(() => ({}));
     if (!imageRes.ok) {
-      console.error("NEXORA image API error", imageRes.status, result?.error?.code || result?.error?.type || "unknown");
+      console.error("NEXCHAT image API error", imageRes.status, result?.error?.code || result?.error?.type || "unknown");
       if (imageRes.status === 429) return json({ error: "تم تجاوز حد إنشاء الصور مؤقتاً، حاول لاحقاً" }, 429);
       if (imageRes.status === 401 || imageRes.status === 403) return json({ error: "مفتاح خدمة الصور غير صالح أو لا يملك صلاحية إنشاء الصور" }, 503);
       return json({ error: "تعذر إنشاء الصورة حالياً، حاول مرة أخرى" }, 502);
@@ -48,7 +48,7 @@ serve(async (req) => {
     if (typeof image !== "string" || !image) return json({ error: "لم تصل الصورة من مزود الخدمة" }, 502);
     return json({ image });
   } catch (error) {
-    console.error("NEXORA image function error", error?.message || error);
+    console.error("NEXCHAT image function error", error?.message || error);
     return json({ error: "حدث خطأ أثناء إنشاء الصورة" }, 500);
   }
 });
