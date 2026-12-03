@@ -37,7 +37,7 @@ function showUpdate(info) {
   const card = document.createElement('section');
   card.style.cssText = 'width:min(100%,380px);background:#101a30;color:#fff;border:1px solid #29436d;border-radius:22px;padding:24px;box-shadow:0 18px 60px #0008;text-align:center';
   const title = document.createElement('h2');
-  title.textContent = 'تحديث جديد من NEXORA';
+  title.textContent = 'تحديث جديد من NEXCHAT';
   title.style.cssText = 'margin:0 0 10px;font-size:22px';
   const detail = document.createElement('p');
   detail.textContent = 'الإصدار ' + info.version + ' أصبح متاحاً.';
@@ -86,7 +86,7 @@ export async function checkForUpdates({ force = false } = {}) {
       if (seen !== remote.version) { try { localStorage.setItem('nexora.upd.seen', remote.version); } catch {} showUpdate(remote); }
     } else updateState.info = null;
   } catch (error) {
-    console.info('[NEXORA update] check skipped:', error?.message || error);
+    console.info('[NEXCHAT update] check skipped:', error?.message || error);
   }
   return updateState.info;
 }
