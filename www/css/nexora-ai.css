@@ -138,3 +138,65 @@
   object-fit:contain;border-radius:14px;
   box-shadow:0 12px 45px rgba(0,0,0,.5);
 }
+
+
+/* Compact glass controls for NEXORA AI: send, image and live-call actions */
+.ai-page .ai-send,
+.ai-page .ai-call-start,
+.ai-page .ai-image-mode{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border-radius:13px;
+  color:#dff6ff;
+  background:rgba(82,157,210,.13);
+  border:1px solid rgba(132,204,255,.27);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 12px rgba(0,0,0,.18);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.ai-page .ai-send:not(:disabled):active,
+.ai-page .ai-call-start:not(:disabled):active,
+.ai-page .ai-image-mode:not(:disabled):active,
+.ai-page .ai-call-control:active{
+  transform:scale(.94);
+  background:rgba(75,164,232,.25);
+}
+.ai-page .ai-send:disabled,
+.ai-page .ai-call-start:disabled,
+.ai-page .ai-image-mode:disabled{opacity:.42}
+.ai-page .ai-call-control{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  color:#e4f6ff;
+  background:rgba(91,145,183,.16);
+  border:1px solid rgba(157,207,239,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.ai-page .ai-call-end{
+  color:#ffdfe5;
+  background:rgba(211,55,82,.22);
+  border-color:rgba(255,119,145,.34);
+}
+.ai-page .ai-image-mode.active{
+  color:#fff;
+  background:rgba(57,137,224,.30);
+  border-color:rgba(118,196,255,.48);
+  box-shadow:0 0 12px rgba(39,141,255,.20),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.ai-page .ai-image-save{
+  padding:6px 9px;
+  border-radius:10px;
+  color:#dff5ff;
+  font-size:.72rem;
+  background:rgba(55,132,194,.18);
+  border:1px solid rgba(118,190,239,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.ai-page .ai-composer{gap:7px;padding:8px}
