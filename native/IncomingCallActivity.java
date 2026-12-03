@@ -42,7 +42,7 @@ public class IncomingCallActivity extends Activity {
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             new int[]{Color.rgb(14, 22, 40), Color.rgb(5, 9, 18)}));
 
-        TextView brand = label("NEXORA", 15, 0xff9ca9c2, Typeface.BOLD);
+        TextView brand = label("NEXCHAT", 15, 0xff9ca9c2, Typeface.BOLD);
         TextView incoming = label("مكالمة واردة", 18, Color.WHITE, Typeface.NORMAL);
         TextView avatar = label("☎", 54, Color.WHITE, Typeface.BOLD);
         GradientDrawable circle = new GradientDrawable();
