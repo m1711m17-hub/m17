@@ -37,7 +37,7 @@ async function userListSheet(title, profileId, which) {
   }, { full: true });
 }
 
-const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk';
+const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXCHAT.apk';
 
 // ---------- edit profile (full screen, field cards) ----------
 export function editProfileSheet(onSaved) {
@@ -75,7 +75,7 @@ export function editProfileSheet(onSaved) {
 
 // ---------- share profile ----------
 function shareProfileSheet(p) {
-  const text = `تابعني على NEXORA: ${p.display_name || p.username} (@${p.username})\n${APK}`;
+  const text = `تابعني على NEXCHAT: ${p.display_name || p.username} (@${p.username})\n${APK}`;
   const enc = encodeURIComponent;
   sheet('مشاركة الملف الشخصي', (body, close) => {
     const app = (label, ic, cls, fn) => h('button', { class: 'share-item', type: 'button', onclick: () => { fn(); } }, h('span', { class: 'share-ic ' + cls }, ic), h('span', { class: 'share-name' }, label));
@@ -87,7 +87,7 @@ function shareProfileSheet(p) {
         app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(APK) + '&text=' + enc(text.split('\n')[0]))),
         app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(APK))),
         app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); }),
-        app('البريد', icon('mail', 26), 'mail', () => { location.href = 'mailto:?subject=' + enc('NEXORA') + '&body=' + enc(text); }),
+        app('البريد', icon('mail', 26), 'mail', () => { location.href = 'mailto:?subject=' + enc('NEXCHAT') + '&body=' + enc(text); }),
         app('نسخ الرابط', icon('link', 26), 'copy', () => copy(text, 'تم نسخ رابط الدعوة')),
         app('نسخ الاسم', icon('copy', 26), 'copy', () => copy('@' + p.username, 'تم نسخ اسم المستخدم')),
         app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); })),
