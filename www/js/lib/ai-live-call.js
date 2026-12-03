@@ -3,6 +3,13 @@ import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 const MODEL = 'models/gemini-3.8-live';
 const SYSTEM = 'أنت NEXORA AI، مساعد صوتي ودود داخل تطبيق NEXORA. تحدث بالعربية الواضحة وافهم اللهجة السورية. أجب بشكل طبيعي ومختصر كأنك في مكالمة هاتفية. لا تطلب كلمات المرور أو رموز التحقق.';
 
+async function parseLiveMessage(data) {
+  if (typeof data === 'string') return JSON.parse(data);
+  if (data instanceof Blob) return JSON.parse(await data.text());
+  if (data instanceof ArrayBuffer) return JSON.parse(new TextDecoder().decode(data));
+  return JSON.parse(String(data));
+}
+
 function toBase64(bytes) {
   let binary = '';
   const step = 0x8000;
@@ -101,7 +108,7 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
         let msg;
         try { msg = JSON.parse(event.data); } catch { return; }
         if (msg.error) {
-          fail(msg.error.message || 'رفض Gemini إعداد المكالمة');
+          fail(msg.error?.message || msg.serverError?.message || 'رفض Gemini إعداد المكالمة');
           return;
         }
         if (msg.setupComplete && !settled) {
