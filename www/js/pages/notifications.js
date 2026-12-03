@@ -56,7 +56,7 @@ export async function notificationsPage(root) {
     clear(chips).append(...FILTERS.map(([k, l]) => h('button', { class: 'chip' + (k === filter ? ' on' : ''), onclick: () => { filter = k; paint(); } }, l)));
     clear(list);
     const uc = updateCard(h); if (uc) list.append(uc);
-    if (waUrl) list.append(h('button', { class: 'upd-card wa', onclick: () => openExternal(waUrl) }, h('b', null, '💬 انضم إلى مجموعة NEXORA على واتساب'), h('div', { class: 'muted' }, 'للدعم والأخبار والتحديثات')));
+    if (waUrl) list.append(h('button', { class: 'upd-card wa', onclick: () => openExternal(waUrl) }, h('b', null, '💬 انضم إلى مجموعة NEXCHAT على واتساب'), h('div', { class: 'muted' }, 'للدعم والأخبار والتحديثات')));
     const items = rows.filter((n) => filter === 'all' || (filter === 'broadcast' ? ['broadcast', 'system'].includes(n.type) : n.type === filter));
     if (!items.length) return list.append(h('div', { class: 'empty' }, icon('bell', 44), h('h3', null, 'لا توجد إشعارات'), h('p', null, 'ستظهر هنا الإعجابات والتعليقات والمتابعات.')));
     let day = '';
