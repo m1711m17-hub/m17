@@ -62,7 +62,15 @@ export async function aiPage(root) {
       if (m.imageData) {
         const item = h('article', { class: 'ai-message bot ai-image-result' });
         item.append(h('div', { class: 'ai-message-label' }, 'NEXORA · صورة منشأة'));
-        item.append(h('img', { class: 'ai-generated-image', src: 'data:image/png;base64,' + m.imageData, alt: m.prompt || 'صورة منشأة بواسطة NEXORA' }));
+        const preview = h('img', { class: 'ai-generated-image', src: 'data:image/png;base64,' + m.imageData, alt: m.prompt || 'صورة منشأة بواسطة NEXORA', title: 'اضغط لعرض الصورة كاملة' });
+        preview.addEventListener('click', () => {
+          const viewer = h('div', { class: 'ai-image-lightbox', role: 'button', 'aria-label': 'إغلاق الصورة' });
+          const full = h('img', { src: preview.src, alt: preview.alt });
+          viewer.append(full);
+          viewer.addEventListener('click', () => viewer.remove());
+          document.body.append(viewer);
+        });
+        item.append(preview);
         const save = h('button', { class: 'ai-image-save', type: 'button' }, icon('download', 17), ' حفظ الصورة');
         save.addEventListener('click', () => {
           const a = document.createElement('a'); a.href = 'data:image/png;base64,' + m.imageData;
