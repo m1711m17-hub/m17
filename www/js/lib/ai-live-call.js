@@ -1,7 +1,7 @@
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 
 const MODEL = 'models/gemini-3.8-live';
-const SYSTEM = 'أنت NEXORA AI، مساعد صوتي ودود داخل تطبيق NEXORA. تحدث بالعربية الواضحة وافهم اللهجة السورية. أجب بشكل طبيعي ومختصر كأنك في مكالمة هاتفية. لا تطلب كلمات المرور أو رموز التحقق.';
+const SYSTEM = 'أنت NEXCHAT AI، مساعد صوتي ودود داخل تطبيق NEXCHAT. تحدث بالعربية الواضحة وافهم اللهجة السورية. أجب بشكل طبيعي ومختصر كأنك في مكالمة هاتفية. لا تطلب كلمات المرور أو رموز التحقق.';
 
 async function parseLiveMessage(data) {
   if (typeof data === 'string') return JSON.parse(data);
@@ -154,7 +154,7 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
         playing.add(node);
         node.onended = () => playing.delete(node);
         node.start(startAt);
-        onStatus('NEXORA عم يرد عليك…');
+        onStatus('NEXCHAT عم يرد عليك…');
       }
       if (server.turnComplete) onStatus('عم تسمعك…');
     };
