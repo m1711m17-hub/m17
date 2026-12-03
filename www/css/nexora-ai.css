@@ -219,3 +219,27 @@
   margin:0;
   z-index:3;
 }
+
+
+/* Upload a personal photo for NEXORA AI editing */
+.ai-page .ai-edit-upload{
+  width:38px;height:38px;flex:0 0 38px;border-radius:13px;
+  display:grid;place-items:center;color:#dff6ff;
+  background:rgba(139,92,246,.15);border:1px solid rgba(178,145,255,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.ai-page .ai-edit-upload:disabled{opacity:.45}
+.ai-edit-preview{
+  display:flex;align-items:center;gap:10px;min-width:0;
+  padding:8px 10px;border:1px solid rgba(118,190,239,.24);
+  border-radius:14px;background:rgba(12,27,53,.72);
+}
+.ai-edit-preview[hidden]{display:none}
+.ai-edit-preview img{
+  width:48px;height:48px;flex:none;object-fit:cover;border-radius:10px;
+}
+.ai-edit-preview span{flex:1;min-width:0;font-size:.78rem;color:#cfeaff}
+.ai-edit-clear{
+  width:30px;height:30px;flex:none;border-radius:10px;
+  display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;
+}
