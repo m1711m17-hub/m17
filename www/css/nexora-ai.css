@@ -260,3 +260,40 @@
 .ai-page .ai-input{order:2;min-width:0}
 .ai-page .ai-image-mode{order:3}
 .ai-page .ai-send{order:4}
+
+
+/* Stable four-column composer: attaching a photo adds a row without
+   shrinking the text-entry field or wrapping the action buttons. */
+.ai-page .ai-composer{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) 38px 38px;
+  align-items:end;
+  gap:7px;
+}
+.ai-page .ai-edit-preview{
+  grid-column:1 / -1;
+  grid-row:1;
+  width:auto;
+  min-width:0;
+  box-sizing:border-box;
+}
+.ai-page .ai-edit-upload{
+  grid-column:1;
+  grid-row:2;
+}
+.ai-page .ai-input{
+  grid-column:2;
+  grid-row:2;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  box-sizing:border-box;
+}
+.ai-page .ai-image-mode{
+  grid-column:3;
+  grid-row:2;
+}
+.ai-page .ai-send{
+  grid-column:4;
+  grid-row:2;
+}
