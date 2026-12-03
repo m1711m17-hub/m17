@@ -9,6 +9,23 @@ export function authPage(root, onDone) {
   const name = h('input', { class: 'input', placeholder: 'الاسم الظاهر', maxlength: 50, autocomplete: 'name' });
   const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'ltr' });
   const pass2 = h('input', { class: 'input', type: 'password', placeholder: 'تأكيد كلمة المرور', autocomplete: 'new-password', dir: 'ltr' });
+  const passwordField = (field, label) => {
+    field.style.paddingLeft = '64px';
+    const toggle = h('button', {
+      type: 'button', class: 'auth-pass-toggle', 'aria-label': label,
+      'aria-pressed': 'false',
+      style: { position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', border: '0', borderRadius: '10px', padding: '7px 9px', background: 'transparent', color: 'var(--muted)', fontSize: '12px', cursor: 'pointer' },
+      onclick: () => {
+        const visible = field.type === 'password';
+        field.type = visible ? 'text' : 'password';
+        toggle.textContent = visible ? 'إخفاء' : 'إظهار';
+        toggle.setAttribute('aria-pressed', String(visible));
+      }
+    }, 'إظهار');
+    return h('div', { class: 'auth-pass-wrap', style: { position: 'relative', width: '100%' } }, field, toggle);
+  };
+  const passField = passwordField(pass, 'إظهار أو إخفاء كلمة المرور');
+  const pass2Field = passwordField(pass2, 'إظهار أو إخفاء تأكيد كلمة المرور');
   const btn = h('button', { class: 'btn primary block lg', type: 'submit' });
   const tabL = h('button', { type: 'button', class: 'seg-btn on', onclick: () => set('login') }, 'تسجيل الدخول');
   const tabR = h('button', { type: 'button', class: 'seg-btn', onclick: () => set('register') }, 'حساب جديد');
@@ -34,7 +51,7 @@ export function authPage(root, onDone) {
       await onDone();
     } catch (ex) { err.textContent = ex.message; }
     finally { btn.disabled = false; btn.classList.remove('loading'); }
-  } }, user, name, pass, pass2, err, btn);
+  } }, user, name, passField, pass2Field, err, btn);
 
   clear(root).append(h('div', { class: 'auth' },
     h('div', { class: 'auth-glow' }),
