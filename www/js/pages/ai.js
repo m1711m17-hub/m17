@@ -13,8 +13,15 @@ export async function aiPage(root) {
   const input = h('textarea', { class: 'input ai-input', rows: 1, placeholder: 'اكتب سؤالك هنا...', maxlength: 4000 });
   const send = h('button', { class: 'ai-send', type: 'button', 'aria-label': 'إرسال' }, icon('send', 20));
   const imageMode = h('button', { class: 'ai-image-mode', type: 'button', 'aria-label': 'إنشاء صورة', title: 'إنشاء صورة' }, icon('image', 19));
+  const editUpload = h('button', { class: 'ai-edit-upload', type: 'button', 'aria-label': 'اختيار صورة لتعديلها', title: 'اختيار صورة لتعديلها' }, icon('image-plus', 19));
+  const editFile = h('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'اختر صورة' });
+  const imagePreview = h('div', { class: 'ai-edit-preview', hidden: true });
+  const previewThumb = h('img', { alt: 'الصورة المختارة للتعديل' });
+  const previewLabel = h('span', {}, 'جاهزة للتعديل');
+  const clearEditImage = h('button', { class: 'ai-edit-clear', type: 'button', 'aria-label': 'إزالة الصورة' }, icon('x', 16));
+  imagePreview.append(previewThumb, previewLabel, clearEditImage);
   const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXORA' }, icon('phone', 20));
-  const composer = h('div', { class: 'ai-composer' }, input, imageMode, send);
+  const composer = h('div', { class: 'ai-composer' }, input, editUpload, imageMode, send);
   const callPanel = h('div', { class: 'ai-call-panel', hidden: true });
   const callState = h('span', { class: 'ai-call-state' }, 'المكالمة الصوتية');
   const muteBtn = h('button', { class: 'ai-call-control', type: 'button', 'aria-label': 'كتم المايك' }, icon('mic', 19));
@@ -29,7 +36,7 @@ export async function aiPage(root) {
     ['📝 لخّص نصاً', 'لخّص النص التالي بنقاط واضحة: '],
   ];
   suggestions.forEach(([label, prompt]) => quick.append(h('button', { class: 'chip', type: 'button', onclick: () => { input.value = prompt; input.focus(); resize(); } }, label)));
-  page.append(quick, callPanel, feed, status, composer);
+  page.append(quick, callPanel, feed, status, imagePreview, composer, editFile);
   const topbar = headerBar('NEXORA', { back: true });
   topbar.append(callStart);
   root.append(topbar, page);
@@ -87,7 +94,68 @@ export async function aiPage(root) {
 
   let busy = false;
   let imageModeOn = false;
+  let editImageData = '';
+  let editPreviewUrl = '';
   let liveCall = null;
+
+  async function prepareEditImage(file) {
+    if (!file || !file.type.startsWith('image/')) throw new Error('اختر ملف صورة صالحاً');
+    if (file.size > 15 * 1024 * 1024) throw new Error('حجم الصورة كبير. اختر صورة أقل من 15 ميغابايت');
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(511 / bitmap.width, 511 / bitmap.height, 1);
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('تعذر تجهيز الصورة للتعديل');
+    context.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+    if (!blob) throw new Error('تعذر ضغط الصورة');
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function clearEditSelection() {
+    editImageData = '';
+    editFile.value = '';
+    imagePreview.hidden = true;
+    if (editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+    editPreviewUrl = '';
+    previewThumb.removeAttribute('src');
+    previewLabel.textContent = 'جاهزة للتعديل';
+  }
+
+  editUpload.addEventListener('click', () => editFile.click());
+  editFile.addEventListener('change', async () => {
+    const file = editFile.files?.[0];
+    if (!file) return;
+    editUpload.disabled = true;
+    status.textContent = 'جارٍ تجهيز الصورة…';
+    try {
+      editImageData = await prepareEditImage(file);
+      if (editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+      editPreviewUrl = URL.createObjectURL(file);
+      previewThumb.src = editPreviewUrl;
+      previewLabel.textContent = 'الصورة جاهزة — اكتب التعديل المطلوب';
+      imagePreview.hidden = false;
+      imageModeOn = false;
+      imageMode.classList.remove('active');
+      input.placeholder = 'اكتب كيف تريد تعديل الصورة…';
+      status.textContent = 'تم اختيار الصورة. اكتب التعديل الذي تريده';
+      input.focus();
+    } catch (error) {
+      toast(error.message || 'تعذر اختيار الصورة', 'err');
+      status.textContent = 'تعذر تجهيز الصورة';
+      clearEditSelection();
+    } finally { editUpload.disabled = false; }
+  });
+  clearEditImage.addEventListener('click', clearEditSelection);
   imageMode.addEventListener('click', () => {
     imageModeOn = !imageModeOn;
     imageMode.classList.toggle('active', imageModeOn);
@@ -127,7 +195,9 @@ export async function aiPage(root) {
     const text = input.value.trim();
     if (!text || busy) return;
     if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام NEXORA', 'err');
-    const makeImage = imageModeOn;
+    const makeImage = imageModeOn || !!editImageData;
+    const editingImage = !!editImageData;
+    const selectedImage = editImageData;
     messages.push({ role: 'user', content: text });
     input.value = ''; resize(); paint();
     busy = true; send.disabled = true; imageMode.disabled = true; status.textContent = makeImage ? 'جارٍ إنشاء صورتك…' : 'يفكر الآن…';
@@ -138,7 +208,12 @@ export async function aiPage(root) {
         const response = await fetch(SUPABASE_URL + '/functions/v1/nexora-image', {
           method: 'POST',
           headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + sb.session.access_token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: text }),
+          body: JSON.stringify({
+            prompt: editingImage
+              ? 'Edit the provided image according to this instruction. Preserve the original person\'s identity, facial features, face shape, eyes, nose, mouth, and natural skin texture unless the user explicitly asks to change them. Keep all unrequested details unchanged and realistic. User instruction: ' + text
+              : text,
+            ...(editingImage ? { image: selectedImage } : {}),
+          }),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -157,6 +232,7 @@ export async function aiPage(root) {
         messages.push({ role: 'assistant', imageData: data.image, prompt: text });
         status.textContent = `تم إنشاء الصورة — بقي لك ${Number(data.remaining) || 0} من 6 صور مجانية`;
         imageModeOn = false; imageMode.classList.remove('active'); input.placeholder = 'اكتب سؤالك هنا...';
+        if (editingImage) clearEditSelection();
         paint();
         return;
       }
@@ -202,6 +278,7 @@ export async function aiPage(root) {
   return () => {
     busy = false;
     endCall();
+    clearEditSelection();
     viewport?.removeEventListener('resize', syncKeyboard);
     viewport?.removeEventListener('scroll', syncKeyboard);
     window.removeEventListener('resize', syncKeyboard);
