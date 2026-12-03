@@ -28,6 +28,7 @@ async function hideSplash() {
   if (!splash) return;
   const remaining = Math.max(0, 1200 - (Date.now() - splashStartedAt));
   if (remaining) await new Promise(resolve => setTimeout(resolve, remaining));
+  try { await window.Capacitor?.Plugins?.SplashScreen?.hide?.(); } catch {}
   splash.style.transition = 'opacity .25s ease';
   splash.style.opacity = '0';
   setTimeout(() => splash.remove(), 260);
@@ -101,13 +102,14 @@ async function boot() {
   let slow = false;
   try { if (sb.session) await Promise.race([loadMe(), new Promise((_, rej) => setTimeout(() => { slow = true; rej(new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.')); }, 12000))]); } catch (e) { err = e.message; state.me = null; }
   if (slow && sb.session) { // signed in but the network is down/slow: keep the session, offer a retry instead of throwing the user to the login page
-    await hideSplash(); clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة'))); return;
+    clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة')));
+    await hideSplash(); return;
   }
-  await hideSplash();
   document.body.classList.remove('in-chat');
   if (!state.me) {
     authPage(root, async () => { await loadMe(); location.hash = '#/home'; boot(); });
     if (err) root.querySelector('.form-err').textContent = err;
+    await hideSplash();
     return;
   }
   clear(root);
@@ -115,6 +117,7 @@ async function boot() {
   root.append(h('div', { class: 'shell' }, tabbar));
   if (!location.hash || location.hash === '#/') location.hash = restoreRoute() || '#/home';
   await route();
+  await hideSplash();
   refreshBadges();
   initPush();
   startRealtime(); initCalls(); try { initGroupAlerts(); } catch (e) { console.warn(e); } try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
