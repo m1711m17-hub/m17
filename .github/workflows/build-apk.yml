@@ -61,6 +61,19 @@ jobs:
           for d in branding/res/mipmap-*; do mkdir -p $R/$(basename $d); cp $d/*.png $R/$(basename $d)/; done
           sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">NEXCHAT</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">NEXCHAT</string>|' $R/values/strings.xml
           grep -n "app_name" $R/values/strings.xml
+      - name: Prepare native NEXCHAT splash artwork
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import { writeFile } from 'node:fs/promises';
+          const png = await sharp('branding/icon.png')
+            .resize(512, 512, { fit: 'contain', background: '#050914' })
+            .png()
+            .toBuffer();
+          await writeFile('android/app/src/main/res/drawable/splash.png', png);
+          NODE
+          file android/app/src/main/res/drawable/splash.png
       - name: LiveKit client SDK (required for LIVE with many viewers)
         run: |
           npm i --no-save --no-package-lock livekit-client@2 esbuild
