@@ -1,8 +1,8 @@
 {
-  "name": "m17",
+  "name": "nexchat",
   "version": "1.0.0",
   "private": true,
-  "description": "M17 - Arabic social app (Capacitor + Supabase)",
+  "description": "NEXCHAT - Arabic social app (Capacitor + Supabase)",
   "scripts": {
     "serve": "python3 -m http.server 8099 --directory www",
     "sync": "npx cap sync android"
