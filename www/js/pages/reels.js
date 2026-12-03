@@ -52,7 +52,7 @@ export function reelsView(host) {
       try {
         sharePostSheet(post, { onShared: paint, onHidden: () => { el.remove(); io.unobserve(el); if (!box.querySelector('.reel')) loadMore(); } });
       } catch (error) {
-        console.error('[NEXORA reel share]', error);
+        console.error('[NEXCHAT reel share]', error);
         toast('خطأ المشاركة: ' + (error?.stack || error?.message || String(error)).split('\n').slice(0,3).join(' | '), 'err');
       }
     };
