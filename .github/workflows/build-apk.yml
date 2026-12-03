@@ -57,7 +57,7 @@ jobs:
             const dataStart = start + prefix.length;
             const dataEnd = svg.indexOf('"', dataStart);
             const source = Buffer.from(svg.slice(dataStart, dataEnd), 'base64');
-            const png = await sharp(source).resize(size, size, { fit: 'contain' }).png().toBuffer();
+            const png = await sharp(source, { failOn: 'none' }).resize(size, size, { fit: 'contain' }).png().toBuffer();
             for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
               await writeFile(`${dir}/${name}`, png);
             }
