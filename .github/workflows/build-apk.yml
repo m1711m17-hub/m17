@@ -42,6 +42,20 @@ jobs:
         run: node native/generate-notification-sounds.mjs
       - name: NEXCHAT app icon + name
         run: |
+          npm install --no-save --no-package-lock sharp
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import { mkdir, writeFile } from 'node:fs/promises';
+          const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+          for (const [density, size] of Object.entries(sizes)) {
+            const dir = `branding/res/mipmap-${density}`;
+            await mkdir(dir, { recursive: true });
+            const png = await sharp('public/nexora-icon.svg').resize(size, size).png().toBuffer();
+            for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+              await writeFile(`${dir}/${name}`, png);
+            }
+          }
+          NODE
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26 $R/drawable-land* $R/drawable-port* 2>/dev/null || true
           for d in branding/res/mipmap-*; do mkdir -p $R/$(basename $d); cp $d/*.png $R/$(basename $d)/; done
