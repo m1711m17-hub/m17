@@ -67,8 +67,8 @@ export async function storePage(root) {
       h('p',{class:'muted small'},'ضع رابط صورة الباركود بعد رفعها إلى مكان آمن. الأسعار التي تكتبها هنا تظهر للزبائن.'),
       settingsMsg,saveConfig);
   }
-  page.append(headerBar('متجر NEXORA',{back:true}),
-    h('section',{class:'store-hero'},h('div',{class:'store-mark'},'N'),h('h2',null,'NEXORA STORE'),h('p',{class:'muted'},'طلبات الترويج والدفع عبر شام كاش'),h('span',{class:'store-owner-tag'},'متجر التطبيق الرسمي')),
+  page.append(headerBar('متجر NEXCHAT',{back:true}),
+    h('section',{class:'store-hero'},h('div',{class:'store-mark'},'N'),h('h2',null,'NEXCHAT STORE'),h('p',{class:'muted'},'طلبات الترويج والدفع عبر شام كاش'),h('span',{class:'store-owner-tag'},'متجر التطبيق الرسمي')),
     owner?ownerSettings:null,h('h3',{class:'sec'},'اختر الخدمة'),serviceGrid,form,ordersBox,owner?adminBox:null);
   root.append(page);
 
