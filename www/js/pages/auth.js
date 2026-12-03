@@ -29,7 +29,7 @@ export function authPage(root, onDone) {
   const btn = h('button', { class: 'btn primary block lg', type: 'submit' });
   const tabL = h('button', { type: 'button', class: 'seg-btn on', onclick: () => set('login') }, 'تسجيل الدخول');
   const tabR = h('button', { type: 'button', class: 'seg-btn', onclick: () => set('register') }, 'حساب جديد');
-  const regOnly = [name, pass2];
+  const regOnly = [name, pass2Field];
 
   function set(m) {
     mode = m; err.textContent = '';
