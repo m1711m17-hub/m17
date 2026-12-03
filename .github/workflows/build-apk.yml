@@ -51,9 +51,12 @@ jobs:
             const dir = `branding/res/mipmap-${density}`;
             await mkdir(dir, { recursive: true });
             const svg = await readFile('public/nexora-icon.svg', 'utf8');
-            const match = svg.match(/href="data:image\\/(?:jpeg|png);base64,([^"]+)"/);
-            if (!match) throw new Error('Embedded NEXCHAT icon image not found in SVG');
-            const source = Buffer.from(match[1], 'base64');
+            const prefix = 'href="data:image/jpeg;base64,';
+            const start = svg.indexOf(prefix);
+            if (start < 0) throw new Error('Embedded NEXCHAT JPEG icon not found in SVG');
+            const dataStart = start + prefix.length;
+            const dataEnd = svg.indexOf('"', dataStart);
+            const source = Buffer.from(svg.slice(dataStart, dataEnd), 'base64');
             const png = await sharp(source).resize(size, size, { fit: 'contain' }).png().toBuffer();
             for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
               await writeFile(`${dir}/${name}`, png);
