@@ -46,7 +46,7 @@ function buildTabbar() {
     tab('messages', 'chat', 'الرسائل', '#/messages'), tab('profile', 'user', 'حسابي', '#/profile'));
 }
 function paintBadges() {
-  const set = (k, n) => { const d = tabbar?.querySelector(`[data-badge="${k}"]`); if (d) { d.style.display = n ? '' : 'none'; d.textContent = n > 9 ? '9+' : n; } };
+  const set = (k, n) => { const d = tabbar?.querySelector(`[data-badge="${k}"]`); if (d) { d.style.display = n ? 'flex' : 'none'; d.textContent = n > 9 ? '9+' : n; } };
   set('messages', state.unreadChats);
 }
 document.addEventListener('m17:badges', paintBadges);
