@@ -89,3 +89,12 @@
 .ai-call-state{flex:1;text-align:center;font-size:.84rem;font-weight:700;color:#a5f3e8}
 .ai-call-control{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(71,125,166,.28);border:1px solid rgba(140,195,230,.25)}
 .ai-call-end{background:#d83b56;border-color:#ff8294}
+
+
+/* Simple image creation action and generated image result */
+.ai-image-mode{width:44px;height:44px;flex:none;border-radius:15px;display:grid;place-items:center;color:#8fdcff;background:rgba(34,125,190,.18);border:1px solid rgba(92,190,255,.3)}
+.ai-image-mode.active{color:#fff;background:linear-gradient(135deg,#087fcb,#6937d8);box-shadow:0 0 16px #278dff66}
+.ai-image-mode:disabled{opacity:.45}
+.ai-image-result{max-width:94%;width:min(94%,420px)}
+.ai-generated-image{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;border-radius:14px;background:#081326}
+.ai-image-save{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:9px 13px;border-radius:12px;color:#fff;background:linear-gradient(120deg,#087fcb,#315fe5);font-weight:700}
