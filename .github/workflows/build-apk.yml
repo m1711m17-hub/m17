@@ -23,7 +23,7 @@ jobs:
         run: node native/patch-push-service.mjs
       - name: Add Android platform
         run: npx cap add android
-      - name: Configure NEXORA Google OAuth deep link
+      - name: Configure NEXCHAT Google OAuth deep link
         run: node native/patch-oauth-deeplink.mjs
       - name: Firebase config + manifest permissions
         run: |
@@ -40,12 +40,12 @@ jobs:
           grep -n "uses-permission" $M
       - name: Generate native notification sound assets
         run: node native/generate-notification-sounds.mjs
-      - name: App icon + name
+      - name: NEXCHAT app icon + name
         run: |
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26 $R/drawable-land* $R/drawable-port* 2>/dev/null || true
           for d in branding/res/mipmap-*; do mkdir -p $R/$(basename $d); cp $d/*.png $R/$(basename $d)/; done
-          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">NEXORA</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">NEXORA</string>|' $R/values/strings.xml
+          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">NEXCHAT</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">NEXCHAT</string>|' $R/values/strings.xml
           grep -n "app_name" $R/values/strings.xml
       - name: LiveKit client SDK (required for LIVE with many viewers)
         run: |
@@ -121,29 +121,29 @@ jobs:
           NEXORA_KEY_PASSWORD: ${{ secrets.NEXORA_KEY_PASSWORD }}
         run: |
           ./gradlew assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../NEXORA.apk
+          cp app/build/outputs/apk/release/app-release.apk ../NEXCHAT.apk
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$BT/apksigner" verify --verbose --print-certs ../NEXORA.apk
-          "$BT/zipalign" -c -v 4 ../NEXORA.apk
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id ../NEXORA.apk | grep -Fx "com.m17.social"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk ../NEXORA.apk
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest target-sdk ../NEXORA.apk
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest version-code ../NEXORA.apk
-          test "$(stat -c%s ../NEXORA.apk)" -gt 1000000
+          "$BT/apksigner" verify --verbose --print-certs ../NEXCHAT.apk
+          "$BT/zipalign" -c -v 4 ../NEXCHAT.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id ../NEXCHAT.apk | grep -Fx "com.m17.social"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk ../NEXCHAT.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest target-sdk ../NEXCHAT.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest version-code ../NEXCHAT.apk
+          test "$(stat -c%s ../NEXCHAT.apk)" -gt 1000000
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXORA-apk
-          path: NEXORA.apk
+          name: NEXCHAT-apk
+          path: NEXCHAT.apk
       - name: Publish download link (GitHub Release)
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view nexora-latest >/dev/null 2>&1; then
-            gh release upload nexora-latest NEXORA.apk --clobber
-            gh release edit nexora-latest --latest --title "NEXORA" --notes "أحدث إصدار من تطبيق NEXORA لأندرويد. حمّل ملف NEXORA.apk وثبّته (اسمح بالتثبيت من هذا المصدر عند الطلب)."
+            gh release upload nexora-latest NEXCHAT.apk --clobber
+            gh release edit nexora-latest --latest --title "NEXCHAT" --notes "أحدث إصدار من تطبيق NEXCHAT لأندرويد. حمّل ملف NEXCHAT.apk وثبّته (اسمح بالتثبيت من هذا المصدر عند الطلب)."
           else
-            gh release create nexora-latest NEXORA.apk --latest --title "NEXORA" --notes "أحدث إصدار من تطبيق NEXORA لأندرويد. حمّل ملف NEXORA.apk وثبّته (اسمح بالتثبيت من هذا المصدر عند الطلب)."
+            gh release create nexora-latest NEXCHAT.apk --latest --title "NEXCHAT" --notes "أحدث إصدار من تطبيق NEXCHAT لأندرويد. حمّل ملف NEXCHAT.apk وثبّته (اسمح بالتثبيت من هذا المصدر عند الطلب)."
           fi
       - name: Publish test build (Google-only branch, separate pre-release)
         if: github.ref == 'refs/heads/google-on-53'
@@ -151,7 +151,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete nexora-google-test --cleanup-tag -y || true
-          gh release create nexora-google-test NEXORA.apk --prerelease --title "NEXORA 53 + Google" --notes "نسخة 53 كما هي مع إضافة تسجيل الدخول عبر Google فقط."
+          gh release create nexora-google-test NEXCHAT.apk --prerelease --title "NEXCHAT 53 + Google" --notes "نسخة 53 كما هي مع إضافة تسجيل الدخول عبر Google فقط."
       - name: Publish update manifest (update-info branch)
         if: github.ref == 'refs/heads/main'
         env:
@@ -160,7 +160,7 @@ jobs:
         run: |
           mkdir /tmp/upd && cd /tmp/upd
           git init -q -b update-info
-          node -e 'const n=(process.env.NOTES_SRC||"").split("\n")[0].slice(0,280);require("fs").writeFileSync("update.json",JSON.stringify({version:process.env.APP_VERSION,downloadUrl:"https://github.com/"+process.env.GITHUB_REPOSITORY+"/releases/latest/download/NEXORA.apk",notes:n}))'
+          node -e 'const n=(process.env.NOTES_SRC||"").split("\n")[0].slice(0,280);require("fs").writeFileSync("update.json",JSON.stringify({version:process.env.APP_VERSION,downloadUrl:"https://github.com/"+process.env.GITHUB_REPOSITORY+"/releases/latest/download/NEXCHAT.apk",notes:n}))'
           cat update.json
           git config user.name github-actions; git config user.email actions@users.noreply.github.com
           git add update.json; git commit -q -m "update manifest $APP_VERSION"
