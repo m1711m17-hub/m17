@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 import { headerBar } from './home.js';
 import { startNexoraLiveCall } from '../lib/ai-live-call.js';
 
-const STARTER = 'أهلاً! أنا NEXORA 🤖\nكيف أقدر أساعدك اليوم؟';
+const STARTER = 'أهلاً! أنا NEXCHAT 🤖\nكيف أقدر أساعدك اليوم؟';
 
 export async function aiPage(root) {
   const messages = [{ role: 'assistant', content: STARTER }];
@@ -21,14 +21,14 @@ export async function aiPage(root) {
   const clearEditImage = h('button', { class: 'ai-edit-clear', type: 'button', 'aria-label': 'إزالة الصورة' }, icon('x', 16));
   imagePreview.append(previewThumb, previewLabel, clearEditImage);
   editUpload.replaceChildren(icon('plus', 21));
-  const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXORA' }, icon('phone', 20));
+  const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXCHAT' }, icon('phone', 20));
   const composer = h('div', { class: 'ai-composer' }, imagePreview, editUpload, input, imageMode, send);
   const callPanel = h('div', { class: 'ai-call-panel', hidden: true });
   const callState = h('span', { class: 'ai-call-state' }, 'المكالمة الصوتية');
   const muteBtn = h('button', { class: 'ai-call-control', type: 'button', 'aria-label': 'كتم المايك' }, icon('mic', 19));
   const endBtn = h('button', { class: 'ai-call-control ai-call-end', type: 'button', 'aria-label': 'إنهاء المكالمة' }, icon('phone-off', 19));
   callPanel.append(callState, muteBtn, endBtn);
-  const status = h('div', { class: 'ai-status muted small' }, 'متصل بمساعد NEXORA الذكي');
+  const status = h('div', { class: 'ai-status muted small' }, 'متصل بمساعد NEXCHAT الذكي');
   const quick = h('div', { class: 'ai-quick' });
   const suggestions = [
     ['✍️ اكتب منشوراً', 'ساعدني في كتابة منشور جذاب عن: '],
@@ -38,7 +38,7 @@ export async function aiPage(root) {
   ];
   suggestions.forEach(([label, prompt]) => quick.append(h('button', { class: 'chip', type: 'button', onclick: () => { input.value = prompt; input.focus(); resize(); } }, label)));
   page.append(quick, callPanel, feed, status, composer, editFile);
-  const topbar = headerBar('NEXORA', { back: true });
+  const topbar = headerBar('NEXCHAT', { back: true });
   topbar.append(callStart);
   root.append(topbar, page);
 
@@ -62,7 +62,7 @@ export async function aiPage(root) {
   function resize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 130) + 'px'; }
   function bubble(role, text) {
     const item = h('article', { class: 'ai-message ' + (role === 'user' ? 'mine' : 'bot') });
-    item.append(h('div', { class: 'ai-message-label' }, role === 'user' ? 'أنت' : 'NEXORA'),
+    item.append(h('div', { class: 'ai-message-label' }, role === 'user' ? 'أنت' : 'NEXCHAT'),
       h('div', { class: 'ai-message-text' }, text));
     return item;
   }
@@ -71,8 +71,8 @@ export async function aiPage(root) {
     messages.forEach((m) => {
       if (m.imageData) {
         const item = h('article', { class: 'ai-message bot ai-image-result' });
-        item.append(h('div', { class: 'ai-message-label' }, 'NEXORA · صورة منشأة'));
-        const preview = h('img', { class: 'ai-generated-image', src: 'data:image/png;base64,' + m.imageData, alt: m.prompt || 'صورة منشأة بواسطة NEXORA', title: 'اضغط لعرض الصورة كاملة' });
+        item.append(h('div', { class: 'ai-message-label' }, 'NEXCHAT · صورة منشأة'));
+        const preview = h('img', { class: 'ai-generated-image', src: 'data:image/png;base64,' + m.imageData, alt: m.prompt || 'صورة منشأة بواسطة NEXCHAT', title: 'اضغط لعرض الصورة كاملة' });
         preview.addEventListener('click', () => {
           const viewer = h('div', { class: 'ai-image-lightbox', role: 'button', 'aria-label': 'إغلاق الصورة' });
           const full = h('img', { src: preview.src, alt: preview.alt });
@@ -84,7 +84,7 @@ export async function aiPage(root) {
         const save = h('button', { class: 'ai-image-save', type: 'button' }, icon('download', 17), ' حفظ الصورة');
         save.addEventListener('click', () => {
           const a = document.createElement('a'); a.href = 'data:image/png;base64,' + m.imageData;
-          a.download = 'NEXORA-image.png'; document.body.append(a); a.click(); a.remove();
+          a.download = 'NEXCHAT-image.png'; document.body.append(a); a.click(); a.remove();
         });
         item.append(save); feed.append(item);
       } else feed.append(bubble(m.role, m.content));
@@ -162,7 +162,7 @@ export async function aiPage(root) {
     if (imageModeOn && editImageData) clearEditSelection();
     imageMode.classList.toggle('active', imageModeOn);
     input.placeholder = imageModeOn ? 'اكتب وصف الصورة التي تريدها...' : 'اكتب سؤالك هنا...';
-    status.textContent = imageModeOn ? 'وضع إنشاء الصور مفعّل — اكتب وصف الصورة' : 'متصل بمساعد NEXORA الذكي';
+    status.textContent = imageModeOn ? 'وضع إنشاء الصور مفعّل — اكتب وصف الصورة' : 'متصل بمساعد NEXCHAT الذكي';
     input.focus();
   });
   let muted = false;
@@ -196,14 +196,14 @@ export async function aiPage(root) {
   async function submit() {
     const text = input.value.trim();
     if (!text || busy) return;
-    if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام NEXORA', 'err');
+    if (!sb.session?.access_token || !state.me) return toast('سجّل الدخول أولاً لاستخدام NEXCHAT', 'err');
     const makeImage = imageModeOn || !!editImageData;
     const editingImage = !!editImageData;
     const selectedImage = editImageData;
     messages.push({ role: 'user', content: text });
     input.value = ''; resize(); paint();
     busy = true; send.disabled = true; imageMode.disabled = true; editUpload.disabled = true; status.textContent = makeImage ? 'جارٍ إنشاء صورتك…' : 'يفكر الآن…';
-    const waiting = h('div', { class: 'ai-thinking' }, h('i'), h('i'), h('i'), ' NEXORA يكتب');
+    const waiting = h('div', { class: 'ai-thinking' }, h('i'), h('i'), h('i'), ' NEXCHAT يكتب');
     feed.append(waiting); feed.scrollTop = feed.scrollHeight;
     try {
       if (makeImage) {
@@ -253,12 +253,12 @@ export async function aiPage(root) {
       messages.push({ role: 'assistant', content: data.reply.trim() });
       if (messages.length > 13) messages.splice(1, messages.length - 13);
       paint();
-      status.textContent = 'متصل بمساعد NEXORA الذكي';
+      status.textContent = 'متصل بمساعد NEXCHAT الذكي';
     } catch (e) {
       messages.pop();
       paint();
       const message = e instanceof TypeError && /fetch/i.test(e.message)
-        ? 'تعذّر الوصول إلى خادم NEXORA. قد تكون وظيفة المساعد غير منشورة أو أن إعدادات الاتصال تمنع الطلب.'
+        ? 'تعذّر الوصول إلى خادم NEXCHAT. قد تكون وظيفة المساعد غير منشورة أو أن إعدادات الاتصال تمنع الطلب.'
         : (e.message || 'حدث خطأ أثناء إرسال الرسالة');
       toast(message, 'err');
       status.textContent = 'تعذر الاتصال بالخادم — حاول مجدداً';
