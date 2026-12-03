@@ -158,6 +158,7 @@ export async function aiPage(root) {
   clearEditImage.addEventListener('click', clearEditSelection);
   imageMode.addEventListener('click', () => {
     imageModeOn = !imageModeOn;
+    if (imageModeOn && editImageData) clearEditSelection();
     imageMode.classList.toggle('active', imageModeOn);
     input.placeholder = imageModeOn ? 'اكتب وصف الصورة التي تريدها...' : 'اكتب سؤالك هنا...';
     status.textContent = imageModeOn ? 'وضع إنشاء الصور مفعّل — اكتب وصف الصورة' : 'متصل بمساعد NEXORA الذكي';
@@ -200,7 +201,7 @@ export async function aiPage(root) {
     const selectedImage = editImageData;
     messages.push({ role: 'user', content: text });
     input.value = ''; resize(); paint();
-    busy = true; send.disabled = true; imageMode.disabled = true; status.textContent = makeImage ? 'جارٍ إنشاء صورتك…' : 'يفكر الآن…';
+    busy = true; send.disabled = true; imageMode.disabled = true; editUpload.disabled = true; status.textContent = makeImage ? 'جارٍ إنشاء صورتك…' : 'يفكر الآن…';
     const waiting = h('div', { class: 'ai-thinking' }, h('i'), h('i'), h('i'), ' NEXORA يكتب');
     feed.append(waiting); feed.scrollTop = feed.scrollHeight;
     try {
@@ -262,7 +263,7 @@ export async function aiPage(root) {
       status.textContent = 'تعذر الاتصال بالخادم — حاول مجدداً';
       input.value = text; resize();
     } finally {
-      busy = false; send.disabled = false; imageMode.disabled = false; input.focus();
+      busy = false; send.disabled = false; imageMode.disabled = false; editUpload.disabled = false; input.focus();
     }
   }
   send.addEventListener('click', submit);
