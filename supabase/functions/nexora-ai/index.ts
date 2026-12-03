@@ -9,7 +9,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-const SYSTEM_PROMPT = `أنت NEXORA AI، المساعد الذكي داخل تطبيق NEXORA للتواصل الاجتماعي.
+const SYSTEM_PROMPT = `أنت NEXCHAT AI، المساعد الذكي داخل تطبيق NEXCHAT للتواصل الاجتماعي.
 أجب باللغة التي يستخدمها الشخص، وفضّل العربية الواضحة عند استخدام العربية.
 ساعد في الأسئلة العامة، وصياغة المنشورات والرسائل، والترجمة، واقتراح الردود، وتلخيص النصوص.
 كن ودوداً ومختصراً ودقيقاً. لا تدّعِ أنك نفذت إجراءً داخل التطبيق أو أنك ترى بيانات المستخدم الخاصة.
@@ -28,7 +28,7 @@ serve(async (req) => {
   }
 
   const auth = req.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return json({ error: "يجب تسجيل الدخول لاستخدام NEXORA AI" }, 401);
+  if (!auth.startsWith("Bearer ")) return json({ error: "يجب تسجيل الدخول لاستخدام NEXCHAT AI" }, 401);
 
   try {
     const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
@@ -71,7 +71,7 @@ serve(async (req) => {
     if (!reply.trim()) return json({ error: "لم يصل رد نصي من المساعد" }, 502);
     return json({ reply: reply.trim() });
   } catch (error) {
-    console.error("NEXORA AI function error", error?.message || error);
+    console.error("NEXCHAT AI function error", error?.message || error);
     return json({ error: "حدث خطأ غير متوقع. حاول مرة أخرى." }, 500);
   }
 });
