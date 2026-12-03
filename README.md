@@ -10,3 +10,6 @@
 - بناء APK: شغّل الـ workflow `Build M17 APK` من تبويب Actions ثم نزّل `M17-apk`.
 
 - المجموعات: شغّل `database/groups.sql` مرة واحدة في Supabase SQL Editor قبل استخدام صفحة المجموعات والمحادثات الجماعية.
+
+
+NEXCHAT app icon artwork updated.
