@@ -143,6 +143,7 @@ export async function aiPage(root) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
   return () => {
     busy = false;
+    endCall();
     viewport?.removeEventListener('resize', syncKeyboard);
     viewport?.removeEventListener('scroll', syncKeyboard);
     window.removeEventListener('resize', syncKeyboard);
