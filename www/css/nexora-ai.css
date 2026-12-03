@@ -243,3 +243,20 @@
   width:30px;height:30px;flex:none;border-radius:10px;
   display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;
 }
+
+
+/* ChatGPT-style attachment preview inside the message composer */
+.ai-page .ai-composer{flex-wrap:wrap;align-items:flex-end}
+.ai-page .ai-edit-preview{
+  order:0;flex:0 0 100%;width:100%;box-sizing:border-box;
+  padding:7px 9px;border-radius:13px;background:rgba(14,28,52,.82);
+}
+.ai-page .ai-edit-preview img{width:54px;height:54px;border-radius:9px}
+.ai-page .ai-edit-preview span{font-size:.72rem;opacity:.82}
+.ai-page .ai-edit-upload{
+  order:1;width:38px;height:38px;flex:0 0 38px;
+  background:rgba(255,255,255,.075);border-color:rgba(175,210,240,.2);
+}
+.ai-page .ai-input{order:2;min-width:0}
+.ai-page .ai-image-mode{order:3}
+.ai-page .ai-send{order:4}
