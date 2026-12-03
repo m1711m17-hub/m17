@@ -2,6 +2,10 @@ name: Build M17 APK
 on:
   push:
     branches: [main, google-on-53]
+    paths-ignore:
+      - 'public/**'
+      - 'tools/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 permissions:
   contents: write
