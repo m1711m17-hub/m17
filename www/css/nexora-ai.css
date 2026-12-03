@@ -207,3 +207,15 @@
   align-self:center;
   margin-bottom:10px;
 }
+
+
+/* Place the live-call action at the upper-left of the AI header */
+.ai-view>.topbar{position:relative}
+.ai-view>.topbar>.ai-call-start{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  margin:0;
+  z-index:3;
+}
