@@ -141,10 +141,21 @@ export async function aiPage(root) {
           body: JSON.stringify({ prompt: text }),
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'تعذر إنشاء الصورة');
+        if (!response.ok) {
+          if (data.quotaExceeded) {
+            const minutes = Math.max(1, Math.ceil((Number(data.retryAfterSeconds) || 0) / 60));
+            const hours = Math.floor(minutes / 60);
+            const rest = minutes % 60;
+            const waitText = hours > 0
+              ? (rest > 0 ? `بعد ${hours} ساعة و${rest} دقيقة` : `بعد ${hours} ساعات`)
+              : `بعد ${minutes} دقيقة`;
+            throw new Error((data.error || 'انتهت الصور المجانية') + '\\nرصيدك المجاني يتجدد ' + waitText + '.');
+          }
+          throw new Error(data.error || 'تعذر إنشاء الصورة');
+        }
         if (typeof data.image !== 'string' || !data.image) throw new Error('لم تصل الصورة من الخادم');
         messages.push({ role: 'assistant', imageData: data.image, prompt: text });
-        status.textContent = 'تم إنشاء الصورة — يمكنك حفظها على هاتفك';
+        status.textContent = `تم إنشاء الصورة — بقي لك ${Number(data.remaining) || 0} من 6 صور مجانية`;
         imageModeOn = false; imageMode.classList.remove('active'); input.placeholder = 'اكتب سؤالك هنا...';
         paint();
         return;
