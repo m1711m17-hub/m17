@@ -1,6 +1,6 @@
 {
   "name": "nexchat",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "NEXCHAT - Arabic social app (Capacitor + Supabase)",
   "scripts": {
