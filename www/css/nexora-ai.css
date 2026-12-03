@@ -200,3 +200,10 @@
   -webkit-backdrop-filter:blur(12px);
 }
 .ai-page .ai-composer{gap:7px;padding:8px}
+
+
+/* Lift the live-call button slightly above the composer baseline */
+.ai-page .ai-call-start{
+  align-self:center;
+  margin-bottom:10px;
+}
