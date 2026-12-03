@@ -14,7 +14,7 @@ export async function aiPage(root) {
   const send = h('button', { class: 'ai-send', type: 'button', 'aria-label': 'إرسال' }, icon('send', 20));
   const imageMode = h('button', { class: 'ai-image-mode', type: 'button', 'aria-label': 'إنشاء صورة', title: 'إنشاء صورة' }, icon('image', 19));
   const callStart = h('button', { class: 'ai-call-start', type: 'button', 'aria-label': 'مكالمة صوتية مباشرة', title: 'اتصل بـ NEXORA' }, icon('phone', 20));
-  const composer = h('div', { class: 'ai-composer' }, input, imageMode, callStart, send);
+  const composer = h('div', { class: 'ai-composer' }, input, imageMode, send);
   const callPanel = h('div', { class: 'ai-call-panel', hidden: true });
   const callState = h('span', { class: 'ai-call-state' }, 'المكالمة الصوتية');
   const muteBtn = h('button', { class: 'ai-call-control', type: 'button', 'aria-label': 'كتم المايك' }, icon('mic', 19));
@@ -30,7 +30,9 @@ export async function aiPage(root) {
   ];
   suggestions.forEach(([label, prompt]) => quick.append(h('button', { class: 'chip', type: 'button', onclick: () => { input.value = prompt; input.focus(); resize(); } }, label)));
   page.append(quick, callPanel, feed, status, composer);
-  root.append(headerBar('NEXORA', { back: true }), page);
+  const topbar = headerBar('NEXORA', { back: true });
+  topbar.append(callStart);
+  root.append(topbar, page);
 
   // Give the AI screen a dedicated flex viewport so the composer and feed
   // resize together when Android/iOS opens the soft keyboard.
