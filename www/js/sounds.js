@@ -1,4 +1,4 @@
-// NEXORA sound preferences. Custom audio stays on this device; presets are synthesized tones.
+// NEXCHAT sound preferences. Custom audio stays on this device; presets are synthesized tones.
 const PREFIX = 'nexora.sound.';
 const MAX_BYTES = 1500 * 1024;
 const TYPES = { message: 'نغمة الرسائل', call: 'نغمة المكالمات' };
@@ -99,7 +99,7 @@ export function startIncomingCallSound() {
 export function customSoundData(key) {
   const data = read(key);
   if (!data) return null;
-  let name = TYPES[key] || 'NEXORA';
+  let name = TYPES[key] || 'NEXCHAT';
   try { name = localStorage.getItem(PREFIX + key + '.name') || name; } catch {}
   const match = /^data:([^;,]+)[^,]*;base64,/i.exec(data);
   return { dataUrl: data, mimeType: match?.[1] || 'audio/mpeg', fileName: name };
