@@ -66,27 +66,49 @@ export async function startNexoraLiveCall({ accessToken, onStatus = () => {}, on
     socket = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(tokenData.token));
 
     await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('انتهت مهلة الاتصال بالمساعد')), 15000);
-      socket.onopen = () => {
+      let settled = false;
+      const timeout = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('انتهت مهلة تهيئة Gemini Live — لم يصل تأكيد بدء المكالمة'));
+      }, 20000);
+      const fail = (message) => {
+        if (settled) return;
+        settled = true;
         clearTimeout(timeout);
-        socket.send(JSON.stringify({ setup: {
-          model: MODEL,
-          generationConfig: { responseModalities: ['AUDIO'] },
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          inputAudioTranscription: {},
-          outputAudioTranscription: {}
-        }}));
+        reject(new Error(message));
       };
-      socket.onerror = () => { clearTimeout(timeout); reject(new Error('تعذر الاتصال بخدمة Gemini Live')); };
+      socket.onopen = () => {
+        onStatus('تم فتح القناة الآمنة — ننتظر تهيئة Gemini…');
+        try {
+          socket.send(JSON.stringify({ setup: {
+            model: MODEL,
+            generationConfig: { responseModalities: ['AUDIO'] },
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            inputAudioTranscription: {},
+            outputAudioTranscription: {}
+          }}));
+        } catch {
+          fail('تعذر إرسال إعدادات المكالمة إلى Gemini');
+        }
+      };
+      socket.onerror = () => fail('فشل اتصال WebSocket مع Gemini Live');
       socket.onclose = (e) => {
-        clearTimeout(timeout);
         if (!closed && e.code !== 1000) onStatus('انقطع الاتصال');
-        reject(new Error('أُغلق الاتصال الصوتي قبل بدء المكالمة'));
+        fail(e.reason ? 'رفض Gemini الاتصال: ' + e.reason : 'أُغلق اتصال Gemini قبل تهيئة المكالمة (رمز ' + e.code + ')');
       };
       socket.onmessage = (event) => {
         let msg;
         try { msg = JSON.parse(event.data); } catch { return; }
-        if (msg.setupComplete) resolve();
+        if (msg.error) {
+          fail(msg.error.message || 'رفض Gemini إعداد المكالمة');
+          return;
+        }
+        if (msg.setupComplete && !settled) {
+          settled = true;
+          clearTimeout(timeout);
+          resolve();
+        }
       };
     });
 
