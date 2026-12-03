@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 
-const MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
+const MODEL = 'models/gemini-3.8-live';
 const SYSTEM = 'أنت NEXORA AI، مساعد صوتي ودود داخل تطبيق NEXORA. تحدث بالعربية الواضحة وافهم اللهجة السورية. أجب بشكل طبيعي ومختصر كأنك في مكالمة هاتفية. لا تطلب كلمات المرور أو رموز التحقق.';
 
 function toBase64(bytes) {
