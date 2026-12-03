@@ -22,6 +22,16 @@ import { friendlyBody } from './lib/postlink.js';
 import { storePage } from './pages/store.js';
 
 const root = document.getElementById('root');
+const splashStartedAt = Date.now();
+async function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  const remaining = Math.max(0, 1200 - (Date.now() - splashStartedAt));
+  if (remaining) await new Promise(resolve => setTimeout(resolve, remaining));
+  splash.style.transition = 'opacity .25s ease';
+  splash.style.opacity = '0';
+  setTimeout(() => splash.remove(), 260);
+}
 const ROUTES = [
   [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
@@ -91,9 +101,9 @@ async function boot() {
   let slow = false;
   try { if (sb.session) await Promise.race([loadMe(), new Promise((_, rej) => setTimeout(() => { slow = true; rej(new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.')); }, 12000))]); } catch (e) { err = e.message; state.me = null; }
   if (slow && sb.session) { // signed in but the network is down/slow: keep the session, offer a retry instead of throwing the user to the login page
-    document.getElementById('splash')?.remove(); clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة'))); return;
+    await hideSplash(); clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة'))); return;
   }
-  document.getElementById('splash')?.remove();
+  await hideSplash();
   document.body.classList.remove('in-chat');
   if (!state.me) {
     authPage(root, async () => { await loadMe(); location.hash = '#/home'; boot(); });
