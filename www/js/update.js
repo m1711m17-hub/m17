@@ -69,31 +69,16 @@ function showUpdate(info) {
   document.body.append(overlay);
 }
 
-export async function checkForUpdates({ force = false } = {}) {
-  // Automatic and manual update prompts are intentionally disabled for stable 1.0.483.
-  // Keep the settings screen informed of the installed version without contacting the manifest.
-  try { const app = await App.getInfo(); updateState.current = app.version || '1.0.483'; } catch { updateState.current = updateState.current || '1.0.483'; }
-  updateState.info = null;
-  return null;
-  if (!force && Date.now() - lastCheck < CHECK_EVERY) return updateState.info;
-  lastCheck = Date.now();
+export async function checkForUpdates() {
+  // Stable 1.0.483: do not fetch the manifest or show update prompts.
   try {
     const app = await App.getInfo();
-    updateState.current = app.version;
-    const response = await fetch(MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } });
-    if (!response.ok) return updateState.info;
-    const remote = await response.json();
-    if (!remote || !remote.version || !/^https:\/\//i.test(remote.downloadUrl || '')) return updateState.info;
-    if (newerVersion(remote.version, app.version)) {
-      updateState.info = remote;
-      window.dispatchEvent(new CustomEvent('nexora:update', { detail: remote }));
-      let seen = ''; try { seen = localStorage.getItem('nexora.upd.seen') || ''; } catch {}
-      if (seen !== remote.version) { try { localStorage.setItem('nexora.upd.seen', remote.version); } catch {} showUpdate(remote); }
-    } else updateState.info = null;
-  } catch (error) {
-    console.info('[NEXCHAT update] check skipped:', error?.message || error);
+    updateState.current = app.version || '1.0.483';
+  } catch {
+    updateState.current = updateState.current || '1.0.483';
   }
-  return updateState.info;
+  updateState.info = null;
+  return null;
 }
 
 // Card used by the notifications page and settings: update available + download button.
