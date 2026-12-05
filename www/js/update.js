@@ -70,6 +70,11 @@ function showUpdate(info) {
 }
 
 export async function checkForUpdates({ force = false } = {}) {
+  // Automatic and manual update prompts are intentionally disabled for stable 1.0.483.
+  // Keep the settings screen informed of the installed version without contacting the manifest.
+  try { const app = await App.getInfo(); updateState.current = app.version || '1.0.483'; } catch { updateState.current = updateState.current || '1.0.483'; }
+  updateState.info = null;
+  return null;
   if (!force && Date.now() - lastCheck < CHECK_EVERY) return updateState.info;
   lastCheck = Date.now();
   try {
