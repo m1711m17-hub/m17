@@ -101,7 +101,7 @@ jobs:
           grep -n "IncomingCallActivity" $M
       - name: Version stamp (so installed apps can detect newer builds)
         run: |
-          V="1.0.${{ github.run_number }}"
+          V="1.0.483"
           echo "APP_VERSION=$V" >> $GITHUB_ENV
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"$V\"/" $G
