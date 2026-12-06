@@ -1,0 +1,14 @@
+/* Profile share card with QR code */
+.qr-sheet{display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:18px;background:radial-gradient(120% 60% at 50% 0%,rgba(47,155,255,.18),transparent 70%)}
+.qr-sheet>*{flex:none}
+.qr-avatar{position:relative;margin-top:4px;padding:5px;border-radius:50%;background:linear-gradient(135deg,#22e0ff,#2f6bff,#8b5cf6);box-shadow:0 0 28px rgba(47,155,255,.55)}
+.qr-avatar .avatar{display:block;border:3px solid #050914}
+.qr-ver{position:absolute;bottom:2px;inset-inline-end:2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2f9bff;color:#fff;font-weight:800;font-size:15px;border:2px solid #050914}
+.qr-name{font-size:1.35rem;font-weight:800;color:#eaf2ff;margin-top:6px}
+.qr-user{color:#9fb3d6;font-size:1.05rem;margin-bottom:6px}
+.qr-frame{position:relative;width:min(62vw,236px);aspect-ratio:1;padding:10px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px #2f9bff,0 0 34px rgba(47,155,255,.6)}
+.qr-svg{display:block;width:100%;height:100%}
+.qr-hint{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:8px 16px;border-radius:999px;border:1px solid rgba(47,155,255,.45);background:rgba(14,25,51,.8);color:#cfe3ff;font-size:.95rem}
+.qr-apps{justify-content:center;gap:18px;width:100%;margin-top:6px}
+.qr-copy{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(80%,280px);padding:12px 18px;border-radius:999px;border:1px solid rgba(47,155,255,.55);background:linear-gradient(180deg,rgba(47,155,255,.2),rgba(14,25,51,.9));color:#eaf2ff;font:inherit;font-weight:700}
+.qr-more{background:none;border:0;color:#7f95bd;font:inherit;padding:6px}

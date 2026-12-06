@@ -5,6 +5,8 @@ import { headerBar } from './home.js';
 import { pending } from './quickcompose.js';
 import { loadStoryGroups, openViewer } from './stories.js';
 import { openExternal } from '../update.js';
+import { SITE } from '../lib/postlink.js';
+import { makeQR, qrSvgPath } from '../lib/qr.js';
 
 export function followButton(p, { small = false, onChange } = {}) {
   const b = h('button', { class: 'btn sm' + (small ? '' : ' lg') });
@@ -73,25 +75,43 @@ export function editProfileSheet(onSaved) {
   }, { full: true });
 }
 
-// ---------- share profile ----------
+// ---------- share profile (QR card) ----------
+const SVGNS = 'http://www.w3.org/2000/svg';
+export const profileUrl = (username) => `${SITE}/u/?${encodeURIComponent(username)}`;
+function qrElement(url) {
+  const qr = makeQR(url), { d, view, hole } = qrSvgPath(qr, { quiet: 2, hole: 0.2 });
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${view} ${view}`); svg.setAttribute('class', 'qr-svg'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'رمز QR للملف الشخصي');
+  const mk = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  svg.append(mk('rect', { width: view, height: view, fill: '#fff', rx: 1.2 }), mk('path', { d, fill: '#050914', 'shape-rendering': 'crispEdges' }));
+  const cx = hole.x + hole.s / 2, cy = hole.y + hole.s / 2, r = hole.s / 2 + 0.2;
+  svg.append(mk('circle', { cx, cy, r, fill: '#06122b', stroke: '#2f9bff', 'stroke-width': 0.35 }));
+  const t = mk('text', { x: cx, y: cy, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#2f9bff', 'font-size': hole.s * 0.72, 'font-weight': 800, 'font-family': 'system-ui,sans-serif' }); t.textContent = 'N';
+  svg.append(t);
+  return svg;
+}
 function shareProfileSheet(p) {
-  const text = `تابعني على NEXORA: ${p.display_name || p.username} (@${p.username})\n${APK}`;
+  const url = profileUrl(p.username);
+  const text = `تابعني على NEXORA: ${p.display_name || p.username} (@${p.username})\n${url}`;
   const enc = encodeURIComponent;
-  sheet('مشاركة الملف الشخصي', (body, close) => {
+  sheet('مشاركة الملف الشخصي', (body) => {
+    body.classList.add('qr-sheet');
     const app = (label, ic, cls, fn) => h('button', { class: 'share-item', type: 'button', onclick: () => { fn(); } }, h('span', { class: 'share-ic ' + cls }, ic), h('span', { class: 'share-name' }, label));
     const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok, 'ok'); } catch { toast('تعذّر النسخ', 'err'); } };
+    let qrEl; try { qrEl = qrElement(url); } catch (e) { console.warn(e); qrEl = h('div', { class: 'muted small center' }, 'تعذّر إنشاء الرمز'); }
     body.append(
-      h('div', { class: 'pf-sharecard' }, avatar(p, 64, true), h('b', null, p.display_name || p.username), h('span', { class: 'muted', dir: 'ltr' }, '@' + p.username)),
-      h('div', { class: 'share-row apps' },
+      h('div', { class: 'qr-avatar' }, avatar(p, 92, true), p.is_verified ? h('span', { class: 'qr-ver', 'aria-label': 'حساب موثّق' }, '✓') : null),
+      h('div', { class: 'qr-name' }, p.display_name || p.username),
+      h('div', { class: 'qr-user', dir: 'ltr' }, '@' + p.username),
+      h('div', { class: 'qr-frame' }, qrEl),
+      h('div', { class: 'qr-hint' }, icon('search', 16), 'امسح الرمز لفتح حسابي'),
+      h('div', { class: 'share-row apps qr-apps' },
         app('واتساب', icon('chat', 26), 'wa', () => openExternal('https://wa.me/?text=' + enc(text))),
-        app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(APK) + '&text=' + enc(text.split('\n')[0]))),
-        app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(APK))),
-        app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); }),
-        app('البريد', icon('mail', 26), 'mail', () => { location.href = 'mailto:?subject=' + enc('NEXORA') + '&body=' + enc(text); }),
-        app('نسخ الرابط', icon('link', 26), 'copy', () => copy(text, 'تم نسخ رابط الدعوة')),
-        app('نسخ الاسم', icon('copy', 26), 'copy', () => copy('@' + p.username, 'تم نسخ اسم المستخدم')),
-        app('المزيد', icon('more', 26), 'more', () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); })),
-      h('p', { class: 'muted small center' }, 'الرابط يحمّل التطبيق، ويجد صديقك حسابك بالبحث عن اسم المستخدم.'));
+        app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text.split('\n')[0]))),
+        app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(url))),
+        app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); })),
+      h('button', { class: 'qr-copy', type: 'button', onclick: () => copy(url, 'تم نسخ رابط الملف الشخصي') }, icon('link', 18), 'نسخ الرابط'),
+      h('button', { class: 'qr-more', type: 'button', onclick: () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); } }, 'المزيد'));
   });
 }
 
