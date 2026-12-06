@@ -40,7 +40,7 @@ public final class IncomingCallNotification {
         }
         if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(channelId) == null) {
             NotificationChannel channel = new NotificationChannel(
-                channelId, "مكالمات NEXCHAT", NotificationManager.IMPORTANCE_HIGH
+                channelId, "مكالمات NEXORA", NotificationManager.IMPORTANCE_HIGH
             );
             channel.setDescription("المكالمات الصوتية ومكالمات الفيديو الواردة");
             channel.enableVibration(true);

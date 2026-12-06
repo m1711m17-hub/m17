@@ -10,7 +10,7 @@ const filter = (host, path) => `    <intent-filter>
         <data android:scheme="com.m17.social" android:host="${host}"${path ? ` android:path="${path}"` : ''} />
       </intent-filter>
 `;
-const wanted = [['auth', '/callback'], ['post', null], ['u', null]].filter(([host]) => !xml.includes(`android:host="${host}"`));
+const wanted = [['auth', '/callback'], ['post', null]].filter(([host]) => !xml.includes(`android:host="${host}"`));
 if (!wanted.length) { console.log('NEXORA deep links already configured'); process.exit(0); }
 const activity = /<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>[\s\S]*?<\/activity>/;
 if (!activity.test(xml)) throw new Error('MainActivity block not found in AndroidManifest.xml');

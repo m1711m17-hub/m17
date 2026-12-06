@@ -255,7 +255,7 @@ function mountUI(s) {
 async function toggleSpeaker(s) {
   // Android WebView has no reliable setSinkId support; route through AudioManager.
   if (!window.Capacitor?.isNativePlatform?.()) {
-    toast('تبديل مخرج الصوت متاح داخل تطبيق NEXCHAT على أندرويد فقط', 'err');
+    toast('تبديل مخرج الصوت متاح داخل تطبيق NEXORA على أندرويد فقط', 'err');
     return;
   }
   const previous = !!s.speaker;

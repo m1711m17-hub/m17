@@ -112,7 +112,7 @@ export async function settingsPage(root, params, ctx) {
           const radio = h('span', { class: 'set-ico', style: { width: '34px', height: '34px', borderRadius: '50%', display: 'grid', placeItems: 'center', color: active ? 'var(--accent)' : 'var(--muted)' } }, icon(active ? 'check-circle' : 'circle', 21));
           const play = h('button', { class: 'btn ghost sm', onclick: async (e) => { e.stopPropagation(); try { setSoundPreset(key, preset.id); chosen = preset.id; await applyNotificationSound(key); previewSound(key); paint(); } catch (er) { toast(er.message || 'تعذر تطبيق النغمة', 'err'); } } }, '▶');
           const item = h('div', { class: 'set-row', style: { cursor: 'pointer' }, onclick: async () => { try { setSoundPreset(key, preset.id); chosen = preset.id; await applyNotificationSound(key); previewSound(key); paint(); } catch (e) { toast(e.message || 'تعذر تطبيق النغمة', 'err'); } } },
-            radio, h('div', { class: 'grow' }, h('b', null, preset.name), h('div', { class: 'muted small' }, 'نغمة NEXCHAT')), play);
+            radio, h('div', { class: 'grow' }, h('b', null, preset.name), h('div', { class: 'muted small' }, 'نغمة NEXORA')), play);
           list.append(item);
         });
       };
@@ -142,7 +142,7 @@ export async function settingsPage(root, params, ctx) {
 
   function soundSettingsSheet() {
     sheet('نغمات التطبيق', (body) => {
-      body.append(h('p', { class: 'muted small' }, 'خصص نغمة مستقلة للرسائل والمكالمات، واختر من نغمات NEXCHAT أو من ملفات هاتفك.'));
+      body.append(h('p', { class: 'muted small' }, 'خصص نغمة مستقلة للرسائل والمكالمات، واختر من نغمات NEXORA أو من ملفات هاتفك.'));
       body.append(
         h('div', { class: 'card-list' },
           h('div', { class: 'set-row', onclick: () => soundPicker('message', 'نغمة الرسائل') },
@@ -170,9 +170,10 @@ export async function settingsPage(root, params, ctx) {
     })));
 
   const wa = await getWhatsappUrl();
-  const verRow = row('check-circle', 'أنت تستخدم أحدث إصدار', 'الإصدار الحالي: ' + (updateState.current || '1.0.483') + ' · اضغط للتحقق مجدداً', null, async () => {
+  const verRow = row('download', 'التحقق من التحديثات', 'إصدارك: ' + (updateState.current || '—'), null, async () => {
     const i = await checkForUpdates({ force: true });
-    if (!i) return toast('أنت تستخدم أحدث إصدار ' + (updateState.current || '1.0.483'), 'ok');
+    if (!i) return toast('أنت تستخدم أحدث إصدار', 'ok');
+    sheet('تحديث متاح', (b) => b.append(updateCard(h)));
   });
   box.append(h('h4', { class: 'sec' }, 'التطبيق'), h('div', { class: 'card-list' }, verRow,
     wa ? row('chat', 'مجموعة واتساب', 'انضم للدعم والأخبار', null, () => openExternal(wa)) : null));

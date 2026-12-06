@@ -55,7 +55,7 @@ export function authPage(root, onDone) {
 
   clear(root).append(h('div', { class: 'auth' },
     h('div', { class: 'auth-glow' }),
-    h('div', { class: 'brand' }, h('img', { class: 'brand-logo', src: 'logo.png', alt: 'NEXCHAT' }), h('p', null, 'تواصل مع من تحب، شارك لحظاتك')),
+    h('div', { class: 'brand' }, h('img', { class: 'brand-logo', src: 'logo.png', alt: 'NEXORA' }), h('p', null, 'تواصل مع من تحب، شارك لحظاتك')),
     h('div', { class: 'seg' }, tabL, tabR), form,
     h('button', { type: 'button', class: 'btn ghost block', onclick: () => forgotPasswordSheet(user.value) }, 'نسيت كلمة المرور؟'),
     h('button', { type: 'button', class: 'btn ghost block lg', onclick: async (e) => {

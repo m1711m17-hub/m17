@@ -116,7 +116,7 @@ export async function groupInfoPage(root, params, ctx) {
         clear(body);
         if (!group.join_by_link) return body.append(h('div', { class: 'empty small' }, icon('lock', 36), h('p', null, 'الانضمام عبر الرابط معطّل لهذه المجموعة.'), isAdmin() ? h('p', { class: 'muted small' }, 'فعّله من إدارة المجموعة.') : null));
         const link = location.origin + location.pathname + '#/join/' + group.invite_code;
-        const text = 'انضم إلى مجموعة «' + group.name + '» على NEXCHAT\nرمز الدعوة: ' + group.invite_code + '\n(من المجموعات ← أيقونة الرابط ← الصق الرمز)';
+        const text = 'انضم إلى مجموعة «' + group.name + '» على NEXORA\nرمز الدعوة: ' + group.invite_code + '\n(من المجموعات ← أيقونة الرابط ← الصق الرمز)';
         body.append(h('p', { class: 'muted' }, 'أرسل هذا الرمز لمن تريد دعوته. يدخل من «المجموعات ← أيقونة الرابط».'),
           h('div', { class: 'invite-code', dir: 'ltr' }, group.invite_code),
           h('button', { class: 'btn primary block', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(group.invite_code); toast('تم نسخ الرمز', 'ok'); } catch { toast('تعذّر النسخ', 'err'); } } }, icon('copy', 18), 'نسخ الرمز'),

@@ -23,7 +23,7 @@ public class ClipboardPlugin extends Plugin {
                 call.reject("clipboard unavailable");
                 return;
             }
-            clipboard.setPrimaryClip(ClipData.newPlainText("NEXCHAT", value));
+            clipboard.setPrimaryClip(ClipData.newPlainText("NEXORA", value));
             call.resolve();
         } catch (Exception e) {
             call.reject("clipboard failed", e);

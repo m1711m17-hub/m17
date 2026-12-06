@@ -37,10 +37,10 @@ function showUpdate(info) {
   const card = document.createElement('section');
   card.style.cssText = 'width:min(100%,380px);background:#101a30;color:#fff;border:1px solid #29436d;border-radius:22px;padding:24px;box-shadow:0 18px 60px #0008;text-align:center';
   const title = document.createElement('h2');
-  title.textContent = 'تحديث جديد من NEXCHAT';
+  title.textContent = 'تحديث جديد من NEXORA';
   title.style.cssText = 'margin:0 0 10px;font-size:22px';
   const detail = document.createElement('p');
-  detail.textContent = 'نسخة جديدة من التطبيق أصبحت متاحة' + (info.build ? ' (رقم ' + info.build + ')' : '') + '.';
+  detail.textContent = 'الإصدار ' + info.version + ' أصبح متاحاً.';
   detail.style.cssText = 'color:#c8d5eb;line-height:1.7;margin:0 0 12px';
   const notes = document.createElement('p');
   notes.textContent = info.notes || 'يتضمن التحديث تحسينات وإصلاحات.';
@@ -69,27 +69,24 @@ function showUpdate(info) {
   document.body.append(overlay);
 }
 
-// The displayed version stays "1.0.483" (stable). Updates are detected by the build number (Android versionCode),
-// which the CI raises on every build and also writes to update.json as "build".
-const isNewer = (remote, app) => (remote.build && app.build ? Number(remote.build) > Number(app.build) : newerVersion(remote.version, app.version));
 export async function checkForUpdates({ force = false } = {}) {
   if (!force && Date.now() - lastCheck < CHECK_EVERY) return updateState.info;
   lastCheck = Date.now();
   try {
     const app = await App.getInfo();
-    updateState.current = app.version || '1.0.483';
+    updateState.current = app.version;
     const response = await fetch(MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } });
     if (!response.ok) return updateState.info;
     const remote = await response.json();
     if (!remote || !remote.version || !/^https:\/\//i.test(remote.downloadUrl || '')) return updateState.info;
-    if (isNewer(remote, app)) {
+    if (newerVersion(remote.version, app.version)) {
       updateState.info = remote;
       window.dispatchEvent(new CustomEvent('nexora:update', { detail: remote }));
-      const key = String(remote.build || remote.version); let seen = ''; try { seen = localStorage.getItem('nexora.upd.seen') || ''; } catch {}
-      if (seen !== key) { try { localStorage.setItem('nexora.upd.seen', key); } catch {} showUpdate(remote); }
+      let seen = ''; try { seen = localStorage.getItem('nexora.upd.seen') || ''; } catch {}
+      if (seen !== remote.version) { try { localStorage.setItem('nexora.upd.seen', remote.version); } catch {} showUpdate(remote); }
     } else updateState.info = null;
   } catch (error) {
-    console.info('[NEXCHAT update] check skipped:', error?.message || error);
+    console.info('[NEXORA update] check skipped:', error?.message || error);
   }
   return updateState.info;
 }
@@ -98,7 +95,7 @@ export async function checkForUpdates({ force = false } = {}) {
 export function updateCard(h) {
   const info = updateState.info; if (!info) return null;
   return h('div', { class: 'upd-card' },
-    h('b', null, '🚀 تحديث جديد متاح' + (info.build ? ' (رقم ' + info.build + ')' : '')),
+    h('b', null, '🚀 تحديث جديد متاح: ' + info.version),
     h('div', { class: 'muted' }, info.notes || 'يتضمن التحديث تحسينات وإصلاحات.'),
     h('button', { class: 'btn primary block', onclick: (e) => { e.target.disabled = true; openExternal(info.downloadUrl).finally(() => { e.target.disabled = false; }); } }, 'تنزيل وتثبيت التحديث'),
     h('div', { class: 'muted sm' }, 'بعد انتهاء التنزيل افتح الملف واضغط "تثبيت". إن طلب الهاتف السماح بالتثبيت من هذا المصدر فوافق.'));

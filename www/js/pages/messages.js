@@ -175,10 +175,8 @@ export async function chatPage(root, params) {
     const now = Date.now();
     if (kind === lastSent && kind !== 'idle' && now - lastSentAt < 2500) return;
     lastSent = kind; lastSentAt = now;
-    const deliveredRealtime = !!(chan && chan.joined && rtLive() && chan.broadcast('status', { from: state.me.id, kind }));
-    // A connected socket does not guarantee this conversation channel has joined yet.
-    // Use the RPC fallback whenever the broadcast could not actually be sent.
-    if (!deliveredRealtime) sb.rpc('set_chat_status', { peer: peer.id, k: kind }).catch(() => {});
+    if (chan && chan.joined) chan.broadcast('status', { from: state.me.id, kind });
+    if (!rtLive()) sb.rpc('set_chat_status', { peer: peer.id, k: kind }).catch(() => {});
   }
   async function whileSending(kind, fn) { sendStatus(kind); const t = setInterval(() => sendStatus(kind), 2600); try { return await fn(); } finally { clearInterval(t); sendStatus('idle'); } }
   let idleTimer = null;
