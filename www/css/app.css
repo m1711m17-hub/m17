@@ -30,7 +30,7 @@ h3,h4,p{margin:0}
 
 /* ---------- shell ---------- */
 .shell{min-height:100dvh;overflow-x:clip}
-.view{min-height:100dvh;padding-bottom:calc(var(--tab) + var(--safe-b) + 84px)}
+.view{min-height:100dvh;padding-bottom:calc(var(--tab) + var(--safe-b) + 132px)}
 .view.enter{animation:enter .28s ease both}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}}
 .page{padding:12px 14px;max-width:640px;margin:0 auto}
