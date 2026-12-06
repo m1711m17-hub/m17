@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملف شخصي على NEXORA PRO</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050914">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NEXORA PRO"><meta property="og:title" content="تابعني على NEXORA PRO"><meta property="og:image" content="https://m1711m17-hub.github.io/m17/og.png">
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+:root{--bg:#050914;--surface:#0e1933;--line:rgba(120,165,255,.22);--text:#eaf1ff;--muted:#8da2c8;--neon:#2f9bff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic',Arial,sans-serif;line-height:1.55}
+body{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 55% at 50% -8%,rgba(47,155,255,.28),transparent 62%),var(--bg)}
+.card{width:100%;max-width:420px;text-align:center;background:linear-gradient(180deg,var(--surface),#0a1226);border:1px solid var(--line);border-radius:26px;padding:26px 20px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
+.logo{width:84px;height:84px;border-radius:22px;box-shadow:0 0 30px rgba(47,155,255,.6)}
+h1{font-size:1.3rem;margin:14px 0 4px}
+.user{direction:ltr;unicode-bidi:plaintext;font-size:1.35rem;font-weight:800;color:var(--neon);overflow-wrap:anywhere;margin:6px 0 18px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;font:inherit;font-weight:700;text-decoration:none;color:var(--text);border:1px solid var(--line);background:#142346;margin-top:10px}
+.btn.primary{background:linear-gradient(135deg,#34a3ff,#1c6dff);border-color:transparent;color:#fff;box-shadow:0 6px 22px rgba(47,155,255,.5)}
+p{color:var(--muted);font-size:.9rem;margin:14px 0 0}
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="../icon-192.png" alt="NEXORA PRO" width="84" height="84">
+  <h1>دعوة للانضمام إلى NEXORA PRO</h1>
+  <div class="user" id="user" hidden></div>
+  <p id="bad" hidden>هذا الرابط غير صالح.</p>
+  <a class="btn primary" id="open" href="#" hidden>افتح الحساب في التطبيق</a>
+  <a class="btn" id="dl" href="https://github.com/m1711m17-hub/m17/releases/download/nexora-latest/NEXCHAT.apk">حمّل التطبيق</a>
+  <p>إذا كان التطبيق مثبتاً عندك اضغط «افتح الحساب». وإلا حمّله ثم ابحث عن اسم المستخدم أعلاه.</p>
+</main>
+<script>
+(function(){
+  var u=(location.search||'').slice(1).split('&')[0].toLowerCase();
+  var ok=/^[a-z0-9_]{1,30}$/.test(u);
+  if(!ok){document.getElementById('bad').hidden=false;return;}
+  var el=document.getElementById('user');el.textContent='@'+u;el.hidden=false;
+  if(/android/i.test(navigator.userAgent)){
+    var a=document.getElementById('open');
+    a.href='intent://u/'+u+'#Intent;scheme=com.m17.social;package=com.m17.social;S.browser_fallback_url='+encodeURIComponent(document.getElementById('dl').href)+';end';
+    a.hidden=false;
+  }
+})();
+</script>
+</body>
+</html>

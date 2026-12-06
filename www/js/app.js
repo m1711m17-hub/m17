@@ -156,6 +156,8 @@ const CapApp = window.Capacitor?.Plugins?.App;
 async function handleOAuthDeepLink(url) {
   const pm = /^com\.m17\.social:\/\/post\/([0-9a-f-]{36})/i.exec(url || '');
   if (pm) { location.hash = '#/post/' + pm[1]; return; }
+  const um = /^com\.m17\.social:\/\/u\/([a-z0-9_]{1,30})/i.exec(url || '');
+  if (um) { location.hash = '#/u/' + um[1].toLowerCase(); return; }
   if (!url || !url.startsWith('com.m17.social://auth/callback')) return;
   try {
     await sb.auth.handleOAuthCallback(url);
