@@ -40,7 +40,7 @@ function showUpdate(info) {
   title.textContent = 'تحديث جديد من NEXCHAT';
   title.style.cssText = 'margin:0 0 10px;font-size:22px';
   const detail = document.createElement('p');
-  detail.textContent = 'الإصدار ' + info.version + ' أصبح متاحاً.';
+  detail.textContent = 'نسخة جديدة من التطبيق أصبحت متاحة' + (info.build ? ' (رقم ' + info.build + ')' : '') + '.';
   detail.style.cssText = 'color:#c8d5eb;line-height:1.7;margin:0 0 12px';
   const notes = document.createElement('p');
   notes.textContent = info.notes || 'يتضمن التحديث تحسينات وإصلاحات.';
@@ -69,23 +69,36 @@ function showUpdate(info) {
   document.body.append(overlay);
 }
 
-export async function checkForUpdates() {
-  // Stable 1.0.483: do not fetch the manifest or show update prompts.
+// The displayed version stays "1.0.483" (stable). Updates are detected by the build number (Android versionCode),
+// which the CI raises on every build and also writes to update.json as "build".
+const isNewer = (remote, app) => (remote.build && app.build ? Number(remote.build) > Number(app.build) : newerVersion(remote.version, app.version));
+export async function checkForUpdates({ force = false } = {}) {
+  if (!force && Date.now() - lastCheck < CHECK_EVERY) return updateState.info;
+  lastCheck = Date.now();
   try {
     const app = await App.getInfo();
     updateState.current = app.version || '1.0.483';
-  } catch {
-    updateState.current = updateState.current || '1.0.483';
+    const response = await fetch(MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!response.ok) return updateState.info;
+    const remote = await response.json();
+    if (!remote || !remote.version || !/^https:\/\//i.test(remote.downloadUrl || '')) return updateState.info;
+    if (isNewer(remote, app)) {
+      updateState.info = remote;
+      window.dispatchEvent(new CustomEvent('nexora:update', { detail: remote }));
+      const key = String(remote.build || remote.version); let seen = ''; try { seen = localStorage.getItem('nexora.upd.seen') || ''; } catch {}
+      if (seen !== key) { try { localStorage.setItem('nexora.upd.seen', key); } catch {} showUpdate(remote); }
+    } else updateState.info = null;
+  } catch (error) {
+    console.info('[NEXCHAT update] check skipped:', error?.message || error);
   }
-  updateState.info = null;
-  return null;
+  return updateState.info;
 }
 
 // Card used by the notifications page and settings: update available + download button.
 export function updateCard(h) {
   const info = updateState.info; if (!info) return null;
   return h('div', { class: 'upd-card' },
-    h('b', null, '🚀 تحديث جديد متاح: ' + info.version),
+    h('b', null, '🚀 تحديث جديد متاح' + (info.build ? ' (رقم ' + info.build + ')' : '')),
     h('div', { class: 'muted' }, info.notes || 'يتضمن التحديث تحسينات وإصلاحات.'),
     h('button', { class: 'btn primary block', onclick: (e) => { e.target.disabled = true; openExternal(info.downloadUrl).finally(() => { e.target.disabled = false; }); } }, 'تنزيل وتثبيت التحديث'),
     h('div', { class: 'muted sm' }, 'بعد انتهاء التنزيل افتح الملف واضغط "تثبيت". إن طلب الهاتف السماح بالتثبيت من هذا المصدر فوافق.'));

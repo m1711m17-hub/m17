@@ -187,7 +187,7 @@ jobs:
         run: |
           mkdir /tmp/upd && cd /tmp/upd
           git init -q -b update-info
-          node -e 'const n=(process.env.NOTES_SRC||"").split("\n")[0].slice(0,280);require("fs").writeFileSync("update.json",JSON.stringify({version:process.env.APP_VERSION,downloadUrl:"https://github.com/"+process.env.GITHUB_REPOSITORY+"/releases/latest/download/NEXCHAT.apk",notes:n}))'
+          node -e 'const n=(process.env.NOTES_SRC||"").split("\n")[0].slice(0,280);require("fs").writeFileSync("update.json",JSON.stringify({version:process.env.APP_VERSION,build:Number(process.env.GITHUB_RUN_NUMBER),downloadUrl:"https://github.com/"+process.env.GITHUB_REPOSITORY+"/releases/latest/download/NEXCHAT.apk",notes:n}))'
           cat update.json
           git config user.name github-actions; git config user.email actions@users.noreply.github.com
           git add update.json; git commit -q -m "update manifest $APP_VERSION"
