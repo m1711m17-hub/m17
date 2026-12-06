@@ -170,7 +170,7 @@ export async function settingsPage(root, params, ctx) {
     })));
 
   const wa = await getWhatsappUrl();
-  const verRow = row('check-circle', 'أنت تستخدم أحدث إصدار', 'الإصدار الحالي: ' + (updateState.current || '1.0.483') + ' · اضغط للتحقق مجدداً', null, async () => {
+  const verRow = row('check-circle', 'إصدار التطبيق', 'الإصدار الحالي: ' + (updateState.current || '1.0.483') + ' · اضغط للتحقق من وجود تحديث', null, async () => {
     const i = await checkForUpdates({ force: true });
     if (!i) return toast('أنت تستخدم أحدث إصدار ' + (updateState.current || '1.0.483'), 'ok');
   });
