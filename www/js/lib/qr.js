@@ -1,22 +1,24 @@
 // Minimal offline QR Code generator (byte mode, error correction H, versions 1-10, auto mask).
 // No dependencies, so it works inside the APK without network. Verified against an independent decoder.
-const EC = { // version: [ecPerBlock, [[blocks, dataPerBlock], ...]]
+export const QR_EC = { // version: [ecPerBlock, [[blocks, dataPerBlock], ...]]
   1: [17, [[1, 9]]], 2: [28, [[1, 16]]], 3: [22, [[2, 13]]], 4: [16, [[4, 9]]], 5: [22, [[2, 11], [2, 12]]],
   6: [28, [[4, 15]]], 7: [26, [[4, 13], [1, 14]]], 8: [26, [[4, 14], [2, 15]]], 9: [24, [[4, 12], [4, 13]]], 10: [28, [[6, 15], [2, 16]]],
 };
 const ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
-const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+export const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+export const QR_LOG = LOG;
 (() => { let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
-const gmul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+export const gmul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
 function rsGen(n) { let p = [1]; for (let i = 0; i < n; i++) { const q = new Array(p.length + 1).fill(0); for (let j = 0; j < p.length; j++) { q[j] ^= p[j]; q[j + 1] ^= gmul(p[j], EXP[i]); } p = q; } return p; }
 function rsEc(data, n) { const g = rsGen(n), r = new Array(n).fill(0); for (const d of data) { const f = d ^ r.shift(); r.push(0); if (f) for (let i = 0; i < n; i++) r[i] ^= gmul(g[i + 1], f); } return r; }
-const dataCap = (v) => EC[v][1].reduce((a, [b, d]) => a + b * d, 0);
+const dataCap = (v) => QR_EC[v][1].reduce((a, [b, d]) => a + b * d, 0);
 
-export function makeQR(text) {
+export function makeQR(text, forceVersion = 0) {
   const bytes = [...new TextEncoder().encode(String(text))];
   let ver = 0;
   for (let v = 1; v <= 10; v++) if (4 + 8 + bytes.length * 8 <= dataCap(v) * 8) { ver = v; break; } // 4 mode + 8 count (v1-9) ; v10 uses 16-bit count, handled below
   if (ver === 10 && 4 + 16 + bytes.length * 8 > dataCap(10) * 8) ver = 0;
+  if (forceVersion) ver = forceVersion;
   if (!ver) throw new Error('QR: text too long');
   const bits = [];
   const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
@@ -26,7 +28,7 @@ export function makeQR(text) {
   const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
   for (let pad = 0xec; cw.length < dataCap(ver); pad ^= 0xec ^ 0x11) cw.push(pad);
   // split into blocks + error correction, interleave
-  const [ecLen, groups] = EC[ver]; const blocks = []; let pos = 0;
+  const [ecLen, groups] = QR_EC[ver]; const blocks = []; let pos = 0;
   for (const [n, d] of groups) for (let i = 0; i < n; i++) { const dat = cw.slice(pos, pos + d); pos += d; blocks.push({ dat, ec: rsEc(dat, ecLen) }); }
   const out = []; const maxD = Math.max(...blocks.map((b) => b.dat.length));
   for (let i = 0; i < maxD; i++) blocks.forEach((b) => { if (i < b.dat.length) out.push(b.dat[i]); });
@@ -75,7 +77,7 @@ export function makeQR(text) {
   for (let m = 0; m < 8; m++) { const R = build(m); const p = penalty(R); if (p < bestP) { bestP = p; best = m; bestR = R; } }
   const final = bestR; const saveM = M; // draw format info for the chosen mask onto final
   M.splice(0, M.length, ...final); drawFormat(best);
-  return { size: N, version: ver, mask: best, get: (x, y) => M[y][x] === 1 };
+  return { size: N, version: ver, mask: best, get: (x, y) => M[y][x] === 1, isFunction: (x, y) => F[y][x] === 1 };
 }
 
 // Render to an inline SVG string (rounded modules, quiet zone 2). logoRatio leaves a clear square in the middle.

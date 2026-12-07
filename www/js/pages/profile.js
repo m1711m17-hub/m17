@@ -7,6 +7,7 @@ import { loadStoryGroups, openViewer } from './stories.js';
 import { openExternal } from '../update.js';
 import { SITE } from '../lib/postlink.js';
 import { makeQR, qrSvgPath } from '../lib/qr.js';
+import { openScanner } from './qrscan.js';
 
 export function followButton(p, { small = false, onChange } = {}) {
   const b = h('button', { class: 'btn sm' + (small ? '' : ' lg') });
@@ -94,24 +95,27 @@ function shareProfileSheet(p) {
   const url = profileUrl(p.username);
   const text = `تابعني على NEXORA: ${p.display_name || p.username} (@${p.username})\n${url}`;
   const enc = encodeURIComponent;
-  sheet('مشاركة الملف الشخصي', (body) => {
+  sheet('مشاركة الملف الشخصي', (body, close) => {
     body.classList.add('qr-sheet');
     const app = (label, ic, cls, fn) => h('button', { class: 'share-item', type: 'button', onclick: () => { fn(); } }, h('span', { class: 'share-ic ' + cls }, ic), h('span', { class: 'share-name' }, label));
     const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok, 'ok'); } catch { toast('تعذّر النسخ', 'err'); } };
     let qrEl; try { qrEl = qrElement(url); } catch (e) { console.warn(e); qrEl = h('div', { class: 'muted small center' }, 'تعذّر إنشاء الرمز'); }
+    const check = (() => { const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '15'); svg.setAttribute('height', '15'); const pth = document.createElementNS(SVGNS, 'path'); pth.setAttribute('d', 'M5 12.5l4.5 4.5L19 7.5'); pth.setAttribute('fill', 'none'); pth.setAttribute('stroke', '#fff'); pth.setAttribute('stroke-width', '3.2'); pth.setAttribute('stroke-linecap', 'round'); pth.setAttribute('stroke-linejoin', 'round'); svg.append(pth); return svg; })();
     body.append(
-      h('div', { class: 'qr-avatar' }, avatar(p, 92, true), p.is_verified ? h('span', { class: 'qr-ver', 'aria-label': 'حساب موثّق' }, '✓') : null),
+      h('div', { class: 'qr-avatar' }, avatar(p, 96, true), p.is_verified ? h('span', { class: 'qr-ver', 'aria-label': 'حساب موثّق' }, check) : null),
       h('div', { class: 'qr-name' }, p.display_name || p.username),
       h('div', { class: 'qr-user', dir: 'ltr' }, '@' + p.username),
-      h('div', { class: 'qr-frame' }, qrEl),
-      h('div', { class: 'qr-hint' }, icon('search', 16), 'امسح الرمز لفتح حسابي'),
+      h('div', { class: 'qr-wrap' },
+        h('div', { class: 'qr-frame' }, qrEl, h('i', { class: 'qc a' }), h('i', { class: 'qc b' }), h('i', { class: 'qc c' }), h('i', { class: 'qc d' })),
+        h('button', { class: 'qr-scan-btn', type: 'button', 'aria-label': 'امسح الباركود', onclick: () => openScanner({ onDone: close }) }, icon('camera', 26)),
+        h('div', { class: 'qr-tip' }, 'امسح الباركود')),
+      h('button', { class: 'qr-copy', type: 'button', onclick: () => copy(url, 'تم نسخ رابط الملف الشخصي') }, icon('link', 18), 'نسخ الرابط'),
+      h('div', { class: 'qr-sep' }),
       h('div', { class: 'share-row apps qr-apps' },
         app('واتساب', icon('chat', 26), 'wa', () => openExternal('https://wa.me/?text=' + enc(text))),
         app('تيليجرام', icon('send', 26), 'tg', () => openExternal('https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text.split('\n')[0]))),
-        app('فيسبوك', icon('share', 26), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(url))),
-        app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); })),
-      h('button', { class: 'qr-copy', type: 'button', onclick: () => copy(url, 'تم نسخ رابط الملف الشخصي') }, icon('link', 18), 'نسخ الرابط'),
-      h('button', { class: 'qr-more', type: 'button', onclick: () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else toast('المشاركة غير مدعومة على هذا الجهاز'); } }, 'المزيد'));
+        app('فيسبوك', h('b', { class: 'fb-f' }, 'f'), 'fb', () => openExternal('https://www.facebook.com/sharer/sharer.php?u=' + enc(url))),
+        app('رسالة SMS', icon('comment', 26), 'sms', () => { location.href = 'sms:?body=' + enc(text); })));
   });
 }
 
