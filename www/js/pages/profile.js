@@ -8,6 +8,7 @@ import { openExternal } from '../update.js';
 import { SITE } from '../lib/postlink.js';
 import { makeQR, qrSvgPath } from '../lib/qr.js';
 import { openScanner } from './qrscan.js';
+import { MAX_LINKS, MAX_TITLE, cleanUrl, cleanTitle, safeLinks, hostOf, linkLabel } from '../lib/links.js';
 
 export function followButton(p, { small = false, onChange } = {}) {
   const b = h('button', { class: 'btn sm' + (small ? '' : ' lg') });
@@ -42,6 +43,34 @@ async function userListSheet(title, profileId, which) {
 
 const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk';
 
+
+// ---------- profile links ----------
+export function linkChip(l) {
+  const host = hostOf(l.u);
+  return h('button', { class: 'pf-lchip', type: 'button', onclick: () => openExternal(l.u).catch(() => toast('تعذّر فتح الرابط', 'err')) },
+    icon('link', 16), h('span', { class: 'pf-lt' }, linkLabel(l)), l.t ? h('span', { class: 'pf-lh', dir: 'ltr' }, host) : null);
+}
+
+function linkEditor(existing, onDone) {
+  sheet(existing ? 'تعديل الرابط' : 'إضافة رابط', (body, close) => {
+    const title = h('input', { class: 'pf-input', value: existing?.t || '', maxlength: MAX_TITLE, placeholder: 'مثال: تيك توك' });
+    const url = h('input', { class: 'pf-input', value: existing?.u || '', dir: 'ltr', inputmode: 'url', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', placeholder: 'https://' });
+    const err = h('div', { class: 'pf-lerr', role: 'alert' });
+    const save = () => {
+      const u = cleanUrl(url.value);
+      if (!u) { err.textContent = 'الرابط غير صالح. اكتب رابط موقع بشكل صحيح (https).'; url.focus(); return; }
+      onDone({ t: cleanTitle(title.value), u }); close();
+    };
+    url.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+    body.append(
+      h('label', { class: 'pf-field' }, h('span', { class: 'pf-flabel' }, 'العنوان (اختياري)'), title),
+      h('label', { class: 'pf-field' }, h('span', { class: 'pf-flabel' }, 'الرابط'), url),
+      err,
+      h('button', { class: 'btn primary block lg', type: 'button', onclick: save }, 'تم'),
+      existing ? h('button', { class: 'btn ghost block lg pf-ldel', type: 'button', onclick: () => { onDone(null); close(); } }, 'حذف الرابط') : null);
+  });
+}
+
 // ---------- edit profile (full screen, field cards) ----------
 export function editProfileSheet(onSaved) {
   sheet('تعديل الملف الشخصي', (body, close) => {
@@ -59,17 +88,29 @@ export function editProfileSheet(onSaved) {
     } });
     preview.onclick = () => file.click(); paintAv();
     const field = (label, el, extra) => h('label', { class: 'pf-field' }, h('span', { class: 'pf-flabel' }, label), el, extra);
+    let links = safeLinks(state.me.links);
+    const linksBox = h('div', { class: 'pf-field pf-links-edit' });
+    const paintLinks = () => {
+      clear(linksBox).append(h('span', { class: 'pf-flabel' }, 'روابط'));
+      links.forEach((l, i) => linksBox.append(h('button', { class: 'pf-lrow', type: 'button', onclick: () => linkEditor(l, (v) => { if (v) links[i] = v; else links.splice(i, 1); paintLinks(); }) },
+        icon('link', 18), h('span', { class: 'pf-lt' }, linkLabel(l)), h('span', { class: 'pf-lh', dir: 'ltr' }, hostOf(l.u)), icon('back', 16))));
+      linksBox.append(links.length >= MAX_LINKS
+        ? h('div', { class: 'muted small' }, `وصلت للحد الأقصى (${MAX_LINKS} روابط)`)
+        : h('button', { class: 'pf-ladd', type: 'button', onclick: () => linkEditor(null, (v) => { if (v) { links.push(v); paintLinks(); } }) }, icon('plus', 16), 'إضافة رابط'));
+    };
+    paintLinks();
     body.append(
       h('div', { class: 'center pf-edit-top' }, preview, h('button', { class: 'pf-link', type: 'button', onclick: () => file.click() }, 'تعديل الصورة'), file),
       field('الاسم', name),
       field('اسم المستخدم', h('input', { class: 'pf-input', value: state.me.username, disabled: true, dir: 'ltr' })),
       field('النبذة', bio, count),
+      linksBox,
       h('button', { class: 'btn primary block lg', onclick: async (e) => {
         if (!name.value.trim()) return toast('الاسم مطلوب', 'err');
         e.target.disabled = true;
         try {
-          await sb.from('profiles').update({ display_name: name.value.trim(), bio: bio.value.trim(), avatar_url: avatarUrl }).eq('id', state.me.id);
-          Object.assign(state.me, { display_name: name.value.trim(), bio: bio.value.trim(), avatar_url: avatarUrl });
+          await sb.from('profiles').update({ display_name: name.value.trim(), bio: bio.value.trim(), avatar_url: avatarUrl, links }).eq('id', state.me.id);
+          Object.assign(state.me, { display_name: name.value.trim(), bio: bio.value.trim(), avatar_url: avatarUrl, links });
           toast('تم حفظ التعديلات', 'ok'); close(); onSaved?.();
         } catch (er) { toast(er.message, 'err'); e.target.disabled = false; }
       } }, 'حفظ'));
@@ -241,7 +282,8 @@ export async function profilePage(root, params) {
   box.append(h('div', { class: 'pf-bio' },
     h('div', { class: 'pf-name' }, p.display_name || p.username, badge(p.role)),
     h('div', { class: 'muted small', dir: 'ltr', style: { textAlign: 'start' } }, '@' + p.username + (p.is_private ? ' · 🔒 حساب خاص' : '')),
-    p.bio && h('p', { class: 'bio' }, p.bio)));
+    p.bio && h('p', { class: 'bio' }, p.bio),
+    (() => { const ls = safeLinks(p.links); return ls.length ? h('div', { class: 'pf-links' }, ls.map(linkChip)) : null; })()));
 
   const insights = isMe ? h('div', { class: 'pf-insights' }, h('b', null, 'لوحة المعلومات الخاصة بك'), h('span', { class: 'muted small' }, 'جارٍ الحساب...')) : null;
   if (insights) box.append(insights);

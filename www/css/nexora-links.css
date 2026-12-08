@@ -1,0 +1,19 @@
+/* روابط الملف الشخصي */
+.pf-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.pf-lchip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:7px 12px;border-radius:999px;border:1px solid rgba(47,155,255,.45);background:rgba(47,155,255,.1);color:#cfe6ff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pf-lchip svg{flex:none;color:var(--neon)}
+.pf-lchip .pf-lt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-lchip .pf-lh{flex:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.74rem;font-weight:500;color:var(--muted)}
+.pf-lchip:active{transform:scale(.97)}
+/* صف الروابط داخل صفحة التعديل */
+.pf-links-edit{display:flex;flex-direction:column;gap:2px;padding-bottom:6px}
+.pf-lrow,.pf-ladd{display:flex;align-items:center;gap:10px;width:100%;padding:11px 2px;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.pf-lrow:first-of-type{border-top:0}
+.pf-lrow svg:first-child{flex:none;color:var(--neon)}
+.pf-lrow svg:last-child{flex:none;color:var(--muted);transform:scaleX(-1)}
+.pf-lrow .pf-lt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.pf-lrow .pf-lh{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem;color:var(--muted)}
+.pf-ladd{color:var(--neon);font-weight:700;border-top:1px solid var(--line)}
+.pf-links-edit>.pf-flabel+.pf-ladd{border-top:0}
+.pf-lerr{min-height:1.2em;margin:0 2px 10px;color:var(--red);font-size:.85rem}
+.pf-ldel{margin-top:10px;color:var(--red)}
