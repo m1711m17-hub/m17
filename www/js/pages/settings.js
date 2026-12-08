@@ -83,6 +83,7 @@ export async function settingsPage(root, params, ctx) {
       row('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والصورة', null, () => editProfileSheet(() => ctx.rerender())),
       row('lock', 'حساب خاص', 'فقط من تتابعهم يرون منشوراتك', sw(state.me.is_private, async (v) => { await sb.from('profiles').update({ is_private: v }).eq('id', state.me.id); state.me.is_private = v; })),
       row('users', 'حالة الاتصال وآخر ظهور', 'إظهار "متصل الآن" وآخر ظهور. إذا أخفيتها لن ترى حالة الآخرين أيضاً', sw(state.me.show_presence !== false, async (v) => { await sb.from('profiles').update({ show_presence: v }).eq('id', state.me.id); state.me.show_presence = v; if (v) touchPresence(); else goOffline(); })),
+      row('eye', 'إظهار زيارات ملفي الشخصي', 'عند الإيقاف لن تظهر زياراتك للآخرين وتُحذف الزيارات السابقة المسجلة لك', sw(state.me.show_visits !== false, async (v) => { await sb.rpc('set_show_visits', { p_on: v }); state.me.show_visits = v; })),
       row('eye', 'خصوصية الحالات', 'من يرى حالاتك ومن تُخفى عنه', null, storyPrivacySheet),
       row('block', 'المحظورون', 'إدارة قائمة الحظر', null, blockedSheet),
       row('shield', 'تغيير كلمة المرور', null, null, passwordSheet),
