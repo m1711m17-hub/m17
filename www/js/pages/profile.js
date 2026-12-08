@@ -8,6 +8,7 @@ import { openExternal } from '../update.js';
 import { SITE } from '../lib/postlink.js';
 import { makeQR, qrSvgPath } from '../lib/qr.js';
 import { openScanner } from './qrscan.js';
+import { recordVisit, newVisitsCount } from '../lib/visits.js';
 import { MAX_LINKS, MAX_TITLE, cleanUrl, cleanTitle, safeLinks, hostOf, linkLabel } from '../lib/links.js';
 
 export function followButton(p, { small = false, onChange } = {}) {
@@ -251,7 +252,14 @@ export async function profilePage(root, params) {
     { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(p)) location.hash = '#/home'; } },
   ]) }, icon('more', 22));
 
-  root.append(isMe ? topbar(plus, menu) : topbar(more, back), box, fileIn);
+  const visitsBtn = isMe ? (() => {
+    const dot = h('span', { class: 'dot', style: { display: 'none' } });
+    const b = h('button', { class: 'icon-btn pf-vbtn', type: 'button', 'aria-label': 'زيارات الملف الشخصي', onclick: () => { location.hash = '#/visits'; } }, icon('eye', 23), dot);
+    newVisitsCount().then((n) => { if (n > 0) { dot.textContent = n > 9 ? '9+' : String(n); dot.style.display = 'flex'; } });
+    return b;
+  })() : null;
+  if (!isMe) recordVisit(p.id);
+  root.append(isMe ? topbar([visitsBtn, plus], menu) : topbar(more, back), box, fileIn);
   clear(box);
 
   const [nPosts, nFollowers, nFollowing] = await Promise.all([

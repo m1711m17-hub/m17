@@ -20,12 +20,13 @@ import { openLive, endLiveOnExit, initInvites } from './pages/live.js';
 import { checkForUpdates } from './update.js';
 import { friendlyBody } from './lib/postlink.js';
 import { storePage } from './pages/store.js';
+import { visitsPage } from './pages/visits.js';
 
 const root = document.getElementById('root');
 const ROUTES = [
   [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
-  [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage],
+  [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
   [/^\/admin$/, 'profile', adminPage], [/^\/store$/, 'none', storePage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']],
 ];
@@ -164,7 +165,7 @@ CapApp?.addListener?.('backButton', () => {
   const sv = document.querySelector('.story-view'); if (sv) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }
   const ov = [...document.querySelectorAll('.qr-scan,.cam-screen,.call-screen,.live-screen,.lightbox,.pv-overlay,.sm-overlay,.sheet-back')].pop(); if (ov) { ov.dispatchEvent(new CustomEvent('m17:back', { bubbles: false })); if (ov.isConnected) ov.click(); return; }
   const path = parseHash().path;
-  if (/^\/(chat\/|group\/|groups|join\/|u\/|post\/|settings|admin|compose|notifications|calls|ai)/.test(path)) { if (history.length > 1) history.back(); else location.hash = '#/home'; return; }
+  if (/^\/(chat\/|group\/|groups|join\/|u\/|post\/|settings|admin|compose|notifications|calls|ai|visits)/.test(path)) { if (history.length > 1) history.back(); else location.hash = '#/home'; return; }
   if (path !== '/home') { location.hash = '#/home'; return; }
   CapApp.minimizeApp?.();
 });
