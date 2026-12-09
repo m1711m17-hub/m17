@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, sheet, actionSheet, confirmBox } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, sheet, actionSheet, confirmBox, verifiedBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI, uploadMedia } from '../api.js';
 import { headerBar } from './home.js';
 import { pickPeople } from './people.js';
@@ -65,7 +65,7 @@ export async function groupInfoPage(root, params, ctx) {
       const owner = m.user_id === group.owner_id;
       const mine = m.user_id === state.me.id;
       const canManage = isAdmin() && !mine && !owner && (m.role !== 'admin' || isOwner());
-      body.append(h('div', { class: 'user-row' }, avatar(p, 42), h('div', { class: 'grow' }, h('b', null, (p.display_name || p.username) + (mine ? ' (أنت)' : '')), h('div', { class: 'muted small' }, '@' + (p.username || ''))),
+      body.append(h('div', { class: 'user-row' }, avatar(p, 42), h('div', { class: 'grow' }, h('b', null, (p.display_name || p.username) + (mine ? ' (أنت)' : ''), verifiedBadge(p.is_verified)), h('div', { class: 'muted small' }, '@' + (p.username || ''))),
         owner ? h('span', { class: 'role-badge OWNER' }, 'المالك') : m.role === 'admin' ? h('span', { class: 'role-badge ADMIN' }, 'مشرف') : null,
         !mine && p.username ? h('button', { class: 'btn ghost sm', type: 'button', onclick: () => (location.hash = '#/chat/' + p.username) }, 'مراسلة') : null,
         canManage ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إدارة العضو', onclick: () => memberMenu(m, p) }, icon('more', 20)) : null));

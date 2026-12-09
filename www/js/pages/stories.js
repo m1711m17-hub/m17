@@ -1,4 +1,4 @@
-import { h, icon, avatar, timeAgo, confirmBox, toast, clear } from '../lib/dom.js';
+import { h, icon, avatar, timeAgo, confirmBox, toast, clear, verifiedBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI, rt } from '../api.js';
 
 export const STORY_BGS = {
@@ -91,7 +91,7 @@ export function openViewer(groups, gi, onChange) {
       const likedIds = new Set(likes.map((x) => x.p.id));
       const list = tab === 'views' ? views : likes;
       const row = (x) => h('button', { class: 'user-row', onclick: () => { const u = x.p.username; close(); location.hash = '#/u/' + u; } }, avatar(x.p, 42),
-        h('div', { class: 'grow' }, h('b', null, x.p.display_name || x.p.username), h('div', { class: 'muted small' }, '@' + x.p.username + ' · ' + timeAgo(x.at))), likedIds.has(x.p.id) ? h('span', { class: 'liked-heart' }, icon('heart', 18)) : null);
+        h('div', { class: 'grow' }, h('b', null, x.p.display_name || x.p.username, verifiedBadge(x.p.is_verified)), h('div', { class: 'muted small' }, '@' + x.p.username + ' · ' + timeAgo(x.at))), likedIds.has(x.p.id) ? h('span', { class: 'liked-heart' }, icon('heart', 18)) : null);
       clear(panel).append(
         h('div', { class: 'sv-panel-head' }, h('div', { class: 'seg' },
           h('button', { class: 'seg-btn' + (tab === 'views' ? ' on' : ''), onclick: () => { tab = 'views'; draw(); } }, `المشاهدات (${views.length})`),
@@ -188,7 +188,7 @@ export function openViewer(groups, gi, onChange) {
 
     root.append(bars,
       h('div', { class: 'sv-head' },
-        h('button', { class: 'row gap sv-user', onclick: () => { const u = grp.author.username; close(); location.hash = '#/u/' + u; } }, avatar(grp.author, 36), h('b', null, grp.author.display_name || grp.author.username), h('span', { class: 'muted small' }, timeAgo(s.created_at))),
+        h('button', { class: 'row gap sv-user', onclick: () => { const u = grp.author.username; close(); location.hash = '#/u/' + u; } }, avatar(grp.author, 36), h('b', null, grp.author.display_name || grp.author.username, verifiedBadge(grp.author.is_verified)), h('span', { class: 'muted small' }, timeAgo(s.created_at))),
         h('div', { class: 'row' }, s.music_url && h('span', { class: 'sv-music' }, icon('music', 14), h('span', { class: 'ellipsis' }, s.music_title || 'موسيقى')),
           h('button', { class: 'icon-btn', 'aria-label': 'إغلاق', onclick: close }, icon('close', 22)))),
       stage, s.caption && h('div', { class: 'sv-caption' }, s.caption), touch, footer, panel);

@@ -2,7 +2,7 @@
 // Comments / hearts / gifts travel over an RTCDataChannel (host <-> viewers), so no extra backend is needed.
 // The host can stream the camera OR a still image picked from the gallery (cropped/edited, sent as a canvas video track + microphone).
 // Target capacity: 100 viewers when the LiveKit SFU and backend admission limit are configured. P2P fallback remains capped at 6 to protect the host phone.
-import { h, icon, avatar, toast, confirmBox, clear, sheet } from '../lib/dom.js';
+import { h, icon, avatar, toast, confirmBox, clear, sheet, verifiedBadge } from '../lib/dom.js';
 import { sb, state, bus, rt, rtLive, beaconRpc, PROFILE_MINI } from '../api.js';
 import { ICE_SERVERS, refreshIce } from '../config.js';
 import { loadLK, lkToken, enc, dec } from '../lib/livekit.js';
@@ -46,7 +46,7 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
   countFollowers(host?.id).then((n) => { follow.textContent = kfmt(n) + ' متابع'; });
   const menu = menuItems?.length ? h('button', { class: 'lx-more', type: 'button', 'aria-label': 'المزيد', onclick: () => { const rows = menuItems(); sheet('خيارات البث', (body, close) => { for (const m of rows) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: () => { close(); m.run(); } }, m.label)); }); } }, svg(SV.vdots, 26, 'currentColor')) : h('span', { class: 'lx-more' });
   const closeBtn = h('button', { class: 'lx-x2', type: 'button', 'aria-label': 'إغلاق', onclick: onClose }, svg(SV.x, 26));
-  const chip = h('div', { class: 'lx-host' }, h('span', { class: 'lx-av' }, avatar(host || {}, 106)), h('div', { class: 'lx-hn' }, h('b', null, host?.display_name || host?.username || 'مضيف'), follow));
+  const chip = h('div', { class: 'lx-host' }, h('span', { class: 'lx-av' }, avatar(host || {}, 106)), h('div', { class: 'lx-hn' }, h('b', null, host?.display_name || host?.username || 'مضيف', verifiedBadge(host?.is_verified)), follow));
   const top = h('div', { class: 'lx-top' }, chip, h('span', { class: 'lx-live' }, h('i'), h('span', null, 'مباشر')), h('span', { class: 'lx-eye' }, svg(SV.eye, 26), viewersTop), h('span', { class: 'lx-sp' }), menu, closeBtn);
   const list = h('div', { class: 'lx-chat' });
   const hearts = h('div', { class: 'lx-hearts' });

@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, sheet, confirmBox } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, sheet, confirmBox, verifiedBadge } from '../lib/dom.js';
 import { goOffline, touchPresence, sb, state, loadMe, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
 import { recoveryEmailSheet } from './recovery.js';
@@ -42,7 +42,7 @@ export async function settingsPage(root, params, ctx) {
       try {
         const rows = await sb.from('blocks').select(`blocked_id,p:profiles!blocks_blocked_id_fkey(${PROFILE_MINI})`).eq('blocker_id', state.me.id);
         const draw = (list) => { clear(body); if (!list.length) body.append(h('div', { class: 'empty small' }, 'لا يوجد مستخدمون محظورون'));
-          list.forEach((r) => body.append(h('div', { class: 'user-row' }, avatar(r.p, 42), h('div', { class: 'grow' }, h('b', null, r.p.display_name || r.p.username), h('div', { class: 'muted small' }, '@' + r.p.username)),
+          list.forEach((r) => body.append(h('div', { class: 'user-row' }, avatar(r.p, 42), h('div', { class: 'grow' }, h('b', null, r.p.display_name || r.p.username, verifiedBadge(r.p.is_verified)), h('div', { class: 'muted small' }, '@' + r.p.username)),
             h('button', { class: 'btn ghost sm', onclick: async () => { try { await sb.from('blocks').delete().eq('blocker_id', state.me.id).eq('blocked_id', r.blocked_id); draw(list.filter((x) => x !== r)); toast('تم إلغاء الحظر', 'ok'); } catch (e) { toast(e.message, 'err'); } } }, 'إلغاء الحظر')))); };
         draw(rows);
       } catch (e) { body.append(h('div', { class: 'empty small' }, e.message)); }
@@ -77,7 +77,7 @@ export async function settingsPage(root, params, ctx) {
   }
 
   box.append(
-    h('div', { class: 'user-row big' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name), h('div', { class: 'muted' }, '@' + state.me.username))),
+    h('div', { class: 'user-row big' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name, verifiedBadge(state.me.is_verified)), h('div', { class: 'muted' }, '@' + state.me.username))),
     h('h4', { class: 'sec' }, 'الحساب'),
     h('div', { class: 'card-list' },
       row('edit', 'تعديل الملف الشخصي', 'الاسم والنبذة والصورة', null, () => editProfileSheet(() => ctx.rerender())),

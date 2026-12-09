@@ -1,5 +1,5 @@
 // Audio / video calls over WebRTC. Signaling = Supabase tables `calls` + `call_signals` (Realtime events with REST polling fallback).
-import { h, icon, avatar, clear, toast, timeAgo } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, timeAgo, verifiedBadge } from '../lib/dom.js';
 import { AudioRoute } from '../lib/audio-route.js';
 import { sb, state, bus, rtLive, PROFILE_MINI } from '../api.js';
 import { ICE_SERVERS, refreshIce } from '../config.js';
@@ -243,7 +243,7 @@ function mountUI(s) {
   const remote = h('video', { class: 'cs-remote', playsinline: true, autoplay: true }); remote.muted = true;
   const remoteAudio = h('audio', { class: 'cs-audio', autoplay: true }); remoteAudio.autoplay = true; remoteAudio.playsInline = true; remoteAudio.muted = false; remoteAudio.volume = 1;
   const local = h('video', { class: 'cs-local', playsinline: true, autoplay: true }); local.muted = true; local.volume = 0;
-  const name = h('h2', null, s.peer.display_name || s.peer.username), status = h('div', { class: 'cs-status' }), flags = h('div', { class: 'cs-flags' });
+  const name = h('h2', null, s.peer.display_name || s.peer.username, verifiedBadge(s.peer.is_verified)), status = h('div', { class: 'cs-status' }), flags = h('div', { class: 'cs-flags' });
   const info = h('div', { class: 'cs-info' }, h('div', { class: 'cs-av' }, avatar(s.peer, 120)), name, status, flags);
   const controls = h('div', { class: 'cs-controls' });
   const el = h('div', { class: 'call-screen ' + s.kind, role: 'dialog' }, remote, remoteAudio, local, info, controls);
@@ -381,7 +381,7 @@ export async function callsPage(root) {
       const label = missed ? 'فائتة' : out ? 'صادرة' : c.status === 'rejected' ? 'مرفوضة' : 'واردة';
       const sub = `${out ? '↗' : '↙'} ${label} · ${c.kind === 'video' ? 'فيديو' : 'صوتية'}${dur ? ' · ' + fmt(dur) : ''}`;
       list.append(h('div', { class: 'user-row call-row' + (missed ? ' missed' : '') }, h('a', { href: `#/u/${p.username}` }, avatar(p, 48)),
-        h('div', { class: 'grow' }, h('b', null, p.display_name || p.username), h('div', { class: 'muted small cl-sub' }, sub), h('div', { class: 'muted small' }, timeAgo(c.created_at))),
+        h('div', { class: 'grow' }, h('b', null, p.display_name || p.username, verifiedBadge(p.is_verified)), h('div', { class: 'muted small cl-sub' }, sub), h('div', { class: 'muted small' }, timeAgo(c.created_at))),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال صوتي', onclick: () => placeCall(p, 'audio') }, icon('phone', 22)),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال فيديو', onclick: () => placeCall(p, 'video') }, icon('video', 22))));
     });

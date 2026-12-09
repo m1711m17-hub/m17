@@ -8,6 +8,15 @@ export const hasPerm = (p) => state.perms.includes(p);
 export const isStaff = () => ['OWNER', 'ADMIN', 'MODERATOR'].includes(state.me?.role);
 
 export const PROFILE_MINI = 'id,username,display_name,avatar_url,role,is_private,is_verified';
+// Which of these profile ids are verified (for lists whose RPC doesn't return is_verified, e.g. my_conversations).
+export async function verifiedSet(ids) {
+  const list = [...new Set((ids || []).filter(Boolean))];
+  if (!list.length) return new Set();
+  try {
+    const rows = await sb.from('profiles').select('id,is_verified').in('id', list).limit(500);
+    return new Set((rows || []).filter((r) => r.is_verified).map((r) => r.id));
+  } catch { return new Set(); }
+}
 export const POST_SELECT = `*,author:profiles!posts_author_id_fkey(${PROFILE_MINI}),likes(count),comments(count),shares(count)`;
 
 export async function loadMe() {

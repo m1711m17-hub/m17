@@ -1,5 +1,5 @@
 import { watchHost } from './live.js';
-import { h, icon, avatar, clear, toast, timeAgo, dayLabel } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, timeAgo, dayLabel, verifiedBadge } from '../lib/dom.js';
 import { sb, state, refreshBadges, bus } from '../api.js';
 import { headerBar } from './home.js';
 import { updateCard, updateState, checkForUpdates, getWhatsappUrl, openExternal } from '../update.js';
@@ -24,7 +24,7 @@ export async function notificationsPage(root) {
     if (loading || disposed) return;
     loading = true; const seq = ++request;
     try {
-      const result = await sb.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role)').eq('user_id', state.me.id).order('created_at', { ascending: false }).limit(100);
+      const result = await sb.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role,is_verified)').eq('user_id', state.me.id).order('created_at', { ascending: false }).limit(100);
       if (disposed || seq !== request) return;
       rows = result || [];
       paint();
@@ -66,7 +66,7 @@ export async function notificationsPage(root) {
       const a = n.actor;
       const text = n.type === 'broadcast' || n.type === 'system'
         ? h('div', null, h('b', null, n.title || 'إشعار من الإدارة'), h('div', { class: 'muted' }, n.body))
-        : h('div', null, h('b', null, a?.display_name || a?.username || 'مستخدم'), ' ' + (TEXT[n.type] || 'أرسل إليك إشعاراً'), n.body && n.type !== 'follow' ? h('div', { class: 'muted ellipsis' }, '“' + n.body + '”') : null);
+        : h('div', null, h('b', null, a?.display_name || a?.username || 'مستخدم', verifiedBadge(a?.is_verified)), ' ' + (TEXT[n.type] || 'أرسل إليك إشعاراً'), n.body && n.type !== 'follow' ? h('div', { class: 'muted ellipsis' }, '“' + n.body + '”') : null);
       list.append(h('button', { class: 'notif' + (n.is_read ? '' : ' unread'), onclick: () => openNotification(n) },
         h('div', { class: 'n-av' }, a ? avatar(a, 46) : h('div', { class: 'n-ico' }, icon(ICON[n.type] || 'bell', 22)), h('span', { class: 'n-type ' + n.type }, icon(ICON[n.type] || 'bell', 12))),
         h('div', { class: 'grow' }, text, h('div', { class: 'muted small' }, timeAgo(n.created_at)))));

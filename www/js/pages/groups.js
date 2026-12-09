@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox, verifiedBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI, rt, bus, uploadMedia, uploadAudio } from '../api.js';
 import { headerBar, bellButton } from './home.js';
 import { pickPeople } from './people.js';
@@ -241,7 +241,7 @@ export async function groupChatPage(root, params) {
   function bubbleFor(m) {
     const mine = m.sender_id === state.me.id; const sender = people.get(m.sender_id);
     const kids = [];
-    if (!mine) kids.push(h('b', { class: 'group-sender' }, sender?.display_name || sender?.username || 'عضو'));
+    if (!mine) kids.push(h('b', { class: 'group-sender' }, sender?.display_name || sender?.username || 'عضو', verifiedBadge(sender?.is_verified)));
     if (m.reply_to) {
       const q = seen.get(m.reply_to); const qp = q && people.get(q.sender_id);
       kids.push(h('button', { class: 'reply-quote', type: 'button', onclick: (e) => { e.stopPropagation(); jumpTo(m.reply_to); } },

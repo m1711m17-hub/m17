@@ -1,5 +1,5 @@
-import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox } from '../lib/dom.js';
-import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence } from '../api.js';
+import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox, verifiedBadge } from '../lib/dom.js';
+import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verifiedSet, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence } from '../api.js';
 import { POLL_CHAT_MS } from '../config.js';
 import { headerBar, bellButton } from './home.js';
 import { userRow } from './explore.js';
@@ -88,10 +88,12 @@ export async function messagesPage(root) {
       clear(list);
       if (!rows.length) list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, 'لا توجد محادثات'), h('p', null, 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
       let pres = new Map();
+      const verP = verifiedSet(rows.map((r) => r.partner_id));
       try { (await sb.rpc('get_presence', { ids: rows.map((r) => r.partner_id) }) || []).forEach((p) => pres.set(p.user_id, p)); } catch {}
+      const ver = await verP;
       unwatchList(); unwatchList = watchPresence(rows.map((r) => r.partner_id), (r) => { const d = list.querySelector(`.online-dot[data-uid="${r.user_id}"]`); if (d) d.hidden = !r.online; });
       rows.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !pres.get(c.partner_id)?.online })),
-        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
+        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(ver.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
           h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
     } catch (e) { clear(list).append(h('div', { class: 'empty' }, e.message)); }
   }
@@ -132,7 +134,7 @@ export async function chatPage(root, params) {
   root.classList.add('chat-root');
   root.append(selBar, h('header', { class: 'topbar' },
     h('button', { class: 'icon-btn', type: 'button', onclick: () => (location.hash = '#/messages'), 'aria-label': 'رجوع' }, icon('back', 22)),
-    h('a', { class: 'row gap grow', href: `#/u/${peer.username}` }, h('span', { class: 'av-wrap' }, avatar(peer, 38), h('i', { class: 'online-dot', hidden: true })), h('div', { class: 'grow' }, h('b', null, peer.display_name || peer.username), statusEl)),
+    h('a', { class: 'row gap grow', href: `#/u/${peer.username}` }, h('span', { class: 'av-wrap' }, avatar(peer, 38), h('i', { class: 'online-dot', hidden: true })), h('div', { class: 'grow' }, h('b', null, peer.display_name || peer.username, verifiedBadge(peer.is_verified)), statusEl)),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال صوتي', onclick: () => placeCall(peer, 'audio') }, icon('phone', 22)),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال فيديو', onclick: () => placeCall(peer, 'video') }, icon('video', 22)),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + peer.username, [
@@ -415,6 +417,7 @@ export async function chatPage(root, params) {
     rows = rows.filter((r) => !r.deleted_all && !readCallEvent(r.body));
     if (!rows.length) return toast('لا يمكن إعادة توجيه هذه الرسائل', 'err');
     let convs = []; try { convs = await sb.rpc('my_conversations'); } catch {}
+    const fwdVer = await verifiedSet(convs.map((c) => c.partner_id));
     const chosen = new Map();
     sheet('إعادة توجيه إلى', (body, close) => {
       const q = h('input', { class: 'input', placeholder: 'ابحث في محادثاتك...' });
@@ -425,7 +428,7 @@ export async function chatPage(root, params) {
         const shown = convs.filter((c) => !t || (c.display_name || '').toLowerCase().includes(t) || (c.username || '').toLowerCase().includes(t));
         if (!shown.length) list.append(h('div', { class: 'empty small' }, 'لا توجد محادثات مطابقة'));
         shown.forEach((c) => list.append(h('button', { class: 'user-row fwd-row' + (chosen.has(c.partner_id) ? ' on' : ''), type: 'button', onclick: () => { chosen.has(c.partner_id) ? chosen.delete(c.partner_id) : chosen.set(c.partner_id, c); go.disabled = !chosen.size; go.textContent = chosen.size ? `إرسال (${chosen.size})` : 'إرسال'; paint(); } },
-          avatar(c, 40), h('b', { class: 'grow' }, c.display_name || c.username), h('span', { class: 'fwd-check' }, chosen.has(c.partner_id) ? icon('check', 16) : null))));
+          avatar(c, 40), h('b', { class: 'grow' }, c.display_name || c.username, verifiedBadge(fwdVer.has(c.partner_id))), h('span', { class: 'fwd-check' }, chosen.has(c.partner_id) ? icon('check', 16) : null))));
       };
       q.oninput = paint; paint();
       go.onclick = async () => {

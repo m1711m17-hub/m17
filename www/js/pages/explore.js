@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, badge } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, badge, verifiedBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI } from '../api.js';
 import { headerBar, bellButton } from './home.js';
 import { followButton } from './profile.js';
@@ -6,7 +6,7 @@ import { reelsView } from './reels.js';
 
 export function userRow(p, extra) {
   return h('a', { class: 'user-row', href: `#/u/${p.username}` }, avatar(p, 46),
-    h('div', { class: 'grow' }, h('div', { class: 'p-name' }, p.display_name || p.username, badge(p.role)), h('div', { class: 'muted small' }, '@' + p.username, p.is_private ? ' · 🔒' : '')), extra);
+    h('div', { class: 'grow' }, h('div', { class: 'p-name' }, p.display_name || p.username, badge(p.role), verifiedBadge(p.is_verified)), h('div', { class: 'muted small' }, '@' + p.username, p.is_private ? ' · 🔒' : '')), extra);
 }
 
 export async function explorePage(root) {

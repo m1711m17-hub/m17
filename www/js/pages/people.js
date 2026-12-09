@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, sheet, toast } from '../lib/dom.js';
+import { h, icon, avatar, clear, sheet, toast, verifiedBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI } from '../api.js';
 
 // People picker over my network (people I follow + my followers). Resolves with a Set of ids, or null if dismissed.
@@ -27,7 +27,7 @@ export function pickPeople(title, initial = new Set()) {
         rows.forEach((p) => {
           const box = h('span', { class: 'check' + (chosen.has(p.id) ? ' on' : '') }, icon('check', 16));
           list.append(h('button', { class: 'user-row', onclick: () => { chosen.has(p.id) ? chosen.delete(p.id) : chosen.add(p.id); box.classList.toggle('on', chosen.has(p.id)); } },
-            avatar(p, 42), h('div', { class: 'grow' }, h('b', null, p.display_name || p.username), h('div', { class: 'muted small' }, '@' + p.username)), box));
+            avatar(p, 42), h('div', { class: 'grow' }, h('b', null, p.display_name || p.username, verifiedBadge(p.is_verified)), h('div', { class: 'muted small' }, '@' + p.username)), box));
         });
       };
       search.addEventListener('input', draw); draw();
