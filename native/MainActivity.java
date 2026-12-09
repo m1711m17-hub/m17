@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(IncomingCallAccessPlugin.class);
         registerPlugin(UpdateInstallerPlugin.class);
         registerPlugin(ClipboardPlugin.class);
+        registerPlugin(GalleryPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

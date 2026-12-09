@@ -114,7 +114,7 @@ export async function chatPage(root, params) {
 
   const msgs = h('div', { class: 'chat-msgs' });
   const input = h('textarea', { class: 'input chat-input', rows: 1, maxlength: 2000, placeholder: 'اكتب رسالة...' });
-  const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' } });
+  const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
   const keepFocus = (e) => e.preventDefault(); // pressing a button must not hide the keyboard / blur the field
   const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال', onpointerdown: keepFocus }, icon('send', 22));
   const attach = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق من المعرض', onclick: () => fileIn.click() }, icon('image', 22));
@@ -571,8 +571,11 @@ export async function chatPage(root, params) {
   const saveDraftNow = () => draftSet(input.value);
   window.addEventListener('pagehide', saveDraftNow);
   fileIn.onchange = async () => {
-    const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
-    try { toast('جارٍ رفع الملف...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } catch (e) { toast(e.message, 'err'); }
+    const files = [...fileIn.files].slice(0, 10); fileIn.value = ''; if (!files.length) return;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      try { toast(files.length > 1 ? `جارٍ رفع الملف ${i + 1} من ${files.length}...` : 'جارٍ رفع الملف...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } catch (e) { toast(e.message, 'err'); break; }
+    }
   };
   const saved = draftGet(); if (saved) { input.value = saved; input.style.height = Math.min(120, input.scrollHeight) + 'px'; syncBtn(); }
 

@@ -207,7 +207,7 @@ export async function groupChatPage(root, params) {
   const messages = h('div', { class: 'chat-msgs' });
   const input = h('textarea', { class: 'input chat-input', rows: 1, maxlength: 2000, placeholder: 'اكتب رسالة للمجموعة...' });
   const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال الرسالة', onclick: () => send() }, icon('send', 22));
-  const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' } });
+  const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
   const attachBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق صورة أو فيديو', onclick: () => fileIn.click() }, icon('image', 22));
   const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => { input.blur(); panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 22));
   const panel = stickerPanel({ onPick: (st) => { panel.close(); stickBtn.classList.remove('on'); send({ sticker: st.url ? 'u:' + st.url : `${st.emoji}|${st.label}|${st.color}` }); } });
@@ -315,8 +315,10 @@ export async function groupChatPage(root, params) {
   }
 
   fileIn.addEventListener('change', async () => {
-    const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
-    try { toast('جارٍ الرفع...'); const m = await uploadMedia('chat', f); await send({ media_url: m.url, media_type: m.type }); } catch (error) { toast(groupError(error), 'err'); }
+    const files = [...fileIn.files].slice(0, 10); fileIn.value = ''; if (!files.length) return;
+    for (let i = 0; i < files.length; i++) {
+      try { toast(files.length > 1 ? `جارٍ رفع الملف ${i + 1} من ${files.length}...` : 'جارٍ الرفع...'); const m = await uploadMedia('chat', files[i]); await send({ media_url: m.url, media_type: m.type }); } catch (error) { toast(groupError(error), 'err'); break; }
+    }
   });
 
   // ---- voice message: tap mic -> record -> send / delete ----
