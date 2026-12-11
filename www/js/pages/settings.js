@@ -14,7 +14,7 @@ export async function settingsPage(root, params, ctx) {
   root.append(headerBar('الإعدادات', { back: true }), box);
 
   const row = (ic, title, sub, right, onclick) => h('div', { class: 'set-row', onclick }, h('div', { class: 'set-ico' }, icon(ic, 20)), h('div', { class: 'grow' }, h('b', null, title), sub && h('div', { class: 'muted small' }, sub)), right);
-  const sw = (on, onChange) => { const b = h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on, onclick: async (e) => { e.stopPropagation(); const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); try { await onChange(v); } catch (er) { b.classList.toggle('on', !v); toast(er.message, 'err'); } } }, h('i')); return b; };
+  const sw = (on, onChange) => { const b = h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on, onclick: async (e) => { e.stopPropagation(); const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); try { await onChange(v); } catch (er) { b.classList.toggle('on', !v); b.setAttribute('aria-checked', !v); toast(er.message, 'err'); } } }, h('i')); return b; };
 
   async function storyPrivacySheet() {
     sheet('خصوصية الحالات', async (body, close) => {
