@@ -1,7 +1,7 @@
 -- زيارات الملف الشخصي (آخر 30 يوماً) — صاحب الحساب فقط يرى زواره.
 -- إضافة فقط: لا تغيّر ولا تحذف أي بيانات موجودة.
 
--- خيار الخصوصية: إذا أوقفه المستخدم لا تُسجَّل زياراته ولا يرى زوّاره (مثل تيك توك)
+-- خيار الخصوصية: إذا أوقفه المستخدم لا تُسجّل زياراته ولا يرى زوّاره (مثل تيك توك)
 alter table public.profiles add column if not exists show_visits boolean not null default true;
 
 create table if not exists public.profile_visits (
@@ -37,7 +37,8 @@ language plpgsql stable security definer set search_path = public as $$
 declare me uuid := auth.uid();
 begin
   if me is null then raise exception 'Authentication required' using errcode = '42501'; end if;
-  if not exists (select 1 from public.profiles pr where pr.id = me and pr.show_visits) then return; end if;
+  -- الحساب المعطّل لا يستطيع استعراض سجل الزيارات حتى لو بقي الخيار مفعّلاً.
+  if not exists (select 1 from public.profiles pr where pr.id = me and pr.show_visits and not pr.is_disabled) then return; end if;
   return query
     select p.id, p.username, p.display_name, p.avatar_url, p.role, p.is_private, p.is_verified, v.visited_at
     from public.profile_visits v join public.profiles p on p.id = v.viewer_id
