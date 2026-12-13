@@ -107,10 +107,13 @@ async function boot() {
   tabbar = buildTabbar();
   root.append(h('div', { class: 'shell' }, tabbar));
   if (!location.hash || location.hash === '#/') location.hash = restoreRoute() || '#/home';
+  // Recover an answered native incoming call before rendering the restored/home route.
+  // The call overlay is mounted on document.body, so it stays above the app shell.
+  startRealtime(); initCalls();
   await route();
   refreshBadges();
   initPush();
-  startRealtime(); initCalls(); try { initGroupAlerts(); } catch (e) { console.warn(e); } try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
+  try { initGroupAlerts(); } catch (e) { console.warn(e); } try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
   badgeTimer = setInterval(() => { if (!document.hidden) refreshBadges(); }, POLL_BADGE_MS);
 }
 
