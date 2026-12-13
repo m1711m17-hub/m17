@@ -11,9 +11,22 @@ import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class IncomingCallActivity extends Activity {
-    private String callId, kind, callerId;
+    private String callId, kind, callerId, rejectToken;
+    private final ExecutorService network = Executors.newSingleThreadExecutor();
+
+    private static final String REJECT_URL =
+        "https://zjxpsjgqtfoianxafsue.supabase.co/functions/v1/reject-incoming-call";
+    private static final String SUPABASE_KEY =
+        "sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,6 +44,7 @@ public class IncomingCallActivity extends Activity {
         callId = source.getStringExtra("m17_incoming_call_id");
         kind = source.getStringExtra("m17_incoming_call_type");
         callerId = source.getStringExtra("m17_incoming_caller_id");
+        rejectToken = source.getStringExtra("m17_incoming_reject_token");
         String title = source.getStringExtra("m17_incoming_title");
         String body = source.getStringExtra("m17_incoming_body");
 
@@ -82,8 +96,50 @@ public class IncomingCallActivity extends Activity {
         root.addView(label("رفض", 12, 0xffe58b93, Typeface.NORMAL));
         setContentView(root);
 
-        reject.setOnClickListener(v -> continueInApp("reject"));
+        reject.setOnClickListener(v -> rejectCall(reject));
         answer.setOnClickListener(v -> continueInApp("answer"));
+    }
+
+    private void rejectCall(TextView button) {
+        if (callId == null || rejectToken == null || rejectToken.length() != 64) {
+            Toast.makeText(this, "تعذر رفض المكالمة: انتهت صلاحية الإشعار", Toast.LENGTH_LONG).show();
+            return;
+        }
+        button.setEnabled(false);
+        network.execute(() -> {
+            HttpURLConnection connection = null;
+            boolean ok = false;
+            try {
+                connection = (HttpURLConnection) new URL(REJECT_URL).openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                connection.setRequestProperty("apikey", SUPABASE_KEY);
+                String payload = "{\"call_id\":\"" + callId + "\",\"reject_token\":\"" + rejectToken + "\"}";
+                byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+                connection.setFixedLengthStreamingMode(bytes.length);
+                try (OutputStream out = connection.getOutputStream()) { out.write(bytes); }
+                ok = connection.getResponseCode() >= 200 && connection.getResponseCode() < 300;
+            } catch (Exception ignored) {
+                ok = false;
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            final boolean rejected = ok;
+            runOnUiThread(() -> {
+                if (rejected) {
+                    android.app.NotificationManager manager =
+                        (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                    if (manager != null) manager.cancel("m17_incoming_call", 17017);
+                    finish();
+                } else {
+                    button.setEnabled(true);
+                    Toast.makeText(this, "ما قدرنا نرفض المكالمة. تحقق من الإنترنت وحاول مجدداً.", Toast.LENGTH_LONG).show();
+                }
+            });
+        });
     }
 
     private TextView label(String value, int size, int color, int style) {
@@ -120,5 +176,10 @@ public class IncomingCallActivity extends Activity {
         launch.putExtra("m17_incoming_action", action);
         startActivity(launch);
         finish();
+    }
+
+    @Override protected void onDestroy() {
+        network.shutdownNow();
+        super.onDestroy();
     }
 }
