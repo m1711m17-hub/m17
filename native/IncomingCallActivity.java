@@ -8,7 +8,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.Window;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -23,8 +22,8 @@ public class IncomingCallActivity extends Activity {
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
             WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
-        getWindow().setStatusBarColor(Color.rgb(12, 17, 29));
-        getWindow().setNavigationBarColor(Color.rgb(12, 17, 29));
+        getWindow().setStatusBarColor(0xff05070d);
+        getWindow().setNavigationBarColor(0xff05070d);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setFinishOnTouchOutside(false);
 
@@ -38,39 +37,49 @@ public class IncomingCallActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(28), dp(40), dp(28), dp(40));
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(14, 22, 40), Color.rgb(5, 9, 18)}));
+        root.setPadding(dp(24), dp(36), dp(24), dp(32));
+        GradientDrawable background = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0xff080d19, 0xff05070d, 0xff03050a});
+        root.setBackground(background);
 
-        TextView brand = label("NEXORA", 15, 0xff9ca9c2, Typeface.BOLD);
-        TextView incoming = label("مكالمة واردة", 18, Color.WHITE, Typeface.NORMAL);
-        TextView avatar = label("☎", 54, Color.WHITE, Typeface.BOLD);
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(0xff263958);
-        avatar.setBackground(circle);
-        avatar.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams avatarLp = new LinearLayout.LayoutParams(dp(116), dp(116));
-        avatarLp.setMargins(0, dp(34), 0, dp(26));
-        root.addView(brand);
+        TextView brand = label("M17", 22, 0xff28aaff, Typeface.BOLD);
+        TextView incoming = label("مكالمة واردة", 16, 0xffa9b8ce, Typeface.NORMAL);
+        brand.setLetterSpacing(0.18f);
+        LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(-1, dp(34));
+        brandLp.setMargins(0, 0, 0, dp(10));
+        root.addView(brand, brandLp);
         root.addView(incoming);
+
+        TextView avatar = label("☎", 48, 0xff55bdff, Typeface.BOLD);
+        GradientDrawable avatarBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xff142b49, 0xff0b1425});
+        avatarBg.setShape(GradientDrawable.OVAL);
+        avatarBg.setStroke(dp(2), 0xff168eff);
+        avatar.setBackground(avatarBg);
+        avatar.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams avatarLp = new LinearLayout.LayoutParams(dp(112), dp(112));
+        avatarLp.setMargins(0, dp(38), 0, dp(28));
         root.addView(avatar, avatarLp);
-        root.addView(label(title == null || title.isEmpty() ? "مستخدم يتصل بك" : title, 27, Color.WHITE, Typeface.BOLD));
-        root.addView(label(body == null || body.isEmpty() ? ("video".equals(kind) ? "مكالمة فيديو" : "مكالمة صوتية") : body,
-            15, 0xffb9c4d8, Typeface.NORMAL));
+
+        root.addView(label(title == null || title.isEmpty() ? "مستخدم يتصل بك" : title,
+            25, Color.WHITE, Typeface.BOLD));
+        root.addView(label(body == null || body.isEmpty() ?
+            ("video".equals(kind) ? "مكالمة فيديو" : "مكالمة صوتية") : body,
+            14, 0xff91a4bf, Typeface.NORMAL));
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setGravity(Gravity.CENTER);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams buttonsLp = new LinearLayout.LayoutParams(-1, dp(64));
-        buttonsLp.setMargins(0, dp(78), 0, 0);
-        TextView reject = action("رفض", 0xffe34d59);
-        TextView answer = action("رد", 0xff19b56b);
-        LinearLayout.LayoutParams buttonLp = new LinearLayout.LayoutParams(0, -1, 1);
-        buttonLp.setMargins(dp(8), 0, dp(8), 0);
+        LinearLayout.LayoutParams buttonsLp = new LinearLayout.LayoutParams(-1, dp(60));
+        buttonsLp.setMargins(0, dp(68), 0, 0);
+        TextView reject = action("✕", 0xffe34d59);
+        TextView answer = action("☎", 0xff168eff);
+        LinearLayout.LayoutParams buttonLp = new LinearLayout.LayoutParams(dp(58), dp(58));
+        buttonLp.setMargins(dp(34), 0, dp(34), 0);
         buttons.addView(reject, buttonLp);
         buttons.addView(answer, buttonLp);
         root.addView(buttons, buttonsLp);
+        root.addView(label("رفض", 12, 0xffe58b93, Typeface.NORMAL));
         setContentView(root);
 
         reject.setOnClickListener(v -> continueInApp("reject"));
@@ -79,18 +88,27 @@ public class IncomingCallActivity extends Activity {
 
     private TextView label(String value, int size, int color, int style) {
         TextView view = new TextView(this);
-        view.setText(value); view.setTextSize(size); view.setTextColor(color);
-        view.setTypeface(Typeface.DEFAULT, style); view.setGravity(Gravity.CENTER);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        view.setTypeface(Typeface.DEFAULT, style);
+        view.setGravity(Gravity.CENTER);
         return view;
     }
+
     private TextView action(String value, int color) {
-        TextView view = label(value, 19, Color.WHITE, Typeface.BOLD);
+        TextView view = label(value, 25, Color.WHITE, Typeface.BOLD);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(color); bg.setCornerRadius(dp(32));
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(color);
+        bg.setStroke(dp(2), color == 0xff168eff ? 0xff67c5ff : 0xffff8992);
         view.setBackground(bg);
         return view;
     }
-    private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private int dp(int value) {
+        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+    }
 
     private void continueInApp(String action) {
         Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
