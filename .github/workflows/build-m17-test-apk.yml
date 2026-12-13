@@ -46,10 +46,29 @@ jobs:
 
       - name: Add Android permissions and native plugins
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          for P in POST_NOTIFICATIONS CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS USE_FULL_SCREEN_INTENT VIBRATE READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED READ_EXTERNAL_STORAGE; do
-            grep -q "android.permission.$P" "$M" || sed -i "/android.permission.INTERNET/a\\    <uses-permission android:name=\\"android.permission.$P\\" />" "$M"
-          done
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text()
+          permissions = [
+              "POST_NOTIFICATIONS", "CAMERA", "RECORD_AUDIO",
+              "MODIFY_AUDIO_SETTINGS", "USE_FULL_SCREEN_INTENT", "VIBRATE",
+              "READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO",
+              "READ_MEDIA_VISUAL_USER_SELECTED", "READ_EXTERNAL_STORAGE"
+          ]
+          for permission in permissions:
+              tag = f'android.permission.{permission}'
+              if tag not in xml:
+                  xml = xml.replace(
+                      'android.permission.INTERNET',
+                      'android.permission.INTERNET\\n    <uses-permission android:name="' + tag + '" />',
+                      1
+                  )
+          activity = '    <activity android:name="com.capacitorjs.plugins.pushnotifications.IncomingCallActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />'
+          if "com.capacitorjs.plugins.pushnotifications.IncomingCallActivity" not in xml:
+              xml = xml.replace("</application>", activity + "\\n  </application>")
+          manifest.write_text(xml)
+          PY
           D=android/app/src/main/java/com/m17/social
           mkdir -p "$D"
           for F in native/*.java; do
@@ -60,7 +79,6 @@ jobs:
           done
           P=node_modules/@capacitor/push-notifications/android/src/main/java/com/capacitorjs/plugins/pushnotifications
           cp native/IncomingCallActivity.java "$P/IncomingCallActivity.java"
-          sed -i '/<\\/application>/i\\    <activity android:name="com.capacitorjs.plugins.pushnotifications.IncomingCallActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />' "$M"
 
       - name: Generate notification sounds
         run: node native/generate-notification-sounds.mjs
