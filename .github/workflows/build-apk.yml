@@ -70,7 +70,7 @@ jobs:
           cp native/IncomingCallActivity.java "$P/IncomingCallActivity.java"
           ls $D
           M=android/app/src/main/AndroidManifest.xml
-          sed -i '/<\/application>/i\    <activity android:name="com.capacitorjs.plugins.pushnotifications.IncomingCallActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />' $M
+          sed -i '/<\/application>/i\    <activity android:name="com.capacitorjs.plugins.pushnotifications.IncomingCallActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="com.m17.social.incomingcall" android:launchMode="singleTask" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />' $M
           grep -n "IncomingCallActivity" $M
       - name: Version stamp (so installed apps can detect newer builds)
         run: |
