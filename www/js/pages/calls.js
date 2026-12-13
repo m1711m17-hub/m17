@@ -319,7 +319,10 @@ async function checkIncoming() {
   if (!state.me || cur) return;
   try { const rows = await sb.from('calls').select('*').eq('callee_id', state.me.id).eq('status', 'ringing').gte('created_at', new Date(Date.now() - 44000).toISOString()).order('created_at', { ascending: false }).limit(1); if (rows[0]) onIncoming(rows[0]); } catch {}
 }
+let recoveringNativeIncoming = false;
 async function recoverNativeIncomingCall() {
+  if (recoveringNativeIncoming || !state.me?.id) return;
+  recoveringNativeIncoming = true;
   try {
     const access = window.Capacitor?.Plugins?.IncomingCallAccess;
     if (!window.Capacitor?.isNativePlatform?.() || !access?.getPendingCall || !state.me?.id) return;
@@ -335,6 +338,8 @@ async function recoverNativeIncomingCall() {
   } catch (e) {
     console.warn('[NEXORA calls] Native incoming-call recovery failed', e);
     checkIncoming();
+  } finally {
+    recoveringNativeIncoming = false;
   }
 }
 
@@ -352,7 +357,12 @@ export function initCalls() {
   bus.addEventListener('rt:call', (e) => onIncoming(e.detail));
   bus.addEventListener('rt:call-update', (e) => onCallUpdate(e.detail));
   bus.addEventListener('rt:signal', (e) => onSignal(e.detail));
-  ['rt:ready', 'm17:resume'].forEach((n) => bus.addEventListener(n, checkIncoming));
+  // The native call activity may launch the app before authentication finishes.
+  // Retry the pending answer/reject action once the user session is ready or the app resumes.
+  ['rt:ready', 'm17:resume'].forEach((n) => bus.addEventListener(n, () => {
+    checkIncoming();
+    recoverNativeIncomingCall();
+  }));
   // Always poll incoming calls as a safety net. A Realtime websocket can be connected
   // while Postgres changes for `calls` are not delivered (publication/RLS/channel issues).
   // Without this fallback the caller stays on “calling” forever on the callee device.
