@@ -140,6 +140,7 @@ export async function chatPage(root, params) {
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال فيديو', onclick: () => placeCall(peer, 'video') }, icon('video', 22)),
       h('button', { class: 'icon-btn chat-more-btn', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + peer.username, [
         { label: 'بحث في المحادثة', icon: 'search', run: openChatSearch },
+        { label: 'مسح السجل', icon: 'trash', danger: true, run: clearChatHistory },
         { label: 'عرض الملف الشخصي', icon: 'user', run: () => (location.hash = `#/u/${peer.username}`) },
         { label: 'إبلاغ', icon: 'flag', run: () => reportDialog('user', peer.id) },
         { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(peer)) location.hash = '#/messages'; } },
@@ -233,6 +234,33 @@ export async function chatPage(root, params) {
         setTimeout(() => el.classList.remove('flash'), 1600);
       } else toast('لم تعد الرسالة متاحة', 'err');
     } catch (e) { toast(e.message || 'تعذّر فتح الرسالة', 'err'); }
+  }
+
+  // Clear only this user's view of the current private conversation.
+  async function clearChatHistory() {
+    if (!(await confirmBox('سيتم مسح سجل هذه المحادثة من حسابك فقط. سيبقى السجل ظاهراً للطرف الآخر. هل تريد المتابعة؟', 'مسح السجل', true))) return;
+    try {
+      const me = state.me.id;
+      const conversation = `and(sender_id.eq.${me},receiver_id.eq.${peer.id}),and(sender_id.eq.${peer.id},receiver_id.eq.${me})`;
+      const ids = [];
+      for (let from = 0; ; from += 1000) {
+        const page = await sb.from('messages').select('id').or(conversation).order('created_at', { ascending: true }).range(from, from + 999);
+        ids.push(...page.map((row) => row.id));
+        if (page.length < 1000) break;
+      }
+      if (!ids.length) return toast('لا يوجد سجل لمسحه');
+      for (let from = 0; from < ids.length; from += 500) {
+        await sb.rpc('hide_messages', { p_ids: ids.slice(from, from + 500) });
+      }
+      clear(msgs);
+      seen.clear();
+      quoteCache.clear();
+      exitSel();
+      refreshBadges();
+      toast('تم مسح سجل المحادثة من حسابك');
+    } catch (e) {
+      toast(e.message || 'تعذّر مسح سجل المحادثة', 'err');
+    }
   }
 
   // Search the complete private conversation; results open the message in context.
