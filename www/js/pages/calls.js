@@ -125,23 +125,34 @@ function onConnected(s) {
 }
 
 // ---- incoming ----
+const incomingTasks = new Map();
 async function onIncoming(call) {
-  if (!call || call.status !== 'ringing' || cur || handled.has(call.id) || pendingIncoming.has(call.id) || call.callee_id !== state.me?.id) return;
-  if (Date.now() - new Date(call.created_at).getTime() > 46000) return;
-  // Profile lookup is asynchronous; reserve this call while it is in flight so
-  // realtime + polling cannot open duplicate incoming-call screens.
+  if (!call || call.status !== 'ringing' || call.callee_id !== state.me?.id) return null;
+  if (cur?.callId === call.id) return cur;
+  // Realtime, polling, and native-answer recovery can discover the same call
+  // simultaneously. Share one promise so the native answer waits for its UI.
+  if (incomingTasks.has(call.id)) return incomingTasks.get(call.id);
+  if (cur || handled.has(call.id) || pendingIncoming.has(call.id)) return null;
+  if (Date.now() - new Date(call.created_at).getTime() > 46000) return null;
   pendingIncoming.add(call.id);
-  try {
-    let peer = null; try { peer = await sb.from('profiles').select(PROFILE_MINI).eq('id', call.caller_id).one(); } catch {}
-    if (cur || handled.has(call.id)) return; // another call/session won the race
-    handled.add(call.id);
-    const s = newSession({ callId: call.id, peer: peer || { id: call.caller_id, username: '?', display_name: 'مستخدم' }, kind: call.kind, role: 'callee' });
-    mountUI(s); s.stopRing = ringer('in');
-    s.timers.push(setTimeout(() => { if (cur === s && s.status === 'ringing') finish(s, 'فاتتك المكالمة'); }, 46000));
-    startTick(s);
-  } finally {
-    pendingIncoming.delete(call.id);
-  }
+  const task = (async () => {
+    try {
+      let peer = null;
+      try { peer = await sb.from('profiles').select(PROFILE_MINI).eq('id', call.caller_id).one(); } catch {}
+      if (cur || handled.has(call.id)) return cur?.callId === call.id ? cur : null;
+      handled.add(call.id);
+      const s = newSession({ callId: call.id, peer: peer || { id: call.caller_id, username: '?', display_name: 'مستخدم' }, kind: call.kind, role: 'callee' });
+      mountUI(s); s.stopRing = ringer('in');
+      s.timers.push(setTimeout(() => { if (cur === s && s.status === 'ringing') finish(s, 'فاتتك المكالمة'); }, 46000));
+      startTick(s);
+      return s;
+    } finally {
+      pendingIncoming.delete(call.id);
+      incomingTasks.delete(call.id);
+    }
+  })();
+  incomingTasks.set(call.id, task);
+  return task;
 }
 async function acceptCall(s) {
   if (s.status !== 'ringing') return;
