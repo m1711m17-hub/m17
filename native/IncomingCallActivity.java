@@ -133,9 +133,14 @@ public class IncomingCallActivity extends Activity {
                     android.app.NotificationManager manager =
                         (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                     if (manager != null) manager.cancel("m17_incoming_call", 17017);
-                    // Keep the app behind the launcher after rejecting.
-                    moveTaskToBack(true);
-                    finish();
+                    // Explicitly return to the device home screen. The incoming-call
+                    // UI is isolated in its own task so finishing it cannot reveal M17.
+                    Intent home = new Intent(Intent.ACTION_MAIN);
+                    home.addCategory(Intent.CATEGORY_HOME);
+                    home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(home);
+                    if (Build.VERSION.SDK_INT >= 21) finishAndRemoveTask();
+                    else finish();
                 } else {
                     button.setEnabled(true);
                     Toast.makeText(this, "ما قدرنا نرفض المكالمة. تحقق من الإنترنت وحاول مجدداً.", Toast.LENGTH_LONG).show();
