@@ -1,0 +1,103 @@
+name: Build M17 test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout M17 test branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Patch native incoming-call notifications
+        run: node native/patch-push-service.mjs
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Configure OAuth deep links
+        run: node native/patch-oauth-deeplink.mjs
+
+      - name: Install Firebase config when available
+        run: |
+          if [ -f firebase/google-services.json ]; then
+            cp firebase/google-services.json android/app/google-services.json
+          else
+            echo "Firebase config not present; push notifications may be unavailable in this test build."
+          fi
+
+      - name: Add Android permissions and native plugins
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for P in POST_NOTIFICATIONS CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS USE_FULL_SCREEN_INTENT VIBRATE READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED READ_EXTERNAL_STORAGE; do
+            grep -q "android.permission.$P" "$M" || sed -i "/android.permission.INTERNET/a\\    <uses-permission android:name=\\"android.permission.$P\\" />" "$M"
+          done
+          D=android/app/src/main/java/com/m17/social
+          mkdir -p "$D"
+          for F in native/*.java; do
+            B=$(basename "$F")
+            [ "$B" = "IncomingCallNotification.java" ] && continue
+            [ "$B" = "IncomingCallActivity.java" ] && continue
+            cp "$F" "$D/"
+          done
+          P=node_modules/@capacitor/push-notifications/android/src/main/java/com/capacitorjs/plugins/pushnotifications
+          cp native/IncomingCallActivity.java "$P/IncomingCallActivity.java"
+          sed -i '/<\\/application>/i\\    <activity android:name="com.capacitorjs.plugins.pushnotifications.IncomingCallActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />' "$M"
+
+      - name: Generate notification sounds
+        run: node native/generate-notification-sounds.mjs
+
+      - name: Apply M17 app label
+        run: |
+          R=android/app/src/main/res
+          for d in branding/res/mipmap-*; do
+            mkdir -p "$R/$(basename "$d")"
+            cp "$d"/*.png "$R/$(basename "$d")/"
+          done
+          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">M17</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">M17</string>|' "$R/values/strings.xml"
+          grep -n "app_name" "$R/values/strings.xml"
+
+      - name: Bundle LiveKit client
+        run: |
+          npm i --no-save --no-package-lock livekit-client@2 esbuild
+          mkdir -p www/js/vendor
+          npx esbuild node_modules/livekit-client/dist/livekit-client.esm.mjs --bundle --format=esm --minify --outfile=www/js/vendor/livekit-client.esm.mjs
+          test -s www/js/vendor/livekit-client.esm.mjs
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK (test only; no release or update publication)
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../M17-test.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --verbose ../M17-test.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id ../M17-test.apk | grep -Fx "com.m17.social"
+          test "$(stat -c%s ../M17-test.apk)" -gt 1000000
+
+      - name: Upload test APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: M17-test-apk
+          path: M17-test.apk
+          retention-days: 14
