@@ -52,6 +52,7 @@ public final class IncomingCallNotification {
         launch.putExtra("m17_incoming_call_id", callId);
         launch.putExtra("m17_incoming_call_type", data.get("kind"));
         launch.putExtra("m17_incoming_caller_id", data.get("actor_id"));
+        launch.putExtra("m17_incoming_reject_token", data.get("reject_token"));
         launch.putExtra("m17_incoming_title", data.getOrDefault("title", "مكالمة واردة"));
         launch.putExtra("m17_incoming_body", data.getOrDefault("body", "لديك مكالمة واردة"));
 
