@@ -137,7 +137,7 @@ public class IncomingCallActivity extends Activity {
                     // UI is isolated in its own task so finishing it cannot reveal M17.
                     Intent home = new Intent(Intent.ACTION_MAIN);
                     home.addCategory(Intent.CATEGORY_HOME);
-                    home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     startActivity(home);
                     if (Build.VERSION.SDK_INT >= 21) finishAndRemoveTask();
                     else finish();
