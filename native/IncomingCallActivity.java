@@ -133,6 +133,8 @@ public class IncomingCallActivity extends Activity {
                     android.app.NotificationManager manager =
                         (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                     if (manager != null) manager.cancel("m17_incoming_call", 17017);
+                    // Keep the app behind the launcher after rejecting.
+                    moveTaskToBack(true);
                     finish();
                 } else {
                     button.setEnabled(true);
