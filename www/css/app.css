@@ -788,3 +788,4 @@ body.in-chat .tabbar{display:none}
   .chat-bar.m17-chat-composer>button.mic,
   .chat-bar.m17-chat-composer>button.accent{flex-basis:52px!important;width:52px!important;height:52px!important}
 }
+.chat-bar.m17-chat-composer>[hidden]{display:none!important}
