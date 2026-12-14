@@ -113,13 +113,13 @@ export async function chatPage(root, params) {
   const draftSet = (v) => { try { v ? localStorage.setItem(DRAFT, v) : localStorage.removeItem(DRAFT); } catch {} };
 
   const msgs = h('div', { class: 'chat-msgs' });
-  const input = h('textarea', { class: 'input chat-input', rows: 1, maxlength: 2000, placeholder: 'اكتب رسالة...' });
+  const input = h('textarea', { class: 'input chat-input', rows: 1, maxlength: 2000, placeholder: 'الرسالة', dir: 'rtl' });
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
   const keepFocus = (e) => e.preventDefault(); // pressing a button must not hide the keyboard / blur the field
   const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال', onpointerdown: keepFocus }, icon('send', 22));
-  const attach = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق من المعرض', onclick: () => fileIn.click() }, icon('image', 22));
+  const attach = h('button', { class: 'icon-btn chat-attach-btn', type: 'button', 'aria-label': 'إرفاق الصور والفيديو', onclick: () => fileIn.click() }, icon('paperclip', 24));
   const camBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'الكاميرا', onclick: () => openCamera({ onSend: async (f) => { toast('جارٍ الرفع...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } }) }, icon('camera', 22));
-  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: keepFocus, onclick: () => { input.blur(); panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 22));
+  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: keepFocus, onclick: () => { input.blur(); panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 25));
   const panel = stickerPanel({ onPick: (st) => { panel.close(); stickBtn.classList.remove('on'); send({ sticker: st.url ? 'u:' + st.url : `${st.emoji}|${st.label}|${st.color}` }); } });
   const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية (اضغط مطولاً)' }, icon('mic', 22));
   const recBar = h('div', { class: 'rec-bar', hidden: true });
@@ -148,7 +148,7 @@ export async function chatPage(root, params) {
     msgs,
     panel,
     replyBar,
-    chatBar = h('div', { class: 'chat-bar' }, attach, cameraSupported() ? camBtn : null, stickBtn, input, sendBtn, micBtn, recBar, fileIn));
+    chatBar = h('div', { class: 'chat-bar m17-chat-composer' }, stickBtn, input, attach, sendBtn, micBtn, recBar, fileIn));
 
   // ---- status line: typing / recording / online / last seen ----
   const KINDS = { typing: ['typing', 'يكتب الآن'], recording: ['rec', '🎙️ يسجل مقطعاً صوتياً'], image: ['sendk', '📷 يرسل صورة'], video: ['sendk', '🎬 يرسل فيديو'], sending: ['sendk', 'يرسل رسالة'] };
