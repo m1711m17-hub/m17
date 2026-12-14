@@ -18,17 +18,18 @@
 .pf-lerr{min-height:1.2em;margin:0 2px 10px;color:var(--red);font-size:.85rem}
 .pf-ldel{margin-top:10px;color:var(--red)}
 
-/* معاينة تلقائية مدمجة لروابط الملف الشخصي */
-.pf-links{display:grid;grid-template-columns:1fr;gap:7px;margin:9px 0 2px}
-.pf-link-card{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:6px;border:1px solid rgba(72,150,255,.22);border-radius:12px;background:linear-gradient(135deg,rgba(17,34,62,.92),rgba(8,15,31,.96));color:var(--text);font:inherit;text-align:start;cursor:pointer;overflow:hidden}
+/* معاينة روابط فائقة الصغر داخل الملف الشخصي */
+.pf-links{display:grid;grid-template-columns:1fr;gap:5px;margin:6px 0 1px}
+.pf-link-card{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:3px 5px;border:1px solid rgba(72,150,255,.2);border-radius:8px;background:linear-gradient(135deg,rgba(17,34,62,.92),rgba(8,15,31,.96));color:var(--text);font:inherit;text-align:start;cursor:pointer;overflow:hidden;min-height:0}
 .pf-link-card:active{transform:scale(.99)}
-.pf-link-thumb{display:flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;overflow:hidden;border-radius:8px;background:linear-gradient(145deg,rgba(47,155,255,.2),rgba(126,76,255,.16));border:1px solid rgba(100,170,255,.2)}
+.pf-link-thumb{display:flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;overflow:hidden;border-radius:6px;background:linear-gradient(145deg,rgba(47,155,255,.2),rgba(126,76,255,.16));border:1px solid rgba(100,170,255,.18)}
 .pf-link-thumb img{width:100%;height:100%;object-fit:cover}
 .pf-link-fallback{display:grid;place-items:center;color:var(--neon)}
-.pf-link-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
-.pf-link-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;font-weight:800}
-.pf-link-host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--neon);font-size:.68rem}
-.pf-link-desc{display:-webkit-box;overflow:hidden;color:var(--muted);font-size:.68rem;line-height:1.3;-webkit-line-clamp:1;-webkit-box-orient:vertical}
-.pf-link-card>svg{width:14px;height:14px;flex:none;color:var(--muted)}
-/* أيقونة الموقع البديلة صغيرة داخل المعاينة */
-.pf-link-thumb img.pf-link-favicon{width:18px;height:18px;max-width:18px;max-height:18px;object-fit:contain;border-radius:3px}
+.pf-link-fallback svg{width:16px;height:16px}
+.pf-link-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:0}
+.pf-link-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem;font-weight:750;line-height:1.2}
+.pf-link-host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--neon);font-size:.58rem;line-height:1.15}
+.pf-link-desc{display:none}
+.pf-link-card>svg{width:11px;height:11px;flex:none;color:var(--muted)}
+/* أيقونة الموقع البديلة صغيرة جداً */
+.pf-link-thumb img.pf-link-favicon{width:16px;height:16px;max-width:16px;max-height:16px;object-fit:contain;border-radius:3px}
