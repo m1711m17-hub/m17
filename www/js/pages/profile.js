@@ -46,10 +46,55 @@ const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA
 
 
 // ---------- profile links ----------
+const linkMetaCache = new Map();
+
+async function loadLinkMeta(url) {
+  if (linkMetaCache.has(url)) return linkMetaCache.get(url);
+  const task = (async () => {
+    try {
+      const endpoint = 'https://api.microlink.io/?url=' + encodeURIComponent(url) + '&meta=true&screenshot=false';
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('preview unavailable');
+      const json = await response.json();
+      const d = json?.data || {};
+      return {
+        title: String(d.title || '').slice(0, 100),
+        description: String(d.description || '').slice(0, 180),
+        image: d.image?.url || d.logo?.url || ''
+      };
+    } catch { return { title: '', description: '', image: '' }; }
+  })();
+  linkMetaCache.set(url, task);
+  return task;
+}
+
 export function linkChip(l) {
   const host = hostOf(l.u);
-  return h('button', { class: 'pf-lchip', type: 'button', onclick: () => openExternal(l.u).catch(() => toast('تعذّر فتح الرابط', 'err')) },
-    icon('link', 16), h('span', { class: 'pf-lt' }, linkLabel(l)), l.t ? h('span', { class: 'pf-lh', dir: 'ltr' }, host) : null);
+  const card = h('button', { class: 'pf-link-card', type: 'button', onclick: () => openExternal(l.u).catch(() => toast('تعذّر فتح الرابط', 'err')) },
+    h('span', { class: 'pf-link-thumb' }, h('span', { class: 'pf-link-fallback' }, icon('globe', 26))),
+    h('span', { class: 'pf-link-info' },
+      h('b', { class: 'pf-link-title' }, linkLabel(l)),
+      h('span', { class: 'pf-link-host', dir: 'ltr' }, host),
+      h('span', { class: 'pf-link-desc' }, 'معاينة الرابط...')),
+    icon('external-link', 17));
+  const thumb = card.querySelector('.pf-link-thumb');
+  const info = card.querySelector('.pf-link-info');
+  loadLinkMeta(l.u).then((meta) => {
+    if (!card.isConnected) return;
+    const title = meta.title || linkLabel(l);
+    card.querySelector('.pf-link-title').textContent = title;
+    card.querySelector('.pf-link-desc').textContent = meta.description || 'اضغط لزيارة الموقع أو التطبيق';
+    if (meta.image) {
+      const img = h('img', { src: meta.image, alt: title, loading: 'lazy', referrerpolicy: 'no-referrer' });
+      img.onerror = () => { img.remove(); };
+      clear(thumb).append(img);
+    } else {
+      const fav = h('img', { src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128', alt: '', loading: 'lazy' });
+      fav.onerror = () => fav.remove();
+      clear(thumb).append(fav);
+    }
+  });
+  return card;
 }
 
 function linkEditor(existing, onDone) {
