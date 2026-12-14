@@ -762,3 +762,29 @@ body.in-chat .tabbar{display:none}
 .chat-bar.m17-chat-composer .mic .ico,.chat-bar.m17-chat-composer>button.accent .ico{width:25px;height:25px}.chat-bar.m17-chat-composer .rec-bar{order:4;direction:rtl}
 .chat-bar.m17-chat-composer .chat-emoji-btn:active,.chat-bar.m17-chat-composer .chat-attach-btn:active{background:rgba(28,70,130,.8);transform:scale(.95)}
 @media(max-width:380px){.chat-bar.m17-chat-composer{gap:5px;margin-inline:8px;padding:6px}.chat-bar.m17-chat-composer .chat-emoji-btn,.chat-bar.m17-chat-composer .chat-attach-btn{width:43px;height:43px;flex-basis:43px}.chat-bar.m17-chat-composer .mic,.chat-bar.m17-chat-composer>button.accent{width:52px;height:52px;flex-basis:52px}.chat-bar.m17-chat-composer .chat-input{height:48px;min-height:48px;padding-inline:6px}}
+
+/* M17 composer: lock the reference layout (emoji | message | attach | mic/send) */
+.chat-bar.m17-chat-composer{
+  direction:ltr!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between;
+  flex-wrap:nowrap!important;
+}
+.chat-bar.m17-chat-composer>.chat-emoji-btn{order:0!important;flex:0 0 50px!important}
+.chat-bar.m17-chat-composer>.chat-input{order:1!important;flex:1 1 0!important;min-width:0!important}
+.chat-bar.m17-chat-composer>.chat-attach-btn{order:2!important;flex:0 0 50px!important}
+.chat-bar.m17-chat-composer>button.mic,
+.chat-bar.m17-chat-composer>button.accent{order:3!important;flex:0 0 58px!important}
+.chat-bar.m17-chat-composer>.rec-bar{order:4!important}
+.chat-bar.m17-chat-composer>.chat-emoji-btn,
+.chat-bar.m17-chat-composer>.chat-attach-btn{width:50px!important;height:50px!important}
+.chat-bar.m17-chat-composer>button.mic,
+.chat-bar.m17-chat-composer>button.accent{width:58px!important;height:58px!important}
+@media(max-width:380px){
+  .chat-bar.m17-chat-composer>.chat-emoji-btn,
+  .chat-bar.m17-chat-composer>.chat-attach-btn{flex-basis:43px!important;width:43px!important;height:43px!important}
+  .chat-bar.m17-chat-composer>button.mic,
+  .chat-bar.m17-chat-composer>button.accent{flex-basis:52px!important;width:52px!important;height:52px!important}
+}
