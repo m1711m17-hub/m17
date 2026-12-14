@@ -868,3 +868,9 @@ body.in-chat .tabbar{display:none}
  .chat-root .chat-head-action{width:38px;height:38px;flex-basis:38px}
  .chat-root .chat-head-profile b{font-size:.88rem}
 }
+
+
+/* Presence indicator: show green only when live presence says online */
+.chat-root .chat-head-profile .av-wrap:after{content:none!important;display:none!important}
+.chat-root .chat-head-profile .online-dot{display:block}
+.chat-root .chat-head-profile .online-dot[hidden]{display:none!important}
