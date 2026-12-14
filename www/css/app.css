@@ -750,7 +750,7 @@ body.in-chat .tabbar{display:none}
 /* NEXORA PRO fixed chat wallpaper */
 .chat-root .chat-msgs{
   background-color:#030b20;
-  background-image:linear-gradient(rgba(2,8,24,.46),rgba(2,8,24,.46)),url('../assets/nexora-chat-wallpaper.jpg');
+  background-image:linear-gradient(rgba(2,8,24,.46),rgba(2,8,24,.46)),url('../assets/nexora-chat-wallpaper.webp');
   background-position:center center;
   background-size:cover;
   background-repeat:no-repeat;
