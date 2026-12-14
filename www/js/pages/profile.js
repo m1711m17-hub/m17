@@ -89,7 +89,7 @@ export function linkChip(l) {
       img.onerror = () => { img.remove(); };
       clear(thumb).append(img);
     } else {
-      const fav = h('img', { src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128', alt: '', loading: 'lazy' });
+      const fav = h('img', { class: 'pf-link-favicon', src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64', alt: '', loading: 'lazy' });
       fav.onerror = () => fav.remove();
       clear(thumb).append(fav);
     }
