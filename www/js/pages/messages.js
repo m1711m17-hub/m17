@@ -115,7 +115,7 @@ export async function chatPage(root, params) {
   const msgs = h('div', { class: 'chat-msgs' });
   // Apply the wallpaper from the app root so Android WebView resolves it reliably.
   msgs.style.backgroundColor = '#030b20';
-  msgs.style.backgroundImage = "linear-gradient(rgba(2,8,24,.16),rgba(2,8,24,.16)),url('assets/nexora-chat-wallpaper.jpg')";
+  msgs.style.backgroundImage = "linear-gradient(rgba(2,8,24,.16),rgba(2,8,24,.16)),url('assets/nexora-chat-wallpaper.webp')";
   msgs.style.backgroundPosition = 'center center';
   msgs.style.backgroundSize = 'cover';
   msgs.style.backgroundRepeat = 'no-repeat';
