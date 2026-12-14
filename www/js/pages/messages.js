@@ -132,19 +132,17 @@ export async function chatPage(root, params) {
 
   let chatBar;
   root.classList.add('chat-root');
-  root.append(selBar, h('header', { class: 'topbar chat-topbar' },
-    h('button', { class: 'icon-btn chat-back-btn', type: 'button', onclick: () => (location.hash = '#/messages'), 'aria-label': 'رجوع' }, icon('back', 22)),
-    h('a', { class: 'row gap grow chat-peer-card', href: `#/u/${peer.username}` }, h('span', { class: 'av-wrap' }, avatar(peer, 42), h('i', { class: 'online-dot', hidden: true })), h('div', { class: 'grow chat-peer-copy' }, h('b', null, peer.display_name || peer.username, verifiedBadge(peer.is_verified)), statusEl)),
-    h('div', { class: 'chat-top-actions' },
-      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال صوتي', onclick: () => placeCall(peer, 'audio') }, icon('phone', 22)),
-      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال فيديو', onclick: () => placeCall(peer, 'video') }, icon('video', 22)),
-      h('button', { class: 'icon-btn chat-more-btn', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + peer.username, [
-        { label: 'بحث في المحادثة', icon: 'search', run: openChatSearch },
-        { label: 'عرض الملف الشخصي', icon: 'user', run: () => (location.hash = `#/u/${peer.username}`) },
-        { label: 'إبلاغ', icon: 'flag', run: () => reportDialog('user', peer.id) },
-        { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(peer)) location.hash = '#/messages'; } },
-      ]) }, icon('more', 22))
-    )),
+  root.append(selBar, h('header', { class: 'topbar' },
+    h('button', { class: 'icon-btn', type: 'button', onclick: () => (location.hash = '#/messages'), 'aria-label': 'رجوع' }, icon('back', 22)),
+    h('a', { class: 'row gap grow', href: `#/u/${peer.username}` }, h('span', { class: 'av-wrap' }, avatar(peer, 38), h('i', { class: 'online-dot', hidden: true })), h('div', { class: 'grow' }, h('b', null, peer.display_name || peer.username, verifiedBadge(peer.is_verified)), statusEl)),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال صوتي', onclick: () => placeCall(peer, 'audio') }, icon('phone', 22)),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'اتصال فيديو', onclick: () => placeCall(peer, 'video') }, icon('video', 22)),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + peer.username, [
+      { label: 'بحث في المحادثة', icon: 'search', run: openChatSearch },
+      { label: 'عرض الملف الشخصي', icon: 'user', run: () => (location.hash = `#/u/${peer.username}`) },
+      { label: 'إبلاغ', icon: 'flag', run: () => reportDialog('user', peer.id) },
+      { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(peer)) location.hash = '#/messages'; } },
+    ]) }, icon('more', 22))),
     msgs,
     panel,
     replyBar,
