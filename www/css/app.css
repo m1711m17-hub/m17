@@ -862,3 +862,14 @@ body.in-chat .tabbar{display:none}
   .chat-topbar .chat-peer-copy>b{font-size:.9rem!important}
   .chat-topbar .chat-status{font-size:.68rem!important}
 }
+
+/* NEXORA PRO fixed chat wallpaper */
+.chat-root .chat-msgs{
+  background-color:#030b20;
+  background-image:linear-gradient(rgba(2,8,24,.46),rgba(2,8,24,.46)),url('../assets/nexora-chat-wallpaper.jpg');
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+.chat-root .chat-msgs>.bubble{backdrop-filter:blur(2px)}
