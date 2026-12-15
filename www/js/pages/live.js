@@ -34,7 +34,7 @@ SV.eye = '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" s
 SV.smile = '<circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 14.2s1.6 2.6 4 2.6 4-2.6 4-2.6" stroke-width="2"/><circle cx="8.8" cy="9.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.2" fill="currentColor" stroke="none"/>';
 SV.fwd = '<path d="M21 11 14 4v4.5C8 9 4.5 12.5 3.5 19 6 15.5 9.5 14 14 14v4z" stroke-width="2"/>';
 SV.giftw = '<path d="M3 8h18v4H3zM4.5 12h15v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM12 8v13" fill="currentColor" stroke="none"/><path d="M12 8c-1-3-2.5-4.5-4.2-4.5a2 2 0 0 0 0 4zM12 8c1-3 2.5-4.5 4.2-4.5a2 2 0 0 1 0 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v13" stroke="#232744" stroke-width="1.6"/>';
-const GIFTS = ['🌹','❤️','💖','💐','☕','🍫','🍩','🧸','🎂','🎁','🎈','🎉','💌','👑','💎','🏆','🔥','🚀','🏎️','🏰','🦋','🌈','⭐','nexora'];
+const GIFTS = ['🌹','❤️','💖','💐','☕','🍫','🍩','🧸','🎂','🎁','🎈','🎉','💌','👑','💎','🏆','🔥','🚀','🏎️','🏰','🦋','🌈','⭐','🦁','🐳','🚗','✈️','nexora'];
 const GIFT_META = {
   '🌹': { name: 'وردة حمراء', art: '🌹' }, '❤️': { name: 'قلب أحمر', art: '❤️' },
   '💖': { name: 'قلب لامع', art: '💖' }, '💐': { name: 'باقة ورود', art: '💐' },
@@ -48,6 +48,10 @@ const GIFT_META = {
   '🏎️': { name: 'سيارة سباق', art: '🏎️' }, '🏰': { name: 'قصر', art: '🏰' },
   '🦋': { name: 'فراشة', art: '🦋' }, '🌈': { name: 'قوس قزح', art: '🌈' },
   '⭐': { name: 'نجمة', art: '⭐' },
+  '🦁': { name: 'الأسد الملكي', art: '🦁', effect: 'lion' },
+  '🐳': { name: 'الحوت الأزرق', art: '🐳', effect: 'whale' },
+  '🚗': { name: 'السيارة الفاخرة', art: '🚗', effect: 'car' },
+  '✈️': { name: 'الطائرة', art: '✈️', effect: 'plane' },
   nexora: { name: 'هدية NEXORA', art: 'N', price: 'تجريبية' },
 };
 const EMOJIS = ['😍', '🔥', '👏', '❤️', '😂', '🇸🇾', '💙', '🙌'];
@@ -103,7 +107,8 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
     if (gift) {
       heart(GIFT_META[m.g]?.art || m.g || '🎁'); heart('✨');
       const meta = GIFT_META[m.g] || { name: 'هدية', art: m.g || '🎁' };
-      const burst = h('div', { class: 'lx-gift-burst' + (m.g === 'nexora' ? ' nexora' : '') },
+      const effect = GIFT_META[m.g]?.effect || '';
+      const burst = h('div', { class: 'lx-gift-burst' + (m.g === 'nexora' ? ' nexora' : '') + (effect ? ' nx-gift-' + effect : '') },
         h('span', { class: 'lx-gift-burst-art' }, meta.art),
         h('b', null, meta.name),
         h('small', null, 'من ' + String(m.n || 'مستخدم').slice(0, 30)));
