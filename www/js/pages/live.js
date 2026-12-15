@@ -275,7 +275,7 @@ const newParams = () => ({ zoom: 1, ox: 0, oy: 0, rot: 0, bright: 1, contrast: 1
 function openLiveInner() {
   if (hostSession || watchSession) return toast('أنت داخل بث مباشر حالياً', 'err');
   if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return toast('البث المباشر غير مدعوم على هذا الجهاز', 'err');
-  const s = hostSession = { id: null, stream: null, facing: 'user', muted: false, peers: new Map(), timers: [], t0: 0, ended: false, lastSig: 0, mode: 'camera', opts: { comments: true, gifts: true }, guests: new Map(), queue: [], sentInv: new Set(), actx: null, img: null, imgUrl: null, params: newParams(), canvas: null, ov: null };
+  const s = hostSession = { id: null, stream: null, facing: 'user', muted: false, peers: new Map(), timers: [], t0: 0, ended: false, lastSig: 0, mode: 'camera', opts: { comments: true, gifts: true }, audience: 'public', guests: new Map(), queue: [], sentInv: new Set(), actx: null, img: null, imgUrl: null, params: newParams(), canvas: null, ov: null };
   const preview = h('video', { class: 'lv-video', playsinline: true, autoplay: true }); preview.muted = true; preview.volume = 0;
   const msg = h('div', { class: 'lv-msg', hidden: true });
   const title = h('input', { class: 'lt-title', placeholder: 'اكتب عنوان البث...', maxlength: 60 });
@@ -303,7 +303,16 @@ function openLiveInner() {
       mkTool(s.muted ? 'micoff' : 'mic', s.muted ? 'مكتوم' : 'الصوت', () => { s.muted = !s.muted; s.stream?.getAudioTracks().forEach((t) => (t.enabled = !s.muted)); paintOpts(); }, s.muted),
       mkTool('users', 'دعوة', () => openInvite()),
       mkTool('share', 'مشاركة', () => shareLive(state.me, title.value.trim())),
-      mkTool('settings', 'الإعدادات', () => sheet('إعدادات البث', (body) => { for (const [k, lbl] of [['comments', 'السماح بالتعليقات'], ['gifts', 'السماح بالهدايا']]) { const cb = h('input', { type: 'checkbox', checked: s.opts[k], onchange: () => { s.opts[k] = cb.checked; } }); body.append(h('label', { class: 'lt-set' }, h('span', null, lbl), cb)); } })));
+      mkTool('settings', 'الإعدادات', () => sheet('إعدادات البث', (body) => {
+        for (const [k, lbl] of [['comments', 'السماح بالتعليقات'], ['gifts', 'السماح بالهدايا']]) {
+          const cb = h('input', { type: 'checkbox', checked: s.opts[k], onchange: () => { s.opts[k] = cb.checked; } });
+          body.append(h('label', { class: 'lt-set' }, h('span', null, lbl), cb));
+        }
+        body.append(h('div', { class: 'lt-set' }, h('b', null, 'خصوصية البث')));
+        for (const [v, lbl] of [['public', 'عام — يظهر للجميع'], ['followers', 'للمتابعين فقط']]) {
+          body.append(h('button', { class: 'lx-menu-row' + (s.audience === v ? ' active' : ''), type: 'button', onclick: () => { s.audience = v; toast('خصوصية البث: ' + lbl); } }, (s.audience === v ? '✓ ' : '') + lbl));
+        }
+      })));
     const M = [['camera', 'الكاميرا', 'camera'], ['image', 'صورة من الاستديو', 'image'], ['voice', 'دردشة صوتية', 'phone']];
     clear(modes).append(...M.map(([k, t, ic]) => h('button', { class: 'lt-m' + (s.mode === k ? ' on' : ''), type: 'button', onclick: () => setMode(k) }, icon(ic, 16), ' ', t)));
   }
@@ -364,7 +373,7 @@ function openLiveInner() {
     await refreshIce(2500);
     try { await buildStream(); } catch (e) { startBtn.disabled = false; return toast(e.message || 'تعذّر تجهيز البث', 'err'); }
     try {
-      const r = await sb.rpc('start_live', { p_title: title.value.trim() });
+      const r = await sb.rpc('start_live', { p_title: title.value.trim(), p_audience: s.audience });
       if (!r?.ok) throw new Error('تعذّر بدء البث');
       s.id = r.id; s.t0 = Date.now(); s.title = title.value.trim();
     } catch (e) { startBtn.disabled = false; return toast(e.message, 'err'); }
@@ -373,7 +382,7 @@ function openLiveInner() {
     const endBtn = h('button', { class: 'lx-end', type: 'button', onclick: () => requestClose() }, h('i', { class: 'lx-sq' }), h('span', null, 'إنهاء البث'));
     const ov = s.ov = buildOverlay({
       host: state.me, isHost: true, liveId: s.id, endBtn, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title),
-      onSend: async (m) => { if (m.t === 'g') return toast('لا يمكنك إرسال هدية لنفسك'); if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
+      onSend: async (m) => { if (m.t === 'g') return toast('لا يمكنك إرسال هدية لنفسك'); if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: s.id, p_n: 1 }).catch(() => {}); const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
       menuItems: () => [
         s.mode === 'camera' ? { label: 'تبديل الكاميرا', run: flip } : s.mode === 'voice' ? null : { label: 'تغيير الصورة', run: async () => { const r = await pickImage(); if (r) { s.img = r.img; s.params = newParams(); redraw(); const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } },
         s.mode === 'image' && s.img ? { label: 'تعديل الصورة', run: async () => { const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } : null,
@@ -562,7 +571,7 @@ export async function openWatch(live, host, opts = {}) {
         catch (e) { toast(e.message || 'تعذّر الحظر', 'err'); }
       } },
     ],
-    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
+    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: w.id, p_n: 1 }).catch(() => {}); let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
     endBtn: h('button', { class: 'lx-end leave', type: 'button', onclick: () => leave() }, h('i', { class: 'lx-sq' }), h('span', null, 'خروج')),
   });
   ov.setViewers(live.viewers ?? 0);
