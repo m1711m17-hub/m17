@@ -14,7 +14,7 @@ let hostSession = null, watchSession = null;
 const seen = new Set();
 const fmt = (s) => { const m = Math.floor(s / 60), x = s % 60, hh = Math.floor(m / 60); return (hh ? hh + ':' + String(m % 60).padStart(2, '0') : String(m)) + ':' + String(x).padStart(2, '0'); };
 const kfmt = (n) => { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); };
-const sendSig = (live_id, to_id, kind, payload) => sb.from('live_signals').insert({ live_id, from_id: state.me.id, to_id, kind, payload: payload ?? {} }).catch(() => {});
+const sendSig = (live_id, to_id, kind, payload) => sb.from('live_signals').insert({ live_id, from_id: state.me.id, to_id, kind, payload: payload ?? {} }).then(() => true).catch(() => false);
 const badge = () => h('span', { class: 'live-badge' }, h('i'), 'LIVE');
 const svg = (html, size = 22, fill = 'none') => h('span', { class: 'lx-svg', html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${html}</svg>` });
 const SV = {
@@ -483,11 +483,11 @@ function openLiveInner() {
   const lastChat = new Map();
   async function chatFrom(uid, m) {
     if (!uid || !m || !['c', 'h', 'g'].includes(m.t) || (m.t === 'c' && !s.opts.comments) || (m.t === 'g' && !s.opts.gifts)) return;
-    const now = Date.now(); if (now - (lastChat.get(uid) || 0) < 400) return;
+    const now = Date.now(); if (m.t === 'c' && now - (lastChat.get(uid) || 0) < 400) return;
     const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: String(m.g || '').slice(0, 40), giftName: String(m.giftName || '').slice(0, 40), giftIcon: String(m.giftIcon || '').slice(0, 12), giftTransactionId: m.giftTransactionId || null };
     if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; clean.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: clean.x }); } catch { return; } }
     if (clean.t === 'g') { try { const tx = await sb.from('gift_transactions').select('id').eq('id', clean.giftTransactionId).eq('live_id', s.id).eq('sender_id', uid).eq('receiver_id', state.me.id).one(); if (!tx?.id) return; } catch { return; } }
-    lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
+    if (clean.t === 'c') lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
   }
   async function ping() {
     try { const r = await sb.rpc('ping_live', { p_id: s.id }); if (r?.status === 'none' || r?.status === 'ended') return finish('انتهى البث'); s.ov?.setViewers(r?.viewers ?? 0); } catch {}
@@ -575,7 +575,7 @@ export async function openWatch(live, host, opts = {}) {
         catch (e) { toast(e.message || 'تعذّر الحظر', 'err'); }
       } },
     ],
-    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: w.id, p_n: 1 }).catch(() => {}); let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; sendSig(w.id, w.hostId, 'gift', full); ov.addComment(full); toast('تم إرسال الهدية'); return; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
+    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: w.id, p_n: 1 }).catch(() => {}); let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; const delivered = await sendSig(w.id, w.hostId, 'gift', full); ov.addComment(full); toast(delivered ? 'تم إرسال الهدية' : 'وصلت الهدية إلى رصيد المضيف، لكن تعذّر إظهارها على البث بسبب الاتصال', delivered ? undefined : 'err'); return; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
     endBtn: h('button', { class: 'lx-end leave', type: 'button', onclick: () => leave() }, h('i', { class: 'lx-sq' }), h('span', null, 'خروج')),
   });
   ov.setViewers(live.viewers ?? 0);
