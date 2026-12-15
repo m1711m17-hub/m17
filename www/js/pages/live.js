@@ -107,7 +107,6 @@ function buildOverlay({ host, isHost, liveId, onSend, onPin, onClose, onShare, m
       if (isHost) recipients = await sb.rpc('live_viewer_list', { p_live_id: liveId }) || [];
     } catch (e) { return toast('تعذّر تحميل الهدايا أو رصيدك', 'err'); }
     if (!catalog?.length) return toast('لا توجد هدايا متاحة حالياً', 'err');
-    if (isHost && !recipients.length) return toast('لا يوجد مشاهدون متصلون لإرسال هدية لهم حالياً', 'err');
     let selectedRecipient = isHost ? null : { user_id: host?.id, display_name: host?.display_name, username: host?.username };
     sheet('هدايا NEXORA', (body, close) => {
       body.closest('.sheet')?.classList.add('lx-gift-sheet');
@@ -116,18 +115,23 @@ function buildOverlay({ host, isHost, liveId, onSend, onPin, onClose, onShare, m
         body.append(h('p', { class: 'lx-gift-note' }, isHost ? 'اختر المشاهد الذي تريد إرسال الهدية إليه.' : 'اختر هدية لإرسالها إلى صاحب البث. يتم تأكيد الخصم قبل الإرسال.'),
           h('div', { class: 'lx-wallet-mini' }, '💎 ' + Number(wallet?.diamonds || 0).toLocaleString('ar') + ' ماسة  ·  ⭐ ' + Number(wallet?.points || 0).toLocaleString('ar') + ' نقطة'));
         if (isHost && !selectedRecipient) {
-          body.append(h('div', { class: 'lx-gift-recipients' }, ...recipients.map((p) =>
-            h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selectedRecipient = p; render(); } },
-              h('span', { class: 'lx-cav' }, avatar(p, 42)),
-              h('b', null, p.display_name || p.username || 'مشاهد'),
-              h('small', null, '@' + (p.username || ''))))));
-          return;
+          if (recipients.length) {
+            body.append(h('p', { class: 'lx-gift-note' }, 'اختر المشاهد الذي تريد إرسال الهدية إليه:'),
+              h('div', { class: 'lx-gift-recipients' }, ...recipients.map((p) =>
+                h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selectedRecipient = p; render(); } },
+                  h('span', { class: 'lx-cav' }, avatar(p, 42)),
+                  h('b', null, p.display_name || p.username || 'مشاهد'),
+                  h('small', null, '@' + (p.username || ''))))));
+          } else {
+            body.append(h('p', { class: 'lx-gift-note' }, 'لا يوجد مشاهدون حالياً. يمكنك استعراض الهدايا، وستتمكن من إرسالها عند دخول مشاهد.'));
+          }
         }
-        if (isHost) body.append(h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selectedRecipient = null; render(); } },
+        if (isHost && selectedRecipient) body.append(h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selectedRecipient = null; render(); } },
           'إرسال إلى: ' + (selectedRecipient.display_name || selectedRecipient.username || 'المشاهد') + '  · تغيير'));
         body.append(h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
           const art = ({heart:'❤️',rose:'🌹',star:'⭐',crown:'👑',rocket:'🚀',coffee:'☕',chocolate:'🍫',teddy:'🧸',cake:'🎂',bouquet:'💐',balloon:'🎈',music:'🎵',butterfly:'🦋',rainbow:'🌈',diamond:'💎',fireworks:'🎆',trophy:'🏆',car:'🏎️',lion:'🦁',whale:'🐳',plane:'✈️',castle:'🏰'})[g.code] || '🎁';
           return h('button', { type: 'button', onclick: async () => {
+            if (isHost && !selectedRecipient) return toast('لا يوجد مشاهد لإرسال الهدية إليه حالياً', 'err');
             const cost = Number(g.diamond_price || 0);
             if (!await confirmBox('إرسال ' + g.title + ' مقابل ' + cost.toLocaleString('ar') + ' ماسة؟', 'تأكيد الإرسال', true)) return;
             const recipient = isHost ? selectedRecipient : { user_id: host?.id, display_name: host?.display_name || host?.username };
