@@ -486,7 +486,7 @@ function openLiveInner() {
     const now = Date.now(); if (m.t === 'c' && now - (lastChat.get(uid) || 0) < 400) return;
     const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: String(m.g || '').slice(0, 40), giftName: String(m.giftName || '').slice(0, 40), giftIcon: String(m.giftIcon || '').slice(0, 12), giftTransactionId: m.giftTransactionId || null };
     if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; clean.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: clean.x }); } catch { return; } }
-    if (clean.t === 'g') { try { const tx = await sb.from('gift_transactions').select('id').eq('id', clean.giftTransactionId).eq('live_id', s.id).eq('sender_id', uid).eq('receiver_id', state.me.id).one(); if (!tx?.id) return; } catch { return; } }
+    if (clean.t === 'g') { try { const valid = await sb.rpc('verify_live_gift', { p_transaction_id: clean.giftTransactionId, p_live_id: s.id, p_sender_id: uid }); if (valid !== true) return; } catch { return; } }
     if (clean.t === 'c') lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
   }
   async function ping() {
