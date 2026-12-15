@@ -1,0 +1,36 @@
+name: Restore previous download metadata
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Build M17 APK"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove automatically published APK asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ASSET_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/nexora-latest" --jq '.assets[] | select(.name == "NEXORA.apk") | .id' | head -n 1)"
+          if [ -n "$ASSET_ID" ]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID"
+          fi
+      - name: Restore the previously approved update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --branch update-info "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/update-info
+          cd /tmp/update-info
+          printf '%s\n' '{"version":"1.0.645","downloadUrl":"https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk","notes":"تصغير بطاقة معاينة الروابط أكثر"}' > update.json
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "restore previously approved update manifest"
+            git push origin update-info
+          fi
