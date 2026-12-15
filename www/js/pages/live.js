@@ -68,7 +68,7 @@ function buildOverlay({ host, isHost, liveId, onSend, onClose, onShare, menuItem
   const viewersTop = h('b', null, '0'), viewersBottom = h('b', null, '0');
   const follow = h('div', { class: 'lx-sub' }, '');
   countFollowers(host?.id).then((n) => { follow.textContent = kfmt(n) + ' متابع'; });
-  const menu = menuItems?.length ? h('button', { class: 'lx-more', type: 'button', 'aria-label': 'المزيد', onclick: () => { const rows = menuItems(); sheet('خيارات البث', (body, close) => { for (const m of rows) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: () => { close(); m.run(); } }, m.label)); }); } }, svg(SV.vdots, 26, 'currentColor')) : h('span', { class: 'lx-more' });
+  const menu = typeof menuItems === 'function' ? h('button', { class: 'lx-more', type: 'button', 'aria-label': 'المزيد', onclick: () => { const rows = menuItems(); sheet('خيارات البث', (body, close) => { for (const m of rows) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: () => { close(); m.run(); } }, m.label)); }); } }, svg(SV.vdots, 26, 'currentColor')) : h('span', { class: 'lx-more' });
   const closeBtn = h('button', { class: 'lx-x2', type: 'button', 'aria-label': 'إغلاق', onclick: onClose }, svg(SV.x, 26));
   const followBtn = h('button', { class: 'lx-follow', type: 'button', hidden: !!isHost, disabled: true }, '...');
   if (!isHost && host?.id && host.id !== state.me?.id) {
@@ -548,6 +548,20 @@ export async function openWatch(live, host, opts = {}) {
   const status = h('div', { class: 'lv-msg' }, 'جارٍ الاتصال بالبث...');
   const ov = buildOverlay({
     host: host || { id: live.host_id }, isHost: false, liveId: live.id, onClose: () => leave(), onShare: () => shareLive(host, live.title),
+    menuItems: () => [
+      { label: 'الإبلاغ عن البث', run: () => sheet('الإبلاغ عن البث', (body, close) => {
+        body.append(h('p', { class: 'muted' }, 'اختر سبب الإبلاغ عن صاحب البث:'));
+        for (const reason of ['محتوى مخالف','إساءة أو تنمّر','انتحال شخصية','محتوى خطير','سبب آخر']) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: async () => {
+          try { await sb.from('reports').insert({ reporter_id: state.me.id, target_type: 'user', target_id: w.hostId, reason: 'بلاغ من بث مباشر: ' + reason }); close(); toast('تم إرسال البلاغ للمراجعة'); }
+          catch (e) { toast(e.message || 'تعذّر إرسال البلاغ', 'err'); }
+        } }, reason));
+      }) },
+      { label: 'حظر صاحب البث', run: async () => {
+        if (!await confirmBox('حظر هذا المستخدم؟ لن تظهر لك بثوثه أو محتوياته.', 'حظر', true)) return;
+        try { await sb.from('blocks').insert({ blocker_id: state.me.id, blocked_id: w.hostId }); toast('تم حظر المستخدم'); leave(true); }
+        catch (e) { toast(e.message || 'تعذّر الحظر', 'err'); }
+      } },
+    ],
     onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
     endBtn: h('button', { class: 'lx-end leave', type: 'button', onclick: () => leave() }, h('i', { class: 'lx-sq' }), h('span', null, 'خروج')),
   });
