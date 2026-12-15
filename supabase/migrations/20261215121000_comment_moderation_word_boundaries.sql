@@ -22,8 +22,8 @@ begin
     from private.comment_blocked_terms t
     where length(regexp_replace(private.normalize_comment_text(t.term), '[[:space:]]', '', 'g')) >= 3
   loop
-    v_pattern := regexp_replace(v_term, '[[:space:]]+', '[[:space:][:punct:]]+', 'g');
-    v_pattern := regexp_replace(v_pattern, '([^[:space:]])', E'\\1[[:space:][:punct:]]*', 'g');
+    v_pattern := regexp_replace(v_term, '([^[:space:]])', E'\\1[[:space:][:punct:]]*', 'g');
+    v_pattern := regexp_replace(v_pattern, '[[:space:]]+', '[[:space:][:punct:]]+', 'g');
     if v_text ~* ('(^|[^[:alnum:]_])' || v_pattern || '([^[:alnum:]_]|$)') then
       return true;
     end if;
