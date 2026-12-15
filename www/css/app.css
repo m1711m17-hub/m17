@@ -1186,3 +1186,17 @@ body.in-chat .tabbar{display:none}
 .store-market-orders{margin-top:20px;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .store-market-orders .sec{margin:0 0 8px}
 @media(max-width:360px){.store-market-grid{gap:8px}.store-product-art{height:96px}.store-product-info{padding:8px}.store-product-info>b{font-size:.82rem}}
+
+
+/* NEXORA SMART ADS — native vertical sponsored clips inside Reels */
+.reel-ad{background:#05070d}
+.reel-ad video{object-fit:cover}
+.reel-ad-top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:5;padding:6px 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(0,0,0,.48);backdrop-filter:blur(10px);font-size:11px;font-weight:800;color:#fff}
+.reel-ad-info{padding-inline-end:76px}
+.reel-ad-label{display:inline-flex;align-items:center;margin-bottom:7px;padding:4px 8px;border-radius:6px;background:#f3b93b;color:#17120a;font-size:10px;font-weight:900}
+.reel-ad-brand{display:block;margin-bottom:4px;color:#fff;font-size:15px;text-shadow:0 2px 8px #000}
+.reel-ad-cta{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:10px 16px;border-radius:12px;background:linear-gradient(120deg,#20c9ff,#315dff);color:#fff;font-size:12px;font-weight:900;box-shadow:0 5px 20px #126cff66}
+.reel-ad-bottom{position:absolute;z-index:6;right:14px;bottom:calc(112px + env(safe-area-inset-bottom))}
+.reel-ad-skip{padding:9px 13px;border:1px solid rgba(255,255,255,.65);border-radius:9px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:800;backdrop-filter:blur(10px)}
+.reel-ad-skip[hidden]{display:none}
+@media(max-width:370px){.reel-ad-info{padding-inline-end:66px}.reel-ad-bottom{right:10px;bottom:calc(102px + env(safe-area-inset-bottom))}}
