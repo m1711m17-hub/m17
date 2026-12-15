@@ -1045,3 +1045,35 @@ body.in-chat .tabbar{display:none}
 @keyframes nxCarGift{0%{opacity:0;transform:translateX(-150px) scale(.55) rotate(-5deg)}28%{opacity:1;transform:translateX(12px) scale(1.16) rotate(2deg)}45%{transform:translateX(-5px) scale(1)}70%{transform:translateX(12px) scale(1.04)}100%{opacity:0;transform:translateX(160px) scale(.72)}}
 @keyframes nxPlaneGift{0%{opacity:0;transform:translate(-100px,70px) rotate(-22deg) scale(.5)}30%{opacity:1;transform:translate(10px,-8px) rotate(0) scale(1.15)}65%{transform:translate(30px,-25px) rotate(8deg) scale(1)}100%{opacity:0;transform:translate(150px,-100px) rotate(18deg) scale(.65)}}
 @keyframes nxGiftSweep{0%{opacity:0;transform:translateX(-80%) scaleX(.3)}45%{opacity:1;transform:translateX(0) scaleX(1)}100%{opacity:0;transform:translateX(80%) scaleX(.3)}}
+
+
+/* NEXORA LIVE — pin composer and action buttons to the actual screen bottom */
+.live-screen.lx-screen .lx-stage{
+  inset:0!important;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  box-sizing:border-box;
+}
+.live-screen.lx-screen .lx-mid{
+  flex:1 1 auto;
+  min-height:0;
+}
+.live-screen.lx-screen .lx-bar{
+  position:relative;
+  flex:0 0 auto;
+  width:100%;
+  box-sizing:border-box;
+  margin:0;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+.live-screen.lx-screen .lx-bar .lx-field{
+  flex:1 1 auto;
+  min-width:0;
+}
+.live-screen.lx-screen .lx-bar .lx-round{
+  flex:0 0 39px;
+}
+@media(max-width:370px){
+  .live-screen.lx-screen .lx-bar .lx-round{flex-basis:35px}
+}
