@@ -1248,3 +1248,79 @@ body.in-chat .tabbar{display:none}
   .live-screen.lx-screen .lx-gifts button{min-height:102px;padding:8px 3px}
   .live-screen.lx-screen .lx-gifts .lx-gift-art{height:46px;font-size:31px}
 }
+
+
+/* NEXORA LIVE — premium gift panel (sheet is mounted under document.body) */
+.sheet.lx-gift-sheet{
+  width:100%;max-width:640px;max-height:88dvh;overflow:hidden;
+  border:1px solid rgba(174,112,255,.5);border-bottom:0;
+  border-radius:28px 28px 0 0;
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(134,55,206,.34),transparent 58%),
+    linear-gradient(165deg,#171026 0%,#0a0a17 62%,#060711 100%);
+  box-shadow:0 -12px 55px rgba(85,32,145,.28),inset 0 1px rgba(255,255,255,.1);
+  color:#fff
+}
+.sheet.lx-gift-sheet .sheet-grip{background:linear-gradient(90deg,#8c49d6,#ffd16b);width:48px;height:4px}
+.sheet.lx-gift-sheet .sheet-head{
+  min-height:54px;padding:8px 17px 10px;
+  color:#fff;font-size:19px;font-weight:900;
+  border-bottom:1px solid rgba(190,137,255,.16)
+}
+.sheet.lx-gift-sheet .sheet-head b{font-weight:900;letter-spacing:.1px}
+.sheet.lx-gift-sheet .sheet-head .icon-btn{
+  width:36px;height:36px;border-radius:50%;
+  color:#fff;background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.13)
+}
+.sheet.lx-gift-sheet .sheet-body{padding:12px 14px calc(18px + var(--safe-b));}
+.sheet.lx-gift-sheet .lx-gift-note{
+  margin:0 2px 11px;padding:0 4px;color:rgba(255,255,255,.72);
+  text-align:center;font-size:12px;line-height:1.65
+}
+.sheet.lx-gift-sheet .lx-wallet-mini{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:0 0 14px;padding:12px 10px;
+  border:1px solid rgba(176,116,255,.42);border-radius:15px;
+  background:linear-gradient(105deg,rgba(87,38,137,.48),rgba(17,16,39,.96));
+  color:#f8eaff;font-size:13px;font-weight:900;text-align:center;
+  box-shadow:inset 0 1px rgba(255,255,255,.09),0 7px 22px rgba(80,30,135,.2)
+}
+.sheet.lx-gift-sheet .lx-gifts{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;
+  max-height:58dvh;padding:1px 1px 10px;overflow-y:auto;
+  overscroll-behavior:contain
+}
+.sheet.lx-gift-sheet .lx-gifts button{
+  display:flex;min-width:0;min-height:112px;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;padding:9px 5px;
+  border:1px solid rgba(157,100,214,.4);border-radius:16px;
+  background:
+    radial-gradient(circle at 50% 10%,rgba(143,71,221,.22),transparent 62%),
+    linear-gradient(155deg,rgba(29,19,49,.98),rgba(8,9,22,.99));
+  color:#fff;font-size:14px;
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.24);
+  transition:transform .15s,border-color .15s,box-shadow .15s
+}
+.sheet.lx-gift-sheet .lx-gifts button:active{
+  transform:scale(.96);border-color:rgba(255,206,103,.95);
+  box-shadow:0 0 18px rgba(255,190,70,.22)
+}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-art{
+  display:grid;place-items:center;width:54px;height:52px;
+  font-size:35px;line-height:1;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.48))
+}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-art img{width:48px;height:48px;object-fit:contain}
+.sheet.lx-gift-sheet .lx-gifts button b{
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;color:#fff;font-size:11px;font-weight:900
+}
+.sheet.lx-gift-sheet .lx-gifts button small{
+  color:#ffd66f;font-size:11px;font-weight:900
+}
+@media(max-width:370px){
+  .sheet.lx-gift-sheet .lx-gifts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .sheet.lx-gift-sheet .lx-gifts button{min-height:102px;padding:7px 3px}
+  .sheet.lx-gift-sheet .lx-gifts .lx-gift-art{height:46px;font-size:31px}
+}
