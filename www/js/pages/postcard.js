@@ -54,8 +54,12 @@ export async function renderComments(container, postId, onCount) {
     const body = input.value.trim(); if (!body) return;
     if (!feature('comments')) return toast('التعليقات متوقفة حالياً', 'err');
     sendBtn.disabled = true;
-    try { await sb.from('comments').insert({ post_id: postId, author_id: state.me.id, body }); input.value = ''; await load(); onCount?.(1); list.scrollTop = list.scrollHeight; }
-    catch (e) { toast(e.message, 'err'); } finally { sendBtn.disabled = false; }
+    try {
+      const allowed = await sb.rpc('moderate_comment_text', { p_text: body, p_notify: true });
+      if (!allowed) { input.value = ''; toast('تم حظر تعليقك لمخالفته إرشادات المجتمع', 'err'); return; }
+      await sb.from('comments').insert({ post_id: postId, author_id: state.me.id, body });
+      input.value = ''; await load(); onCount?.(1); list.scrollTop = list.scrollHeight;
+    } catch (e) { toast(e.message, 'err'); } finally { sendBtn.disabled = false; }
   }
   sendBtn.onclick = send;
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
