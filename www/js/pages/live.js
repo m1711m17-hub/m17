@@ -89,7 +89,7 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
     if (!m) return;
     if (m.t === 'h') return heart();
     const gift = m.t === 'g';
-    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + String(m.g || '🎁').slice(0, 4) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤'))));
+    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + (GIFT_META[m.g]?.name || String(m.g || '🎁').slice(0, 4)) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤'))));
     list.append(row); while (list.children.length > 4) list.firstChild.remove();
     setTimeout(() => row.classList.add('fade'), 12000); setTimeout(() => row.remove(), 14000);
     if (gift) {
