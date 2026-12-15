@@ -9,6 +9,44 @@ export function reelsView(host) {
   host.append(box);
   let before = null, loading = false, done = false, stopped = false, muted = false, current = null;
   const PAGE = 8;
+  const AD_EVERY = 5;
+  let organicCount = 0;
+  const shownAds = new Set();
+  // Campaigns are supplied only by the approved ads configuration; never show demo/fake advertisers.
+  function activeReelsAds() {
+    const list = Array.isArray(window.NEXORA_REELS_ADS) ? window.NEXORA_REELS_ADS : [];
+    return list.filter((ad) => ad && ad.status === 'active' && typeof ad.video_url === 'string' && /^https:\/\//i.test(ad.video_url));
+  }
+
+  function sponsoredReel(ad) {
+    const video = h('video', { class: 'reel-video', src: ad.video_url, poster: /^https:\/\//i.test(ad.poster_url || '') ? ad.poster_url : '', playsinline: true, preload: 'metadata' });
+    const brand = String(ad.brand || 'إعلان ممول').slice(0, 48);
+    const headline = String(ad.headline || '').slice(0, 120);
+    const ctaLabel = String(ad.cta_label || 'اكتشف الآن').slice(0, 24);
+    const ctaUrl = /^https:\/\//i.test(ad.cta_url || '') ? ad.cta_url : '';
+    const skip = h('button', { class: 'reel-ad-skip', type: 'button', hidden: true }, 'تخطي الإعلان');
+    const cta = ctaUrl ? h('a', { class: 'reel-ad-cta', href: ctaUrl, target: '_blank', rel: 'noopener noreferrer' }, ctaLabel, icon('arrow-up-left', 16)) : null;
+    const info = h('div', { class: 'reel-info reel-ad-info' },
+      h('div', { class: 'reel-ad-label' }, 'إعلان ممول'),
+      h('b', { class: 'reel-ad-brand' }, brand),
+      headline ? h('div', { class: 'reel-cap' }, headline) : null,
+      cta);
+    const el = h('section', { class: 'reel reel-ad' }, video,
+      h('div', { class: 'reel-ad-top' }, 'محتوى إعلاني'),
+      h('div', { class: 'reel-ad-bottom' }, skip), info);
+    video.addEventListener('timeupdate', () => { if (video.currentTime >= 5) skip.hidden = false; });
+    skip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      video.pause();
+      const next = el.nextElementSibling;
+      if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else loadMore();
+    });
+    video.addEventListener('ended', () => { skip.hidden = false; });
+    io.observe(el);
+    return el;
+  }
+
 
   function fit() { const tb = document.querySelector('.tabbar'); const top = box.getBoundingClientRect().top; box.style.height = Math.max(300, window.innerHeight - top - (tb ? tb.offsetHeight + 16 : 0)) + 'px'; }
   const onResize = () => fit(); window.addEventListener('resize', onResize); setTimeout(fit, 0); requestAnimationFrame(fit);
@@ -80,7 +118,14 @@ export function reelsView(host) {
       if (before) q = q.lt('created_at', before);
       const rows = await enrichPosts(await q);
       const hid = hiddenReels();
-      rows.filter((p) => p.media_url && !hid.has(p.id)).forEach((p) => box.append(reel(p)));
+      rows.filter((p) => p.media_url && !hid.has(p.id)).forEach((p) => {
+        box.append(reel(p));
+        organicCount++;
+        if (organicCount % AD_EVERY === 0) {
+          const ad = activeReelsAds().find((item) => item.id && !shownAds.has(item.id));
+          if (ad) { shownAds.add(ad.id); box.append(sponsoredReel(ad)); }
+        }
+      });
       if (rows.length) before = rows.at(-1).created_at;
       if (rows.length < PAGE) done = true;
       if (!box.children.length) box.append(h('div', { class: 'empty reels-empty' }, icon('video', 46), h('h3', null, 'لا توجد فيديوهات بعد'), h('p', null, 'انشر أول فيديو من زر + وسيظهر هنا.')));
