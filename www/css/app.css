@@ -1095,3 +1095,27 @@ body.in-chat .tabbar{display:none}
   .live-screen.lx-screen .lx-host{gap:6px}
   .live-screen.lx-screen .lx-follow{min-width:51px;height:27px;padding:0 8px;font-size:10px}
 }
+
+
+/* NEXORA LIVE — right-side interaction rail */
+.live-screen.lx-screen .lx-live-actions{
+ position:absolute;z-index:9;right:10px;bottom:calc(112px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;align-items:center;gap:18px;pointer-events:auto
+}
+.live-screen.lx-screen .lx-live-action{
+ width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+ color:#fff;background:rgba(18,18,18,.48);border:1px solid rgba(255,255,255,.22);
+ backdrop-filter:blur(10px);box-shadow:0 3px 14px rgba(0,0,0,.25)
+}
+.live-screen.lx-screen .lx-live-action .lx-svg{width:23px;height:23px}
+.live-screen.lx-screen .lx-live-action.like{font-size:29px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.live-screen.lx-screen .lx-live-action:active{transform:scale(.9)}
+.live-screen.lx-screen .lx-chat{padding-right:58px;max-width:min(82%,460px)}
+.live-screen.lx-screen .lx-bar{padding-left:12px;padding-right:12px}
+.live-screen.lx-screen .lx-field{margin-right:0}
+.live-screen.lx-screen .lx-round{flex:0 0 42px;width:42px;height:42px}
+@media(max-width:370px){
+ .live-screen.lx-screen .lx-live-actions{right:7px;gap:14px;bottom:calc(106px + env(safe-area-inset-bottom))}
+ .live-screen.lx-screen .lx-live-action{width:42px;height:42px}
+ .live-screen.lx-screen .lx-chat{padding-right:48px}
+}
