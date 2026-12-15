@@ -70,7 +70,25 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
   countFollowers(host?.id).then((n) => { follow.textContent = kfmt(n) + ' متابع'; });
   const menu = menuItems?.length ? h('button', { class: 'lx-more', type: 'button', 'aria-label': 'المزيد', onclick: () => { const rows = menuItems(); sheet('خيارات البث', (body, close) => { for (const m of rows) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: () => { close(); m.run(); } }, m.label)); }); } }, svg(SV.vdots, 26, 'currentColor')) : h('span', { class: 'lx-more' });
   const closeBtn = h('button', { class: 'lx-x2', type: 'button', 'aria-label': 'إغلاق', onclick: onClose }, svg(SV.x, 26));
-  const chip = h('div', { class: 'lx-host' }, h('span', { class: 'lx-av' }, avatar(host || {}, 106)), h('div', { class: 'lx-hn' }, h('b', null, host?.display_name || host?.username || 'مضيف', verifiedBadge(host?.is_verified)), follow));
+  const followBtn = h('button', { class: 'lx-follow', type: 'button', hidden: !!isHost, disabled: true }, '...');
+  if (!isHost && host?.id && host.id !== state.me?.id) {
+    sb.from('follows').select('follower_id').eq('follower_id', state.me.id).eq('following_id', host.id).one()
+      .then((r) => { const following = !!r; followBtn.textContent = following ? 'متابَع' : 'متابعة'; followBtn.classList.toggle('following', following); followBtn.disabled = false; followBtn.hidden = false; })
+      .catch(() => { followBtn.hidden = true; });
+    followBtn.onclick = async (e) => {
+      e.preventDefault(); e.stopPropagation(); if (followBtn.disabled) return;
+      followBtn.disabled = true;
+      const wasFollowing = followBtn.classList.contains('following');
+      try {
+        if (wasFollowing) await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', host.id);
+        else await sb.from('follows').insert({ follower_id: state.me.id, following_id: host.id });
+        followBtn.classList.toggle('following', !wasFollowing);
+        followBtn.textContent = wasFollowing ? 'متابعة' : 'متابَع';
+      } catch (e) { toast(e.message || 'تعذّرت المتابعة', 'err'); }
+      finally { followBtn.disabled = false; }
+    };
+  }
+  const chip = h('div', { class: 'lx-host' }, h('span', { class: 'lx-av' }, avatar(host || {}, 106)), h('div', { class: 'lx-hn' }, h('b', null, host?.display_name || host?.username || 'مضيف', verifiedBadge(host?.is_verified)), follow), followBtn);
   const top = h('div', { class: 'lx-top' }, chip, h('span', { class: 'lx-live' }, h('i'), h('span', null, 'مباشر')), h('span', { class: 'lx-eye' }, svg(SV.eye, 26), viewersTop), h('span', { class: 'lx-sp' }), menu, closeBtn);
   const list = h('div', { class: 'lx-chat' });
   const hearts = h('div', { class: 'lx-hearts' });
