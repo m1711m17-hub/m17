@@ -1137,3 +1137,11 @@ body.in-chat .tabbar{display:none}
 /* Wallet-backed live gifts */
 .lx-wallet-mini{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(70,110,210,.13);font-size:12px;font-weight:800;text-align:center;color:#fff}
 .lx-gift-art img{width:42px;height:42px;object-fit:contain}
+
+/* NEXORA LIVE pinned comment */
+.lx-pinned{position:relative;z-index:8;display:flex;align-items:center;gap:9px;margin:4px 14px 8px;padding:9px 12px;border-radius:10px;background:rgba(24,39,72,.84);border:1px solid rgba(111,164,255,.38);backdrop-filter:blur(12px);color:#fff;font-size:12px}
+.lx-pinned[hidden]{display:none}
+.lx-pinned:before{content:'📌';font-size:14px}
+.lx-pinned-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-pinned button{border:0;background:transparent;color:#fff;font-size:20px;padding:0 4px}
+.lx-pin-btn{border:0;border-radius:6px;background:rgba(65,135,255,.2);color:#bcd6ff;padding:3px 7px;font-size:10px;font-weight:800;margin-top:5px}
