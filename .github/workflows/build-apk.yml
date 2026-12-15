@@ -135,7 +135,7 @@ jobs:
           name: NEXORA-apk
           path: NEXORA.apk
       - name: Publish download link (GitHub Release)
-        if: github.ref == 'refs/heads/main'
+        if: false
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -153,7 +153,7 @@ jobs:
           gh release delete nexora-google-test --cleanup-tag -y || true
           gh release create nexora-google-test NEXORA.apk --prerelease --title "NEXORA 53 + Google" --notes "نسخة 53 كما هي مع إضافة تسجيل الدخول عبر Google فقط."
       - name: Publish update manifest (update-info branch)
-        if: github.ref == 'refs/heads/main'
+        if: false
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES_SRC: ${{ github.event.head_commit.message }}
