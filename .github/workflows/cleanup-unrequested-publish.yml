@@ -1,4 +1,5 @@
 name: Restore previous download metadata
+# Cleanup also runs after subsequent pushes and completed APK builds.
 on:
   push:
     branches: [main]
