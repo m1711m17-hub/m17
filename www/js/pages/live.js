@@ -106,6 +106,7 @@ function buildOverlay({ host, isHost, liveId, onSend, onPin, onClose, onShare, m
     } catch (e) { return toast('تعذّر تحميل الهدايا أو رصيدك', 'err'); }
     if (!catalog?.length) return toast('لا توجد هدايا متاحة حالياً', 'err');
     sheet('هدايا NEXORA', (body, close) => {
+      body.closest('.sheet')?.classList.add('lx-gift-sheet');
       body.append(h('p', { class: 'lx-gift-note' }, 'اختر هدية لإرسالها للمضيف. يتم تأكيد الخصم قبل الإرسال.'),
         h('div', { class: 'lx-wallet-mini' }, '💎 ' + Number(wallet?.diamonds || 0).toLocaleString('ar') + ' ماسة  ·  ⭐ ' + Number(wallet?.points || 0).toLocaleString('ar') + ' نقطة'),
         h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
