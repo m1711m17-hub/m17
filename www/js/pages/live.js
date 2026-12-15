@@ -113,8 +113,12 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
     h('button', { class: 'lx-round', type: 'button', 'aria-label': 'هدية', onclick: giftSheet }, svg(SV.giftw, 28, 'currentColor')),
     h('button', { class: 'lx-round gift', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, h('span', { class: 'lx-gift-e' }, '🎁')));
   const stage = h('div', { class: 'lx-stage' }, top, h('div', { class: 'lx-mid' }, list, hearts), giftFx, emo, bar);
+  const actions = h('div', { class: 'lx-live-actions', 'aria-label': 'تفاعلات البث' },
+    h('button', { class: 'lx-live-action like', type: 'button', 'aria-label': 'إرسال قلب', onclick: () => onSend({ t: 'h' }) }, '❤'),
+    h('button', { class: 'lx-live-action', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, svg(SV.giftw, 25, 'currentColor')),
+    h('button', { class: 'lx-live-action', type: 'button', 'aria-label': 'مشاركة البث', onclick: onShare }, svg(SV.fwd, 24)));
   const foot = h('div', { class: 'lx-foot' }, h('div', { class: 'lx-stat' }, svg(SV.bars, 26, 'currentColor'), h('span', null, 'المشاهدون'), viewersBottom), endBtn);
-  const el = h('div', { class: 'lx-ui' }, stage, foot);
+  const el = h('div', { class: 'lx-ui' }, stage, actions, foot);
   function addComment(m) {
     if (!m) return;
     if (m.t === 'h') return heart();
