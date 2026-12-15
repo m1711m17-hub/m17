@@ -874,3 +874,82 @@ body.in-chat .tabbar{display:none}
 .chat-root .chat-head-profile .av-wrap:after{content:none!important;display:none!important}
 .chat-root .chat-head-profile .online-dot{display:block}
 .chat-root .chat-head-profile .online-dot[hidden]{display:none!important}
+
+
+/* NEXORA comments sheet: stable bottom composer and clean scroll area */
+.sheet.comments-sheet{
+  height: min(92dvh, 920px);
+  max-height: 92dvh;
+  min-height: 0;
+  border: 1px solid rgba(75,157,255,.42);
+  border-bottom: 0;
+  background: linear-gradient(165deg,#0b1833 0%,#070f22 58%,#100d2b 100%);
+  box-shadow: 0 -18px 55px rgba(0,0,0,.5),0 0 26px rgba(35,126,255,.12);
+}
+.sheet.comments-sheet .sheet-head{
+  flex: 0 0 auto;
+  min-height: 54px;
+  padding: 8px 16px 10px;
+  border-bottom: 1px solid rgba(115,167,255,.14);
+}
+.sheet.comments-sheet .sheet-head b{font-size:1.12rem;font-weight:850;letter-spacing:.1px}
+.sheet.comments-sheet-body{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+  flex:1 1 auto;
+  padding:12px 14px calc(10px + var(--safe-b));
+  gap:10px;
+}
+.comments-panel{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+.comments-panel .comments{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  margin:0;
+  padding:2px 2px 14px;
+  gap:11px;
+  scrollbar-width:thin;
+}
+.comments-panel .comment{gap:9px;align-items:flex-start}
+.comments-panel .comment .avatar{width:38px!important;height:38px!important}
+.comments-panel .c-body{
+  border:1px solid rgba(103,157,255,.13);
+  border-radius:17px 17px 17px 6px;
+  padding:9px 12px;
+  background:linear-gradient(145deg,rgba(20,39,76,.94),rgba(12,24,49,.96));
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+.comments-panel .c-head{flex-wrap:wrap;row-gap:2px}
+.comments-panel .c-text{font-size:.94rem;line-height:1.55;color:#e5efff}
+.comments-panel .composer-row{
+  position:relative;
+  inset:auto;
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0;
+  padding:9px;
+  border:1px solid rgba(77,157,255,.38);
+  border-radius:20px;
+  background:linear-gradient(115deg,rgba(12,31,62,.98),rgba(15,16,46,.98));
+  box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.comments-panel .composer-row .avatar{width:36px!important;height:36px!important}
+.comments-panel .composer-row .input{
+  flex:1;min-width:0;height:44px;min-height:44px;
+  margin:0;padding:9px 14px;border-radius:14px;
+  border:1px solid rgba(106,165,255,.2);
+  background:rgba(4,13,31,.82);font-size:.94rem;
+}
+.comments-panel .composer-row .icon-btn.accent{
+  width:44px;height:44px;border-radius:14px;flex:0 0 44px;
+  color:#fff;background:linear-gradient(135deg,#168dff,#6954ff);
+  box-shadow:0 4px 13px rgba(39,112,255,.32);
+}
+@media(max-height:560px){
+  .sheet.comments-sheet{height:96dvh;max-height:96dvh}
+}

@@ -32,6 +32,7 @@ export async function blockUser(profile) {
 // ---------------- comments ----------------
 export async function renderComments(container, postId, onCount) {
   clear(container);
+  container.classList.add('comments-panel');
   const list = h('div', { class: 'comments' });
   const input = h('input', { class: 'input', placeholder: 'اكتب تعليقاً...', maxlength: 500 });
   const sendBtn = h('button', { class: 'icon-btn accent', 'aria-label': 'إرسال' }, icon('send', 20));
@@ -79,13 +80,8 @@ export function openComments(post, onCount) {
       input.focus();
       input.setSelectionRange(start + value.length, start + value.length);
     };
-    const emojiTray = h('div', { class: 'comment-emoji-tray' },
-      ...['❤️','😂','😍','🔥','👏','🥰','😢','👍','🤩','🙏'].map((emoji) =>
-        h('button', { type: 'button', 'aria-label': emoji, onclick: () => add(emoji) }, emoji)));
-    const stickerTray = h('div', { class: 'comment-sticker-tray' },
-      ...['💖','🐱','🌹','🤣','🫶'].map((sticker) =>
-        h('button', { type: 'button', 'aria-label': 'ملصق ' + sticker, onclick: () => add(sticker + ' ') }, sticker)));
-    composer.before(emojiTray, stickerTray);
+    body.classList.add('comments-sheet-body');
+    body.parentElement?.classList.add('comments-sheet');
   }, { full: true });
 }
 
