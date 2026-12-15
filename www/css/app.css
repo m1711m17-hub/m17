@@ -1153,3 +1153,36 @@ body.in-chat .tabbar{display:none}
 .lx-pinned-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lx-pinned button{border:0;background:transparent;color:#fff;font-size:20px;padding:0 4px}
 .lx-pin-btn{border:0;border-radius:6px;background:rgba(65,135,255,.2);color:#bcd6ff;padding:3px 7px;font-size:10px;font-weight:800;margin-top:5px}
+
+
+/* NEXORA MARKET catalogue */
+.store-market-hero{position:relative;overflow:hidden;text-align:center;padding:28px 16px 22px;margin:8px 0 16px;border:1px solid #397dff38;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#2465c844,transparent 65%),linear-gradient(145deg,#111e38,#090f1d 72%);box-shadow:0 16px 40px #0004}
+.store-market-logo{width:58px;height:58px;margin:0 auto 10px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#58c8ff,#315bff 60%,#172b72);color:#fff;font-size:30px;font-weight:900;box-shadow:0 8px 28px #287dff66}
+.store-market-kicker{font-size:.65rem;letter-spacing:3px;color:#83caff;font-weight:800}
+.store-market-hero h2{direction:ltr;font-size:1.55rem;letter-spacing:1px;margin:5px 0}
+.store-market-hero p{font-size:.86rem;margin:7px 0 14px}
+.store-market-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.store-market-pills span{font-size:.68rem;padding:6px 9px;border-radius:30px;background:#ffffff0b;border:1px solid #ffffff15;color:#d8e8ff}
+.store-market-search{margin:0 0 12px}
+.store-market-search .input{border-radius:14px}
+.store-market-filters{margin:0 0 14px;gap:7px}
+.store-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.store-product{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface)}
+.store-product.selected{border-color:var(--neon)}
+.store-product-art{height:112px;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#276bba55,transparent 65%),linear-gradient(145deg,#152744,#0c1425);font-size:43px}
+.store-product-tag{position:absolute;top:8px;right:8px;padding:4px 7px;border-radius:20px;background:#e7b95b20;border:1px solid #e7b95b55;color:#ffdc91;font-size:.61rem}
+.store-product-info{padding:10px}
+.store-product-info>b{font-size:.9rem}
+.store-product-info p{font-size:.7rem;line-height:1.5;min-height:32px;margin:5px 0 9px}
+.store-product-bottom{gap:5px}
+.store-product-price{font-size:.78rem;color:#8fd8ff;white-space:nowrap}
+.store-product-bottom .btn{padding:6px 9px}
+.store-market-detail{margin-top:14px;padding:15px;border:1px solid #3b91ff55;border-radius:18px;background:linear-gradient(145deg,#142746,#0b1322)}
+.store-detail-art{height:100px;display:grid;place-items:center;font-size:56px}
+.store-detail-title{text-align:center;margin:5px 0}
+.store-market-detail>p{text-align:center}
+.store-detail-price{text-align:center;font-weight:800;color:#9cddff;margin:12px}
+.store-demo-warning{display:flex;align-items:flex-start;gap:8px;padding:11px;border-radius:12px;background:#d9a43a12;border:1px solid #d9a43a40;color:#f5d99c;font-size:.75rem;line-height:1.6;margin:12px 0}
+.store-market-orders{margin-top:20px;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.store-market-orders .sec{margin:0 0 8px}
+@media(max-width:360px){.store-market-grid{gap:8px}.store-product-art{height:96px}.store-product-info{padding:8px}.store-product-info>b{font-size:.82rem}}
