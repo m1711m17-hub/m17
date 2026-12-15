@@ -1119,3 +1119,17 @@ body.in-chat .tabbar{display:none}
  .live-screen.lx-screen .lx-live-action{width:42px;height:42px}
  .live-screen.lx-screen .lx-chat{padding-right:48px}
 }
+
+/* NEXORA LIVE discovery tab */
+.live-cats{display:flex;gap:8px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}
+.live-cats::-webkit-scrollbar{display:none}
+.live-discover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.live-discover-card{min-width:0;padding:0;overflow:hidden;text-align:right;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.055);color:inherit}
+.live-discover-cover{height:178px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 50% 35%,rgba(50,115,255,.34),rgba(10,15,35,.96) 70%)}
+.live-discover-avatar{width:68px;height:68px;border-radius:50%;border:2px solid #ff3158;display:grid;place-items:center;overflow:hidden}
+.live-discover-badge{position:absolute;top:9px;right:9px;border-radius:6px;padding:4px 7px;background:#fe3158;color:white;font-size:10px;font-weight:900}
+.live-discover-viewers{position:absolute;bottom:9px;left:9px;display:flex;align-items:center;gap:4px;padding:4px 7px;border-radius:20px;background:rgba(0,0,0,.55);font-size:11px;color:white}
+.live-discover-meta{display:flex;flex-direction:column;gap:4px;padding:10px 11px}
+.live-discover-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-discover-meta small{font-size:11px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){.live-discover-cover{height:150px}}
