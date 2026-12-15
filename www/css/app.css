@@ -1200,3 +1200,51 @@ body.in-chat .tabbar{display:none}
 .reel-ad-skip{padding:9px 13px;border:1px solid rgba(255,255,255,.65);border-radius:9px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:800;backdrop-filter:blur(10px)}
 .reel-ad-skip[hidden]{display:none}
 @media(max-width:370px){.reel-ad-info{padding-inline-end:66px}.reel-ad-bottom{right:10px;bottom:calc(102px + env(safe-area-inset-bottom))}}
+
+
+/* NEXORA LIVE — premium purple & gold gift sheet */
+.live-screen.lx-screen .lx-gift-note{
+  margin:0 0 10px;padding:0 4px;color:rgba(255,255,255,.72);
+  text-align:center;font-size:12px;line-height:1.6
+}
+.live-screen.lx-screen .lx-wallet-mini{
+  margin:0 0 14px;padding:12px 14px;border:1px solid rgba(171,112,255,.38);
+  border-radius:15px;background:linear-gradient(105deg,rgba(82,35,130,.34),rgba(14,15,37,.92));
+  color:#f5eaff;font-size:13px;font-weight:850;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 6px 22px rgba(76,24,130,.18)
+}
+.live-screen.lx-screen .lx-gifts{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  max-height:58dvh;padding:2px 1px 8px;overscroll-behavior:contain
+}
+.live-screen.lx-screen .lx-gifts button{
+  position:relative;display:flex;min-width:0;min-height:112px;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:10px 5px;border:1px solid rgba(160,104,220,.35);
+  border-radius:16px;background:
+    radial-gradient(circle at 50% 12%,rgba(139,65,220,.2),transparent 62%),
+    linear-gradient(155deg,rgba(28,18,49,.98),rgba(8,9,22,.98));
+  color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 15px rgba(0,0,0,.2);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+.live-screen.lx-screen .lx-gifts button:active{
+  transform:scale(.96);border-color:rgba(255,207,104,.9);
+  box-shadow:0 0 18px rgba(255,190,70,.2)
+}
+.live-screen.lx-screen .lx-gifts .lx-gift-art{
+  display:grid;place-items:center;width:56px;height:52px;
+  font-size:36px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))
+}
+.live-screen.lx-screen .lx-gifts .lx-gift-art img{width:48px;height:48px;object-fit:contain}
+.live-screen.lx-screen .lx-gifts button b{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#fff;font-size:11px;font-weight:850
+}
+.live-screen.lx-screen .lx-gifts button small{
+  color:#ffd66f;font-size:11px;font-weight:900
+}
+@media(max-width:370px){
+  .live-screen.lx-screen .lx-gifts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .live-screen.lx-screen .lx-gifts button{min-height:102px;padding:8px 3px}
+  .live-screen.lx-screen .lx-gifts .lx-gift-art{height:46px;font-size:31px}
+}
