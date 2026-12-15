@@ -970,3 +970,61 @@ body.in-chat .tabbar{display:none}
 @keyframes nxGiftEnter{0%{opacity:0;transform:translateY(70px) scale(.45)}18%{opacity:1;transform:translateY(0) scale(1.08)}30%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-35px) scale(.9)}}
 @keyframes nxGiftPulse{from{filter:brightness(1);transform:scale(.96)}to{filter:brightness(1.35);transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.lx-gift-burst,.lx-gift-burst-art{animation:none!important}}
+
+
+/* NEXORA LIVE — immersive short-video live layout refinement */
+.live-screen.lx-screen{background:#050505;overflow:hidden}
+.live-screen.lx-screen .lv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050505}
+.live-screen.lx-screen .lx-ui{--u:var(--lu);inset:0;overflow:hidden}
+.live-screen.lx-screen .lx-stage{inset:0 0 calc(92px + env(safe-area-inset-bottom)) 0;padding-top:env(safe-area-inset-top)}
+.live-screen.lx-screen .lx-top{height:82px;min-height:82px;flex:0 0 82px;border-radius:0;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,0))}
+.live-screen.lx-screen .lx-host{left:12px;top:10px;height:54px;gap:9px;padding:4px 12px 4px 5px;border:1px solid rgba(255,255,255,.16);border-radius:40px;background:rgba(20,20,20,.48);backdrop-filter:blur(12px)}
+.live-screen.lx-screen .lx-av .avatar{width:42px!important;height:42px!important;font-size:17px!important;border:2px solid #fff}
+.live-screen.lx-screen .lx-hn{gap:3px;max-width:145px}
+.live-screen.lx-screen .lx-hn b{font-size:13px;gap:4px;max-width:145px;overflow:hidden;text-overflow:ellipsis}
+.live-screen.lx-screen .lx-hn b .lx-svg{width:14px;height:14px}
+.live-screen.lx-screen .lx-sub{font-size:10px;margin:0;color:rgba(255,255,255,.78)}
+.live-screen.lx-screen .lx-live{left:auto;right:112px;top:17px;height:28px;padding:0 10px;border-radius:8px;gap:6px;font-size:11px;background:rgba(245,35,66,.9)}
+.live-screen.lx-screen .lx-live i{width:7px;height:7px}
+.live-screen.lx-screen .lx-eye{left:auto;right:12px;top:17px;height:28px;padding:0 9px;gap:5px;border-radius:8px;background:rgba(0,0,0,.42);font-size:12px}
+.live-screen.lx-screen .lx-eye .lx-svg{width:15px;height:15px}
+.live-screen.lx-screen .lx-more{left:auto;right:76px;top:53px;width:28px;height:25px}
+.live-screen.lx-screen .lx-more .lx-svg{width:18px;height:18px}
+.live-screen.lx-screen .lx-x2{left:auto;right:42px;top:53px;width:28px;height:25px}
+.live-screen.lx-screen .lx-x2 .lx-svg{width:19px;height:19px}
+.live-screen.lx-screen .lx-mid{align-items:flex-end;min-height:0;padding-bottom:10px}
+.live-screen.lx-screen .lx-chat{max-width:min(78%,430px);gap:7px;padding:0 0 8px 12px}
+.live-screen.lx-screen .lx-c{min-height:0;max-width:100%;gap:8px;padding:5px 11px 5px 5px;border-radius:22px;background:rgba(0,0,0,.43);backdrop-filter:blur(9px)}
+.live-screen.lx-screen .lx-cav .avatar{width:29px!important;height:29px!important;font-size:12px!important}
+.live-screen.lx-screen .lx-cb b{font-size:11px;color:#fff}
+.live-screen.lx-screen .lx-cb div{font-size:12px;color:#fff;line-height:1.35}
+.live-screen.lx-screen .lx-hearts{right:5px;width:52px}
+.live-screen.lx-screen .lx-heart{font-size:35px;left:8px}
+.live-screen.lx-screen .lx-bar{gap:8px;padding:8px 12px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0))}
+.live-screen.lx-screen .lx-field{height:42px;min-height:42px;margin:0 2px 0 0;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:24px;background:rgba(35,35,35,.66)}
+.live-screen.lx-screen .lx-input{font-size:13px}
+.live-screen.lx-screen .lx-ic{margin:0 0 0 7px}
+.live-screen.lx-screen .lx-ic .lx-svg{width:20px;height:20px}
+.live-screen.lx-screen .lx-round{width:39px;height:39px;margin:0;border:0;background:rgba(20,20,20,.58)}
+.live-screen.lx-screen .lx-round .lx-svg{width:21px;height:21px}
+.live-screen.lx-screen .lx-gift-e{font-size:23px}
+.live-screen.lx-screen .lx-foot{display:none}
+.live-screen.lx-screen .lx-emojis{padding:5px 12px;background:rgba(0,0,0,.4)}
+.live-screen.lx-screen .lx-gift-fx{inset:22% 0 20%}
+.live-screen.lx-screen .lx-gift-burst-art{font-size:clamp(68px,20vw,125px)}
+.live-screen.lx-screen .lx-sidetools{right:10px;bottom:calc(108px + env(safe-area-inset-bottom));z-index:8}
+.live-screen.lx-screen .lx-gift-note{font-size:12px;line-height:1.5}
+.live-screen.lx-screen .lx-gifts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:55dvh;overflow:auto}
+.live-screen.lx-screen .lx-gifts button{min-height:90px;padding:9px 4px;border-radius:13px}
+.live-screen.lx-screen .lx-gift-art{font-size:27px}
+.live-screen.lx-screen .lx-gifts button b{font-size:11px}
+.live-screen.lx-screen .lx-gifts button small{font-size:10px}
+@media(max-width:370px){
+ .live-screen.lx-screen .lx-host{max-width:calc(100% - 185px)}
+ .live-screen.lx-screen .lx-hn{max-width:105px}
+ .live-screen.lx-screen .lx-hn b{max-width:105px;font-size:12px}
+ .live-screen.lx-screen .lx-live{right:100px}
+ .live-screen.lx-screen .lx-gifts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .live-screen.lx-screen .lx-bar{gap:5px;padding-inline:8px}
+ .live-screen.lx-screen .lx-round{width:35px;height:35px;flex-basis:35px}
+}
