@@ -64,7 +64,7 @@ async function moderateLiveText(text, notify = true) {
 }
 
 // ============ shared live overlay (host chip, comments, hearts, input row) ============
-function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBtn }) {
+function buildOverlay({ host, isHost, liveId, onSend, onClose, onShare, menuItems, endBtn }) {
   const viewersTop = h('b', null, '0'), viewersBottom = h('b', null, '0');
   const follow = h('div', { class: 'lx-sub' }, '');
   countFollowers(host?.id).then((n) => { follow.textContent = kfmt(n) + ' متابع'; });
@@ -97,16 +97,28 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
   const emo = h('div', { class: 'lx-emojis', hidden: true }, ...EMOJIS.map((e) => h('button', { type: 'button', onclick: () => { input.value += e; input.focus(); } }, e)));
   const send = () => { const x = input.value.trim(); if (!x) return; input.value = ''; emo.hidden = true; onSend({ t: 'c', x }); };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-  const giftSheet = () => sheet('هدايا NEXORA', (body, close) => body.append(
-    h('p', { class: 'lx-gift-note' }, 'اختر هديتك وأرسلها للمضيف · الهدايا حالياً تجريبية ولا تخصم رصيداً · الشحن تحت الصيانة'),
-    h('div', { class: 'lx-gifts' }, ...GIFTS.map((g) => {
-      const meta = GIFT_META[g] || { name: 'هدية', art: g };
-      return h('button', { type: 'button', class: g === 'nexora' ? 'lx-gift-special' : '', onclick: () => { close(); onSend({ t: 'g', g }); } },
-        h('span', { class: 'lx-gift-art' }, meta.art),
-        h('b', null, meta.name),
-        h('small', null, meta.price || 'تجريبية'));
-    }))
-  ));
+  const giftSheet = async () => {
+    if (isHost) return toast('الهدايا تُرسل من المشاهدين إلى صاحب البث');
+    let catalog = [], wallet = null;
+    try {
+      catalog = await sb.from('nexora_gifts').select('id,code,title,diamond_price,image_url').eq('is_active', true).order('sort_order');
+      wallet = await sb.from('wallets').select('diamonds,points').eq('user_id', state.me.id).one();
+    } catch (e) { return toast('تعذّر تحميل الهدايا أو رصيدك', 'err'); }
+    if (!catalog?.length) return toast('لا توجد هدايا متاحة حالياً', 'err');
+    sheet('هدايا NEXORA', (body, close) => {
+      body.append(h('p', { class: 'lx-gift-note' }, 'اختر هدية لإرسالها للمضيف. يتم تأكيد الخصم قبل الإرسال.'),
+        h('div', { class: 'lx-wallet-mini' }, '💎 ' + Number(wallet?.diamonds || 0).toLocaleString('ar') + ' ماسة  ·  ⭐ ' + Number(wallet?.points || 0).toLocaleString('ar') + ' نقطة'),
+        h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
+          const art = ({heart:'❤️',rose:'🌹',star:'⭐',crown:'👑',rocket:'🚀'})[g.code] || '🎁';
+          return h('button', { type: 'button', onclick: async () => {
+            const cost = Number(g.diamond_price || 0);
+            if (!await confirmBox('إرسال ' + g.title + ' مقابل ' + cost.toLocaleString('ar') + ' ماسة؟', 'تأكيد الإرسال', true)) return;
+            close(); onSend({ t: 'g', g: g.code, giftId: g.id, giftName: g.title, giftIcon: art, giftPrice: cost, quantity: 1 });
+          } }, h('span', { class: 'lx-gift-art' }, g.image_url ? h('img', { src: g.image_url, alt: g.title }) : art),
+            h('b', null, g.title), h('small', null, '💎 ' + cost.toLocaleString('ar')));
+        })));
+    });
+  };
   const bar = h('div', { class: 'lx-bar' },
     h('div', { class: 'lx-field' }, h('button', { class: 'lx-ic', type: 'button', 'aria-label': 'رموز', onclick: () => { emo.hidden = !emo.hidden; } }, svg(SV.smile, 30)), input),
     h('button', { class: 'lx-round', type: 'button', 'aria-label': 'مشاركة', onclick: onShare }, svg(SV.fwd, 28)),
@@ -123,7 +135,7 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
     if (!m) return;
     if (m.t === 'h') return heart();
     const gift = m.t === 'g';
-    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + (GIFT_META[m.g]?.name || String(m.g || '🎁').slice(0, 4)) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤'))));
+    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + String(m.giftName || GIFT_META[m.g]?.name || m.g || '🎁').slice(0, 40) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤'))));
     list.append(row); while (list.children.length > 4) list.firstChild.remove();
     setTimeout(() => row.classList.add('fade'), 12000); setTimeout(() => row.remove(), 14000);
     if (gift) {
@@ -131,8 +143,8 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
       const meta = GIFT_META[m.g] || { name: 'هدية', art: m.g || '🎁' };
       const effect = GIFT_META[m.g]?.effect || '';
       const burst = h('div', { class: 'lx-gift-burst' + (m.g === 'nexora' ? ' nexora' : '') + (effect ? ' nx-gift-' + effect : '') },
-        h('span', { class: 'lx-gift-burst-art' }, meta.art),
-        h('b', null, meta.name),
+        h('span', { class: 'lx-gift-burst-art' }, m.giftIcon || meta.art),
+        h('b', null, m.giftName || meta.name),
         h('small', null, 'من ' + String(m.n || 'مستخدم').slice(0, 30)));
       giftFx.append(burst);
       while (giftFx.children.length > 2) giftFx.firstChild.remove();
@@ -360,8 +372,8 @@ function openLiveInner() {
     setup.hidden = true; bgc.style.display = 'none'; preview.style.display = ''; preview.srcObject = s.stream; preview.classList.toggle('mirror', s.mode === 'camera' && s.facing === 'user'); preview.classList.toggle('cover', true); preview.play?.().catch(() => {});
     const endBtn = h('button', { class: 'lx-end', type: 'button', onclick: () => requestClose() }, h('i', { class: 'lx-sq' }), h('span', null, 'إنهاء البث'));
     const ov = s.ov = buildOverlay({
-      host: state.me, isHost: true, endBtn, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title),
-      onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
+      host: state.me, isHost: true, liveId: s.id, endBtn, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title),
+      onSend: async (m) => { if (m.t === 'g') return toast('لا يمكنك إرسال هدية لنفسك'); if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
       menuItems: () => [
         s.mode === 'camera' ? { label: 'تبديل الكاميرا', run: flip } : s.mode === 'voice' ? null : { label: 'تغيير الصورة', run: async () => { const r = await pickImage(); if (r) { s.img = r.img; s.params = newParams(); redraw(); const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } },
         s.mode === 'image' && s.img ? { label: 'تعديل الصورة', run: async () => { const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } : null,
@@ -460,8 +472,9 @@ function openLiveInner() {
   async function chatFrom(uid, m) {
     if (!uid || !m || !['c', 'h', 'g'].includes(m.t) || (m.t === 'c' && !s.opts.comments) || (m.t === 'g' && !s.opts.gifts)) return;
     const now = Date.now(); if (now - (lastChat.get(uid) || 0) < 400) return;
-    const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: GIFTS.includes(m.g) ? m.g : undefined };
+    const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: String(m.g || '').slice(0, 40), giftName: String(m.giftName || '').slice(0, 40), giftIcon: String(m.giftIcon || '').slice(0, 12), giftTransactionId: m.giftTransactionId || null };
     if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; } catch { return; } }
+    if (clean.t === 'g') { try { const tx = await sb.from('gift_transactions').select('id').eq('id', clean.giftTransactionId).eq('live_id', s.id).eq('sender_id', uid).eq('receiver_id', state.me.id).one(); if (!tx?.id) return; } catch { return; } }
     lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
   }
   async function ping() {
@@ -534,8 +547,8 @@ export async function openWatch(live, host, opts = {}) {
   const video = h('video', { class: 'lv-video', playsinline: true, autoplay: true });
   const status = h('div', { class: 'lv-msg' }, 'جارٍ الاتصال بالبث...');
   const ov = buildOverlay({
-    host: host || { id: live.host_id }, isHost: false, onClose: () => leave(), onShare: () => shareLive(host, live.title),
-    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; const full = { ...m, ...me() }; ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
+    host: host || { id: live.host_id }, isHost: false, liveId: live.id, onClose: () => leave(), onShare: () => shareLive(host, live.title),
+    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
     endBtn: h('button', { class: 'lx-end leave', type: 'button', onclick: () => leave() }, h('i', { class: 'lx-sq' }), h('span', null, 'خروج')),
   });
   ov.setViewers(live.viewers ?? 0);
