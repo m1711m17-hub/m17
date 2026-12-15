@@ -1,6 +1,7 @@
 // Push notifications (FCM via @capacitor/push-notifications). Only active inside the Android app.
 import { sb, state, refreshBadges } from './api.js';
 import { selectedSoundPreset, hasCustomSound, customSoundData } from './sounds.js';
+import { toast } from './lib/dom.js';
 
 const P = () => window.Capacitor?.Plugins?.PushNotifications;
 export const pushSupported = () => !!(window.Capacitor?.isNativePlatform?.() && P());
@@ -68,8 +69,14 @@ export async function initPush() {
       wired = true;
       await pn.addListener('registration', (t) => saveToken(t.value));
       await pn.addListener('registrationError', (e) => { pushStatus.error = 'فشل التسجيل في Firebase: ' + (e?.error || JSON.stringify(e)); });
-      // Foreground pushes only refresh unread counts; keep the open app silent.
-      await pn.addListener('pushNotificationReceived', () => { refreshBadges(); });
+      // Refresh badges and surface moderation alerts immediately while the app is open.
+      await pn.addListener('pushNotificationReceived', (event) => {
+        refreshBadges();
+        const n = event?.notification;
+        if (n?.data?.type === 'system' && n?.data?.reason === 'comment_moderation') {
+          toast((n.title || 'تم حظر تعليقك') + (n.body ? ' — ' + n.body : ''), 'err');
+        }
+      });
       await pn.addListener('pushNotificationActionPerformed', (a) => openFromPush(a?.notification?.data));
       try {
         await pn.createChannel({ id: 'm17_default', name: 'الإشعارات', description: 'الرسائل والمتابعات والإعجابات والتعليقات', importance: 4, visibility: 1, vibration: true });

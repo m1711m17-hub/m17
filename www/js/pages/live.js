@@ -38,6 +38,11 @@ const GIFTS = ['🎁', '🌹', '👑', '💎', '🚀', '🔥', '❤️', '🏆']
 const EMOJIS = ['😍', '🔥', '👏', '❤️', '😂', '🇸🇾', '💙', '🙌'];
 const isVerified = (p) => !!p?.role && p.role !== 'USER';
 const countFollowers = (id) => sb.from('follows').select('follower_id').eq('following_id', id).count().catch(() => 0);
+async function moderateLiveText(text, notify = true) {
+  const allowed = await sb.rpc('moderate_comment_text', { p_text: text, p_notify: notify });
+  if (!allowed && notify) toast('تم حظر تعليقك لمخالفته إرشادات المجتمع', 'err');
+  return !!allowed;
+}
 
 // ============ shared live overlay (host chip, comments, hearts, input row) ============
 function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBtn }) {
@@ -294,7 +299,7 @@ function openLiveInner() {
     const endBtn = h('button', { class: 'lx-end', type: 'button', onclick: () => requestClose() }, h('i', { class: 'lx-sq' }), h('span', null, 'إنهاء البث'));
     const ov = s.ov = buildOverlay({
       host: state.me, isHost: true, endBtn, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title),
-      onSend: (m) => { const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
+      onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
       menuItems: () => [
         s.mode === 'camera' ? { label: 'تبديل الكاميرا', run: flip } : s.mode === 'voice' ? null : { label: 'تغيير الصورة', run: async () => { const r = await pickImage(); if (r) { s.img = r.img; s.params = newParams(); redraw(); const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } },
         s.mode === 'image' && s.img ? { label: 'تعديل الصورة', run: async () => { const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } : null,
@@ -390,11 +395,12 @@ function openLiveInner() {
     try { s.lk?.room.localParticipant.publishData(enc(data), { reliable: true }); } catch {}
   }
   const lastChat = new Map();
-  function chatFrom(uid, m) {
+  async function chatFrom(uid, m) {
     if (!uid || !m || !['c', 'h', 'g'].includes(m.t) || (m.t === 'c' && !s.opts.comments) || (m.t === 'g' && !s.opts.gifts)) return;
-    const now = Date.now(); if (now - (lastChat.get(uid) || 0) < 400) return; lastChat.set(uid, now);
+    const now = Date.now(); if (now - (lastChat.get(uid) || 0) < 400) return;
     const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: GIFTS.includes(m.g) ? m.g : undefined };
-    s.ov?.addComment(clean); broadcast(clean, uid);
+    if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; } catch { return; } }
+    lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
   }
   async function ping() {
     try { const r = await sb.rpc('ping_live', { p_id: s.id }); if (r?.status === 'none' || r?.status === 'ended') return finish('انتهى البث'); s.ov?.setViewers(r?.viewers ?? 0); } catch {}
@@ -467,7 +473,7 @@ export async function openWatch(live, host, opts = {}) {
   const status = h('div', { class: 'lv-msg' }, 'جارٍ الاتصال بالبث...');
   const ov = buildOverlay({
     host: host || { id: live.host_id }, isHost: false, onClose: () => leave(), onShare: () => shareLive(host, live.title),
-    onSend: (m) => { const full = { ...m, ...me() }; ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
+    onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; const full = { ...m, ...me() }; ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
     endBtn: h('button', { class: 'lx-end leave', type: 'button', onclick: () => leave() }, h('i', { class: 'lx-sq' }), h('span', null, 'خروج')),
   });
   ov.setViewers(live.viewers ?? 0);
