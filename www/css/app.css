@@ -1049,12 +1049,20 @@ body.in-chat .tabbar{display:none}
 
 /* NEXORA LIVE — pin composer and action buttons to the actual screen bottom */
 .live-screen.lx-screen .lx-stage{
-  inset:0!important;
+  inset:0 0 calc(62px + env(safe-area-inset-bottom)) 0!important;
   display:flex;
   flex-direction:column;
   min-height:0;
   box-sizing:border-box;
+  z-index:2;
 }
+.live-screen.lx-screen .lx-top{z-index:4;pointer-events:none}
+.live-screen.lx-screen .lx-top button{pointer-events:auto}
+.live-screen.lx-screen .lx-bar{z-index:12;pointer-events:auto}
+.live-screen.lx-screen .lx-bar button,.live-screen.lx-screen .lx-bar input{pointer-events:auto}
+.live-screen.lx-screen .lx-foot{z-index:11;pointer-events:auto}
+.live-screen.lx-screen .lx-live-actions{z-index:14}
+.live-screen.lx-screen .lx-pinned{pointer-events:auto}
 .live-screen.lx-screen .lx-mid{
   flex:1 1 auto;
   min-height:0;
