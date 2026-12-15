@@ -1133,3 +1133,7 @@ body.in-chat .tabbar{display:none}
 .live-discover-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-discover-meta small{font-size:11px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.live-discover-cover{height:150px}}
+
+/* Wallet-backed live gifts */
+.lx-wallet-mini{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(70,110,210,.13);font-size:12px;font-weight:800;text-align:center;color:#fff}
+.lx-gift-art img{width:42px;height:42px;object-fit:contain}
