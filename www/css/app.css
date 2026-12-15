@@ -1077,3 +1077,21 @@ body.in-chat .tabbar{display:none}
 @media(max-width:370px){
   .live-screen.lx-screen .lx-bar .lx-round{flex-basis:35px}
 }
+
+
+/* NEXORA LIVE — compact follow action in the host header */
+.live-screen.lx-screen .lx-host{gap:8px}
+.live-screen.lx-screen .lx-follow{
+  flex:0 0 auto;min-width:57px;height:29px;padding:0 11px;border:0;border-radius:7px;
+  color:#fff;background:#fe2c55;font-size:11px;font-weight:800;white-space:nowrap;
+  box-shadow:0 2px 9px rgba(254,44,85,.25)
+}
+.live-screen.lx-screen .lx-follow.following{
+  color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+  box-shadow:none
+}
+.live-screen.lx-screen .lx-follow:disabled{opacity:.72}
+@media(max-width:370px){
+  .live-screen.lx-screen .lx-host{gap:6px}
+  .live-screen.lx-screen .lx-follow{min-width:51px;height:27px;padding:0 8px;font-size:10px}
+}
