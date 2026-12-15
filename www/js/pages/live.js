@@ -64,7 +64,7 @@ async function moderateLiveText(text, notify = true) {
 }
 
 // ============ shared live overlay (host chip, comments, hearts, input row) ============
-function buildOverlay({ host, isHost, liveId, onSend, onClose, onShare, menuItems, endBtn }) {
+function buildOverlay({ host, isHost, liveId, onSend, onPin, onClose, onShare, menuItems, endBtn }) {
   const viewersTop = h('b', null, '0'), viewersBottom = h('b', null, '0');
   const follow = h('div', { class: 'lx-sub' }, '');
   countFollowers(host?.id).then((n) => { follow.textContent = kfmt(n) + ' متابع'; });
@@ -124,7 +124,8 @@ function buildOverlay({ host, isHost, liveId, onSend, onClose, onShare, menuItem
     h('button', { class: 'lx-round', type: 'button', 'aria-label': 'مشاركة', onclick: onShare }, svg(SV.fwd, 28)),
     h('button', { class: 'lx-round', type: 'button', 'aria-label': 'هدية', onclick: giftSheet }, svg(SV.giftw, 28, 'currentColor')),
     h('button', { class: 'lx-round gift', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, h('span', { class: 'lx-gift-e' }, '🎁')));
-  const stage = h('div', { class: 'lx-stage' }, top, h('div', { class: 'lx-mid' }, list, hearts), giftFx, emo, bar);
+  const pinned = h('div', { class: 'lx-pinned', hidden: true }, h('span', { class: 'lx-pinned-text' }), isHost ? h('button', { type: 'button', 'aria-label': 'إلغاء تثبيت التعليق', onclick: () => onPin?.(null) }, '×') : null);
+  const stage = h('div', { class: 'lx-stage' }, top, pinned, h('div', { class: 'lx-mid' }, list, hearts), giftFx, emo, bar);
   const actions = h('div', { class: 'lx-live-actions', 'aria-label': 'تفاعلات البث' },
     h('button', { class: 'lx-live-action like', type: 'button', 'aria-label': 'إرسال قلب', onclick: () => onSend({ t: 'h' }) }, '❤'),
     h('button', { class: 'lx-live-action', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, svg(SV.giftw, 25, 'currentColor')),
@@ -133,9 +134,10 @@ function buildOverlay({ host, isHost, liveId, onSend, onClose, onShare, menuItem
   const el = h('div', { class: 'lx-ui' }, stage, actions, foot);
   function addComment(m) {
     if (!m) return;
+    if (m.t === 'p') { const txt = pinned.querySelector('.lx-pinned-text'); txt.textContent = String(m.x || ''); pinned.hidden = !txt.textContent; return; }
     if (m.t === 'h') return heart();
     const gift = m.t === 'g';
-    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + String(m.giftName || GIFT_META[m.g]?.name || m.g || '🎁').slice(0, 40) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤'))));
+    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + String(m.giftName || GIFT_META[m.g]?.name || m.g || '🎁').slice(0, 40) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤')), isHost && !gift && m.commentId ? h('button', { class: 'lx-pin-btn', type: 'button', onclick: () => onPin?.(m) }, 'تثبيت') : null));
     list.append(row); while (list.children.length > 4) list.firstChild.remove();
     setTimeout(() => row.classList.add('fade'), 12000); setTimeout(() => row.remove(), 14000);
     if (gift) {
@@ -382,7 +384,8 @@ function openLiveInner() {
     const endBtn = h('button', { class: 'lx-end', type: 'button', onclick: () => requestClose() }, h('i', { class: 'lx-sq' }), h('span', null, 'إنهاء البث'));
     const ov = s.ov = buildOverlay({
       host: state.me, isHost: true, liveId: s.id, endBtn, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title),
-      onSend: async (m) => { if (m.t === 'g') return toast('لا يمكنك إرسال هدية لنفسك'); if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: s.id, p_n: 1 }).catch(() => {}); const full = { ...m, ...me() }; ov.addComment(full); broadcast(full); },
+      onSend: async (m) => { if (m.t === 'g') return toast('لا يمكنك إرسال هدية لنفسك'); if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: s.id, p_n: 1 }).catch(() => {}); const full = { ...m, ...me() }; if (m.t === 'c') { try { full.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: m.x }); } catch (e) { return toast(e.message || 'تعذّر حفظ التعليق', 'err'); } } ov.addComment(full); broadcast(full); },
+      onPin: async (m) => { try { await sb.rpc('pin_live_comment', { p_live_id: s.id, p_comment_id: m?.commentId ?? null }); const pin = { t: 'p', x: m?.x || '' }; ov.addComment(pin); broadcast(pin); toast(m ? 'تم تثبيت التعليق' : 'تم إلغاء التثبيت'); } catch (e) { toast(e.message || 'تعذّر تثبيت التعليق', 'err'); } },
       menuItems: () => [
         s.mode === 'camera' ? { label: 'تبديل الكاميرا', run: flip } : s.mode === 'voice' ? null : { label: 'تغيير الصورة', run: async () => { const r = await pickImage(); if (r) { s.img = r.img; s.params = newParams(); redraw(); const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } },
         s.mode === 'image' && s.img ? { label: 'تعديل الصورة', run: async () => { const p = await editImage(s.img, s.params); if (p) { s.params = p; redraw(); } } } : null,
@@ -482,7 +485,7 @@ function openLiveInner() {
     if (!uid || !m || !['c', 'h', 'g'].includes(m.t) || (m.t === 'c' && !s.opts.comments) || (m.t === 'g' && !s.opts.gifts)) return;
     const now = Date.now(); if (now - (lastChat.get(uid) || 0) < 400) return;
     const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: String(m.g || '').slice(0, 40), giftName: String(m.giftName || '').slice(0, 40), giftIcon: String(m.giftIcon || '').slice(0, 12), giftTransactionId: m.giftTransactionId || null };
-    if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; } catch { return; } }
+    if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; clean.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: clean.x }); } catch { return; } }
     if (clean.t === 'g') { try { const tx = await sb.from('gift_transactions').select('id').eq('id', clean.giftTransactionId).eq('live_id', s.id).eq('sender_id', uid).eq('receiver_id', state.me.id).one(); if (!tx?.id) return; } catch { return; } }
     lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
   }
@@ -586,6 +589,13 @@ export async function openWatch(live, host, opts = {}) {
 
   let r; try { r = await sb.rpc('join_live', { p_id: live.id }); } catch (e) { r = { ok: false, error: 'x', msg: e.message }; }
   if (!r?.ok) { status.textContent = r.error === 'full' ? `البث ممتلئ حالياً (الحد الأقصى ${MAX_VIEWERS} مشاهدين). حاول لاحقاً.` : r.error === 'ended' ? 'انتهى هذا البث.' : r.error === 'forbidden' ? 'هذا البث لمتابعي المضيف فقط.' : (r.msg || 'تعذّر الانضمام للبث'); w.timers.push(setTimeout(() => leave(true), 2200)); return; }
+  try {
+    const liveRow = await sb.from('lives').select('pinned_comment_id').eq('id', w.id).one();
+    if (liveRow?.pinned_comment_id) {
+      const pinnedRow = await sb.from('live_comments').select('body').eq('id', liveRow.pinned_comment_id).one();
+      if (pinnedRow?.body) ov.addComment({ t: 'p', x: pinnedRow.body });
+    }
+  } catch {}
   if (r.lk && !opts.guest && await lkWatch()) return;
   await refreshIce(2500);
   const pc = w.pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, bundlePolicy: 'max-bundle' });
@@ -610,7 +620,7 @@ export async function openWatch(live, host, opts = {}) {
     w.guestBar = h('div', { class: 'lx-guestbar' }, mb, h('button', { type: 'button', onclick: () => { try { w.dc.send(JSON.stringify({ t: 'leave' })); } catch {} } }, 'إنهاء المشاركة'));
     el.append(w.guestBar); toast('أنت الآن تتحدث مع المضيف 🎙️');
   }
-  pc.ondatachannel = (e) => { w.dc = e.channel; e.channel.onopen = () => { if (opts.guest) w.sendAccept(); }; e.channel.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (!m) return; if (m.t === 'off') handleOffer(String(m.sdp || '')); else if (m.t === 'full') toast('اكتمل عدد المتحدثين', 'err'); else if (['c', 'h', 'g'].includes(m.t)) ov.addComment(m); } catch {} }; };
+  pc.ondatachannel = (e) => { w.dc = e.channel; e.channel.onopen = () => { if (opts.guest) w.sendAccept(); }; e.channel.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (!m) return; if (m.t === 'off') handleOffer(String(m.sdp || '')); else if (m.t === 'full') toast('اكتمل عدد المتحدثين', 'err'); else if (['c', 'h', 'g', 'p'].includes(m.t)) ov.addComment(m); } catch {} }; };
   const remote = new MediaStream();
   pc.ontrack = (e) => { remote.addTrack(e.track); if (video.srcObject !== remote) video.srcObject = remote; video.play?.().catch(() => { tap.hidden = false; }); };
   const cnt = { host: 0, srflx: 0, relay: 0 };
@@ -644,7 +654,7 @@ export async function openWatch(live, host, opts = {}) {
       const room = new LK.Room({ adaptiveStream: true, dynacast: true }); const remote = new MediaStream();
       room.on(LK.RoomEvent.TrackSubscribed, (track) => { if (!track.mediaStreamTrack) return; remote.addTrack(track.mediaStreamTrack); if (video.srcObject !== remote) video.srcObject = remote; video.play?.().catch(() => { tap.hidden = false; }); });
       room.on(LK.RoomEvent.TrackUnsubscribed, (track) => { try { remote.removeTrack(track.mediaStreamTrack); } catch {} });
-      room.on(LK.RoomEvent.DataReceived, (payload) => { try { const m = JSON.parse(dec(payload)); if (m && ['c', 'h', 'g'].includes(m.t) && m.u !== state.me.id) ov.addComment(m); } catch {} });
+      room.on(LK.RoomEvent.DataReceived, (payload) => { try { const m = JSON.parse(dec(payload)); if (m && ['c', 'h', 'g', 'p'].includes(m.t) && m.u !== state.me.id) ov.addComment(m); } catch {} });
       room.on(LK.RoomEvent.Reconnecting, () => { status.hidden = false; status.textContent = 'الاتصال ضعيف...'; });
       room.on(LK.RoomEvent.Reconnected, () => { status.hidden = true; });
       room.on(LK.RoomEvent.Disconnected, () => { if (!w.ended) { status.hidden = false; status.textContent = 'انقطع الاتصال بالبث'; } });
