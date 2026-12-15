@@ -34,13 +34,21 @@ SV.eye = '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" s
 SV.smile = '<circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 14.2s1.6 2.6 4 2.6 4-2.6 4-2.6" stroke-width="2"/><circle cx="8.8" cy="9.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.2" fill="currentColor" stroke="none"/>';
 SV.fwd = '<path d="M21 11 14 4v4.5C8 9 4.5 12.5 3.5 19 6 15.5 9.5 14 14 14v4z" stroke-width="2"/>';
 SV.giftw = '<path d="M3 8h18v4H3zM4.5 12h15v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM12 8v13" fill="currentColor" stroke="none"/><path d="M12 8c-1-3-2.5-4.5-4.2-4.5a2 2 0 0 0 0 4zM12 8c1-3 2.5-4.5 4.2-4.5a2 2 0 0 1 0 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v13" stroke="#232744" stroke-width="1.6"/>';
-const GIFTS = ['🎁', '🌹', '👑', '💎', '🚀', '🔥', '❤️', '🏆', 'nexora'];
+const GIFTS = ['🌹','❤️','💖','💐','☕','🍫','🍩','🧸','🎂','🎁','🎈','🎉','💌','👑','💎','🏆','🔥','🚀','🏎️','🏰','🦋','🌈','⭐','nexora'];
 const GIFT_META = {
-  '🎁': { name: 'صندوق مفاجآت', art: '🎁' }, '🌹': { name: 'وردة', art: '🌹' },
-  '👑': { name: 'تاج', art: '👑' }, '💎': { name: 'ماسة', art: '💎' },
-  '🚀': { name: 'انطلاقة', art: '🚀' }, '🔥': { name: 'لهب', art: '🔥' },
-  '❤️': { name: 'قلب', art: '❤️' }, '🏆': { name: 'كأس', art: '🏆' },
-  nexora: { name: 'هدية NEXORA', art: 'N', price: '1 عملة' },
+  '🌹': { name: 'وردة حمراء', art: '🌹' }, '❤️': { name: 'قلب أحمر', art: '❤️' },
+  '💖': { name: 'قلب لامع', art: '💖' }, '💐': { name: 'باقة ورود', art: '💐' },
+  '☕': { name: 'قهوة', art: '☕' }, '🍫': { name: 'شوكولا', art: '🍫' },
+  '🍩': { name: 'دونات', art: '🍩' }, '🧸': { name: 'دبدوب', art: '🧸' },
+  '🎂': { name: 'كعكة عيد', art: '🎂' }, '🎁': { name: 'صندوق هدايا', art: '🎁' },
+  '🎈': { name: 'بالون', art: '🎈' }, '🎉': { name: 'احتفال', art: '🎉' },
+  '💌': { name: 'رسالة حب', art: '💌' }, '👑': { name: 'تاج ملكي', art: '👑' },
+  '💎': { name: 'ماسة', art: '💎' }, '🏆': { name: 'كأس', art: '🏆' },
+  '🔥': { name: 'لهب', art: '🔥' }, '🚀': { name: 'صاروخ', art: '🚀' },
+  '🏎️': { name: 'سيارة سباق', art: '🏎️' }, '🏰': { name: 'قصر', art: '🏰' },
+  '🦋': { name: 'فراشة', art: '🦋' }, '🌈': { name: 'قوس قزح', art: '🌈' },
+  '⭐': { name: 'نجمة', art: '⭐' },
+  nexora: { name: 'هدية NEXORA', art: 'N', price: 'تجريبية' },
 };
 const EMOJIS = ['😍', '🔥', '👏', '❤️', '😂', '🇸🇾', '💙', '🙌'];
 const isVerified = (p) => !!p?.role && p.role !== 'USER';
@@ -68,7 +76,7 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
   const send = () => { const x = input.value.trim(); if (!x) return; input.value = ''; emo.hidden = true; onSend({ t: 'c', x }); };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
   const giftSheet = () => sheet('هدايا NEXORA', (body, close) => body.append(
-    h('p', { class: 'lx-gift-note' }, 'الهدايا التجريبية لا تخصم رصيداً حالياً · الشحن تحت الصيانة'),
+    h('p', { class: 'lx-gift-note' }, 'اختر هديتك وأرسلها للمضيف · الهدايا حالياً تجريبية ولا تخصم رصيداً · الشحن تحت الصيانة'),
     h('div', { class: 'lx-gifts' }, ...GIFTS.map((g) => {
       const meta = GIFT_META[g] || { name: 'هدية', art: g };
       return h('button', { type: 'button', class: g === 'nexora' ? 'lx-gift-special' : '', onclick: () => { close(); onSend({ t: 'g', g }); } },
