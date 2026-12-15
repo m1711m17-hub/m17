@@ -34,7 +34,14 @@ SV.eye = '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" s
 SV.smile = '<circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 14.2s1.6 2.6 4 2.6 4-2.6 4-2.6" stroke-width="2"/><circle cx="8.8" cy="9.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.2" fill="currentColor" stroke="none"/>';
 SV.fwd = '<path d="M21 11 14 4v4.5C8 9 4.5 12.5 3.5 19 6 15.5 9.5 14 14 14v4z" stroke-width="2"/>';
 SV.giftw = '<path d="M3 8h18v4H3zM4.5 12h15v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM12 8v13" fill="currentColor" stroke="none"/><path d="M12 8c-1-3-2.5-4.5-4.2-4.5a2 2 0 0 0 0 4zM12 8c1-3 2.5-4.5 4.2-4.5a2 2 0 0 1 0 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v13" stroke="#232744" stroke-width="1.6"/>';
-const GIFTS = ['🎁', '🌹', '👑', '💎', '🚀', '🔥', '❤️', '🏆'];
+const GIFTS = ['🎁', '🌹', '👑', '💎', '🚀', '🔥', '❤️', '🏆', 'nexora'];
+const GIFT_META = {
+  '🎁': { name: 'صندوق مفاجآت', art: '🎁' }, '🌹': { name: 'وردة', art: '🌹' },
+  '👑': { name: 'تاج', art: '👑' }, '💎': { name: 'ماسة', art: '💎' },
+  '🚀': { name: 'انطلاقة', art: '🚀' }, '🔥': { name: 'لهب', art: '🔥' },
+  '❤️': { name: 'قلب', art: '❤️' }, '🏆': { name: 'كأس', art: '🏆' },
+  nexora: { name: 'هدية NEXORA', art: 'N', price: '1 عملة' },
+};
 const EMOJIS = ['😍', '🔥', '👏', '❤️', '😂', '🇸🇾', '💙', '🙌'];
 const isVerified = (p) => !!p?.role && p.role !== 'USER';
 const countFollowers = (id) => sb.from('follows').select('follower_id').eq('following_id', id).count().catch(() => 0);
@@ -55,17 +62,27 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
   const top = h('div', { class: 'lx-top' }, chip, h('span', { class: 'lx-live' }, h('i'), h('span', null, 'مباشر')), h('span', { class: 'lx-eye' }, svg(SV.eye, 26), viewersTop), h('span', { class: 'lx-sp' }), menu, closeBtn);
   const list = h('div', { class: 'lx-chat' });
   const hearts = h('div', { class: 'lx-hearts' });
+  const giftFx = h('div', { class: 'lx-gift-fx', 'aria-live': 'polite' });
   const input = h('input', { class: 'lx-input', placeholder: 'اكتب تعليقاً...', maxlength: 160, enterkeyhint: 'send' });
   const emo = h('div', { class: 'lx-emojis', hidden: true }, ...EMOJIS.map((e) => h('button', { type: 'button', onclick: () => { input.value += e; input.focus(); } }, e)));
   const send = () => { const x = input.value.trim(); if (!x) return; input.value = ''; emo.hidden = true; onSend({ t: 'c', x }); };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-  const giftSheet = () => sheet('أرسل هدية', (body, close) => body.append(h('div', { class: 'lx-gifts' }, ...GIFTS.map((g) => h('button', { type: 'button', onclick: () => { close(); onSend({ t: 'g', g }); } }, g)))));
+  const giftSheet = () => sheet('هدايا NEXORA', (body, close) => body.append(
+    h('p', { class: 'lx-gift-note' }, 'الهدايا التجريبية لا تخصم رصيداً حالياً · الشحن تحت الصيانة'),
+    h('div', { class: 'lx-gifts' }, ...GIFTS.map((g) => {
+      const meta = GIFT_META[g] || { name: 'هدية', art: g };
+      return h('button', { type: 'button', class: g === 'nexora' ? 'lx-gift-special' : '', onclick: () => { close(); onSend({ t: 'g', g }); } },
+        h('span', { class: 'lx-gift-art' }, meta.art),
+        h('b', null, meta.name),
+        h('small', null, meta.price || 'تجريبية'));
+    }))
+  ));
   const bar = h('div', { class: 'lx-bar' },
     h('div', { class: 'lx-field' }, h('button', { class: 'lx-ic', type: 'button', 'aria-label': 'رموز', onclick: () => { emo.hidden = !emo.hidden; } }, svg(SV.smile, 30)), input),
     h('button', { class: 'lx-round', type: 'button', 'aria-label': 'مشاركة', onclick: onShare }, svg(SV.fwd, 28)),
     h('button', { class: 'lx-round', type: 'button', 'aria-label': 'هدية', onclick: giftSheet }, svg(SV.giftw, 28, 'currentColor')),
-    h('button', { class: 'lx-round gift', type: 'button', 'aria-label': 'إرسال هدية', onclick: () => onSend({ t: 'g', g: '🎁' }) }, h('span', { class: 'lx-gift-e' }, '🎁')));
-  const stage = h('div', { class: 'lx-stage' }, top, h('div', { class: 'lx-mid' }, list, hearts), emo, bar);
+    h('button', { class: 'lx-round gift', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, h('span', { class: 'lx-gift-e' }, '🎁')));
+  const stage = h('div', { class: 'lx-stage' }, top, h('div', { class: 'lx-mid' }, list, hearts), giftFx, emo, bar);
   const foot = h('div', { class: 'lx-foot' }, h('div', { class: 'lx-stat' }, svg(SV.bars, 26, 'currentColor'), h('span', null, 'المشاهدون'), viewersBottom), endBtn);
   const el = h('div', { class: 'lx-ui' }, stage, foot);
   function addComment(m) {
@@ -75,7 +92,17 @@ function buildOverlay({ host, isHost, onSend, onClose, onShare, menuItems, endBt
     const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? 'أرسل هدية ' + String(m.g || '🎁').slice(0, 4) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤'))));
     list.append(row); while (list.children.length > 4) list.firstChild.remove();
     setTimeout(() => row.classList.add('fade'), 12000); setTimeout(() => row.remove(), 14000);
-    if (gift) { heart(m.g || '🎁'); heart('✨'); }
+    if (gift) {
+      heart(GIFT_META[m.g]?.art || m.g || '🎁'); heart('✨');
+      const meta = GIFT_META[m.g] || { name: 'هدية', art: m.g || '🎁' };
+      const burst = h('div', { class: 'lx-gift-burst' + (m.g === 'nexora' ? ' nexora' : '') },
+        h('span', { class: 'lx-gift-burst-art' }, meta.art),
+        h('b', null, meta.name),
+        h('small', null, 'من ' + String(m.n || 'مستخدم').slice(0, 30)));
+      giftFx.append(burst);
+      while (giftFx.children.length > 2) giftFx.firstChild.remove();
+      setTimeout(() => burst.remove(), 3200);
+    }
   }
   let hc = 0;
   function heart(glyph) {
