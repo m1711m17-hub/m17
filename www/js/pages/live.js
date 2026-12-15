@@ -109,7 +109,7 @@ function buildOverlay({ host, isHost, liveId, onSend, onPin, onClose, onShare, m
       body.append(h('p', { class: 'lx-gift-note' }, 'اختر هدية لإرسالها للمضيف. يتم تأكيد الخصم قبل الإرسال.'),
         h('div', { class: 'lx-wallet-mini' }, '💎 ' + Number(wallet?.diamonds || 0).toLocaleString('ar') + ' ماسة  ·  ⭐ ' + Number(wallet?.points || 0).toLocaleString('ar') + ' نقطة'),
         h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
-          const art = ({heart:'❤️',rose:'🌹',star:'⭐',crown:'👑',rocket:'🚀'})[g.code] || '🎁';
+          const art = ({heart:'❤️',rose:'🌹',star:'⭐',crown:'👑',rocket:'🚀',coffee:'☕',chocolate:'🍫',teddy:'🧸',cake:'🎂',bouquet:'💐',balloon:'🎈',music:'🎵',butterfly:'🦋',rainbow:'🌈',diamond:'💎',fireworks:'🎆',trophy:'🏆',car:'🏎️',lion:'🦁',whale:'🐳',plane:'✈️',castle:'🏰'})[g.code] || '🎁';
           return h('button', { type: 'button', onclick: async () => {
             const cost = Number(g.diamond_price || 0);
             if (!await confirmBox('إرسال ' + g.title + ' مقابل ' + cost.toLocaleString('ar') + ' ماسة؟', 'تأكيد الإرسال', true)) return;
