@@ -32,7 +32,7 @@ export async function explorePage(root) {
   function renderLives() {
     const q = input.value.trim().replace(/^@/, '').toLowerCase();
     const allTerm = ['لايف', 'live', 'بث', 'مباشر'].includes(q);
-    const rows = liveRows.filter(l => {
+    const rows = liveRows.filter(l => l.host_id !== state.me.id).filter(l => {
       const p = liveProfiles.get(l.host_id) || {}; const text = [l.title, p.display_name, p.username].join(' ').toLowerCase();
       return (!q || allTerm || text.includes(q)) && (liveCategory === 'الكل' || liveCatOf(l) === liveCategory);
     });
