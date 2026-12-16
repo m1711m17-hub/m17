@@ -14,17 +14,19 @@ export function reelsView(host) {
   const followTab = h('button', { class: 'reels-top-tab', type: 'button', onclick: () => switchFeed('following') }, 'أتابعه');
   const reelsTab = h('button', { class: 'reels-top-tab active', type: 'button', onclick: () => switchFeed('reels') }, 'ريلز');
   const topbar = h('div', { class: 'reels-topbar' },
-    h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'NEXORA الرئيسية' }, h('span', { class: 'reels-crown' }, '♛'), 'NEXORA'),
-    h('div', { class: 'reels-top-tabs' }, followTab, reelsTab),
-    h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22))
+    h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'NEXORA الرئيسية' }, h('span', { class: 'reels-brand-mark' }, 'N'), h('b', null, 'NEXORA')),
+    h('div', { class: 'reels-top-tabs' }, reelsTab),
+    h('div', { class: 'reels-top-actions' },
+      h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22)),
+      h('button', { class: 'reels-search-btn reels-camera-btn', type: 'button', 'aria-label': 'إنشاء فيديو', onclick: () => { location.hash = '#/compose'; } }, icon('camera', 22)))
   );
   const savedBtn = h('button', { class: 'reels-search-btn reels-saved-btn', type: 'button', 'aria-label': 'المفضلة', onclick: openSavedReels }, icon('bookmark', 21));
-  topbar.querySelector('.reels-search-btn')?.before(savedBtn);
+  topbar.querySelector('.reels-top-actions')?.prepend(savedBtn);
   const searchPanel = h('div', { class: 'reels-search-panel' }, searchInput);
   const bottomNav = h('nav', { class: 'reels-bottom-nav', 'aria-label': 'التنقل' },
     h('a', { class: 'reels-nav-item', href: '#/home' }, icon('home', 21), h('span', null, 'الرئيسية')),
     h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('video', 21), h('span', null, 'ريلز')),
-    h('button', { class: 'reels-nav-live', type: 'button', 'aria-label': 'بدء بث مباشر', onclick: () => openLive() }, h('span', { class: 'reels-live-pulse' }, icon('radio', 20)), h('small', null, 'LIVE')),
+    h('a', { class: 'reels-nav-create', href: '#/compose', 'aria-label': 'إنشاء' }, icon('plus', 28)),
     h('a', { class: 'reels-nav-item', href: '#/messages' }, icon('message-circle', 21), h('span', null, 'الرسائل')),
     h('a', { class: 'reels-nav-item', href: '#/profile' }, icon('user-round', 21), h('span', null, 'حسابي'))
   );
@@ -190,12 +192,17 @@ export function reelsView(host) {
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
     const userLink = h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 42), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified)));
     const follow = a.id !== state.me.id ? followButton(a, { small: true }) : null;
+    const hashtags = [...new Set((String(post.body || '').match(/#[\\p{L}\\p{N}_]+/gu) || []))].slice(0, 6);
+    const captionText = String(post.body || '').replace(/#[\\p{L}\\p{N}_]+/gu, '').trim();
+    const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
+    const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music-2', 25));
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
-      h('div', { class: 'reel-side' }, likeBtn, cBtn, saveBtn, sBtn),
+      h('div', { class: 'reel-side' }, likeBtn, cBtn, sBtn, saveBtn, soundDisc),
       h('div', { class: 'reel-info' },
         h('div', { class: 'reel-author-line' }, userLink, follow),
-        post.body ? h('div', { class: 'reel-cap' }, post.body) : null,
-        h('div', { class: 'reel-sound' }, icon('music', 14), post.sound_title || post.audio_title || 'الصوت الأصلي')
+        captionText ? h('div', { class: 'reel-cap' }, captionText) : null,
+        hashtags.length ? h('div', { class: 'reel-hashtags' }, hashtags.join('  ')) : null,
+        h('div', { class: 'reel-sound' }, icon('music', 15), soundName)
       ));
     el.dataset.search = [a.display_name, a.username, post.body].filter(Boolean).join(' ').toLowerCase();
     if (searchInput.value.trim() && !el.dataset.search.includes(searchInput.value.trim().toLowerCase())) el.hidden = true;
