@@ -95,7 +95,7 @@ export function composePage(root, params) {
     if (mode === 'post' && file?.type.startsWith('video/') && capcutTemplate.value.trim()) {
       try {
         const parsed = new URL(capcutTemplate.value.trim());
-        if (!['https:'].includes(parsed.protocol) || !/(^|\\.)capcut\\.com$/i.test(parsed.hostname)) throw new Error('رابط غير مدعوم');
+        if (!['https:'].includes(parsed.protocol) || !/(^|\.)capcut\.com$/i.test(parsed.hostname)) throw new Error('رابط غير مدعوم');
         capcutUrl = parsed.href;
       } catch { return toast('أدخل رابط قالب CapCut صحيحاً يبدأ بـ https://www.capcut.com/', 'err'); }
     }
