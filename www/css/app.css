@@ -2418,3 +2418,10 @@ body.reels-on .reel-side .reel-sound-disc .ico{
 .capcut-loader{width:24px;height:24px;border:2px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:capcutspin .8s linear infinite}
 @keyframes capcutspin{to{transform:rotate(360deg)}}
 @media(max-width:360px){.capcut-grid{gap:8px}.capcut-author{gap:6px;padding-inline:7px}}
+
+
+/* CapCut template discovery actions */
+.reel-capcut-template{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-top:8px;padding:7px 11px;border:1px solid rgba(68,190,255,.45);border-radius:999px;background:rgba(7,18,38,.82);color:#eaf7ff;font-size:.72rem;font-weight:800;text-decoration:none}
+.reel-capcut-template .reel-capcut-mark{display:inline-flex;align-items:center;justify-content:center;padding:3px 6px;border-radius:6px;background:linear-gradient(110deg,#24d9d1,#4a8dff);color:#071326;font-size:.61rem;font-weight:950}
+.reel-capcut-similar{border-color:rgba(168,125,255,.55);background:rgba(32,18,58,.82);color:#f3eaff}
+.capcut-similar{border:1px solid rgba(168,125,255,.45);background:linear-gradient(100deg,#8b5cf6,#3b82f6);color:#fff}
