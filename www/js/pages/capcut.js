@@ -1,6 +1,5 @@
-import { h, icon, avatar, clear, toast } from '../lib/dom.js';
-import { Browser } from '@capacitor/browser';
-import { sb, state, enrichPosts, POST_SELECT } from '../api.js';
+import { h, icon, avatar, clear } from '../lib/dom.js';
+import { sb, enrichPosts, POST_SELECT } from '../api.js';
 
 // CapCut design gallery: videos from the community, with a template action only
 // when a real template URL was detected and stored with the post.
@@ -37,7 +36,8 @@ export async function capcutPage(root) {
         const tryBtn = h('button', { class: 'capcut-try', type: 'button', onclick: () => {
           const url = post.capcut_template_url;
           try {
-            const opening = Browser?.open ? Browser.open({ url }) : Promise.reject(new Error('Browser plugin unavailable'));
+            const browser = window.Capacitor?.Plugins?.Browser;
+            const opening = browser?.open ? browser.open({ url }) : Promise.reject(new Error('Browser plugin unavailable'));
             opening.catch(() => { window.location.href = url; });
           } catch { window.location.href = url; }
         } }, icon('external-link', 16), 'جرّب القالب على CapCut');
