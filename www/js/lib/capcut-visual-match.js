@@ -58,7 +58,7 @@ async function captureFrames(file) {
 }
 
 export async function suggestCapCutSearch(file, { accessToken, caption = '' } = {}) {
-  if (!file || !/^video\\//i.test(file.type || '')) throw new Error('الملف ليس فيديو');
+  if (!file || !/^video\//i.test(file.type || '')) throw new Error('الملف ليس فيديو');
   if (!accessToken) throw new Error('سجّل الدخول لتحليل الفيديو');
   const frames = await captureFrames(file);
   const response = await fetch(SUPABASE_URL + '/functions/v1/nexora-capcut-match', {
