@@ -192,14 +192,16 @@ export function reelsView(host) {
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
     const userLink = h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 42), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified)));
     const follow = a.id !== state.me.id ? followButton(a, { small: true }) : null;
-    const hashtags = [...new Set((String(post.body || '').match(/#[\\p{L}\\p{N}_]+/gu) || []))].slice(0, 6);
-    const captionText = String(post.body || '').replace(/#[\\p{L}\\p{N}_]+/gu, '').trim();
+    const hashtags = [...new Set((String(post.body || '').match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 6);
+    const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
     const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music-2', 25));
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
-      h('div', { class: 'reel-side' }, likeBtn, cBtn, sBtn, saveBtn, soundDisc),
+      h('div', { class: 'reel-side' },
+        h('div', { class: 'reel-side-profile' }, h('a', { href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 46)), follow),
+        likeBtn, cBtn, sBtn, saveBtn, soundDisc),
       h('div', { class: 'reel-info' },
-        h('div', { class: 'reel-author-line' }, userLink, follow),
+        h('div', { class: 'reel-author-line' }, userLink),
         captionText ? h('div', { class: 'reel-cap' }, captionText) : null,
         hashtags.length ? h('div', { class: 'reel-hashtags' }, hashtags.join('  ')) : null,
         h('div', { class: 'reel-sound' }, icon('music', 15), soundName)
