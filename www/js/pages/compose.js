@@ -5,12 +5,13 @@ import { pending } from './quickcompose.js';
 import { STORY_BGS, bgCss, VIS_LABEL } from './stories.js';
 import { pickPeople } from './people.js';
 import { inspectCapCutExport } from '../lib/capcut-metadata.js';
+import { suggestCapCutSearch } from '../lib/capcut-visual-match.js';
 
 export function composePage(root, params) {
   let mode = params.story ? 'story' : 'post';
   let sKind = 'media';                       // story: 'media' | 'text'
   let file = null, previewUrl = null, music = null, bg = 'g1';
-  let capcutInspection = null, capcutGeneration = 0;
+  let capcutInspection = null, capcutGeneration = 0, capcutSearchQuery = '', capcutSearchPromise = null;
   let vis = ['everyone', 'followers', 'custom'].includes(state.me.story_default) ? state.me.story_default : 'everyone';
   let allowed = new Set();
   const text = h('textarea', { class: 'input big', rows: 5, maxlength: 2000, placeholder: 'بماذا تفكر؟' });
@@ -22,7 +23,7 @@ export function composePage(root, params) {
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' }, onchange: () => {
     const f = fileIn.files[0]; if (!f) return;
     if (!/^(image|video)\//.test(f.type)) return toast('اختر صورة أو فيديو', 'err');
-    file = f; capcutInspection = null; const checkId = ++capcutGeneration;
+    file = f; capcutInspection = null; capcutSearchQuery = ''; capcutSearchPromise = null; const checkId = ++capcutGeneration;
     if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(f); paintPrev();
     paintCapCutStatus('', false);
     if (mode === 'post' && f.type.startsWith('video/')) {
@@ -31,7 +32,19 @@ export function composePage(root, params) {
         if (checkId !== capcutGeneration || file !== f) return;
         capcutInspection = result;
         if (result.templateUrl) paintCapCutStatus('تم العثور على رابط قالب CapCut حقيقي؛ سيظهر زر التجربة بعد النشر.');
-        else if (result.isCapCut) paintCapCutStatus('تم التعرّف على CapCut، لكن ملف الفيديو لا يحتوي رابط القالب الأصلي.');
+        else if (result.isCapCut) {
+          paintCapCutStatus('تم اكتشاف CapCut. جارٍ تحليل لقطات الفيديو للعثور على قوالب مشابهة…');
+          capcutSearchPromise = suggestCapCutSearch(f, { accessToken: sb.session?.access_token, caption: text.value }).then((match) => {
+            if (checkId !== capcutGeneration || file !== f) return null;
+            capcutSearchQuery = match.query;
+            paintCapCutStatus('تم تحليل شكل الفيديو. جهّزنا كلمات بحث عن قالب مشابه، وليس رابط القالب الأصلي.');
+            return match;
+          }).catch((error) => {
+            if (checkId === capcutGeneration && file === f) paintCapCutStatus('تعذّر اقتراح قالب مشابه حالياً؛ يمكنك متابعة النشر.');
+            console.warn('[NEXORA CapCut visual match]', error);
+            return null;
+          });
+        }
         else paintCapCutStatus('لم نعثر على بيانات قالب CapCut داخل الفيديو.');
       }).catch((error) => {
         if (checkId !== capcutGeneration || file !== f) return;
@@ -64,7 +77,7 @@ export function composePage(root, params) {
     if (!file) return;
     prev.append(file.type.startsWith('video/') ? h('video', { src: previewUrl, controls: true, playsinline: true }) : h('img', { src: previewUrl, alt: '' }),
       overlay.value && mode === 'story' ? h('div', { class: 'sv-overlay static' }, overlay.value) : null,
-      h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; capcutInspection = null; ++capcutGeneration; paintCapCutStatus('', false); fileIn.value = ''; paintPrev(); } }, icon('close', 18)));
+      h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; capcutInspection = null; capcutSearchQuery = ''; capcutSearchPromise = null; ++capcutGeneration; paintCapCutStatus('', false); fileIn.value = ''; paintPrev(); } }, icon('close', 18)));
   }
   function paintMusic() {
     clear(musicBox);
@@ -114,6 +127,16 @@ export function composePage(root, params) {
       try {
         const inspection = capcutInspection || await inspectCapCutExport(file);
         capcutUrl = inspection.templateUrl || null;
+        if (inspection.isCapCut && !capcutUrl && !capcutSearchQuery) {
+          const match = capcutSearchPromise ? await capcutSearchPromise : null;
+          if (match?.query) capcutSearchQuery = match.query;
+          else {
+            try {
+              const suggestion = await suggestCapCutSearch(file, { accessToken: sb.session?.access_token, caption: body });
+              capcutSearchQuery = suggestion.query;
+            } catch (searchError) { console.warn('[NEXORA CapCut visual match]', searchError); }
+          }
+        }
       } catch (error) {
         console.warn('[NEXORA CapCut metadata]', error);
       }
@@ -124,7 +147,7 @@ export function composePage(root, params) {
       if (mode === 'post') {
         const media = file ? await uploadMedia('posts', file, { onProgress: (f) => { bar.firstChild.style.width = (30 + Math.round(f * 50)) + '%'; publish.dataset.pct = Math.round(f * 100); } }) : null;
         bar.firstChild.style.width = '80%';
-        await sb.from('posts').insert({ author_id: state.me.id, body, media_url: media?.url || null, media_type: media?.type || null, capcut_template_url: capcutUrl });
+        await sb.from('posts').insert({ author_id: state.me.id, body, media_url: media?.url || null, media_type: media?.type || null, capcut_template_url: capcutUrl, capcut_search_query: capcutSearchQuery || null });
       } else {
         const row = { author_id: state.me.id, visibility: vis };
         if (sKind === 'text') Object.assign(row, { kind: 'text', text_content: textStory.value.trim(), bg });
