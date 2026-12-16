@@ -1927,3 +1927,60 @@ body.reels-on .reels-msg-badge[hidden]{display:none!important}
   body.reels-on .reels-nav-item{font-size:10px!important}
   body.reels-on .reels-nav-item .ico{width:26px!important;height:26px!important}
 }
+
+
+/* Reels action rail — solid TikTok-style interaction icons */
+body.reels-on .reel-side{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-end!important;
+  gap:19px!important;
+}
+body.reels-on .reel-side .reel-act{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:3px!important;min-width:52px!important;min-height:55px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:#fff!important;
+  text-shadow:0 2px 8px #000!important;box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+body.reels-on .reel-side .reel-act .ico{
+  width:36px!important;height:36px!important;
+  stroke:#fff!important;stroke-width:2.15!important;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.72))!important;
+}
+body.reels-on .reel-side .reel-act span{
+  display:block!important;margin:0!important;padding:0!important;
+  color:#fff!important;font-size:13px!important;font-weight:900!important;
+  line-height:1.1!important;text-shadow:0 2px 6px #000!important;
+}
+body.reels-on .reel-side .reel-like .ico{
+  fill:#fff!important;stroke:#fff!important;
+}
+body.reels-on .reel-side .reel-like.on .ico{
+  fill:#ff245f!important;stroke:#ff245f!important;
+  filter:drop-shadow(0 0 8px rgba(255,28,91,.55))!important;
+}
+body.reels-on .reel-side .reel-like.on span{color:#ff4777!important}
+body.reels-on .reel-side .reel-comment .ico{
+  fill:#fff!important;stroke:#fff!important;
+}
+body.reels-on .reel-side .reel-comment .ico path,
+body.reels-on .reel-side .reel-comment .ico circle{
+  stroke:#10131b!important;
+}
+body.reels-on .reel-side .reel-share .ico{
+  fill:#fff!important;stroke:#fff!important;stroke-width:2.25!important;
+}
+body.reels-on .reel-side .reel-save .ico{
+  fill:#fff!important;stroke:#fff!important;stroke-width:2.1!important;
+}
+body.reels-on .reel-side .reel-save span{
+  font-size:12px!important;font-weight:850!important;
+}
+body.reels-on .reel-side .reel-act:active{transform:scale(.91)!important}
+@media(max-width:380px){
+  body.reels-on .reel-side{gap:15px!important}
+  body.reels-on .reel-side .reel-act .ico{width:33px!important;height:33px!important}
+  body.reels-on .reel-side .reel-act span{font-size:12px!important}
+}
