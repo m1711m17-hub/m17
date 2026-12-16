@@ -45,7 +45,7 @@ function parseHash() {
 function buildTabbar() {
   const tab = (key, ic, label, href) => h('a', { class: 'tab', 'data-tab': key, href }, h('span', { class: 'tab-ico' }, icon(ic, 24), h('span', { class: 'dot', 'data-badge': key })), h('span', null, label));
   return h('nav', { class: 'tabbar' },
-    tab('home', 'home', 'الرئيسية', '#/home'), tab('explore', 'compass', 'استكشاف', '#/explore'),
+    tab('home', 'home', 'الرئيسية', '#/home'), tab('reels', 'video', 'ريلز', '#/explore'),
     h('a', { class: 'tab-fab tab-live', href: '#/home', 'aria-label': 'بث مباشر', onclick: (e) => { e.preventDefault(); openLive(); } }, h('i', { class: 'fab-dot' }), h('span', null, 'LIVE')),
     tab('messages', 'chat', 'الرسائل', '#/messages'), tab('profile', 'user', 'حسابي', '#/profile'));
 }
