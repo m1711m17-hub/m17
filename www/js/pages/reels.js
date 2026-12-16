@@ -24,7 +24,7 @@ export function reelsView(host) {
   const bottomNav = h('nav', { class: 'reels-bottom-nav', 'aria-label': 'التنقل' },
     h('a', { class: 'reels-nav-item', href: '#/home' }, icon('house', 27), h('span', null, 'الرئيسية')),
     h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('clapperboard', 27), h('span', null, 'ريلز')),
-    h('button', { class: 'reels-nav-live', type: 'button', 'aria-label': 'بث مباشر', onclick: () => openLive() }, icon('video', 25), h('span', null, 'LIVE')),
+    h('a', { class: 'reels-nav-create', href: '#/compose', 'aria-label': 'نشر فيديو', title: 'نشر فيديو' }, icon('plus', 30)),
     h('a', { class: 'reels-nav-item reels-nav-messages', href: '#/messages' }, icon('message-circle', 27), h('span', null, 'الرسائل'), messagesBadge),
     h('a', { class: 'reels-nav-item', href: '#/profile' }, icon('user-round', 27), h('span', null, 'حسابي'))
   );
