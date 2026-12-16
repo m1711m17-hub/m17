@@ -31,21 +31,23 @@ export function composePage(root, params) {
       inspectCapCutExport(f).then((result) => {
         if (checkId !== capcutGeneration || file !== f) return;
         capcutInspection = result;
-        if (result.templateUrl) paintCapCutStatus('تم العثور على رابط قالب CapCut حقيقي؛ سيظهر زر التجربة بعد النشر.');
-        else if (result.isCapCut) {
-          paintCapCutStatus('تم اكتشاف CapCut. جارٍ تحليل لقطات الفيديو للعثور على قوالب مشابهة…');
+        if (result.templateUrl) {
+          paintCapCutStatus('تم العثور على رابط قالب CapCut الأصلي؛ سيظهر زر التجربة بعد النشر.');
+        } else {
+          // Exported videos often omit CapCut metadata. Analyze visual style anyway,
+          // but never claim the suggestion is the original template.
+          paintCapCutStatus('جارٍ تحليل أسلوب الفيديو للعثور على قوالب CapCut مشابهة…');
           capcutSearchPromise = suggestCapCutSearch(f, { accessToken: sb.session?.access_token, caption: text.value }).then((match) => {
             if (checkId !== capcutGeneration || file !== f) return null;
             capcutSearchQuery = match.query;
-            paintCapCutStatus('تم تحليل شكل الفيديو. جهّزنا كلمات بحث عن قالب مشابه، وليس رابط القالب الأصلي.');
+            paintCapCutStatus('تم تحليل الفيديو وتجهيز بحث عن قوالب مشابهة. هذا ليس رابط القالب الأصلي.');
             return match;
           }).catch((error) => {
-            if (checkId === capcutGeneration && file === f) paintCapCutStatus('تعذّر اقتراح قالب مشابه حالياً؛ يمكنك متابعة النشر.');
+            if (checkId === capcutGeneration && file === f) paintCapCutStatus('تعذّر تحليل الفيديو بصرياً حالياً؛ يمكنك متابعة النشر.');
             console.warn('[NEXORA CapCut visual match]', error);
             return null;
           });
         }
-        else paintCapCutStatus('لم نعثر على بيانات قالب CapCut داخل الفيديو.');
       }).catch((error) => {
         if (checkId !== capcutGeneration || file !== f) return;
         paintCapCutStatus('تعذّر تحليل بيانات الفيديو؛ يمكنك متابعة النشر.');
@@ -127,7 +129,7 @@ export function composePage(root, params) {
       try {
         const inspection = capcutInspection || await inspectCapCutExport(file);
         capcutUrl = inspection.templateUrl || null;
-        if (inspection.isCapCut && !capcutUrl && !capcutSearchQuery) {
+        if (!capcutUrl && !capcutSearchQuery) {
           const match = capcutSearchPromise ? await capcutSearchPromise : null;
           if (match?.query) capcutSearchQuery = match.query;
           else {
