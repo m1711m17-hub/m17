@@ -17,18 +17,16 @@ export function reelsView(host) {
     h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'NEXORA الرئيسية' }, h('span', { class: 'reels-brand-mark' }, 'N'), h('b', null, 'NEXORA')),
     h('div', { class: 'reels-top-tabs' }, followTab, reelsTab),
     h('div', { class: 'reels-top-actions' },
-      h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22)),
-      h('button', { class: 'reels-search-btn reels-camera-btn', type: 'button', 'aria-label': 'إنشاء فيديو', onclick: () => { location.hash = '#/compose'; } }, icon('camera', 22)))
+      h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 25)))
   );
-  const savedBtn = h('button', { class: 'reels-search-btn reels-saved-btn', type: 'button', 'aria-label': 'المفضلة', onclick: openSavedReels }, icon('bookmark', 21));
-  topbar.querySelector('.reels-top-actions')?.prepend(savedBtn);
   const searchPanel = h('div', { class: 'reels-search-panel' }, searchInput);
+  const messagesBadge = h('span', { class: 'reels-msg-badge', hidden: !(state.unreadChats > 0) }, state.unreadChats > 9 ? '9+' : String(state.unreadChats || ''));
   const bottomNav = h('nav', { class: 'reels-bottom-nav', 'aria-label': 'التنقل' },
-    h('a', { class: 'reels-nav-item', href: '#/home' }, icon('home', 21), h('span', null, 'الرئيسية')),
-    h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('video', 21), h('span', null, 'ريلز')),
-    h('a', { class: 'reels-nav-create', href: '#/compose', 'aria-label': 'إنشاء' }, icon('plus', 28)),
-    h('a', { class: 'reels-nav-item', href: '#/messages' }, icon('message-circle', 21), h('span', null, 'الرسائل')),
-    h('a', { class: 'reels-nav-item', href: '#/profile' }, icon('user-round', 21), h('span', null, 'حسابي'))
+    h('a', { class: 'reels-nav-item', href: '#/home' }, icon('house', 27), h('span', null, 'الرئيسية')),
+    h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('clapperboard', 27), h('span', null, 'ريلز')),
+    h('button', { class: 'reels-nav-live', type: 'button', 'aria-label': 'بث مباشر', onclick: () => openLive() }, icon('video', 25), h('span', null, 'LIVE')),
+    h('a', { class: 'reels-nav-item reels-nav-messages', href: '#/messages' }, icon('message-circle', 27), h('span', null, 'الرسائل'), messagesBadge),
+    h('a', { class: 'reels-nav-item', href: '#/profile' }, icon('user-round', 27), h('span', null, 'حسابي'))
   );
   box.append(topbar, searchPanel, bottomNav, feed);
   host.append(box);
@@ -191,17 +189,26 @@ export function reelsView(host) {
     const playIcon = h('div', { class: 'reel-pause', hidden: true }, icon('play', 54));
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
     const userLink = h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 42), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified)));
-    const follow = a.id !== state.me.id ? followButton(a, { small: true }) : null;
+    let followButtons = [];
+    const syncFollow = (following) => {
+      followButtons.forEach((button) => {
+        button.textContent = following ? 'إلغاء المتابعة' : 'متابعة';
+        button.className = 'btn ' + (following ? 'ghost' : 'primary') + ' sm';
+      });
+    };
+    const followRail = a.id !== state.me.id ? followButton(a, { small: true, onChange: syncFollow }) : null;
+    const followInfo = a.id !== state.me.id ? followButton(a, { small: true, onChange: syncFollow }) : null;
+    followButtons = [followRail, followInfo].filter(Boolean);
     const hashtags = [...new Set((String(post.body || '').match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 6);
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
     const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music-2', 25));
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
       h('div', { class: 'reel-side' },
-        h('div', { class: 'reel-side-profile' }, h('a', { href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 46)), follow),
+        h('div', { class: 'reel-side-profile' }, h('a', { href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 46)), followRail),
         likeBtn, cBtn, sBtn, saveBtn, soundDisc),
       h('div', { class: 'reel-info' },
-        h('div', { class: 'reel-author-line' }, userLink),
+        h('div', { class: 'reel-author-line' }, userLink, followInfo),
         captionText ? h('div', { class: 'reel-cap' }, captionText) : null,
         hashtags.length ? h('div', { class: 'reel-hashtags' }, hashtags.join('  ')) : null,
         h('div', { class: 'reel-sound' }, icon('music', 15), soundName)
@@ -279,5 +286,13 @@ export function reelsView(host) {
   feed.append(h('div', { class: 'skeleton post-sk' }));
   loadMore().then(() => feed.querySelector('.skeleton')?.remove());
 
-  return () => { stopped = true; io.disconnect(); window.removeEventListener('resize', onResize); feed.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); box.remove(); };
+  const paintReelsBadge = () => {
+    const count = Number(state.unreadChats || 0);
+    messagesBadge.textContent = count > 9 ? '9+' : String(count);
+    messagesBadge.hidden = !count;
+  };
+  document.addEventListener('m17:badges', paintReelsBadge);
+  paintReelsBadge();
+
+  return () => { stopped = true; io.disconnect(); document.removeEventListener('m17:badges', paintReelsBadge); window.removeEventListener('resize', onResize); feed.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); box.remove(); };
 }
