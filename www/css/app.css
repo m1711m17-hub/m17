@@ -2300,7 +2300,7 @@ body.reels-on .reel-side .reel-sound-disc{flex:0 0 auto!important;width:72px!imp
 /* Reels rail final repair: correct icons, fixed creator follow button, reference vertical placement */
 body.reels-on .reel-side{
   position:absolute!important;left:auto!important;right:7px!important;
-  top:43%!important;bottom:10%!important;
+  top:40%!important;bottom:13%!important;
   width:78px!important;height:auto!important;
   display:flex!important;flex-direction:column!important;
   justify-content:space-between!important;align-items:center!important;
