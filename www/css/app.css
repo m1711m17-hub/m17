@@ -2235,3 +2235,30 @@ body.reels-on .reels-msg-badge{top:-2px!important;right:calc(50% - 26px)!importa
   body.reels-on .reels-nav-live .ico{width:29px!important;height:29px!important}
   body.reels-on .reels-nav-live span{font-size:12px!important}
 }
+
+
+/* NEXORA Reels — reference-matched right action rail (avatar, reactions, audio disc) */
+body.reels-on .reel-side{right:12px!important;bottom:calc(145px + env(safe-area-inset-bottom))!important;gap:21px!important;align-items:center!important}
+body.reels-on .reel-side-profile{gap:0!important}
+body.reels-on .reel-side-profile>a{width:68px!important;height:68px!important;display:grid!important;place-items:center!important;padding:3px!important;border:2px solid #fff!important;box-shadow:0 0 0 2px #05d9ff,0 0 18px rgba(0,151,255,.75)!important}
+body.reels-on .reel-side-profile .avatar{width:58px!important;height:58px!important}
+body.reels-on .reel-side-profile>.btn{position:relative!important;z-index:2!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin-top:-15px!important;padding:0!important;border:2px solid #fff!important;background:#f50068!important;color:#fff!important;border-radius:50%!important;box-shadow:0 2px 12px #000b!important}
+body.reels-on .reel-side-profile>.btn:before{content:"+"!important;font-size:29px!important;line-height:29px!important;font-weight:900!important}
+body.reels-on .reel-side .reel-act{min-width:66px!important;min-height:68px!important;gap:7px!important}
+body.reels-on .reel-side .reel-act .ico{width:51px!important;height:51px!important;stroke-width:2.2!important;filter:drop-shadow(0 2px 7px #000d)!important}
+body.reels-on .reel-side .reel-like .ico,body.reels-on .reel-side .reel-comment .ico,body.reels-on .reel-side .reel-share .ico,body.reels-on .reel-side .reel-save .ico{fill:#fff!important;stroke:#fff!important}
+body.reels-on .reel-side .reel-comment .ico path,body.reels-on .reel-side .reel-comment .ico circle{stroke:#17305b!important}
+body.reels-on .reel-side .reel-share .ico,body.reels-on .reel-side .reel-save .ico{stroke-width:2.4!important}
+body.reels-on .reel-side .reel-act span{font-size:16px!important;font-weight:900!important;line-height:1.12!important;text-shadow:0 2px 8px #000!important}
+body.reels-on .reel-side .reel-like.on .ico{fill:#ff245f!important;stroke:#ff245f!important;filter:drop-shadow(0 0 8px rgba(255,28,91,.6))!important}
+body.reels-on .reel-side .reel-sound-disc{width:76px!important;height:76px!important;margin-top:4px!important;border:2px solid #657dff!important;background:radial-gradient(circle,#050505 0 43%,#202020 48% 68%,#080808 73%)!important;box-shadow:0 0 0 3px #000,0 0 16px #315fffaa!important}
+body.reels-on .reel-side .reel-sound-disc .ico{width:35px!important;height:35px!important;fill:#fff!important;stroke:#fff!important}
+@media(max-width:430px){
+ body.reels-on .reel-side{right:8px!important;bottom:calc(126px + env(safe-area-inset-bottom))!important;gap:12px!important}
+ body.reels-on .reel-side-profile>a{width:62px!important;height:62px!important}
+ body.reels-on .reel-side-profile .avatar{width:52px!important;height:52px!important}
+ body.reels-on .reel-side .reel-act{min-width:58px!important;min-height:60px!important}
+ body.reels-on .reel-side .reel-act .ico{width:45px!important;height:45px!important}
+ body.reels-on .reel-side .reel-act span{font-size:14px!important}
+ body.reels-on .reel-side .reel-sound-disc{width:68px!important;height:68px!important}
+}
