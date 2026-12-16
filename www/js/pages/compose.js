@@ -4,6 +4,7 @@ import { headerBar } from './home.js';
 import { pending } from './quickcompose.js';
 import { STORY_BGS, bgCss, VIS_LABEL } from './stories.js';
 import { pickPeople } from './people.js';
+import { inspectCapCutExport } from '../lib/capcut-metadata.js';
 
 export function composePage(root, params) {
   let mode = params.story ? 'story' : 'post';
@@ -13,14 +14,12 @@ export function composePage(root, params) {
   let allowed = new Set();
   const text = h('textarea', { class: 'input big', rows: 5, maxlength: 2000, placeholder: 'بماذا تفكر؟' });
   const overlay = h('input', { class: 'input', maxlength: 120, placeholder: 'نص فوق الصورة/الفيديو (اختياري)' });
-  const capcutTemplate = h('input', { class: 'input capcut-template-input', type: 'url', inputmode: 'url', dir: 'ltr', placeholder: 'رابط قالب CapCut (اختياري)' });
-  const capcutHint = h('p', { class: 'muted small capcut-template-hint' }, 'أضف رابط القالب ليظهر زر «جرّب القالب على CapCut» على الفيديو.');
   const textStory = h('textarea', { class: 'sv-compose-text', rows: 5, maxlength: 280, placeholder: 'اكتب حالتك...' });
   const prev = h('div', { class: 'media-prev' });
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' }, onchange: () => {
     const f = fileIn.files[0]; if (!f) return;
     if (!/^(image|video)\//.test(f.type)) return toast('اختر صورة أو فيديو', 'err');
-    file = f; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(f); capcutTemplate.style.display = f.type.startsWith('video/') && mode === 'post' ? '' : 'none'; capcutHint.style.display = capcutTemplate.style.display; paintPrev();
+    file = f; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(f); paintPrev();
   } });
   const musicIn = h('input', { type: 'file', accept: 'audio/*', style: { display: 'none' }, onchange: () => {
     const f = musicIn.files[0]; musicIn.value = ''; if (!f) return;
@@ -46,7 +45,7 @@ export function composePage(root, params) {
     if (!file) return;
     prev.append(file.type.startsWith('video/') ? h('video', { src: previewUrl, controls: true, playsinline: true }) : h('img', { src: previewUrl, alt: '' }),
       overlay.value && mode === 'story' ? h('div', { class: 'sv-overlay static' }, overlay.value) : null,
-      h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; fileIn.value = ''; capcutTemplate.value = ''; capcutTemplate.style.display = 'none'; capcutHint.style.display = 'none'; paintPrev(); } }, icon('close', 18)));
+      h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; fileIn.value = ''; paintPrev(); } }, icon('close', 18)));
   }
   function paintMusic() {
     clear(musicBox);
@@ -77,7 +76,7 @@ export function composePage(root, params) {
     storyBox.style.display = m === 'story' ? '' : 'none';
     text.placeholder = m === 'post' ? 'بماذا تفكر؟' : 'أضف تعليقاً على حالتك (اختياري)';
     text.maxLength = m === 'post' ? 2000 : 200; text.rows = m === 'post' ? 5 : 2;
-    if (m === 'post') { mediaBtns.style.display = ''; prev.style.display = ''; text.style.display = ''; overlay.style.display = 'none'; textBox.style.display = 'none'; capcutTemplate.style.display = file?.type.startsWith('video/') ? '' : 'none'; capcutHint.style.display = capcutTemplate.style.display; }
+    if (m === 'post') { mediaBtns.style.display = ''; prev.style.display = ''; text.style.display = ''; overlay.style.display = 'none'; textBox.style.display = 'none'; }
     else setKind(sKind);
     paintPrev();
   }
@@ -92,12 +91,13 @@ export function composePage(root, params) {
     if (mode === 'story' && vis === 'custom' && !allowed.size) return toast('اختر الأشخاص الذين يرون الحالة', 'err');
     if (mode === 'post' && !body && !file) return toast('اكتب شيئاً أو أضف وسائط', 'err');
     let capcutUrl = null;
-    if (mode === 'post' && file?.type.startsWith('video/') && capcutTemplate.value.trim()) {
+    if (mode === 'post' && file?.type.startsWith('video/')) {
       try {
-        const parsed = new URL(capcutTemplate.value.trim());
-        if (!['https:'].includes(parsed.protocol) || !/(^|\.)capcut\.com$/i.test(parsed.hostname)) throw new Error('رابط غير مدعوم');
-        capcutUrl = parsed.href;
-      } catch { return toast('أدخل رابط قالب CapCut صحيحاً يبدأ بـ https://www.capcut.com/', 'err'); }
+        const inspection = await inspectCapCutExport(file);
+        capcutUrl = inspection.templateUrl || null;
+      } catch (error) {
+        console.warn('[NEXORA CapCut metadata]', error);
+      }
     }
     publish.disabled = true; publish.classList.add('loading'); bar.style.display = '';
     bar.firstChild.style.width = '30%';
@@ -125,7 +125,7 @@ export function composePage(root, params) {
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
   root.append(headerBar('نشر', { right: [publish] }),
     h('div', { class: 'page' }, h('div', { class: 'seg' }, tabP, tabS), storyBox,
-      h('div', { class: 'row gap top' }, text), overlay, capcutTemplate, capcutHint, prev, bar, mediaBtns,
+      h('div', { class: 'row gap top' }, text), overlay, prev, bar, mediaBtns,
       h('p', { class: 'muted small' }, 'الصور حتى 15 ميغابايت، والفيديو حتى 50 ميغابايت.')));
   paintMusic(); paintVis(); paintBg(); set(mode);
   if (pending.file) { file = pending.file; pending.file = null; sKind = 'media'; setKind('media'); previewUrl = URL.createObjectURL(file); paintPrev(); }
