@@ -22,12 +22,13 @@ import { friendlyBody } from './lib/postlink.js';
 import { storePage } from './pages/store.js';
 import { visitsPage } from './pages/visits.js';
 import { dashboardPage } from './pages/dashboard.js';
+import { capcutPage } from './pages/capcut.js';
 import { installGallery } from './lib/gallery.js';
 installGallery(); // WhatsApp-style in-app gallery instead of the system file picker (Android app only)
 
 const root = document.getElementById('root');
 const ROUTES = [
-  [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
+  [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/capcut$/, 'none', capcutPage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage], [/^\/dashboard$/, 'profile', dashboardPage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
