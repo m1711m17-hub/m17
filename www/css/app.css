@@ -1605,7 +1605,7 @@ body.reels-on .reels-top-actions .reels-search-btn{
   box-shadow:none!important;backdrop-filter:none!important;
 }
 body.reels-on .reels-top-actions .reels-saved-btn{display:none!important}
-body.reels-on .reels-side{
+body.reels-on .reel-side{
   left:auto!important;right:14px!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;
   gap:18px!important;align-items:center!important;
 }
