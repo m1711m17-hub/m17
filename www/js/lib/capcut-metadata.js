@@ -9,10 +9,10 @@ const TEMPLATE_PATHS = [
 
 function normalizeCandidate(value) {
   return String(value || '')
-    .replace(/\\\\\//g, '/')
+    .replace(/\\\//g, '/')
     .replace(/\\u002f/gi, '/')
     .replace(/&amp;/gi, '&')
-    .replace(/[\\s"'<>]+$/g, '')
+    .replace(/[\s"'<>]+$/g, '')
     .replace(/[),.;]+$/g, '');
 }
 
@@ -24,9 +24,9 @@ function validTemplateUrl(candidate) {
     const capcutHost = host === 'capcut.com' || host.endsWith('.capcut.com');
     const shareHost = host === 'mobile.capcutshare.com';
     if (url.protocol !== 'https:' || (!capcutHost && !shareHost)) return '';
-    const path = url.pathname.replace(/\\/{2,}/g, '/');
+    const path = url.pathname.replace(/\/{2,}/g, '/');
     const validPath = shareHost
-      ? /^\\/s\\/[A-Za-z0-9_-]{5,}(?:[/?#]|$)/i.test(path)
+      ? /^\/s\/[A-Za-z0-9_-]{5,}(?:[/?#]|$)/i.test(path)
       : TEMPLATE_PATHS.some((re) => re.test(path));
     if (!validPath) return '';
     url.hash = '';
@@ -46,11 +46,11 @@ function extractUrls(text) {
       variants.push(decoded);
     } catch { break; }
   }
-  return variants.flatMap((value) => value.match(/https?:\\/\\/[^\\s"'<>\\\\]+/gi) || []);
+  return variants.flatMap((value) => value.match(/https?:\/\/[^\s"'<>\\]+/gi) || []);
 }
 
 export async function inspectCapCutExport(file) {
-  if (!file || !/^video\\//i.test(file.type || '')) return { isCapCut: false, templateUrl: '', evidence: '' };
+  if (!file || !/^video\//i.test(file.type || '')) return { isCapCut: false, templateUrl: '', evidence: '' };
 
   // Scan the complete selected file in bounded chunks. MP4 metadata (including
   // the moov atom) is not guaranteed to be at the beginning or end of the file.
@@ -61,9 +61,9 @@ export async function inspectCapCutExport(file) {
   const utf16 = new TextDecoder('utf-16le');
   const rules = [
     { name: 'CapCut marker', re: /CapCut/i },
-    { name: 'CapCut Android package', re: /com\\.lemon\\.lvoverseas/i },
+    { name: 'CapCut Android package', re: /com\.lemon\.lvoverseas/i },
     { name: 'Jianying marker', re: /Jianying/i },
-    { name: 'CapCut desktop product record', re: /["']product["']\\s*:\\s*["']vicut["']/i },
+    { name: 'CapCut desktop product record', re: /["']product["']\s*:\s*["']vicut["']/i },
     { name: 'CapCut edit record', re: /is_use_ai_(?:video|image)_generation|is_aimusic_mv/i }
   ];
   let evidence = null;
