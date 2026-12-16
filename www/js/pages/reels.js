@@ -220,6 +220,8 @@ export function reelsView(host) {
     const hashtags = [...new Set((String(post.body || '').match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 6);
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
+    const capcutUrl = typeof post.capcut_template_url === 'string' && /^https:\/\//i.test(post.capcut_template_url) && /(^|\.)capcut\.com\//i.test(post.capcut_template_url) ? post.capcut_template_url : '';
+    const capcutButton = capcutUrl ? h('a', { class: 'reel-capcut-template', href: capcutUrl, target: '_blank', rel: 'noopener noreferrer', onclick: (e) => e.stopPropagation() }, h('span', { class: 'reel-capcut-mark' }, 'CapCut'), h('span', null, 'جرّب القالب على CapCut'), icon('external-link', 15)) : null;
     const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music', 25));
     saveBtn.dataset.saveCount = String(Number(post.nSaves || 0));
     sb.from('saved_reels').select('post_id').eq('post_id', post.id).count()
@@ -233,6 +235,7 @@ export function reelsView(host) {
         h('div', { class: 'reel-author-line' }, userLink, followInfo),
         captionText ? h('div', { class: 'reel-cap' }, captionText) : null,
         hashtags.length ? h('div', { class: 'reel-hashtags' }, hashtags.join('  ')) : null,
+        capcutButton,
         h('div', { class: 'reel-sound' }, icon('music', 15), soundName)
       ));
     el.dataset.search = [a.display_name, a.username, post.body].filter(Boolean).join(' ').toLowerCase();
