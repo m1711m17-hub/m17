@@ -56,6 +56,13 @@ jobs:
           test -s www/js/vendor/livekit-client.esm.mjs
           grep -q 'Room' www/js/vendor/livekit-client.esm.mjs
           ls -lh www/js/vendor/livekit-client.esm.mjs
+      - name: Transpile app JavaScript for older Android WebView
+        run: |
+          node native/transpile-webview.mjs
+          if grep -R -n -E '\?\.|\?\?' www/js --include='*.js' --include='*.mjs'; then
+            echo "::error::Modern optional chaining/nullish syntax remains in packaged JavaScript"
+            exit 1
+          fi
       - name: Native plugins (audio route, notification sounds, update opener)
         run: |
           D=android/app/src/main/java/com/m17/social
