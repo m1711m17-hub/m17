@@ -9,17 +9,16 @@ export function reelsView(host) {
   const box = h('div', { class: 'reels' });
   const searchInput = h('input', { class: 'reels-search-input', type: 'search', placeholder: 'ابحث في مقاطع الريلز...', hidden: true });
   const followTab = h('button', { class: 'reels-top-tab', type: 'button', onclick: () => switchFeed('following') }, 'أتابعه');
-  const discoverTab = h('button', { class: 'reels-top-tab', type: 'button', onclick: () => switchFeed('explore') }, 'استكشاف');
   const reelsTab = h('button', { class: 'reels-top-tab active', type: 'button', onclick: () => switchFeed('reels') }, 'ريلز');
   const topbar = h('div', { class: 'reels-topbar' },
     h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'M17 الرئيسية' }, h('span', { class: 'reels-crown' }, '♛'), 'M17'),
-    h('div', { class: 'reels-top-tabs' }, followTab, discoverTab, reelsTab),
+    h('div', { class: 'reels-top-tabs' }, followTab, reelsTab),
     h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22))
   );
   const searchPanel = h('div', { class: 'reels-search-panel' }, searchInput);
   const bottomNav = h('nav', { class: 'reels-bottom-nav', 'aria-label': 'التنقل' },
     h('a', { class: 'reels-nav-item', href: '#/home' }, icon('home', 21), h('span', null, 'الرئيسية')),
-    h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('compass', 21), h('span', null, 'استكشاف')),
+    h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('video', 21), h('span', null, 'ريلز')),
     h('a', { class: 'reels-nav-create', href: '#/compose', 'aria-label': 'نشر فيديو' }, icon('plus', 27)),
     h('a', { class: 'reels-nav-item', href: '#/messages' }, icon('message-circle', 21), h('span', null, 'الرسائل')),
     h('a', { class: 'reels-nav-item', href: '#/profile' }, icon('user-round', 21), h('span', null, 'حسابي'))
@@ -34,7 +33,6 @@ export function reelsView(host) {
   const shownAds = new Set();
   function paintFeedTabs() {
     followTab.classList.toggle('active', activeFeedTab === 'following');
-    discoverTab.classList.toggle('active', activeFeedTab === 'explore');
     reelsTab.classList.toggle('active', activeFeedTab === 'reels');
   }
   function switchFeed(tab) {
