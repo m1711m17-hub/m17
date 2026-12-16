@@ -2,36 +2,103 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NEXORA — تطبيق تواصل اجتماعي</title>
-<meta name="description" content="NEXORA تطبيق تواصل اجتماعي عربي: محادثات، ريلز، قصص، ومكالمات.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050914">
+<title>NEXORA PRO | تطبيق تواصل اجتماعي عربي للأندرويد</title>
+<meta name="description" content="تعرّف على NEXORA PRO، تطبيق تواصل اجتماعي عربي يجمع المحادثات والريلز والقصص والمجموعات والبث المباشر في تجربة واحدة.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://m1711m17-hub.github.io/m17/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NEXORA">
-<meta property="og:title" content="NEXORA — تطبيق تواصل اجتماعي">
-<meta property="og:description" content="محادثات، ريلز، قصص، ومكالمات في تطبيق واحد.">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="NEXORA PRO">
+<meta property="og:title" content="NEXORA PRO | تواصل، شارك، واكتشف">
+<meta property="og:description" content="منصة تواصل اجتماعي عربية للمحادثات والريلز والقصص والمجموعات.">
+<meta property="og:url" content="https://m1711m17-hub.github.io/m17/">
 <meta property="og:image" content="https://m1711m17-hub.github.io/m17/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NEXORA PRO">
+<meta name="twitter:description" content="تطبيق تواصل اجتماعي عربي للمحادثات والريلز والقصص والمجموعات.">
+<meta name="twitter:image" content="https://m1711m17-hub.github.io/m17/og.png">
 <link rel="icon" href="logo.png">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"MobileApplication",
+  "name":"NEXORA PRO",
+  "alternateName":"NEXORA",
+  "applicationCategory":"SocialNetworkingApplication",
+  "operatingSystem":"Android",
+  "inLanguage":"ar",
+  "softwareVersion":"1.0.483",
+  "url":"https://m1711m17-hub.github.io/m17/",
+  "image":"https://m1711m17-hub.github.io/m17/logo.png",
+  "description":"تطبيق تواصل اجتماعي عربي للمحادثات والريلز والقصص والمجموعات والتفاعل مع المستخدمين."
+}
+</script>
 <style>
-:root{--bg:#050914;--surface2:#142346;--line:rgba(120,165,255,.18);--text:#eaf1ff;--muted:#8da2c8}
+:root{color-scheme:dark;--bg:#050914;--panel:#0d1830;--line:rgba(80,157,255,.24);--text:#f3f7ff;--muted:#a8b7d3;--blue:#168cff;--cyan:#16d7ff}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic','Noto Naskh Arabic',Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(120% 60% at 50% -10%,rgba(47,155,255,.28),transparent 62%),var(--bg)}
-main{width:100%;max-width:420px;padding:28px 20px;text-align:center}
-img{width:132px;height:132px;border-radius:30px;box-shadow:0 0 40px rgba(47,155,255,.5)}
-h1{margin:18px 0 6px;font-size:30px;letter-spacing:1px}
-p{margin:0 0 22px;color:var(--muted)}
-.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:15px;font:inherit;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#34a3ff,#1c6dff);box-shadow:0 6px 22px rgba(47,155,255,.5)}
-small{display:block;margin-top:14px;color:var(--muted)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#12376b 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Arabic",Arial,sans-serif;line-height:1.8}
+a{color:inherit}
+header{max-width:980px;margin:auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;letter-spacing:.4px}
+.brand img{width:44px;height:44px;border-radius:13px}
+nav a{color:var(--muted);text-decoration:none;margin-inline-start:18px;font-size:14px}
+main{max-width:980px;margin:auto;padding:28px 20px 70px}
+.hero{text-align:center;padding:42px 0 30px}
+.hero img{width:116px;height:116px;object-fit:cover;border-radius:28px;box-shadow:0 0 42px #087cff70}
+h1{font-size:clamp(34px,7vw,58px);line-height:1.2;margin:22px 0 12px}
+.lead{max-width:680px;margin:0 auto;color:var(--muted);font-size:18px}
+.status{display:inline-flex;margin-top:22px;padding:6px 13px;border:1px solid var(--line);border-radius:30px;color:#b6dfff;font-size:13px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:34px 0}
+.feature{padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#102447aa,#091326cc)}
+.feature b{display:block;font-size:18px;margin-bottom:5px}
+.feature p{margin:0;color:var(--muted);font-size:14px}
+section.info{padding:24px 0;border-top:1px solid var(--line)}
+h2{font-size:23px;margin:0 0 10px}
+.info p,.info li{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:560px){header{padding:16px}nav a{margin-inline-start:10px;font-size:12px}main{padding:20px 16px 50px}.hero{padding-top:28px}.lead{font-size:16px}}
 </style>
 </head>
 <body>
+<header>
+  <div class="brand"><img src="logo.png" alt="شعار NEXORA PRO"><span>NEXORA PRO</span></div>
+  <nav aria-label="التنقل"><a href="#features">المميزات</a><a href="#about">عن التطبيق</a><a href="#download">التنزيل</a></nav>
+</header>
 <main>
-  <img src="logo.png" alt="NEXORA" width="132" height="132">
-  <h1>NEXORA</h1>
-  <p>تطبيق تواصل اجتماعي: محادثات، ريلز، قصص، ومكالمات.</p>
-  <a class="btn" href="https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA.apk" rel="noopener">تحميل التطبيق لأندرويد</a>
-  <small>بعد التحميل فعّل «التثبيت من مصدر غير معروف» عند الطلب.</small>
+  <section class="hero">
+    <img src="logo.png" alt="أيقونة تطبيق NEXORA PRO" width="116" height="116">
+    <h1>NEXORA PRO</h1>
+    <p class="lead">مساحتك العربية للتواصل ومشاركة اللحظات. دردش مع أصدقائك، شاهد الريلز، انشر القصص، واكتشف مجتمعك من مكان واحد.</p>
+    <span class="status">تطبيق أندرويد · واجهة عربية</span>
+  </section>
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title">مميزات NEXORA PRO</h2>
+    <div class="features">
+      <article class="feature"><b>💬 المحادثات</b><p>تواصل مع الأصدقاء عبر الرسائل والمحادثات الخاصة والمجموعات.</p></article>
+      <article class="feature"><b>🎬 الريلز</b><p>شاهد مقاطع الفيديو القصيرة وتفاعل معها بالإعجاب والتعليق والمشاركة.</p></article>
+      <article class="feature"><b>✨ القصص والمنشورات</b><p>شارك لحظاتك ومنشوراتك وتابع ما ينشره الأشخاص الذين تهتم بهم.</p></article>
+      <article class="feature"><b>👥 اكتشاف المستخدمين</b><p>ابحث عن الحسابات وتعرّف على أشخاص ومجتمعات جديدة.</p></article>
+      <article class="feature"><b>🔴 البث والتفاعل</b><p>تابع تجارب البث المباشر وتفاعل مع المجتمع داخل التطبيق.</p></article>
+      <article class="feature"><b>🌙 تصميم عربي</b><p>واجهة عربية من اليمين إلى اليسار بطابع داكن ولمسات نيون.</p></article>
+    </div>
+  </section>
+  <section id="about" class="info">
+    <h2>ما هو NEXORA PRO؟</h2>
+    <p>NEXORA PRO هو تطبيق تواصل اجتماعي عربي يهدف إلى جمع الرسائل والريلز والقصص والمجموعات في تجربة سهلة على أجهزة Android. اسم التطبيق الرسمي هو NEXORA PRO.</p>
+  </section>
+  <section id="download" class="info">
+    <h2>تنزيل التطبيق</h2>
+    <p>نعمل على تجهيز صفحة التنزيل الرسمية وإجراءات نشر التطبيق في متاجر Android. سنضيف روابط التنزيل المعتمدة هنا بعد إتمام النشر والمراجعة.</p>
+  </section>
+  <section class="info">
+    <h2>الأسئلة الشائعة</h2>
+    <p><strong>هل NEXORA PRO متاح لأندرويد؟</strong><br>التطبيق مخصص لأجهزة Android، وسيتم عرض رابط التنزيل الرسمي عند اكتمال نشر النسخة المعتمدة.</p>
+    <p><strong>ما اسم التطبيق في البحث؟</strong><br>NEXORA PRO، ويمكن أيضاً البحث عن NEXORA.</p>
+  </section>
 </main>
+<footer>© NEXORA PRO — الموقع الرسمي للتطبيق</footer>
 </body>
 </html>
