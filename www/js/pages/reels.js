@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, compact, badge, verifiedBadge } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, compact, badge, verifiedBadge, sheet } from '../lib/dom.js';
 import { sb, state, enrichPosts, POST_SELECT } from '../api.js';
 import { openComments } from './postcard.js';
 import { sharePostSheet, hiddenReels } from './share.js';
@@ -18,6 +18,8 @@ export function reelsView(host) {
     h('div', { class: 'reels-top-tabs' }, followTab, reelsTab),
     h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22))
   );
+  const savedBtn = h('button', { class: 'reels-search-btn reels-saved-btn', type: 'button', 'aria-label': 'المفضلة', onclick: openSavedReels }, icon('bookmark', 21));
+  topbar.querySelector('.reels-search-btn')?.before(savedBtn);
   const searchPanel = h('div', { class: 'reels-search-panel' }, searchInput);
   const bottomNav = h('nav', { class: 'reels-bottom-nav', 'aria-label': 'التنقل' },
     h('a', { class: 'reels-nav-item', href: '#/home' }, icon('home', 21), h('span', null, 'الرئيسية')),
@@ -30,6 +32,32 @@ export function reelsView(host) {
   host.append(box);
   let before = null, loading = false, done = false, stopped = false, muted = false, current = null;
   let mode = 'all', activeFeedTab = 'reels', followingIds = null, generation = 0;
+  const savedPostIds = new Set();
+  sb.from('saved_reels').select('post_id').eq('user_id', state.me.id).then((rows) => (rows || []).forEach((r) => savedPostIds.add(r.post_id))).catch((e) => console.warn('[NEXORA saved reels]', e));
+
+  async function openSavedReels() {
+    sheet('المفضلة', async (body) => {
+      body.append(h('div', { class: 'skeleton post-sk' }));
+      try {
+        const saved = await sb.from('saved_reels').select('post_id,created_at').eq('user_id', state.me.id).order('created_at', { ascending: false }).limit(200);
+        clear(body);
+        const ids = (saved || []).map((r) => r.post_id).filter(Boolean);
+        if (!ids.length) { body.append(h('div', { class: 'empty small' }, icon('bookmark', 34), h('p', null, 'الفيديوهات التي تحفظها ستظهر هنا'))); return; }
+        const posts = await enrichPosts(await sb.from('posts').select(POST_SELECT).in('id', ids));
+        const byId = new Map(posts.map((p) => [p.id, p]));
+        ids.forEach((id) => {
+          const p = byId.get(id); if (!p) return;
+          const remove = h('button', { class: 'icon-btn saved-reel-remove', type: 'button', 'aria-label': 'إزالة من المفضلة', onclick: async () => {
+            remove.disabled = true;
+            try { await sb.from('saved_reels').delete().eq('user_id', state.me.id).eq('post_id', id); savedPostIds.delete(id); row.remove(); if (!body.querySelector('.saved-reel-row')) clear(body).append(h('div', { class: 'empty small' }, 'لا توجد فيديوهات محفوظة')); }
+            catch (e) { remove.disabled = false; toast(e.message, 'err'); }
+          } }, icon('bookmark-check', 19));
+          const row = h('div', { class: 'saved-reel-row' }, h('div', { class: 'saved-reel-thumb' }, icon('video', 25)), h('div', { class: 'grow' }, h('b', null, p.author?.display_name || p.author?.username || 'فيديو محفوظ'), h('div', { class: 'muted small' }, (p.body || 'فيديو بدون وصف').slice(0, 90))), remove);
+          body.append(row);
+        });
+      } catch (e) { clear(body).append(h('div', { class: 'empty small' }, 'تعذّر تحميل المفضلة: ' + e.message)); }
+    }, { full: true });
+  }
   const PAGE = 8;
   const AD_EVERY = 5;
   let organicCount = 0;
@@ -110,10 +138,11 @@ export function reelsView(host) {
   function reel(post) {
     const a = post.author;
     const v = h('video', { class: 'reel-video', src: post.media_url, loop: true, playsinline: true, preload: 'metadata' });
-    const likeBtn = h('button', { class: 'reel-act', type: 'button' }), cBtn = h('button', { class: 'reel-act', type: 'button' }), sBtn = h('button', { class: 'reel-act', type: 'button' });
+    const likeBtn = h('button', { class: 'reel-act', type: 'button' }), cBtn = h('button', { class: 'reel-act', type: 'button' }), saveBtn = h('button', { class: 'reel-act', type: 'button' }), sBtn = h('button', { class: 'reel-act', type: 'button' });
     const paint = () => {
       clear(likeBtn).append(icon('heart', 28), h('span', null, compact(post.nLikes))); likeBtn.classList.toggle('on', post.liked);
       clear(cBtn).append(icon('comment', 28), h('span', null, compact(post.nComments)));
+      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 27), h('span', null, 'حفظ')); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
       clear(sBtn).append(icon('share', 28), h('span', null, compact(post.nShares)));
     };
     likeBtn.onclick = async () => {
@@ -122,6 +151,16 @@ export function reelsView(host) {
       catch (e) { post.liked = was; post.nLikes += was ? 1 : -1; paint(); toast(e.message, 'err'); }
     };
     cBtn.onclick = () => openComments(post, (d) => { post.nComments += d; paint(); });
+    saveBtn.setAttribute('aria-label', 'إضافة إلى المفضلة');
+    saveBtn.onclick = async () => {
+      const was = savedPostIds.has(post.id); saveBtn.disabled = true;
+      try {
+        if (was) { await sb.from('saved_reels').delete().eq('user_id', state.me.id).eq('post_id', post.id); savedPostIds.delete(post.id); toast('أُزيل من المفضلة'); }
+        else { await sb.from('saved_reels').insert({ user_id: state.me.id, post_id: post.id }); savedPostIds.add(post.id); toast('تمت الإضافة إلى المفضلة'); }
+        paint();
+      } catch (e) { toast(e.message, 'err'); }
+      finally { saveBtn.disabled = false; }
+    };
     let shareOpenedAt = 0;
     const openShare = (e) => {
       e.preventDefault();
@@ -144,11 +183,11 @@ export function reelsView(host) {
     const userLink = h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 42), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified)));
     const follow = a.id !== state.me.id ? followButton(a, { small: true }) : null;
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
-      h('div', { class: 'reel-side' }, likeBtn, cBtn, sBtn),
+      h('div', { class: 'reel-side' }, likeBtn, cBtn, saveBtn, sBtn),
       h('div', { class: 'reel-info' },
         h('div', { class: 'reel-author-line' }, userLink, follow),
         post.body ? h('div', { class: 'reel-cap' }, post.body) : null,
-        h('div', { class: 'reel-sound' }, icon('music', 14), ' الصوت الأصلي')
+        h('div', { class: 'reel-sound' }, icon('music', 14), post.sound_title || post.audio_title || 'الصوت الأصلي')
       ));
     el.dataset.search = [a.display_name, a.username, post.body].filter(Boolean).join(' ').toLowerCase();
     if (searchInput.value.trim() && !el.dataset.search.includes(searchInput.value.trim().toLowerCase())) el.hidden = true;
