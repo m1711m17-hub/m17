@@ -79,3 +79,35 @@ export async function suggestCapCutSearch(file, { accessToken, caption = '' } = 
   if (typeof data.query !== 'string' || !data.query.trim()) throw new Error('لم نحصل على كلمات بحث مناسبة');
   return { query: data.query.trim(), category: data.category || '', keywords: data.keywords || [] };
 }
+
+function fallbackCopy(value) {
+  try {
+    const input = document.createElement('textarea');
+    input.value = value;
+    input.setAttribute('readonly', '');
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.append(input);
+    input.select();
+    document.execCommand('copy');
+    input.remove();
+  } catch {}
+}
+
+export function openCapCutTemplateSearch(query) {
+  const terms = String(query || '').trim();
+  if (terms) {
+    try {
+      const copied = navigator.clipboard?.writeText(terms);
+      if (copied && typeof copied.catch === 'function') copied.catch(() => fallbackCopy(terms));
+      else if (!copied) fallbackCopy(terms);
+    } catch { fallbackCopy(terms); }
+  }
+  const url = 'https://www.capcut.com/template';
+  try {
+    const browser = window.Capacitor?.Plugins?.Browser;
+    if (browser?.open) {
+      Promise.resolve(browser.open({ url })).catch(() => { window.location.href = url; });
+    } else window.location.href = url;
+  } catch { window.location.href = url; }
+}
