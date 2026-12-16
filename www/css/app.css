@@ -1637,3 +1637,9 @@ body.reels-on .reels-nav-create{
 }
 body.reels-on .reels-nav-create .ico{width:28px;height:28px}
 body.reels-on .reels-bottom-nav{padding-top:12px!important}
+
+body.reels-on .reel-side-profile{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:1px}
+body.reels-on .reel-side-profile>a{display:block;border:2px solid #fff;border-radius:50%;padding:2px;box-shadow:0 0 10px #168cff88}
+body.reels-on .reel-side-profile .avatar{width:42px!important;height:42px!important}
+body.reels-on .reel-side-profile>.btn{width:25px!important;height:25px!important;min-height:25px!important;min-width:25px!important;padding:0!important;border-radius:50%!important;background:#ff315d!important;border:2px solid #fff!important;color:#fff!important;font-size:0!important;box-shadow:0 2px 8px #0008!important}
+body.reels-on .reel-side-profile>.btn:before{content:"+";font-size:20px;line-height:18px;font-weight:900}
