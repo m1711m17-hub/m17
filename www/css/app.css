@@ -1579,3 +1579,61 @@ body.reels-on .reel-sound .ico{filter:drop-shadow(0 0 6px rgba(37,173,255,.75))}
   body.reels-on .reel-side{right:8px!important;gap:14px!important}
   body.reels-on .reel-info{right:68px!important}
 }
+
+
+/* NEXORA Reels — match the approved reference composition */
+body.reels-on .reels-topbar{
+  direction:ltr!important;top:calc(18px + env(safe-area-inset-top))!important;
+  left:18px!important;right:18px!important;display:grid!important;
+  grid-template-columns:1fr auto 1fr!important;align-items:center!important;
+}
+body.reels-on .reels-brand{
+  justify-self:start!important;flex-direction:row!important;gap:7px!important;
+  min-width:0!important;font-size:17px!important;letter-spacing:.2px!important;
+}
+body.reels-on .reels-brand-mark{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(145deg,#28d8ff,#0877ff);color:#fff;
+  font-size:25px;font-weight:1000;font-style:italic;box-shadow:0 0 18px #087bff88;
+}
+body.reels-on .reels-top-tabs{justify-self:center!important;min-width:0!important}
+body.reels-on .reels-top-tab{font-size:22px!important;font-weight:900!important;padding:7px 10px 12px!important}
+body.reels-on .reels-top-tab.active:after{left:12%!important;right:12%!important;height:4px!important}
+body.reels-on .reels-top-actions{display:flex;align-items:center;justify-self:end;gap:10px;direction:ltr}
+body.reels-on .reels-top-actions .reels-search-btn{
+  width:42px!important;height:42px!important;border:0!important;background:transparent!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+body.reels-on .reels-top-actions .reels-saved-btn{display:none!important}
+body.reels-on .reels-side{
+  left:auto!important;right:14px!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;
+  gap:18px!important;align-items:center!important;
+}
+body.reels-on .reel-act{min-width:48px!important;color:#fff!important;font-size:12px!important;font-weight:800!important;gap:4px!important}
+body.reels-on .reel-act .ico{width:30px!important;height:30px!important;filter:drop-shadow(0 2px 5px #000)}
+body.reels-on .reel-act.on{color:#ff315d!important}
+body.reels-on .reel-act.on .ico{fill:#ff315d!important}
+body.reels-on .reel-info{
+  left:14px!important;right:82px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;
+  padding:12px 4px 15px!important;background:none!important;
+}
+body.reels-on .reel-author-line{gap:10px!important;min-height:46px!important}
+body.reels-on .reel-user{gap:9px!important}
+body.reels-on .reel-user .avatar{width:42px!important;height:42px!important;border:2px solid #38baff!important}
+body.reels-on .reel-author-line>.btn{border:1px solid #fff!important;background:#1118!important;box-shadow:none!important}
+body.reels-on .reel-cap{margin-top:8px!important;font-size:14px!important;line-height:1.55!important}
+body.reels-on .reel-hashtags{margin-top:8px;color:#22bfff;font-size:14px;font-weight:800;direction:rtl;text-shadow:0 2px 7px #000}
+body.reels-on .reel-sound{margin-top:9px!important;font-size:13px!important;gap:8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.reels-on .reel-sound-disc{
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle,#111 0 22%,#b9c2d2 24% 28%,#151a24 30% 58%,#5945d8 60% 66%,#111 68%);
+  border:3px solid #547bff;box-shadow:0 0 14px #246dff88;animation:reel-disc-spin 5s linear infinite;
+}
+@keyframes reel-disc-spin{to{transform:rotate(360deg)}}
+body.reels-on .reels-nav-create{
+  flex:0 0 52px!important;width:52px!important;height:52px!important;border-radius:50%!important;
+  margin-top:-15px!important;background:transparent!important;border:3px solid #159bff!important;
+  box-shadow:0 0 8px #159bff, inset 0 0 9px #159bff55!important;
+}
+body.reels-on .reels-nav-create .ico{width:28px;height:28px}
+body.reels-on .reels-bottom-nav{padding-top:12px!important}
