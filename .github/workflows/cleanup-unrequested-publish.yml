@@ -1,12 +1,8 @@
 name: Restore previous download metadata
-# Cleanup also runs after subsequent pushes and completed APK builds.
+# يدوي فقط الآن: النشر العام صار مقفولاً بعلامة [publish] في رسالة الـcommit (انظر build-apk.yml)،
+# فلا حاجة لتشغيله تلقائياً. شغّله يدوياً فقط للرجوع إلى آخر إصدار معتمد.
 on:
-  push:
-    branches: [main]
-  workflow_run:
-    workflows: ["Build M17 APK"]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
