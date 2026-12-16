@@ -4,6 +4,7 @@ import { openComments } from './postcard.js';
 import { sharePostSheet, hiddenReels } from './share.js';
 import { followButton } from './profile.js';
 import { openLive } from './live.js';
+import { openCapCutTemplateSearch } from '../lib/capcut-visual-match.js';
 
 // Reels: vertical, full-height, snap-scrolling video feed (videos only). Used inside the Explore page.
 // CapCut template CTA is enabled for posts that include a valid capcut_template_url.
@@ -222,7 +223,11 @@ export function reelsView(host) {
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
     const capcutUrl = (() => { try { const u = new URL(post.capcut_template_url || ''); return u.protocol === 'https:' && /(^|\.)capcut\.com$/i.test(u.hostname) && /^\/(?:tv2|t|template-detail|template)\/[A-Za-z0-9_-]{5,}(?:[/?#]|$)/i.test(u.pathname) ? u.href : ''; } catch { return ''; } })();
-    const capcutButton = capcutUrl ? h('a', { class: 'reel-capcut-template', href: capcutUrl, role: 'button', onclick: (e) => { e.preventDefault(); e.stopPropagation(); const browser = window.Capacitor?.Plugins?.Browser; try { if (browser?.open) { Promise.resolve(browser.open({ url: capcutUrl })).catch((error) => { console.warn('[NEXORA CapCut open]', error); window.location.href = capcutUrl; }); } else { window.location.href = capcutUrl; } } catch (error) { console.warn('[NEXORA CapCut open]', error); window.location.href = capcutUrl; } } }, h('span', { class: 'reel-capcut-mark' }, 'CapCut'), h('span', null, 'جرّب القالب على CapCut'), icon('external-link', 15)) : null;
+    const capcutButton = capcutUrl
+      ? h('a', { class: 'reel-capcut-template', href: capcutUrl, role: 'button', onclick: (e) => { e.preventDefault(); e.stopPropagation(); const browser = window.Capacitor?.Plugins?.Browser; try { if (browser?.open) { Promise.resolve(browser.open({ url: capcutUrl })).catch((error) => { console.warn('[NEXORA CapCut open]', error); window.location.href = capcutUrl; }); } else { window.location.href = capcutUrl; } } catch (error) { console.warn('[NEXORA CapCut open]', error); window.location.href = capcutUrl; } } }, h('span', { class: 'reel-capcut-mark' }, 'CapCut'), h('span', null, 'جرّب القالب الأصلي'), icon('external-link', 15))
+      : post.capcut_search_query
+        ? h('button', { class: 'reel-capcut-template reel-capcut-similar', type: 'button', onclick: (e) => { e.preventDefault(); e.stopPropagation(); openCapCutTemplateSearch(post.capcut_search_query); toast('نسخنا كلمات البحث. الصقها في بحث القوالب داخل CapCut.'); } }, h('span', { class: 'reel-capcut-mark' }, 'CapCut'), h('span', null, 'ابحث عن قالب مشابه'), icon('search', 15))
+        : null;
     const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music', 25));
     saveBtn.dataset.saveCount = String(Number(post.nSaves || 0));
     sb.from('saved_reels').select('post_id').eq('post_id', post.id).count()
