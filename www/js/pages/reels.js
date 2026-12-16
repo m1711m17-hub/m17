@@ -160,8 +160,8 @@ export function reelsView(host) {
 
   async function loadMore() {
     if (loading || done || stopped) return; loading = true;
+    const run = generation;
     try {
-      const run = generation;
       let q = sb.from('posts').select(POST_SELECT).eq('media_type', 'video').order('created_at', { ascending: false }).limit(PAGE);
       if (mode === 'following') {
         if (followingIds === null) {
@@ -192,8 +192,12 @@ export function reelsView(host) {
       if (rows.length) before = rows.at(-1).created_at;
       if (rows.length < PAGE) done = true;
       if (!box.querySelector('.reel') && !box.querySelector('.reels-empty')) box.append(h('div', { class: 'empty reels-empty' }, icon('video', 46), h('h3', null, mode === 'following' ? 'لا توجد ريلز من الحسابات التي تتابعها' : 'لا توجد فيديوهات بعد'), h('p', null, 'انشر أول فيديو من زر + وسيظهر هنا.')));
-    } catch (e) { if (!box.children.length) box.append(h('div', { class: 'empty' }, e.message)); }
-    finally { if (typeof run === 'undefined' || run === generation) loading = false; }
+    } catch (e) {
+      if (run === generation && !box.querySelector('.reel')) {
+        box.querySelector('.reels-empty')?.remove();
+        box.append(h('div', { class: 'empty reels-empty' }, icon('alert-circle', 42), h('p', null, e.message)));
+      }
+    } finally { if (run === generation) loading = false; }
   }
   box.append(h('div', { class: 'skeleton post-sk' }));
   loadMore().then(() => box.querySelector('.skeleton')?.remove());
