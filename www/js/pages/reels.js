@@ -37,7 +37,7 @@ export function reelsView(host) {
     (rows || []).forEach((r) => savedPostIds.add(r.post_id));
     feed.querySelectorAll('[data-saved-post]').forEach((btn) => {
       const saved = savedPostIds.has(btn.dataset.savedPost);
-      clear(btn).append(icon(saved ? 'bookmark-check' : 'bookmark', 27), h('span', null, 'حفظ'));
+      clear(btn).append(icon(saved ? 'bookmark-check' : 'bookmark', 27), h('span', null, ''));
       btn.classList.toggle('on', saved);
     });
   }).catch((e) => console.warn('[NEXORA saved reels]', e));
@@ -149,7 +149,7 @@ export function reelsView(host) {
     const paint = () => {
       clear(likeBtn).append(icon('heart', 34), h('span', null, compact(post.nLikes))); likeBtn.classList.toggle('on', post.liked);
       clear(cBtn).append(icon('message-circle', 34), h('span', null, compact(post.nComments)));
-      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 33), h('span', null, 'حفظ')); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
+      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 33), h('span', null, '')); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
       clear(sBtn).append(icon('share', 34), h('span', null, compact(post.nShares)));
     };
     likeBtn.onclick = async () => {
