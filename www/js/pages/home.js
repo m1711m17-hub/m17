@@ -40,7 +40,7 @@ export async function homePage(root) {
       rows.forEach((p) => feed.append(postCard(p)));
       if (rows.length) before = rows.at(-1).created_at;
       more.style.display = rows.length === PAGE ? '' : 'none';
-      if (!feed.children.length) feed.append(h('div', { class: 'empty' }, icon('users', 44), h('h3', null, 'صفحتك الرئيسية فارغة'), h('p', null, 'تابع أشخاصاً من صفحة الاستكشاف لتظهر منشوراتهم هنا.'), h('a', { class: 'btn primary', href: '#/explore' }, 'استكشف الآن')));
+      if (!feed.children.length) feed.append(h('div', { class: 'empty' }, icon('users', 44), h('h3', null, 'صفحتك الرئيسية فارغة'), h('p', null, 'تابع الحسابات التي تحبها لتظهر منشوراتها هنا.'), h('a', { class: 'btn primary', href: '#/explore' }, 'استكشف الآن')));
     } catch (e) { toast(e.message, 'err'); } finally { loading = false; more.disabled = false; }
   }
   more.onclick = loadMore;
