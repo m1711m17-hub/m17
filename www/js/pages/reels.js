@@ -37,7 +37,7 @@ export function reelsView(host) {
     (rows || []).forEach((r) => savedPostIds.add(r.post_id));
     feed.querySelectorAll('[data-saved-post]').forEach((btn) => {
       const saved = savedPostIds.has(btn.dataset.savedPost);
-      clear(btn).append(icon(saved ? 'bookmark-check' : 'bookmark', 27), h('span', null, ''));
+      clear(btn).append(icon(saved ? 'bookmark-check' : 'bookmark', 27), h('span', null, compact(Number(btn.dataset.saveCount || 0))));
       btn.classList.toggle('on', saved);
     });
   }).catch((e) => console.warn('[NEXORA saved reels]', e));
@@ -149,8 +149,8 @@ export function reelsView(host) {
     const paint = () => {
       clear(likeBtn).append(icon('heart', 34), h('span', null, compact(post.nLikes))); likeBtn.classList.toggle('on', post.liked);
       clear(cBtn).append(icon('message-circle', 34), h('span', null, compact(post.nComments)));
-      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 33), h('span', null, '')); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
-      clear(sBtn).append(icon('share', 34), h('span', null, compact(post.nShares)));
+      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 33), h('span', null, compact(Number(post.nSaves || 0)))); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
+      clear(sBtn).append(icon('share-forward', 34), h('span', null, compact(post.nShares)));
     };
     likeBtn.onclick = async () => {
       const was = post.liked; post.liked = !was; post.nLikes += was ? -1 : 1; paint();
@@ -196,13 +196,35 @@ export function reelsView(host) {
         button.className = 'btn ' + (following ? 'ghost' : 'primary') + ' sm';
       });
     };
-    const followRail = a.id !== state.me.id ? followButton(a, { small: true, onChange: syncFollow }) : null;
+    let railFollowing = false;
+    const followRail = a.id !== state.me.id ? h('button', { class: 'btn sm reel-follow-plus', type: 'button', 'aria-label': 'متابعة صاحب الفيديو' }) : null;
     const followInfo = a.id !== state.me.id ? followButton(a, { small: true, onChange: syncFollow }) : null;
+    if (followRail) {
+      followRail.onclick = async (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (followRail.disabled) return;
+        followRail.disabled = true;
+        try {
+          if (railFollowing) await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', a.id);
+          else await sb.from('follows').insert({ follower_id: state.me.id, following_id: a.id });
+          railFollowing = !railFollowing;
+          syncFollow(railFollowing);
+        } catch (err) { toast(err.message || 'تعذّرت المتابعة', 'err'); }
+        finally { followRail.disabled = false; }
+      };
+      sb.from('follows').select('follower_id').eq('follower_id', state.me.id).eq('following_id', a.id)
+        .then((rows) => { railFollowing = !!(rows || []).length; syncFollow(railFollowing); })
+        .catch(() => { railFollowing = false; followRail.disabled = false; syncFollow(false); });
+    }
     followButtons = [followRail, followInfo].filter(Boolean);
     const hashtags = [...new Set((String(post.body || '').match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 6);
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
-    const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music-2', 25));
+    const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music', 25));
+    saveBtn.dataset.saveCount = String(Number(post.nSaves || 0));
+    sb.from('saved_reels').select('post_id').eq('post_id', post.id).count()
+      .then((count) => { post.nSaves = Number(count || 0); saveBtn.dataset.saveCount = String(post.nSaves); paint(); })
+      .catch((err) => console.warn('[NEXORA reel save count]', err));
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
       h('div', { class: 'reel-side' },
         h('div', { class: 'reel-side-profile' }, h('a', { href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 46)), followRail),
