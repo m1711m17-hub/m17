@@ -28,7 +28,11 @@ export function composePage(root, params) {
     paintCapCutStatus('', false);
     if (mode === 'post' && f.type.startsWith('video/')) {
       paintCapCutStatus('جارٍ تحليل الفيديو تلقائياً للتعرّف على قالب CapCut…');
-      inspectCapCutExport(f).then((result) => {
+      inspectCapCutExport(f).catch((error) => {
+        // Metadata parsing is best-effort; visual analysis must still run.
+        console.warn('[NEXORA CapCut metadata scan]', error);
+        return { isCapCut: false, templateUrl: '', evidence: '' };
+      }).then((result) => {
         if (checkId !== capcutGeneration || file !== f) return;
         capcutInspection = result;
         if (result.templateUrl) {
