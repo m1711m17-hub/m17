@@ -15,7 +15,7 @@ export function reelsView(host) {
   const reelsTab = h('button', { class: 'reels-top-tab active', type: 'button', onclick: () => switchFeed('reels') }, 'ريلز');
   const topbar = h('div', { class: 'reels-topbar' },
     h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'NEXORA الرئيسية' }, h('span', { class: 'reels-brand-mark' }, 'N'), h('b', null, 'NEXORA')),
-    h('div', { class: 'reels-top-tabs' }, reelsTab),
+    h('div', { class: 'reels-top-tabs' }, followTab, reelsTab),
     h('div', { class: 'reels-top-actions' },
       h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22)),
       h('button', { class: 'reels-search-btn reels-camera-btn', type: 'button', 'aria-label': 'إنشاء فيديو', onclick: () => { location.hash = '#/compose'; } }, icon('camera', 22)))
