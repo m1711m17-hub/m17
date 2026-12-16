@@ -6,6 +6,7 @@ import { followButton } from './profile.js';
 import { openLive } from './live.js';
 
 // Reels: vertical, full-height, snap-scrolling video feed (videos only). Used inside the Explore page.
+// CapCut template CTA is enabled for posts that include a valid capcut_template_url.
 // Build metadata: keep the user-facing release label at 1.0.483.
 export function reelsView(host) {
   const box = h('div', { class: 'reels-shell' });
