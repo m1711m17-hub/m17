@@ -1,6 +1,6 @@
 // Best-effort extraction of a real CapCut template share URL from embedded video metadata.
 // A CapCut export marker alone is NOT enough to identify the template.
-const TEMPLATE_PATH = /^\/(?:t|template-detail|template)\/[A-Za-z0-9_-]{5,}(?:[/?#]|$)/i;
+const TEMPLATE_PATH = /^\/(?:tv2|t|template-detail|template)\/[A-Za-z0-9_-]{5,}(?:[/?#]|$)/i;
 
 function validTemplateUrl(candidate) {
   try {
@@ -27,7 +27,14 @@ export async function inspectCapCutExport(file) {
   }
   const metadata = texts.join(' ');
   const isCapCut = /CapCut|com\.lemon\.lvoverseas|Jianying/i.test(metadata);
-  const candidates = metadata.match(/https?:\/\/[^\s"'<>\\]+/gi) || [];
+  // Some exports store URLs with escaped slashes or percent-encoding.
+  const normalized = metadata
+    .replace(/\\\\\//g, '/')
+    .replace(/\\u002f/gi, '/')
+    .replace(/&amp;/g, '&');
+  const variants = [normalized];
+  try { variants.push(decodeURIComponent(normalized)); } catch { /* malformed percent sequences */ }
+  const candidates = variants.flatMap((value) => value.match(/https?:\/\/[^\s"'<>\\]+/gi) || []);
   for (const candidate of candidates) {
     const url = validTemplateUrl(candidate);
     if (url) return { isCapCut, templateUrl: url };
