@@ -2,16 +2,57 @@ import { h, icon, avatar, clear, toast, compact, badge, verifiedBadge } from '..
 import { sb, state, enrichPosts, POST_SELECT } from '../api.js';
 import { openComments } from './postcard.js';
 import { sharePostSheet, hiddenReels } from './share.js';
+import { followButton } from './profile.js';
 
 // Reels: vertical, full-height, snap-scrolling video feed (videos only). Used inside the Explore page.
 export function reelsView(host) {
   const box = h('div', { class: 'reels' });
+  const searchInput = h('input', { class: 'reels-search-input', type: 'search', placeholder: 'ابحث في مقاطع الريلز...', hidden: true });
+  const followTab = h('button', { class: 'reels-top-tab', type: 'button', onclick: () => switchFeed('following') }, 'أتابعه');
+  const discoverTab = h('button', { class: 'reels-top-tab', type: 'button', onclick: () => switchFeed('explore') }, 'استكشاف');
+  const reelsTab = h('button', { class: 'reels-top-tab active', type: 'button', onclick: () => switchFeed('reels') }, 'ريلز');
+  const topbar = h('div', { class: 'reels-topbar' },
+    h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'M17 الرئيسية' }, h('span', { class: 'reels-crown' }, '♛'), 'M17'),
+    h('div', { class: 'reels-top-tabs' }, followTab, discoverTab, reelsTab),
+    h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 22))
+  );
+  const searchPanel = h('div', { class: 'reels-search-panel' }, searchInput);
+  const bottomNav = h('nav', { class: 'reels-bottom-nav', 'aria-label': 'التنقل' },
+    h('a', { class: 'reels-nav-item', href: '#/home' }, icon('home', 21), h('span', null, 'الرئيسية')),
+    h('a', { class: 'reels-nav-item active', href: '#/explore' }, icon('compass', 21), h('span', null, 'استكشاف')),
+    h('a', { class: 'reels-nav-create', href: '#/compose', 'aria-label': 'نشر فيديو' }, icon('plus', 27)),
+    h('a', { class: 'reels-nav-item', href: '#/messages' }, icon('message-circle', 21), h('span', null, 'الرسائل')),
+    h('a', { class: 'reels-nav-item', href: '#/profile' }, icon('user-round', 21), h('span', null, 'حسابي'))
+  );
+  box.append(topbar, searchPanel, bottomNav);
   host.append(box);
   let before = null, loading = false, done = false, stopped = false, muted = false, current = null;
+  let mode = 'all', activeFeedTab = 'reels', followingIds = null, generation = 0;
   const PAGE = 8;
   const AD_EVERY = 5;
   let organicCount = 0;
   const shownAds = new Set();
+  function paintFeedTabs() {
+    followTab.classList.toggle('active', activeFeedTab === 'following');
+    discoverTab.classList.toggle('active', activeFeedTab === 'explore');
+    reelsTab.classList.toggle('active', activeFeedTab === 'reels');
+  }
+  function switchFeed(tab) {
+    activeFeedTab = tab;
+    const nextMode = tab === 'following' ? 'following' : 'all';
+    paintFeedTabs();
+    if (mode === nextMode) return;
+    mode = nextMode; generation++; loading = false; before = null; done = false; followingIds = null;
+    box.querySelectorAll('.reel,.reels-empty,.skeleton').forEach((el) => { io.unobserve(el); el.remove(); });
+    box.append(h('div', { class: 'skeleton post-sk' }));
+    loadMore().then(() => box.querySelector('.skeleton')?.remove());
+  }
+  searchInput.addEventListener('input', () => {
+    const term = searchInput.value.trim().toLowerCase();
+    box.querySelectorAll('.reel:not(.reel-ad)').forEach((el) => {
+      el.hidden = !!term && !(el.dataset.search || '').includes(term);
+    });
+  });
   // Campaigns are supplied only by the approved ads configuration; never show demo/fake advertisers.
   function activeReelsAds() {
     const list = Array.isArray(window.NEXORA_REELS_ADS) ? window.NEXORA_REELS_ADS : [];
@@ -99,11 +140,17 @@ export function reelsView(host) {
     sBtn.addEventListener('click', openShare);
     const playIcon = h('div', { class: 'reel-pause', hidden: true }, icon('play', 54));
     const muteBtn = h('button', { class: 'reel-mute', type: 'button', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon(muted ? 'micoff' : 'speaker', 20));
+    const userLink = h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 42), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified)));
+    const follow = a.id !== state.me.id ? followButton(a, { small: true }) : null;
     const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
       h('div', { class: 'reel-side' }, likeBtn, cBtn, sBtn),
       h('div', { class: 'reel-info' },
-        h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 38), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified))),
-        post.body ? h('div', { class: 'reel-cap' }, post.body) : null));
+        h('div', { class: 'reel-author-line' }, userLink, follow),
+        post.body ? h('div', { class: 'reel-cap' }, post.body) : null,
+        h('div', { class: 'reel-sound' }, icon('music', 14), ' الصوت الأصلي')
+      ));
+    el.dataset.search = [a.display_name, a.username, post.body].filter(Boolean).join(' ').toLowerCase();
+    if (searchInput.value.trim() && !el.dataset.search.includes(searchInput.value.trim().toLowerCase())) el.hidden = true;
     el.addEventListener('click', (e) => { if (e.target.closest('button,a')) return; if (v.paused) { v.play().catch(() => {}); playIcon.hidden = true; } else { v.pause(); playIcon.hidden = false; } });
     v.addEventListener('play', () => (playIcon.hidden = true));
     v.addEventListener('error', () => { el.classList.add('bad'); });
@@ -114,9 +161,25 @@ export function reelsView(host) {
   async function loadMore() {
     if (loading || done || stopped) return; loading = true;
     try {
+      const run = generation;
       let q = sb.from('posts').select(POST_SELECT).eq('media_type', 'video').order('created_at', { ascending: false }).limit(PAGE);
+      if (mode === 'following') {
+        if (followingIds === null) {
+          const follows = await sb.from('follows').select('following_id').eq('follower_id', state.me.id);
+          followingIds = (follows || []).map((r) => r.following_id).filter(Boolean);
+        }
+        if (!followingIds.length) {
+          if (run === generation && !box.querySelector('.reel')) {
+            box.append(h('div', { class: 'empty reels-empty' }, icon('users', 46), h('h3', null, 'تابع حسابات لتشاهد ريلزهم'), h('p', null, 'ستظهر مقاطع الأشخاص الذين تتابعهم هنا.')));
+            done = true;
+          }
+          return;
+        }
+        q = q.in('author_id', followingIds);
+      }
       if (before) q = q.lt('created_at', before);
       const rows = await enrichPosts(await q);
+      if (run !== generation) return;
       const hid = hiddenReels();
       rows.filter((p) => p.media_url && !hid.has(p.id)).forEach((p) => {
         box.append(reel(p));
@@ -128,9 +191,9 @@ export function reelsView(host) {
       });
       if (rows.length) before = rows.at(-1).created_at;
       if (rows.length < PAGE) done = true;
-      if (!box.children.length) box.append(h('div', { class: 'empty reels-empty' }, icon('video', 46), h('h3', null, 'لا توجد فيديوهات بعد'), h('p', null, 'انشر أول فيديو من زر + وسيظهر هنا.')));
+      if (!box.querySelector('.reel') && !box.querySelector('.reels-empty')) box.append(h('div', { class: 'empty reels-empty' }, icon('video', 46), h('h3', null, mode === 'following' ? 'لا توجد ريلز من الحسابات التي تتابعها' : 'لا توجد فيديوهات بعد'), h('p', null, 'انشر أول فيديو من زر + وسيظهر هنا.')));
     } catch (e) { if (!box.children.length) box.append(h('div', { class: 'empty' }, e.message)); }
-    finally { loading = false; }
+    finally { if (typeof run === 'undefined' || run === generation) loading = false; }
   }
   box.append(h('div', { class: 'skeleton post-sk' }));
   loadMore().then(() => box.querySelector('.skeleton')?.remove());
