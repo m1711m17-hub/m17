@@ -313,7 +313,7 @@ function openLiveInner() {
   const tip = h('div', { class: 'lt-tip' }, h('button', { class: 'lt-tx', type: 'button', onclick: () => tip.remove() }, svg(SV.x, 14)), h('div', { class: 'lt-tip-t' }, h('b', null, 'انشر أحدث لحظاتك البارزة'), h('span', null, 'ساعد المشاهدين الجدد على اكتشافك..')), h('span', { class: 'lt-spark' }, svg('<path d="M12 2c.6 5 2.4 8 8 10-5.6 2-7.4 5-8 10-.6-5-2.4-8-8-10 5.6-2 7.4-5 8-10z" fill="currentColor" stroke="none"/>', 30)));
   const tools = h('div', { class: 'lt-tools' });
   const modes = h('div', { class: 'lt-modes' });
-  const tabs = h('div', { class: 'lt-tabs' }, h('button', { type: 'button', onclick: () => go('#/home') }, 'الإبداع'), h('button', { type: 'button', onclick: () => go('#/compose') }, 'الكاميرا'), h('button', { class: 'on', type: 'button' }, 'LIVE'));
+  const tabs = h('div', { class: 'lt-tabs' }, h('button', { type: 'button', onclick: () => go('#/capcut') }, 'تصميمات CapCut'), h('button', { type: 'button', onclick: () => go('#/compose') }, 'الكاميرا'), h('button', { class: 'on', type: 'button' }, 'LIVE'));
   const setup = h('div', { class: 'lt-setup' },
     h('div', { class: 'lt-top' }, h('button', { class: 'lt-c', type: 'button', 'aria-label': 'الرئيسية', onclick: () => go('#/home') }, icon('home', 20)), h('button', { class: 'lt-c', type: 'button', 'aria-label': 'إرشادات', onclick: () => toast('بث آمن: لا تبث محتوى مخالفاً للقواعد.') }, icon('shield', 20)), h('span', { class: 'lt-sp' }), h('button', { class: 'lt-xx', type: 'button', 'aria-label': 'إغلاق', onclick: () => requestClose(true) }, svg(SV.x, 28))),
     tip, h('span', { class: 'lt-grow' }), tools,
