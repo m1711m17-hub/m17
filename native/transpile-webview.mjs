@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { transform } from 'esbuild';
+
+const root = path.resolve('www/js');
+const extensions = new Set(['.js', '.mjs']);
+let changed = 0;
+
+async function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      await walk(full);
+      continue;
+    }
+    if (!entry.isFile() || !extensions.has(path.extname(entry.name))) continue;
+    const source = fs.readFileSync(full, 'utf8');
+    const result = await transform(source, {
+      loader: path.extname(entry.name) === '.mjs' ? 'js' : 'js',
+      target: ['chrome60'],
+      format: 'esm',
+      legalComments: 'none',
+      sourcemap: false
+    });
+    fs.writeFileSync(full, result.code);
+    changed++;
+  }
+}
+
+if (!fs.existsSync(root)) throw new Error('www/js directory is missing');
+await walk(root);
+console.log(`WebView compatibility transpilation complete: ${changed} JavaScript files -> Chrome 60 syntax`);
