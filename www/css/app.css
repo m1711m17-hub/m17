@@ -1373,3 +1373,72 @@ body.reels-on .reel-mute{top:calc(68px + env(safe-area-inset-top));left:14px;wid
   body.reels-on .reel-side{right:8px;gap:17px}
   body.reels-on .reel-info{right:66px;bottom:calc(76px + env(safe-area-inset-bottom))}
 }
+
+
+/* M17 Reels — full-screen TikTok-like presentation refinement */
+body.reels-on .reels{
+  display:block!important;
+  height:100dvh!important;
+  width:100%!important;
+  border-radius:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  scroll-snap-type:y mandatory!important;
+  background:#000!important;
+  padding:0!important;
+}
+body.reels-on .reel{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  flex:0 0 100dvh!important;
+  border-radius:0!important;
+  scroll-snap-align:start!important;
+  scroll-snap-stop:always!important;
+  background:#000!important;
+}
+body.reels-on .reel-video{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  background:#000!important;
+}
+body.reels-on .reels-topbar{
+  top:calc(10px + env(safe-area-inset-top))!important;
+  left:14px!important;
+  right:14px!important;
+  justify-content:center!important;
+  min-height:44px;
+}
+body.reels-on .reels-brand{position:absolute;left:0;min-width:40px;font-size:15px;opacity:.92}
+body.reels-on .reels-search-btn{position:absolute;right:0;width:38px;height:38px;flex-basis:38px;background:rgba(0,0,0,.24);border-color:rgba(255,255,255,.18)}
+body.reels-on .reels-top-tabs{gap:24px;justify-content:center}
+body.reels-on .reels-top-tab{font-size:15px;font-weight:800;padding:11px 2px;color:rgba(255,255,255,.72)}
+body.reels-on .reels-top-tab.active{color:#fff}
+body.reels-on .reels-top-tab.active:after{left:12%;right:12%;height:3px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
+body.reels-on .reel-side{
+  right:10px!important;
+  left:auto!important;
+  bottom:calc(116px + env(safe-area-inset-bottom))!important;
+  gap:20px!important;
+}
+body.reels-on .reel-info{
+  left:12px!important;
+  right:72px!important;
+  bottom:calc(72px + env(safe-area-inset-bottom))!important;
+  padding:16px 8px 14px!important;
+  background:linear-gradient(transparent,rgba(0,0,0,.18) 20%,rgba(0,0,0,.72))!important;
+}
+body.reels-on .reel-user b{font-size:14px!important}
+body.reels-on .reel-cap{font-size:14px!important;line-height:1.5!important}
+body.reels-on .reel-mute{top:calc(62px + env(safe-area-inset-top))!important;left:14px!important}
+body.reels-on .reels-bottom-nav{
+  min-height:62px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.84) 35%,#05070d)!important;
+  border-top:0!important;
+}
+body.reels-on .reels-nav-item.active{color:#fff!important;text-shadow:0 0 10px rgba(0,145,255,.65)}
