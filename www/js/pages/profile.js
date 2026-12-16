@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, sheet, actionSheet, badge, verifiedBadge, compact } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, sheet, actionSheet, verifiedBadge, compact, roleLabel } from '../lib/dom.js';
 import { sb, state, enrichPosts, uploadMedia, POST_SELECT, PROFILE_MINI } from '../api.js';
 import { postCard, blockUser, reportDialog, viewImage } from './postcard.js';
 import { headerBar } from './home.js';
@@ -9,6 +9,7 @@ import { SITE } from '../lib/postlink.js';
 import { makeQR, qrSvgPath } from '../lib/qr.js';
 import { openScanner } from './qrscan.js';
 import { recordVisit, newVisitsCount } from '../lib/visits.js';
+import { verificationSheet as openVerification } from '../lib/verify.js';
 import { MAX_LINKS, MAX_TITLE, cleanUrl, cleanTitle, safeLinks, hostOf, linkLabel } from '../lib/links.js';
 
 export function followButton(p, { small = false, onChange } = {}) {
@@ -46,55 +47,28 @@ const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA
 
 
 // ---------- profile links ----------
-const linkMetaCache = new Map();
+const IMG = (name, cls = '') => h('img', { class: 'pf-img ' + cls, src: `img/${name}.png`, alt: '', draggable: 'false' });
 
-async function loadLinkMeta(url) {
-  if (linkMetaCache.has(url)) return linkMetaCache.get(url);
-  const task = (async () => {
-    try {
-      const endpoint = 'https://api.microlink.io/?url=' + encodeURIComponent(url) + '&meta=true&screenshot=false';
-      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('preview unavailable');
-      const json = await response.json();
-      const d = json?.data || {};
-      return {
-        title: String(d.title || '').slice(0, 100),
-        description: String(d.description || '').slice(0, 180),
-        image: d.image?.url || d.logo?.url || ''
-      };
-    } catch { return { title: '', description: '', image: '' }; }
-  })();
-  linkMetaCache.set(url, task);
-  return task;
-}
-
+/** Link pill: external-link icon, title + host, site icon. No third-party requests are made to render it. */
 export function linkChip(l) {
   const host = hostOf(l.u);
-  const card = h('button', { class: 'pf-link-card', type: 'button', onclick: () => openExternal(l.u).catch(() => toast('تعذّر فتح الرابط', 'err')) },
-    h('span', { class: 'pf-link-thumb' }, h('span', { class: 'pf-link-fallback' }, icon('globe', 26))),
-    h('span', { class: 'pf-link-info' },
-      h('b', { class: 'pf-link-title' }, linkLabel(l)),
-      h('span', { class: 'pf-link-host', dir: 'ltr' }, host),
-      h('span', { class: 'pf-link-desc' }, 'معاينة الرابط...')),
-    icon('external-link', 17));
-  const thumb = card.querySelector('.pf-link-thumb');
-  const info = card.querySelector('.pf-link-info');
-  loadLinkMeta(l.u).then((meta) => {
-    if (!card.isConnected) return;
-    const title = meta.title || linkLabel(l);
-    card.querySelector('.pf-link-title').textContent = title;
-    card.querySelector('.pf-link-desc').textContent = meta.description || 'اضغط لزيارة الموقع أو التطبيق';
-    if (meta.image) {
-      const img = h('img', { src: meta.image, alt: title, loading: 'lazy', referrerpolicy: 'no-referrer' });
-      img.onerror = () => { img.remove(); };
-      clear(thumb).append(img);
-    } else {
-      const fav = h('img', { class: 'pf-link-favicon', src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64', alt: '', loading: 'lazy' });
-      fav.onerror = () => fav.remove();
-      clear(thumb).append(fav);
-    }
-  });
-  return card;
+  const insta = /(^|\.)instagram\.com$/i.test(host);
+  return h('button', { class: 'pf-pill pf-link', type: 'button', onclick: () => openExternal(l.u).catch(() => toast('تعذّر فتح الرابط', 'err')) },
+    IMG('q-ext', 'pf-pill-ext'),
+    h('span', { class: 'pf-pill-t' }, h('b', null, linkLabel(l)), h('small', { dir: 'ltr' }, host)),
+    IMG(insta ? 'q-insta' : 'q-globe', 'pf-pill-ic'));
+}
+
+/** "Member for" in Arabic with correct singular / dual / plural forms. */
+function sinceLabel(iso) {
+  if (!iso) return '—';
+  const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+  const unit = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`);
+  if (days < 2) return 'منذ اليوم';
+  if (days < 7) return unit(days, 'يوم', 'يومان', 'أيام', 'يوماً');
+  if (days < 30) return unit(Math.floor(days / 7), 'أسبوع', 'أسبوعان', 'أسابيع', 'أسبوعاً');
+  if (days < 365) return unit(Math.floor(days / 30.4), 'شهر', 'شهران', 'أشهر', 'شهراً');
+  return unit(Math.floor(days / 365), 'سنة', 'سنتان', 'سنوات', 'سنة');
 }
 
 function linkEditor(existing, onDone) {
@@ -254,32 +228,7 @@ export async function profilePage(root, params) {
 
   if (!p) { root.append(topbar([], isMe ? null : back), box); clear(box); return box.append(h('div', { class: 'empty' }, icon('user', 44), h('h3', null, 'المستخدم غير موجود'))); }
 
-  async function verificationSheet() {
-    sheet('توثيق الحساب', async (body, close) => {
-      const reason = h('textarea', { class: 'input', rows: 3, maxlength: 500, placeholder: 'اكتب سبب طلب التوثيق (اختياري)' });
-      const statusBox = h('div', { class: 'muted small' }, 'جارٍ تحميل حالة الطلب...');
-      body.append(h('p', { class: 'muted small' }, 'يمكنك إرسال طلب واحد قيد المراجعة. المالك وحده يقرر قبول الطلب أو رفضه.'), statusBox);
-      let pendingReq = false;
-      try {
-        const rows = await sb.rpc('my_verification_request');
-        const latest = Array.isArray(rows) ? rows[0] : rows;
-        if (latest) {
-          statusBox.textContent = ({ pending: 'طلبك قيد مراجعة المالك', approved: 'تمت الموافقة على توثيق حسابك', rejected: 'تم رفض طلب التوثيق' })[latest.status] || 'لا يوجد طلب';
-          pendingReq = latest.status === 'pending';
-        } else statusBox.textContent = 'لم ترسل طلب توثيق بعد';
-      } catch (e) { statusBox.textContent = 'تعذّر جلب حالة الطلب. تأكد من تفعيل ميزة التوثيق في قاعدة البيانات.'; }
-      if (p.is_verified) { statusBox.textContent = 'حسابك موثّق بالفعل'; return; }
-      if (pendingReq) return;
-      body.append(reason, h('button', { class: 'btn primary block lg', onclick: async (e) => {
-        e.currentTarget.disabled = true;
-        try {
-          const result = await sb.rpc('request_verification', { p_reason: reason.value.trim() });
-          if (!result?.ok) { toast(result?.message || 'تعذّر إرسال الطلب', 'err'); e.currentTarget.disabled = false; return; }
-          toast('تم إرسال طلب التوثيق للمالك', 'ok'); close();
-        } catch (er) { toast(er.message, 'err'); e.currentTarget.disabled = false; }
-      } }, 'إرسال طلب التوثيق'));
-    });
-  }
+  const verificationSheet = () => openVerification(p);
 
   const menu = h('button', { class: 'icon-btn', 'aria-label': 'القائمة', onclick: () => actionSheet('القائمة', [
     { label: 'الإعدادات', icon: 'settings', run: () => (location.hash = '#/settings') },
@@ -307,10 +256,11 @@ export async function profilePage(root, params) {
   root.append(isMe ? topbar([visitsBtn, plus], menu) : topbar(more, back), box, fileIn);
   clear(box);
 
-  const [nPosts, nFollowers, nFollowing] = await Promise.all([
+  const [nPosts, nFollowers, nFollowing, dash] = await Promise.all([
     sb.from('posts').select('id').eq('author_id', p.id).count().catch(() => 0),
     sb.from('follows').select('follower_id').eq('following_id', p.id).count().catch(() => 0),
     sb.from('follows').select('following_id').eq('follower_id', p.id).count().catch(() => 0),
+    isMe ? Promise.resolve(sb.rpc('my_dashboard')).catch(() => null) : null,
   ]);
   let amFollowing = false;
   if (!isMe) amFollowing = !!(await sb.from('follows').select('follower_id').eq('follower_id', state.me.id).eq('following_id', p.id).one().catch(() => null));
@@ -321,28 +271,43 @@ export async function profilePage(root, params) {
   const hasStory = gi >= 0;
   const openStory = () => openViewer(groups, gi, refresh);
 
-  const stat = (n, label, fn) => h('button', { class: 'pf-stat', type: 'button', onclick: fn }, h('b', null, compact(n)), h('span', null, label));
+  const stat = (ic, n, label, fn) => h('button', { class: 'pf-stat', type: 'button', onclick: fn }, IMG(ic, 'pf-stat-ic'), h('b', null, compact(n)), h('span', null, label));
   const av = h('div', { class: 'pf-av' },
     h('button', { class: 'pf-av-btn' + (hasStory ? (groups[gi].allViewed ? ' seen' : ' story') : ''), type: 'button', 'aria-label': 'الصورة الشخصية',
-      onclick: () => (hasStory ? openStory() : (p.avatar_url ? viewImage(p.avatar_url) : null)) }, avatar(p, 86)),
+      onclick: () => (hasStory ? openStory() : (p.avatar_url ? viewImage(p.avatar_url) : null)) }, avatar(p, 108)),
     p.is_verified ? h('span', { class: 'pf-av-ver', title: 'حساب موثّق بموافقة المالك', 'aria-label': 'حساب موثّق' }, '✓')
       : (isMe ? h('button', { class: 'pf-av-plus', type: 'button', 'aria-label': 'إضافة حالة', onclick: () => pick('image/*,video/*', true) }, icon('plus', 14)) : null));
+  const roleChip = p.role && p.role !== 'USER' ? h('span', { class: 'pf-role' }, IMG('crown', 'pf-role-ic'), roleLabel[p.role]) : null;
+  const ls = safeLinks(p.links);
+  const pills = [];
+  if (ls[0]) pills.push(linkChip(ls[0]));
+  pills.push(h('span', { class: 'pf-pill pf-at', dir: 'ltr' }, IMG('q-at', 'pf-pill-ic'), p.username));
+  ls.slice(1).forEach((l) => pills.push(linkChip(l)));
+  if (p.is_private) pills.push(h('span', { class: 'pf-pill' }, icon('lock', 14), 'حساب خاص'));
 
-  box.append(h('div', { class: 'pf-head' }, av,
-    h('div', { class: 'pf-stats' }, stat(nPosts, 'منشورات', () => document.querySelector('.pf-tabs')?.scrollIntoView({ behavior: 'smooth' })),
-      stat(nFollowers, 'المتابعون', () => userListSheet('المتابِعون', p.id, 'followers')),
-      stat(nFollowing, 'متابعة', () => userListSheet('يتابع', p.id, 'following')))));
-  box.append(h('div', { class: 'pf-bio' },
-    h('div', { class: 'pf-name' }, p.display_name || p.username, badge(p.role)),
-    h('div', { class: 'muted small', dir: 'ltr', style: { textAlign: 'start' } }, '@' + p.username + (p.is_private ? ' · 🔒 حساب خاص' : '')),
-    p.bio && h('p', { class: 'bio' }, p.bio),
-    (() => { const ls = safeLinks(p.links); return ls.length ? h('div', { class: 'pf-links' }, ls.map(linkChip)) : null; })()));
+  box.append(h('div', { class: 'pf-hero' },
+    h('div', { class: 'pf-hero-grid' },
+      h('div', { class: 'pf-col-r' }, av, h('div', { class: 'pf-name' }, h('span', { class: 'pf-name-t' }, p.display_name || p.username), roleChip)),
+      h('div', { class: 'pf-col-l' },
+        h('img', { class: 'pf-brand', src: 'img/logo-tag.png', alt: 'NEXORA — Connect · Share · Discover', draggable: 'false' }),
+        h('div', { class: 'pf-stats' },
+          stat('q-person', nPosts, 'منشورات', () => document.querySelector('.pf-tabs')?.scrollIntoView({ behavior: 'smooth' })),
+          stat('q-heart', nFollowers, 'المعجبون', () => userListSheet('المتابِعون', p.id, 'followers')),
+          stat('q-people', nFollowing, 'متابعة', () => userListSheet('يتابع', p.id, 'following'))))),
+    h('div', { class: 'pf-pills' }, pills),
+    p.bio && h('p', { class: 'bio' }, p.bio)));
 
-  const insights = isMe ? h('div', { class: 'pf-insights' }, h('b', null, 'لوحة المعلومات الخاصة بك'), h('span', { class: 'muted small' }, 'جارٍ الحساب...')) : null;
-  if (insights) box.append(insights);
+  if (isMe) {
+    const col = (ic, label, val) => h('div', { class: 'pf-dash-col' }, IMG(ic, 'pf-dash-ic'), h('span', null, label), h('strong', null, val));
+    box.append(h('a', { class: 'pf-dash', href: '#/dashboard', 'aria-label': 'فتح لوحة المعلومات' },
+      h('div', { class: 'pf-dash-head' }, IMG('q-info', 'pf-dash-i'), h('b', null, 'لوحة المعلومات الخاصة بك')),
+      h('div', { class: 'pf-dash-body' },
+        h('div', { class: 'pf-dash-cols' }, col('q-cal', 'أعضاء منذ', sinceLabel(dash?.member_since)), col('q-star', 'مستوى الحساب', dash ? (dash.tier?.title || 'عضو عادي') : '—'), col('q-bolt', 'مشاركاتك', dash ? compact(Number(dash.shares || 0)) : '—')),
+        IMG('trophy-p', 'pf-dash-art'))));
+  }
 
   box.append(isMe
-    ? h('div', { class: 'pf-actions' }, h('button', { class: 'pf-btn', onclick: () => editProfileSheet(refresh) }, 'تعديل الملف الشخصي'), h('button', { class: 'pf-btn', onclick: () => shareProfileSheet(p) }, 'مشاركة الملف الشخصي'))
+    ? h('div', { class: 'pf-actions' }, h('button', { class: 'pf-btn blue', onclick: () => editProfileSheet(refresh) }, IMG('q-pencil', 'pf-btn-ic'), 'تعديل الملف الشخصي'), h('button', { class: 'pf-btn purple', onclick: () => shareProfileSheet(p) }, IMG('q-sharen', 'pf-btn-ic'), 'مشاركة الملف الشخصي'))
     : h('div', { class: 'pf-actions' }, followButton(p, { onChange: (f) => { amFollowing = f; } }), h('a', { class: 'pf-btn', href: `#/chat/${p.username}` }, 'مراسلة'), h('button', { class: 'pf-btn', onclick: () => shareProfileSheet(p) }, 'مشاركة')));
 
   if (hasStory || isMe) {
@@ -372,9 +337,5 @@ export async function profilePage(root, params) {
   try {
     rows = await enrichPosts(await sb.from('posts').select(POST_SELECT).eq('author_id', p.id).order('created_at', { ascending: false }).limit(60));
     paintGrid();
-    if (insights) {
-      const likes = rows.reduce((a, r) => a + (r.nLikes || 0), 0), comments = rows.reduce((a, r) => a + (r.nComments || 0), 0), shares = rows.reduce((a, r) => a + (r.nShares || 0), 0);
-      insights.lastChild.textContent = `${compact(likes)} إعجاب · ${compact(comments)} تعليق · ${compact(shares)} مشاركة على منشوراتك`;
-    }
   } catch (e) { clear(grid).append(h('div', { class: 'empty small' }, e.message)); }
 }

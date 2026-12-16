@@ -54,7 +54,7 @@ export async function enrichPosts(posts) {
 
 // ---- uploads ----
 export const MAX_IMG = 15 * 1024 * 1024, MAX_VID = 50 * 1024 * 1024;
-async function compressImage(file, max = 1600) {
+export async function compressImage(file, max = 1600) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
   try {
     const bmp = await createImageBitmap(file);
