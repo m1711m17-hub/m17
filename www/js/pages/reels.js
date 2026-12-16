@@ -1,4 +1,5 @@
 import { h, icon, avatar, clear, toast, compact, badge, verifiedBadge, sheet } from '../lib/dom.js';
+import { Browser } from '@capacitor/browser';
 import { sb, state, enrichPosts, POST_SELECT } from '../api.js';
 import { openComments } from './postcard.js';
 import { sharePostSheet, hiddenReels } from './share.js';
@@ -222,7 +223,7 @@ export function reelsView(host) {
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
     const capcutUrl = (() => { try { const u = new URL(post.capcut_template_url || ''); return u.protocol === 'https:' && /(^|\.)capcut\.com$/i.test(u.hostname) && /^\/(?:tv2|t|template-detail|template)\/[A-Za-z0-9_-]{5,}(?:[/?#]|$)/i.test(u.pathname) ? u.href : ''; } catch { return ''; } })();
-    const capcutButton = capcutUrl ? h('a', { class: 'reel-capcut-template', href: capcutUrl, role: 'button', onclick: async (e) => { e.preventDefault(); e.stopPropagation(); try { const browser = window.Capacitor?.Plugins?.Browser; if (browser?.open) await browser.open({ url: capcutUrl }); else { const opened = window.open(capcutUrl, '_blank'); if (!opened) window.location.href = capcutUrl; } } catch (error) { console.warn('[NEXORA CapCut open]', error); window.location.href = capcutUrl; } } }, h('span', { class: 'reel-capcut-mark' }, 'CapCut'), h('span', null, 'جرّب القالب على CapCut'), icon('external-link', 15)) : null;
+    const capcutButton = capcutUrl ? h('a', { class: 'reel-capcut-template', href: capcutUrl, role: 'button', onclick: async (e) => { e.preventDefault(); e.stopPropagation(); try { await Browser.open({ url: capcutUrl, presentationStyle: 'popover' }); } catch (error) { console.warn('[NEXORA CapCut open]', error); try { window.location.assign(capcutUrl); } catch { toast('تعذّر فتح رابط قالب CapCut', 'err'); } } } }, h('span', { class: 'reel-capcut-mark' }, 'CapCut'), h('span', null, 'جرّب القالب على CapCut'), icon('external-link', 15)) : null;
     const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music', 25));
     saveBtn.dataset.saveCount = String(Number(post.nSaves || 0));
     sb.from('saved_reels').select('post_id').eq('post_id', post.id).count()
