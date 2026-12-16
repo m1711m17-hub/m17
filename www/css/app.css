@@ -1495,3 +1495,20 @@ body.reels-on .reels-nav-item.active{color:#fff!important}
   body.reels-on .reels-brand{font-size:12px!important;min-width:58px!important}
   body.reels-on .reels-nav-live{flex-basis:48px;width:48px;height:48px}
 }
+
+
+/* TikTok-style double-tap like feedback */
+body.reels-on .reel-like-burst{
+  position:fixed;z-index:30;display:grid;place-items:center;width:96px;height:96px;
+  color:#fff;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.25);
+  filter:drop-shadow(0 5px 18px rgba(255,35,90,.65));
+}
+body.reels-on .reel-like-burst.show{animation:reel-heart-pop .72s cubic-bezier(.18,.8,.25,1) both}
+body.reels-on .reel-like-burst .ico{width:76px;height:76px;fill:#ff2d55;stroke:#fff;stroke-width:1.5}
+@keyframes reel-heart-pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  42%{transform:translate(-50%,-50%) scale(.92)}
+  68%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}
+}
