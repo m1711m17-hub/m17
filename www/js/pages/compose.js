@@ -10,16 +10,35 @@ export function composePage(root, params) {
   let mode = params.story ? 'story' : 'post';
   let sKind = 'media';                       // story: 'media' | 'text'
   let file = null, previewUrl = null, music = null, bg = 'g1';
+  let capcutInspection = null, capcutGeneration = 0;
   let vis = ['everyone', 'followers', 'custom'].includes(state.me.story_default) ? state.me.story_default : 'everyone';
   let allowed = new Set();
   const text = h('textarea', { class: 'input big', rows: 5, maxlength: 2000, placeholder: 'بماذا تفكر؟' });
   const overlay = h('input', { class: 'input', maxlength: 120, placeholder: 'نص فوق الصورة/الفيديو (اختياري)' });
   const textStory = h('textarea', { class: 'sv-compose-text', rows: 5, maxlength: 280, placeholder: 'اكتب حالتك...' });
   const prev = h('div', { class: 'media-prev' });
+  const capcutStatus = h('div', { class: 'muted small', style: { display: 'none', padding: '8px 2px' } });
+  function paintCapCutStatus(message, visible = true) { capcutStatus.textContent = message || ''; capcutStatus.style.display = visible ? '' : 'none'; }
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' }, onchange: () => {
     const f = fileIn.files[0]; if (!f) return;
     if (!/^(image|video)\//.test(f.type)) return toast('اختر صورة أو فيديو', 'err');
-    file = f; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(f); paintPrev();
+    file = f; capcutInspection = null; const checkId = ++capcutGeneration;
+    if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(f); paintPrev();
+    paintCapCutStatus('', false);
+    if (mode === 'post' && f.type.startsWith('video/')) {
+      paintCapCutStatus('جارٍ تحليل الفيديو تلقائياً للتعرّف على قالب CapCut…');
+      inspectCapCutExport(f).then((result) => {
+        if (checkId !== capcutGeneration || file !== f) return;
+        capcutInspection = result;
+        if (result.templateUrl) paintCapCutStatus('تم العثور على رابط قالب CapCut حقيقي؛ سيظهر زر التجربة بعد النشر.');
+        else if (result.isCapCut) paintCapCutStatus('تم التعرّف على CapCut، لكن ملف الفيديو لا يحتوي رابط القالب الأصلي.');
+        else paintCapCutStatus('لم نعثر على بيانات قالب CapCut داخل الفيديو.');
+      }).catch((error) => {
+        if (checkId !== capcutGeneration || file !== f) return;
+        paintCapCutStatus('تعذّر تحليل بيانات الفيديو؛ يمكنك متابعة النشر.');
+        console.warn('[NEXORA CapCut metadata]', error);
+      });
+    }
   } });
   const musicIn = h('input', { type: 'file', accept: 'audio/*', style: { display: 'none' }, onchange: () => {
     const f = musicIn.files[0]; musicIn.value = ''; if (!f) return;
@@ -45,7 +64,7 @@ export function composePage(root, params) {
     if (!file) return;
     prev.append(file.type.startsWith('video/') ? h('video', { src: previewUrl, controls: true, playsinline: true }) : h('img', { src: previewUrl, alt: '' }),
       overlay.value && mode === 'story' ? h('div', { class: 'sv-overlay static' }, overlay.value) : null,
-      h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; fileIn.value = ''; paintPrev(); } }, icon('close', 18)));
+      h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; capcutInspection = null; ++capcutGeneration; paintCapCutStatus('', false); fileIn.value = ''; paintPrev(); } }, icon('close', 18)));
   }
   function paintMusic() {
     clear(musicBox);
@@ -93,7 +112,7 @@ export function composePage(root, params) {
     let capcutUrl = null;
     if (mode === 'post' && file?.type.startsWith('video/')) {
       try {
-        const inspection = await inspectCapCutExport(file);
+        const inspection = capcutInspection || await inspectCapCutExport(file);
         capcutUrl = inspection.templateUrl || null;
       } catch (error) {
         console.warn('[NEXORA CapCut metadata]', error);
@@ -125,7 +144,7 @@ export function composePage(root, params) {
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
   root.append(headerBar('نشر', { right: [publish] }),
     h('div', { class: 'page' }, h('div', { class: 'seg' }, tabP, tabS), storyBox,
-      h('div', { class: 'row gap top' }, text), overlay, prev, bar, mediaBtns,
+      h('div', { class: 'row gap top' }, text), overlay, prev, capcutStatus, bar, mediaBtns,
       h('p', { class: 'muted small' }, 'الصور حتى 15 ميغابايت، والفيديو حتى 50 ميغابايت.')));
   paintMusic(); paintVis(); paintBg(); set(mode);
   if (pending.file) { file = pending.file; pending.file = null; sKind = 'media'; setKind('media'); previewUrl = URL.createObjectURL(file); paintPrev(); }
