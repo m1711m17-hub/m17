@@ -33,7 +33,14 @@ export function reelsView(host) {
   let before = null, loading = false, done = false, stopped = false, muted = false, current = null;
   let mode = 'all', activeFeedTab = 'reels', followingIds = null, generation = 0;
   const savedPostIds = new Set();
-  sb.from('saved_reels').select('post_id').eq('user_id', state.me.id).then((rows) => (rows || []).forEach((r) => savedPostIds.add(r.post_id))).catch((e) => console.warn('[NEXORA saved reels]', e));
+  sb.from('saved_reels').select('post_id').eq('user_id', state.me.id).then((rows) => {
+    (rows || []).forEach((r) => savedPostIds.add(r.post_id));
+    feed.querySelectorAll('[data-saved-post]').forEach((btn) => {
+      const saved = savedPostIds.has(btn.dataset.savedPost);
+      clear(btn).append(icon(saved ? 'bookmark-check' : 'bookmark', 27), h('span', null, 'حفظ'));
+      btn.classList.toggle('on', saved);
+    });
+  }).catch((e) => console.warn('[NEXORA saved reels]', e));
 
   async function openSavedReels() {
     sheet('المفضلة', async (body) => {
@@ -151,6 +158,7 @@ export function reelsView(host) {
       catch (e) { post.liked = was; post.nLikes += was ? 1 : -1; paint(); toast(e.message, 'err'); }
     };
     cBtn.onclick = () => openComments(post, (d) => { post.nComments += d; paint(); });
+    saveBtn.dataset.savedPost = post.id;
     saveBtn.setAttribute('aria-label', 'إضافة إلى المفضلة');
     saveBtn.onclick = async () => {
       const was = savedPostIds.has(post.id); saveBtn.disabled = true;
