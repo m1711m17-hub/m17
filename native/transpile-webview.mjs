@@ -15,13 +15,19 @@ async function walk(dir) {
     }
     if (!entry.isFile() || !extensions.has(path.extname(entry.name))) continue;
     const source = fs.readFileSync(full, 'utf8');
-    const result = await transform(source, {
-      loader: path.extname(entry.name) === '.mjs' ? 'js' : 'js',
-      target: ['chrome60'],
-      format: 'esm',
-      legalComments: 'none',
-      sourcemap: false
-    });
+    let result;
+    try {
+      result = await transform(source, {
+        loader: 'js',
+        target: ['chrome60'],
+        format: 'esm',
+        legalComments: 'none',
+        sourcemap: false
+      });
+    } catch (error) {
+      console.error(`Failed to transpile ${full}: ${error.message}`);
+      throw error;
+    }
     fs.writeFileSync(full, result.code);
     changed++;
   }
