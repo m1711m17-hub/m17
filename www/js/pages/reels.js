@@ -151,6 +151,26 @@ export function reelsView(host) {
       ));
     el.dataset.search = [a.display_name, a.username, post.body].filter(Boolean).join(' ').toLowerCase();
     if (searchInput.value.trim() && !el.dataset.search.includes(searchInput.value.trim().toLowerCase())) el.hidden = true;
+    const likeBurst = h('div', { class: 'reel-like-burst', 'aria-hidden': 'true' }, icon('heart', 76));
+    el.append(likeBurst);
+    let lastTapAt = 0, lastTapX = 0, lastTapY = 0, burstTimer = 0;
+    el.addEventListener('pointerup', (e) => {
+      if (e.target.closest('button,a')) return;
+      const now = Date.now(), dx = Math.abs(e.clientX - lastTapX), dy = Math.abs(e.clientY - lastTapY);
+      if (now - lastTapAt < 320 && dx < 44 && dy < 44) {
+        if (!post.liked) likeBtn.click();
+        likeBurst.classList.remove('show');
+        void likeBurst.offsetWidth;
+        likeBurst.style.left = e.clientX + 'px';
+        likeBurst.style.top = e.clientY + 'px';
+        likeBurst.classList.add('show');
+        clearTimeout(burstTimer);
+        burstTimer = setTimeout(() => likeBurst.classList.remove('show'), 720);
+        lastTapAt = 0;
+        return;
+      }
+      lastTapAt = now; lastTapX = e.clientX; lastTapY = e.clientY;
+    });
     el.addEventListener('click', (e) => { if (e.target.closest('button,a')) return; if (v.paused) { v.play().catch(() => {}); playIcon.hidden = true; } else { v.pause(); playIcon.hidden = false; } });
     v.addEventListener('play', () => (playIcon.hidden = true));
     v.addEventListener('error', () => { el.classList.add('bad'); });
