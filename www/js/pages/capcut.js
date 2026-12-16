@@ -1,4 +1,5 @@
-import { h, icon, avatar, clear } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast } from '../lib/dom.js';
+import { openCapCutTemplateSearch } from '../lib/capcut-visual-match.js';
 import { sb, enrichPosts, POST_SELECT } from '../api.js';
 
 // CapCut design gallery: videos from the community, with a template action only
@@ -42,6 +43,11 @@ export async function capcutPage(root) {
           } catch { window.location.href = url; }
         } }, icon('external-link', 16), 'جرّب القالب على CapCut');
         actions.append(tryBtn);
+      } else if (post.capcut_search_query) {
+        actions.append(h('button', { class: 'capcut-try capcut-similar', type: 'button', onclick: () => {
+          openCapCutTemplateSearch(post.capcut_search_query);
+          toast('نسخنا كلمات البحث. الصقها في بحث القوالب داخل CapCut.');
+        } }, icon('search', 16), 'ابحث عن قالب مشابه'));
       } else {
         actions.append(h('span', { class: 'capcut-no-template' }, 'فيديو تصميم'));
       }
