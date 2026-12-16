@@ -145,12 +145,12 @@ export function reelsView(host) {
   function reel(post) {
     const a = post.author;
     const v = h('video', { class: 'reel-video', src: post.media_url, loop: true, playsinline: true, preload: 'metadata' });
-    const likeBtn = h('button', { class: 'reel-act', type: 'button' }), cBtn = h('button', { class: 'reel-act', type: 'button' }), saveBtn = h('button', { class: 'reel-act', type: 'button' }), sBtn = h('button', { class: 'reel-act', type: 'button' });
+    const likeBtn = h('button', { class: 'reel-act reel-like', type: 'button', 'aria-label': 'إعجاب' }), cBtn = h('button', { class: 'reel-act reel-comment', type: 'button', 'aria-label': 'التعليقات' }), saveBtn = h('button', { class: 'reel-act reel-save', type: 'button', 'aria-label': 'حفظ الفيديو' }), sBtn = h('button', { class: 'reel-act reel-share', type: 'button', 'aria-label': 'مشاركة' });
     const paint = () => {
-      clear(likeBtn).append(icon('heart', 28), h('span', null, compact(post.nLikes))); likeBtn.classList.toggle('on', post.liked);
-      clear(cBtn).append(icon('comment', 28), h('span', null, compact(post.nComments)));
-      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 27), h('span', null, 'حفظ')); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
-      clear(sBtn).append(icon('share', 28), h('span', null, compact(post.nShares)));
+      clear(likeBtn).append(icon('heart', 34), h('span', null, compact(post.nLikes))); likeBtn.classList.toggle('on', post.liked);
+      clear(cBtn).append(icon('message-circle', 34), h('span', null, compact(post.nComments)));
+      clear(saveBtn).append(icon(savedPostIds.has(post.id) ? 'bookmark-check' : 'bookmark', 33), h('span', null, 'حفظ')); saveBtn.classList.toggle('on', savedPostIds.has(post.id));
+      clear(sBtn).append(icon('share', 34), h('span', null, compact(post.nShares)));
     };
     likeBtn.onclick = async () => {
       const was = post.liked; post.liked = !was; post.nLikes += was ? -1 : 1; paint();
