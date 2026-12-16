@@ -90,6 +90,10 @@ const P = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   chevd: '<path d="m6 9 6 6 6-6"/>',
   text: '<path d="M5 6h14M12 6v13M9 19h6"/>',
+  'message-circle': '<path d="M12 3.5c-5 0-9 3.6-9 8.1 0 2 0.8 3.8 2.2 5.2L4.5 21l4.4-2.1c1 .4 2 .6 3.1.6 5 0 9-3.6 9-8.1s-4-8-9-8z" fill="currentColor" stroke="currentColor"/><circle cx="8.2" cy="11.7" r="1.05" fill="#14213b" stroke="none"/><circle cx="12" cy="11.7" r="1.05" fill="#14213b" stroke="none"/><circle cx="15.8" cy="11.7" r="1.05" fill="#14213b" stroke="none"/>',
+  bookmark: '<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor"/>',
+  'bookmark-check': '<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor"/><path d="m8.2 10.8 2.2 2.2 5-5" fill="none" stroke="#14213b" stroke-width="1.8"/>',
+  'share-forward': '<path d="M14 4 22 12l-8 8v-4.3C8.2 15.7 4.8 18 2 21c.8-7 4.4-11 12-11V4z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>',
 };
 export function icon(name, size = 22, cls = '') {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
