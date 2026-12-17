@@ -147,6 +147,11 @@ export function reelsView(host) {
   function reel(post) {
     const a = post.author;
     const v = h('video', { class: 'reel-video', src: post.media_url, loop: true, playsinline: true, preload: 'metadata' });
+    v.addEventListener('loadedmetadata', () => {
+      const frameRatio = v.videoWidth / Math.max(1, v.videoHeight);
+      const screenRatio = box.clientWidth / Math.max(1, box.clientHeight);
+      v.classList.toggle('reel-video-wide', frameRatio > screenRatio * 1.08);
+    });
     const likeBtn = h('button', { class: 'reel-act reel-like', type: 'button', 'aria-label': 'إعجاب' }), cBtn = h('button', { class: 'reel-act reel-comment', type: 'button', 'aria-label': 'التعليقات' }), saveBtn = h('button', { class: 'reel-act reel-save', type: 'button', 'aria-label': 'حفظ الفيديو' }), sBtn = h('button', { class: 'reel-act reel-share', type: 'button', 'aria-label': 'مشاركة' });
     const paint = () => {
       clear(likeBtn).append(icon('heart', 34), h('span', null, compact(post.nLikes))); likeBtn.classList.toggle('on', post.liked);
