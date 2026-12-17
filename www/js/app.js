@@ -6,6 +6,7 @@ import { authPage } from './pages/auth.js';
 import { homePage } from './pages/home.js';
 import { aiPage } from './pages/ai.js';
 import { explorePage } from './pages/explore.js';
+import { peopleSearchPage } from './pages/people-search.js';
 import { composePage } from './pages/compose.js';
 import { messagesPage, chatPage } from './pages/messages.js';
 import { groupsPage, groupChatPage, joinRoute, initGroupAlerts } from './pages/groups.js';
@@ -28,7 +29,7 @@ installGallery(); // WhatsApp-style in-app gallery instead of the system file pi
 
 const root = document.getElementById('root');
 const ROUTES = [
-  [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/capcut$/, 'none', capcutPage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
+  [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/people-search$/, 'none', peopleSearchPage], [/^\/capcut$/, 'none', capcutPage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage], [/^\/dashboard$/, 'profile', dashboardPage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
