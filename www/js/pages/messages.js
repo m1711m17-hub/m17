@@ -472,8 +472,17 @@ export async function chatPage(root, params) {
     if (added && (near || seen.size === rows.length)) msgs.scrollTop = msgs.scrollHeight;
     if (rows.some((r) => r.reply_to)) fillQuotes(rows);
   }
+  let markingRead = false;
   async function markRead() {
-    try { const now = new Date().toISOString(); await sb.from('messages').update({ read_at: now, delivered_at: now }).eq('sender_id', peer.id).eq('receiver_id', state.me.id).is('read_at', 'null'); refreshBadges(); } catch {}
+    // Do not send a read receipt while this conversation is in the background.
+    if (stop || document.hidden || markingRead) return;
+    markingRead = true;
+    try {
+      const now = new Date().toISOString();
+      await sb.from('messages').update({ read_at: now, delivered_at: now })
+        .eq('sender_id', peer.id).eq('receiver_id', state.me.id).is('read_at', 'null');
+      refreshBadges();
+    } catch {} finally { markingRead = false; }
   }
   async function markDelivered(rows) {
     const ids = rows.filter((m) => m.receiver_id === state.me.id && !m.delivered_at).map((m) => m.id);
