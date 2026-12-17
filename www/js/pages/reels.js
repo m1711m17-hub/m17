@@ -198,14 +198,16 @@ export function reelsView(host, opts = {}) {
     const userLink = h('a', { class: 'reel-user', href: '#/u/' + a.username }, avatar(a, 42), h('b', null, a.display_name || a.username, badge(a.role), verifiedBadge(a.is_verified)));
     let followButtons = [];
     const syncFollow = (following) => {
-      followButtons.forEach((button) => {
-        button.textContent = following ? 'إلغاء المتابعة' : 'متابعة';
-        button.className = 'btn ' + (following ? 'ghost' : 'primary') + ' sm';
-      });
+      if (followRail) {
+        followRail.textContent = '';
+        followRail.className = 'btn sm reel-plus' + (following ? ' following' : '');
+        followRail.setAttribute('aria-label', following ? 'إلغاء متابعة صاحب الفيديو' : 'متابعة صاحب الفيديو');
+        followRail.title = following ? 'إلغاء المتابعة' : 'متابعة';
+      }
     };
     let railFollowing = false;
     const followRail = a.id !== state.me.id ? h('button', { class: 'btn sm reel-plus', type: 'button', 'aria-label': 'متابعة صاحب الفيديو' }) : null;
-    const followInfo = a.id !== state.me.id ? followButton(a, { small: true, onChange: syncFollow }) : null;
+    const followInfo = null;
     if (followRail) {
       followRail.onclick = async (e) => {
         e.preventDefault(); e.stopPropagation();
@@ -223,7 +225,7 @@ export function reelsView(host, opts = {}) {
         .then((rows) => { railFollowing = !!(rows || []).length; syncFollow(railFollowing); })
         .catch(() => { railFollowing = false; followRail.disabled = false; syncFollow(false); });
     }
-    followButtons = [followRail, followInfo].filter(Boolean);
+    followButtons = [followRail].filter(Boolean);
     const hashtags = [...new Set((String(post.body || '').match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 6);
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
@@ -237,7 +239,7 @@ export function reelsView(host, opts = {}) {
         h('div', { class: 'reel-av-wrap' }, h('a', { class: 'reel-av', href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 52)), followRail),
         likeBtn, cBtn, sBtn, saveBtn, soundDisc),
       h('div', { class: 'reel-meta' },
-        h('div', { class: 'reel-user-row' }, userLink, followInfo),
+        h('div', { class: 'reel-user-row' }, userLink),
         captionText ? h('div', { class: 'reel-cap' }, captionText) : null,
         hashtags.length ? h('div', { class: 'reel-tags' }, hashtags.join('  ')) : null,
         h('div', { class: 'reel-music' }, icon('music', 15), h('span', null, soundName))
