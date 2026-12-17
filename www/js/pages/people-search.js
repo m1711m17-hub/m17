@@ -23,7 +23,7 @@ export function peopleSearchPage(root) {
     if (!term) return;
     try {
       const safe=term.replace(/[,%()]/g,' ').trim();
-      const rows=await sb.from('profiles').select(PROFILE_MINI).or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').limit(6);
+      const rows=await sb.from('profiles').select(PROFILE_MINI).or('display_name.ilike.*'+safe+'*,username.ilike.*'+safe+'*').limit(6);
       if(stopped||run!==generation)return;
       clear(status);
       if(!rows?.length){status.textContent='لم نعثر على أشخاص بهذا الاسم';return;}
