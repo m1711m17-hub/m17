@@ -59,3 +59,22 @@ body.reels-on .tabbar .dot{background:#ff2a3d;top:-7px;inset-inline-end:-12px;mi
 .reels-page .reel-meta{bottom:28px!important;z-index:8!important;color:#fff!important;text-shadow:0 2px 8px #000!important;background:linear-gradient(transparent,rgba(0,0,0,.48))!important;padding:10px 0 8px!important}
 .reels-page .reel-cap,.reels-page .reel-music,.reels-page .reel-user-row{color:#fff!important}
 @media(max-width:390px){.reels-head{grid-template-columns:minmax(0,1fr) auto 30px!important;gap:4px!important}.reels-tabs{gap:4px!important}.reels-tab{padding-inline:10px!important}.reels-logo{font-size:1rem!important}.reels-logo b{font-size:1.5rem!important}}
+
+/* Keep creator details and action rail clear of the fixed bottom navigation */
+.reels-page .reel-meta{
+  bottom:112px!important;
+  padding:14px 10px 12px!important;
+  left:12px!important;
+  right:88px!important;
+  z-index:9!important;
+  background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.42) 24%,rgba(0,0,0,.78) 100%)!important;
+  border-radius:14px!important;
+}
+.reels-page .reel-user-row{margin-bottom:10px!important}
+.reels-page .reel-cap{font-size:1rem!important;line-height:1.55!important;max-height:4.65em!important}
+.reels-page .reel-tags{margin-top:5px!important}
+.reels-page .reel-side{bottom:72px!important;gap:13px!important}
+@media(max-width:390px){
+  .reels-page .reel-meta{bottom:108px!important;right:78px!important;left:8px!important;padding:12px 8px!important}
+  .reels-page .reel-side{bottom:68px!important;right:7px!important}
+}
