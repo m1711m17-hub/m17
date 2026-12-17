@@ -78,3 +78,37 @@ body.reels-on .tabbar .dot{background:#ff2a3d;top:-7px;inset-inline-end:-12px;mi
   .reels-page .reel-meta{bottom:108px!important;right:78px!important;left:8px!important;padding:12px 8px!important}
   .reels-page .reel-side{bottom:68px!important;right:7px!important}
 }
+
+/* Immersive Reels: no bottom navigation bar (owner request). The video fills the whole screen;
+   the logo (home), search, creator info and the action rail stay as in the supplied design. Back button / logo leave the page. */
+body.reels-on{--rtab:0px}
+body.reels-on .tabbar,
+body.reels-on .reels-page .reels-bottom-nav,
+body.reels-on .reels-shell .reels-bottom-nav{display:none!important}
+.reels-host-full{inset:0!important}
+.reels-logo{text-decoration:none}
+.reels-page .reel-meta{bottom:calc(18px + var(--safe-b))!important}
+.reels-page .reel-side{bottom:calc(26px + var(--safe-b))!important}
+@media(max-width:390px){
+  .reels-page .reel-meta{bottom:calc(16px + var(--safe-b))!important}
+  .reels-page .reel-side{bottom:calc(22px + var(--safe-b))!important}
+}
+/* the follow badge on the creator avatar: the "+" was missing (the button is emptied by the follow sync) */
+.reels-page .reel-plus{font-size:0!important;line-height:1!important;border:2px solid #05070d!important;box-shadow:0 0 10px #ff2f6d88}
+.reels-page .reel-plus::before{content:"+";font-size:19px;font-weight:700;line-height:1;color:#fff;display:block;margin-top:-1px}
+.reels-page .reel-plus.following{background:#1b2a4a!important;box-shadow:0 0 10px #2f8cff88}
+.reels-page .reel-plus.following::before{content:"✓";font-size:14px;color:#6fd0ff}
+/* Look closer to the supplied design: creator info sits directly on the video (soft fade, no dark panel), dark round music disc */
+.reels-page .reel-meta{
+  background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.34) 38%,rgba(0,0,0,.62) 100%)!important;
+  border-radius:0!important;padding:34px 8px 6px!important;
+}
+.reels-page .reel-disc{
+  width:48px;height:48px;min-width:48px;border-radius:50%;display:grid;place-items:center;padding:0;color:#fff;
+  background:radial-gradient(circle,#1a1f2c 0 40%,#05070d 42%);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 0 12px rgba(30,123,255,.35);
+}
+.reels-page .reel-meta{left:0!important;right:0!important;padding:34px 88px 8px 12px!important}
+@media(max-width:390px){.reels-page .reel-meta{padding:30px 78px 6px 8px!important}}
+/* fade reaches the very bottom edge (no strip under the creator info) */
+.reels-page .reel-meta{bottom:0!important;padding-bottom:calc(18px + var(--safe-b))!important}
+@media(max-width:390px){.reels-page .reel-meta{bottom:0!important;padding-bottom:calc(16px + var(--safe-b))!important}}

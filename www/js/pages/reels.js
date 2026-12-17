@@ -337,7 +337,7 @@ export function reelsPage(root) {
   const tabAll = h('button', { class: 'reels-tab on', type: 'button', onclick: () => setMode('all') }, 'ريلز');
   const tabFol = h('button', { class: 'reels-tab', type: 'button', onclick: () => setMode('following') }, 'أتابعه');
   const head = h('header', { class: 'reels-head' },
-    h('div', { class: 'reels-logo', 'aria-label': 'NEXORA' }, h('b', null, 'N'), 'EXORA'),
+    h('a', { class: 'reels-logo', href: '#/home', 'aria-label': 'NEXORA الرئيسية' }, h('b', null, 'N'), 'EXORA'),
     h('div', { class: 'reels-tabs' }, tabAll, tabFol),
     h('button', { class: 'reels-search', type: 'button', 'aria-label': 'بحث', onclick: () => (location.hash = '#/people-search') }, icon('search', 26)));
   function mount() { stop?.(); stop = reelsView(host, { full: true, mode }); }
