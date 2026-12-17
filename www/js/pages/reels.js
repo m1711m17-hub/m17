@@ -19,7 +19,7 @@ export function reelsView(host) {
     h('a', { class: 'reels-brand', href: '#/home', 'aria-label': 'NEXORA الرئيسية' }, h('span', { class: 'reels-brand-mark' }, 'N'), h('b', null, 'NEXORA')),
     h('div', { class: 'reels-top-tabs' }, followTab, reelsTab),
     h('div', { class: 'reels-top-actions' },
-      h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { searchInput.hidden = !searchInput.hidden; if (!searchInput.hidden) searchInput.focus(); else { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); } } }, icon('search', 25)))
+      h('button', { class: 'reels-search-btn', type: 'button', 'aria-label': 'بحث', onclick: () => { location.hash = '#/people-search'; } }, icon('search', 25)))
   );
   const searchPanel = h('div', { class: 'reels-search-panel' }, searchInput);
   const messagesBadge = h('span', { class: 'reels-msg-badge', hidden: !(state.unreadChats > 0) }, state.unreadChats > 9 ? '9+' : String(state.unreadChats || ''));
