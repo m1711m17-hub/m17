@@ -9,7 +9,7 @@ import { openLive } from './live.js';
 
 // Reels: vertical, full-height, snap-scrolling video feed (videos only). Used inside the Explore page.
 // Build metadata: keep the user-facing release label at 1.0.483.
-export function reelsView(host) {
+export function reelsView(host, opts = {}) {
   const box = h('div', { class: 'reels-shell' });
   const feed = h('div', { class: 'reels' });
   const searchInput = h('input', { class: 'reels-search-input', type: 'search', placeholder: 'ابحث في مقاطع الريلز...', hidden: true });
@@ -33,7 +33,7 @@ export function reelsView(host) {
   box.append(topbar, searchPanel, bottomNav, feed);
   host.append(box);
   let before = null, loading = false, done = false, stopped = false, muted = false, current = null;
-  let mode = 'all', activeFeedTab = 'reels', followingIds = null, generation = 0;
+  let mode = opts.mode || 'all', activeFeedTab = mode === 'following' ? 'following' : 'reels', followingIds = null, generation = 0;
   const savedPostIds = new Set();
   sb.from('saved_reels').select('post_id').eq('user_id', state.me.id).then((rows) => {
     (rows || []).forEach((r) => savedPostIds.add(r.post_id));
@@ -204,7 +204,7 @@ export function reelsView(host) {
       });
     };
     let railFollowing = false;
-    const followRail = a.id !== state.me.id ? h('button', { class: 'btn sm reel-follow-plus', type: 'button', 'aria-label': 'متابعة صاحب الفيديو' }) : null;
+    const followRail = a.id !== state.me.id ? h('button', { class: 'btn sm reel-plus', type: 'button', 'aria-label': 'متابعة صاحب الفيديو' }) : null;
     const followInfo = a.id !== state.me.id ? followButton(a, { small: true, onChange: syncFollow }) : null;
     if (followRail) {
       followRail.onclick = async (e) => {
@@ -227,20 +227,20 @@ export function reelsView(host) {
     const hashtags = [...new Set((String(post.body || '').match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 6);
     const captionText = String(post.body || '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
     const soundName = post.sound_title || post.audio_title || 'الصوت الأصلي';
-    const soundDisc = h('button', { class: 'reel-sound-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music', 25));
+    const soundDisc = h('button', { class: 'reel-disc', type: 'button', 'aria-label': 'الصوت الأصلي', onclick: (e) => { e.stopPropagation(); muted = !muted; syncMute(); } }, icon('music', 25));
     saveBtn.dataset.saveCount = String(Number(post.nSaves || 0));
     sb.from('saved_reels').select('post_id').eq('post_id', post.id).count()
       .then((count) => { post.nSaves = Number(count || 0); saveBtn.dataset.saveCount = String(post.nSaves); paint(); })
       .catch((err) => console.warn('[NEXORA reel save count]', err));
-    const el = h('section', { class: 'reel' }, v, playIcon, muteBtn,
+    const el = h('section', { class: 'reel reel-full' }, v, playIcon, muteBtn,
       h('div', { class: 'reel-side' },
-        h('div', { class: 'reel-side-profile' }, h('a', { href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 46)), followRail),
+        h('div', { class: 'reel-av-wrap' }, h('a', { class: 'reel-av', href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 52)), followRail),
         likeBtn, cBtn, sBtn, saveBtn, soundDisc),
-      h('div', { class: 'reel-info' },
-        h('div', { class: 'reel-author-line' }, userLink, followInfo),
+      h('div', { class: 'reel-meta' },
+        h('div', { class: 'reel-user-row' }, userLink, followInfo),
         captionText ? h('div', { class: 'reel-cap' }, captionText) : null,
-        hashtags.length ? h('div', { class: 'reel-hashtags' }, hashtags.join('  ')) : null,
-        h('div', { class: 'reel-sound' }, icon('music', 15), soundName)
+        hashtags.length ? h('div', { class: 'reel-tags' }, hashtags.join('  ')) : null,
+        h('div', { class: 'reel-music' }, icon('music', 15), h('span', null, soundName))
       ));
     el.dataset.search = [a.display_name, a.username, post.body].filter(Boolean).join(' ').toLowerCase();
     if (searchInput.value.trim() && !el.dataset.search.includes(searchInput.value.trim().toLowerCase())) el.hidden = true;
@@ -324,4 +324,30 @@ export function reelsView(host) {
   paintReelsBadge();
 
   return () => { stopped = true; io.disconnect(); document.removeEventListener('m17:badges', paintReelsBadge); window.removeEventListener('resize', onResize); feed.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); box.remove(); };
+}
+
+ 
+// Full-screen Reels page: ZIP design shell, retaining the existing live feed and interactions.
+export function reelsPage(root) {
+  document.body.classList.add('reels-on');
+  root.classList.add('reels-view');
+  let mode = 'all', stop = null;
+  const host = h('div', { class: 'reels-host-full' });
+  const tabAll = h('button', { class: 'reels-tab on', type: 'button', onclick: () => setMode('all') }, 'ريلز');
+  const tabFol = h('button', { class: 'reels-tab', type: 'button', onclick: () => setMode('following') }, 'أتابعه');
+  const head = h('header', { class: 'reels-head' },
+    h('div', { class: 'reels-logo', 'aria-label': 'NEXORA' }, h('b', null, 'N'), 'EXORA'),
+    h('div', { class: 'reels-tabs' }, tabAll, tabFol),
+    h('button', { class: 'reels-search', type: 'button', 'aria-label': 'بحث', onclick: () => (location.hash = '#/people-search') }, icon('search', 26)));
+  function mount() { stop?.(); stop = reelsView(host, { full: true, mode }); }
+  function setMode(next) {
+    if (next === mode) return;
+    mode = next;
+    tabAll.classList.toggle('on', mode === 'all');
+    tabFol.classList.toggle('on', mode === 'following');
+    mount();
+  }
+  root.append(h('div', { class: 'reels-page' }, host, head));
+  mount();
+  return () => { stop?.(); stop = null; document.body.classList.remove('reels-on'); root.classList.remove('reels-view'); };
 }
