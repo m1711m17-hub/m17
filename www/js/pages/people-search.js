@@ -42,9 +42,13 @@ export function peopleSearchPage(root) {
       if(stopped)return;
       clear(videos);
       rows.sort(()=>Math.random()-.5).slice(0,8).forEach(p=>{
-        const card=h('a',{class:'ps-video-card',href:'#/post/'+p.id},
-          h('video',{src:p.media_url,muted:true,playsinline:true,preload:'metadata'}),
+        const preview=h('video',{class:'ps-video-preview',src:p.media_url,muted:true,autoplay:true,loop:true,playsinline:true,preload:'auto'});
+        const fallback=h('div',{class:'ps-video-fallback'},icon('video',30));
+        fallback.hidden=true;
+        const card=h('a',{class:'ps-video-card',href:'#/post/'+p.id},preview,fallback,
           h('span',null,p.author?.display_name||p.author?.username||'M17'));
+        preview.addEventListener('error',()=>{preview.hidden=true;fallback.hidden=false;});
+        preview.play().catch(()=>{});
         videos.append(card);
       });
       if(!rows.length)videos.append(h('div',{class:'ps-muted'},'لا توجد فيديوهات حالياً'));
