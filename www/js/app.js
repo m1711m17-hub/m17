@@ -29,7 +29,7 @@ installGallery(); // WhatsApp-style in-app gallery instead of the system file pi
 
 const root = document.getElementById('root');
 const ROUTES = [
-  [/^\/home$/, 'home', homePage], [/^\/explore$/, 'explore', explorePage], [/^\/people-search$/, 'none', peopleSearchPage], [/^\/capcut$/, 'none', capcutPage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
+  [/^\/home$/, 'home', homePage], [/^\/reels$/, 'reels', explorePage], [/^\/explore$/, 'reels', explorePage], [/^\/people-search$/, 'none', peopleSearchPage], [/^\/capcut$/, 'none', capcutPage], [/^\/ai$/, 'none', aiPage], [/^\/compose$/, 'compose', composePage],
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage], [/^\/dashboard$/, 'profile', dashboardPage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
@@ -47,7 +47,7 @@ function parseHash() {
 function buildTabbar() {
   const tab = (key, ic, label, href) => h('a', { class: 'tab', 'data-tab': key, href }, h('span', { class: 'tab-ico' }, icon(ic, 24), h('span', { class: 'dot', 'data-badge': key })), h('span', null, label));
   return h('nav', { class: 'tabbar' },
-    tab('home', 'home', 'الرئيسية', '#/home'), tab('reels', 'video', 'ريلز', '#/explore'),
+    tab('home', 'home', 'الرئيسية', '#/home'), tab('reels', 'video', 'ريلز', '#/reels'),
     h('a', { class: 'tab-fab tab-live', href: '#/home', 'aria-label': 'بث مباشر', onclick: (e) => { e.preventDefault(); openLive(); } }, h('i', { class: 'fab-dot' }), h('span', null, 'LIVE')),
     tab('messages', 'chat', 'الرسائل', '#/messages'), tab('profile', 'user', 'حسابي', '#/profile'));
 }
