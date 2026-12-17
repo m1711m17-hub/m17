@@ -6,6 +6,7 @@ import { h, icon, avatar, toast, confirmBox, clear, sheet, verifiedBadge } from 
 import { sb, state, bus, rt, rtLive, beaconRpc, PROFILE_MINI } from '../api.js';
 import { ICE_SERVERS, refreshIce } from '../config.js';
 import { loadLK, lkToken, enc, dec } from '../lib/livekit.js';
+import { buildLiveOverlay } from '../lib/live-overlay.js';
 
 export const MAX_VIEWERS = 100;
 // Direct peer-to-peer streaming is intentionally limited; scaling beyond this requires LiveKit SFU.
@@ -13,7 +14,6 @@ export const P2P_MAX_VIEWERS = 6;
 let hostSession = null, watchSession = null;
 const seen = new Set();
 const fmt = (s) => { const m = Math.floor(s / 60), x = s % 60, hh = Math.floor(m / 60); return (hh ? hh + ':' + String(m % 60).padStart(2, '0') : String(m)) + ':' + String(x).padStart(2, '0'); };
-const kfmt = (n) => { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); };
 const sendSig = (live_id, to_id, kind, payload) => sb.from('live_signals').insert({ live_id, from_id: state.me.id, to_id, kind, payload: payload ?? {} }).then(() => true).catch(() => false);
 const badge = () => h('span', { class: 'live-badge' }, h('i'), 'LIVE');
 const svg = (html, size = 22, fill = 'none') => h('span', { class: 'lx-svg', html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${html}</svg>` });
@@ -34,161 +34,23 @@ SV.eye = '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" s
 SV.smile = '<circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 14.2s1.6 2.6 4 2.6 4-2.6 4-2.6" stroke-width="2"/><circle cx="8.8" cy="9.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.2" fill="currentColor" stroke="none"/>';
 SV.fwd = '<path d="M21 11 14 4v4.5C8 9 4.5 12.5 3.5 19 6 15.5 9.5 14 14 14v4z" stroke-width="2"/>';
 SV.giftw = '<path d="M3 8h18v4H3zM4.5 12h15v8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM12 8v13" fill="currentColor" stroke="none"/><path d="M12 8c-1-3-2.5-4.5-4.2-4.5a2 2 0 0 0 0 4zM12 8c1-3 2.5-4.5 4.2-4.5a2 2 0 0 1 0 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v13" stroke="#232744" stroke-width="1.6"/>';
-const GIFTS = ['🌹','❤️','💖','💐','☕','🍫','🍩','🧸','🎂','🎁','🎈','🎉','💌','👑','💎','🏆','🔥','🚀','🏎️','🏰','🦋','🌈','⭐','🦁','🐳','🚗','✈️','nexora'];
-const GIFT_META = {
-  '🌹': { name: 'وردة حمراء', art: '🌹' }, '❤️': { name: 'قلب أحمر', art: '❤️' },
-  '💖': { name: 'قلب لامع', art: '💖' }, '💐': { name: 'باقة ورود', art: '💐' },
-  '☕': { name: 'قهوة', art: '☕' }, '🍫': { name: 'شوكولا', art: '🍫' },
-  '🍩': { name: 'دونات', art: '🍩' }, '🧸': { name: 'دبدوب', art: '🧸' },
-  '🎂': { name: 'كعكة عيد', art: '🎂' }, '🎁': { name: 'صندوق هدايا', art: '🎁' },
-  '🎈': { name: 'بالون', art: '🎈' }, '🎉': { name: 'احتفال', art: '🎉' },
-  '💌': { name: 'رسالة حب', art: '💌' }, '👑': { name: 'تاج ملكي', art: '👑' },
-  '💎': { name: 'ماسة', art: '💎' }, '🏆': { name: 'كأس', art: '🏆' },
-  '🔥': { name: 'لهب', art: '🔥' }, '🚀': { name: 'صاروخ', art: '🚀' },
-  '🏎️': { name: 'سيارة سباق', art: '🏎️' }, '🏰': { name: 'قصر', art: '🏰' },
-  '🦋': { name: 'فراشة', art: '🦋' }, '🌈': { name: 'قوس قزح', art: '🌈' },
-  '⭐': { name: 'نجمة', art: '⭐' },
-  '🦁': { name: 'الأسد الملكي', art: '🦁', effect: 'lion' },
-  '🐳': { name: 'الحوت الأزرق', art: '🐳', effect: 'whale' },
-  '🚗': { name: 'السيارة الفاخرة', art: '🚗', effect: 'car' },
-  '✈️': { name: 'الطائرة', art: '✈️', effect: 'plane' },
-  nexora: { name: 'هدية NEXORA', art: 'N', price: 'تجريبية' },
-};
-const EMOJIS = ['😍', '🔥', '👏', '❤️', '😂', '🇸🇾', '💙', '🙌'];
-const isVerified = (p) => !!p?.role && p.role !== 'USER';
-const countFollowers = (id) => sb.from('follows').select('follower_id').eq('following_id', id).count().catch(() => 0);
 async function moderateLiveText(text, notify = true) {
   const allowed = await sb.rpc('moderate_comment_text', { p_text: text, p_notify: notify });
   if (!allowed && notify) toast('تم حظر تعليقك لمخالفته إرشادات المجتمع', 'err');
   return !!allowed;
 }
 
-// ============ shared live overlay (host chip, comments, hearts, input row) ============
-function buildOverlay({ host, isHost, liveId, onSend, onPin, onClose, onShare, menuItems, endBtn }) {
-  const viewersTop = h('b', null, '0'), viewersBottom = h('b', null, '0');
-  const follow = h('div', { class: 'lx-sub' }, '');
-  countFollowers(host?.id).then((n) => { follow.textContent = kfmt(n) + ' متابع'; });
-  const menu = typeof menuItems === 'function' ? h('button', { class: 'lx-more', type: 'button', 'aria-label': 'المزيد', onclick: () => { const rows = menuItems(); sheet('خيارات البث', (body, close) => { for (const m of rows) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: () => { close(); m.run(); } }, m.label)); }); } }, svg(SV.vdots, 26, 'currentColor')) : h('span', { class: 'lx-more' });
-  const closeBtn = h('button', { class: 'lx-x2', type: 'button', 'aria-label': 'إغلاق', onclick: onClose }, svg(SV.x, 26));
-  const followBtn = h('button', { class: 'lx-follow', type: 'button', hidden: !!isHost, disabled: true }, '...');
-  if (!isHost && host?.id && host.id !== state.me?.id) {
-    sb.from('follows').select('follower_id').eq('follower_id', state.me.id).eq('following_id', host.id).one()
-      .then((r) => { const following = !!r; followBtn.textContent = following ? 'متابَع' : 'متابعة'; followBtn.classList.toggle('following', following); followBtn.disabled = false; followBtn.hidden = false; })
-      .catch(() => { followBtn.hidden = true; });
-    followBtn.onclick = async (e) => {
-      e.preventDefault(); e.stopPropagation(); if (followBtn.disabled) return;
-      followBtn.disabled = true;
-      const wasFollowing = followBtn.classList.contains('following');
-      try {
-        if (wasFollowing) await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', host.id);
-        else await sb.from('follows').insert({ follower_id: state.me.id, following_id: host.id });
-        followBtn.classList.toggle('following', !wasFollowing);
-        followBtn.textContent = wasFollowing ? 'متابعة' : 'متابَع';
-      } catch (e) { toast(e.message || 'تعذّرت المتابعة', 'err'); }
-      finally { followBtn.disabled = false; }
-    };
-  }
-  const chip = h('div', { class: 'lx-host' }, h('span', { class: 'lx-av' }, avatar(host || {}, 106)), h('div', { class: 'lx-hn' }, h('b', null, host?.display_name || host?.username || 'مضيف', verifiedBadge(host?.is_verified)), follow), followBtn);
-  const top = h('div', { class: 'lx-top' }, chip, h('span', { class: 'lx-live' }, h('i'), h('span', null, 'مباشر')), h('span', { class: 'lx-eye' }, svg(SV.eye, 26), viewersTop), h('span', { class: 'lx-sp' }), menu, closeBtn);
-  const list = h('div', { class: 'lx-chat' });
-  const hearts = h('div', { class: 'lx-hearts' });
-  const giftFx = h('div', { class: 'lx-gift-fx', 'aria-live': 'polite' });
-  const input = h('input', { class: 'lx-input', placeholder: 'اكتب تعليقاً...', maxlength: 160, enterkeyhint: 'send' });
-  const emo = h('div', { class: 'lx-emojis', hidden: true }, ...EMOJIS.map((e) => h('button', { type: 'button', onclick: () => { input.value += e; input.focus(); } }, e)));
-  const send = () => { const x = input.value.trim(); if (!x) return; input.value = ''; emo.hidden = true; onSend({ t: 'c', x }); };
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-  const giftSheet = async () => {
-    let catalog = [], wallet = null, recipients = [];
-    try {
-      [catalog, wallet] = await Promise.all([
-        sb.from('nexora_gifts').select('id,code,title,diamond_price,image_url').eq('is_active', true).order('sort_order'),
-        sb.from('wallets').select('diamonds,points').eq('user_id', state.me.id).one(),
-      ]);
-      if (isHost) recipients = await sb.rpc('live_viewer_list', { p_live_id: liveId }) || [];
-    } catch (e) { return toast('تعذّر تحميل الهدايا أو رصيدك', 'err'); }
-    if (!catalog?.length) return toast('لا توجد هدايا متاحة حالياً', 'err');
-    let selectedRecipient = isHost ? null : { user_id: host?.id, display_name: host?.display_name, username: host?.username };
-    sheet('هدايا NEXORA', (body, close) => {
-      body.closest('.sheet')?.classList.add('lx-gift-sheet');
-      const render = () => {
-        clear(body);
-        body.append(h('p', { class: 'lx-gift-note' }, isHost ? 'اختر المشاهد الذي تريد إرسال الهدية إليه.' : 'اختر هدية لإرسالها إلى صاحب البث. يتم تأكيد الخصم قبل الإرسال.'),
-          h('div', { class: 'lx-wallet-mini' }, '💎 ' + Number(wallet?.diamonds || 0).toLocaleString('ar') + ' ماسة  ·  ⭐ ' + Number(wallet?.points || 0).toLocaleString('ar') + ' نقطة'));
-        if (isHost && !selectedRecipient) {
-          if (recipients.length) {
-            body.append(h('p', { class: 'lx-gift-note' }, 'اختر المشاهد الذي تريد إرسال الهدية إليه:'),
-              h('div', { class: 'lx-gift-recipients' }, ...recipients.map((p) =>
-                h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selectedRecipient = p; render(); } },
-                  h('span', { class: 'lx-cav' }, avatar(p, 42)),
-                  h('b', null, p.display_name || p.username || 'مشاهد'),
-                  h('small', null, '@' + (p.username || ''))))));
-          } else {
-            body.append(h('p', { class: 'lx-gift-note' }, 'لا يوجد مشاهدون حالياً. يمكنك استعراض الهدايا، وستتمكن من إرسالها عند دخول مشاهد.'));
-          }
-        }
-        if (isHost && selectedRecipient) body.append(h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selectedRecipient = null; render(); } },
-          'إرسال إلى: ' + (selectedRecipient.display_name || selectedRecipient.username || 'المشاهد') + '  · تغيير'));
-        body.append(h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
-          const art = ({heart:'❤️',rose:'🌹',star:'⭐',crown:'👑',rocket:'🚀',coffee:'☕',chocolate:'🍫',teddy:'🧸',cake:'🎂',bouquet:'💐',balloon:'🎈',music:'🎵',butterfly:'🦋',rainbow:'🌈',diamond:'💎',fireworks:'🎆',trophy:'🏆',car:'🏎️',lion:'🦁',whale:'🐳',plane:'✈️',castle:'🏰'})[g.code] || '🎁';
-          return h('button', { type: 'button', onclick: async () => {
-            if (isHost && !selectedRecipient) return toast('لا يوجد مشاهد لإرسال الهدية إليه حالياً', 'err');
-            const cost = Number(g.diamond_price || 0);
-            if (!await confirmBox('إرسال ' + g.title + ' مقابل ' + cost.toLocaleString('ar') + ' ماسة؟', 'تأكيد الإرسال', true)) return;
-            const recipient = isHost ? selectedRecipient : { user_id: host?.id, display_name: host?.display_name || host?.username };
-            close();
-            onSend({ t: 'g', g: g.code, giftId: g.id, giftName: g.title, giftIcon: art, giftPrice: cost, quantity: 1,
-              receiverId: recipient?.user_id, recipientName: recipient?.display_name || recipient?.username || 'المضيف' });
-          } }, h('span', { class: 'lx-gift-art' }, g.image_url ? h('img', { src: g.image_url, alt: g.title }) : art),
-            h('b', null, g.title), h('small', null, '💎 ' + cost.toLocaleString('ar')));
-        })));
-      };
-      render();
-    });
-  };
-  const bar = h('div', { class: 'lx-bar' },
-    h('div', { class: 'lx-field' }, h('button', { class: 'lx-ic', type: 'button', 'aria-label': 'رموز', onclick: () => { emo.hidden = !emo.hidden; } }, svg(SV.smile, 30)), input),
-    h('button', { class: 'lx-round', type: 'button', 'aria-label': 'مشاركة', onclick: onShare }, svg(SV.fwd, 28)),
-    h('button', { class: 'lx-round', type: 'button', 'aria-label': 'هدية', onclick: giftSheet }, svg(SV.giftw, 28, 'currentColor')),
-    h('button', { class: 'lx-round gift', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, h('span', { class: 'lx-gift-e' }, '🎁')));
-  const pinned = h('div', { class: 'lx-pinned', hidden: true }, h('span', { class: 'lx-pinned-text' }), isHost ? h('button', { type: 'button', 'aria-label': 'إلغاء تثبيت التعليق', onclick: () => onPin?.(null) }, '×') : null);
-  const stage = h('div', { class: 'lx-stage' }, top, pinned, h('div', { class: 'lx-mid' }, list, hearts), giftFx, emo, bar);
-  const actions = h('div', { class: 'lx-live-actions', 'aria-label': 'تفاعلات البث' },
-    h('button', { class: 'lx-live-action like', type: 'button', 'aria-label': 'إرسال قلب', onclick: () => onSend({ t: 'h' }) }, '❤'),
-    h('button', { class: 'lx-live-action', type: 'button', 'aria-label': 'إرسال هدية', onclick: giftSheet }, svg(SV.giftw, 25, 'currentColor')),
-    h('button', { class: 'lx-live-action', type: 'button', 'aria-label': 'مشاركة البث', onclick: onShare }, svg(SV.fwd, 24)));
-  const foot = h('div', { class: 'lx-foot' }, h('div', { class: 'lx-stat' }, svg(SV.bars, 26, 'currentColor'), h('span', null, 'المشاهدون'), viewersBottom), endBtn);
-  const el = h('div', { class: 'lx-ui' }, stage, actions, foot);
-  function addComment(m) {
-    if (!m) return;
-    if (m.t === 'p') { const txt = pinned.querySelector('.lx-pinned-text'); txt.textContent = String(m.x || ''); pinned.hidden = !txt.textContent; return; }
-    if (m.t === 'h') return heart();
-    const gift = m.t === 'g';
-    const row = h('div', { class: 'lx-c' + (gift ? ' gift' : '') }, h('span', { class: 'lx-cav' }, avatar({ id: m.u, display_name: m.n, avatar_url: m.a }, 98)), h('div', { class: 'lx-cb' }, h('b', null, String(m.n || '').slice(0, 30)), h('div', null, gift ? ('أرسل هدية ' + String(m.giftName || GIFT_META[m.g]?.name || m.g || '🎁').slice(0, 40) + (m.recipientName ? ' إلى ' + String(m.recipientName).slice(0, 30) : '')) : String(m.x || '').slice(0, 160), gift ? null : h('span', { class: 'lx-ch' }, ' ❤')), isHost && !gift && m.commentId ? h('button', { class: 'lx-pin-btn', type: 'button', onclick: () => onPin?.(m) }, 'تثبيت') : null));
-    list.append(row); while (list.children.length > 4) list.firstChild.remove();
-    setTimeout(() => row.classList.add('fade'), 12000); setTimeout(() => row.remove(), 14000);
-    if (gift) {
-      heart(GIFT_META[m.g]?.art || m.g || '🎁'); heart('✨');
-      const meta = GIFT_META[m.g] || { name: 'هدية', art: m.g || '🎁' };
-      const effect = GIFT_META[m.g]?.effect || '';
-      const burst = h('div', { class: 'lx-gift-burst' + (m.g === 'nexora' ? ' nexora' : '') + (effect ? ' nx-gift-' + effect : '') },
-        h('span', { class: 'lx-gift-burst-art' }, m.giftIcon || meta.art),
-        h('b', null, m.giftName || meta.name),
-        h('small', null, 'من ' + String(m.n || 'مستخدم').slice(0, 30)));
-      giftFx.append(burst);
-      while (giftFx.children.length > 2) giftFx.firstChild.remove();
-      setTimeout(() => burst.remove(), 3200);
-    }
-  }
-  let hc = 0;
-  function heart(glyph) {
-    const e = h('span', { class: 'lx-heart c' + (hc++ % 3) }, glyph || '❤');
-    e.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px'); e.style.animationDuration = (2.4 + Math.random() * 1.2).toFixed(1) + 's';
-    hearts.append(e); setTimeout(() => e.remove(), 3800); while (hearts.children.length > 40) hearts.firstChild.remove();
-  }
-  const setViewers = (n) => { viewersTop.textContent = viewersBottom.textContent = kfmt(n); };
-  return { el, addComment, heart, setViewers };
+const me = () => ({ u: state.me.id, n: state.me.display_name || state.me.username, a: state.me.avatar_url || null, v: !!state.me.is_verified });
+const profCache = new Map();
+async function profileOf(uid) {
+  if (profCache.has(uid)) return profCache.get(uid);
+  try { const p = await sb.from('profiles').select(PROFILE_MINI).eq('id', uid).one(); profCache.set(uid, p || null); return p || null; } catch { return null; }
 }
-const me = () => ({ u: state.me.id, n: state.me.display_name || state.me.username, a: state.me.avatar_url || null });
+let rankOk = true; // the hourly ranking RPC is optional: stop asking after the first failure
+async function refreshRank(ov, hostId) {
+  if (!rankOk || !ov) return;
+  try { const rows = await sb.rpc('live_hour_rank'); if (!Array.isArray(rows)) throw new Error('x'); const r = rows.find((x) => x.host_id === hostId); ov.setRank(r ? r.rank : 0); } catch { rankOk = false; }
+}
 const shareLive = async (host, title) => {
   const text = `${host?.display_name || host?.username || ''} في بث مباشر الآن على NEXORA${title ? ' — ' + title : ''}`;
   try { if (navigator.share) return await navigator.share({ title: 'بث مباشر', text }); } catch { return; }
@@ -407,9 +269,8 @@ function openLiveInner() {
     } catch (e) { startBtn.disabled = false; return toast(e.message, 'err'); }
     setupAudio(); lkHostStart();
     setup.hidden = true; bgc.style.display = 'none'; preview.style.display = ''; preview.srcObject = s.stream; preview.classList.toggle('mirror', s.mode === 'camera' && s.facing === 'user'); preview.classList.toggle('cover', true); preview.play?.().catch(() => {});
-    const endBtn = h('button', { class: 'lx-end', type: 'button', onclick: () => requestClose() }, h('i', { class: 'lx-sq' }), h('span', null, 'إنهاء البث'));
-    const ov = s.ov = buildOverlay({
-      host: state.me, isHost: true, liveId: s.id, endBtn, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title),
+    const ov = s.ov = buildLiveOverlay({
+      host: state.me, isHost: true, liveId: s.id, startedAt: s.t0, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title), onInvite: () => openInvite(),
       onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: s.id, p_n: 1 }).catch(() => {}); const full = { ...m, ...me() }; if (m.t === 'g') { try { if (!m.receiverId || m.receiverId === state.me.id) throw new Error('اختر مشاهداً من الموجودين في البث'); const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: m.receiverId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: s.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full.giftTransactionId = tx.transaction_id; full.diamondsSpent = tx.diamonds_spent; full.receiverId = m.receiverId; full.recipientName = m.recipientName; ov.addComment(full); broadcast(full); toast('تم إرسال الهدية إلى ' + (m.recipientName || 'المشاهد')); return; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } if (m.t === 'c') { try { full.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: m.x }); } catch (e) { return toast(e.message || 'تعذّر حفظ التعليق', 'err'); } } ov.addComment(full); broadcast(full); },
       onPin: async (m) => { try { await sb.rpc('pin_live_comment', { p_live_id: s.id, p_comment_id: m?.commentId ?? null }); const pin = { t: 'p', x: m?.x || '' }; ov.addComment(pin); broadcast(pin); toast(m ? 'تم تثبيت التعليق' : 'تم إلغاء التثبيت'); } catch (e) { toast(e.message || 'تعذّر تثبيت التعليق', 'err'); } },
       menuItems: () => [
@@ -420,17 +281,9 @@ function openLiveInner() {
         { label: s.muted ? 'تشغيل الميكروفون' : 'كتم الميكروفون', run: () => { s.muted = !s.muted; s.stream?.getAudioTracks().forEach((t) => (t.enabled = !s.muted)); toast(s.muted ? 'تم كتم الميكروفون' : 'تم تشغيل الميكروفون'); } },
       ].filter(Boolean),
     });
-    el.append(ov.el); el.classList.add('live-on');
-    { const mb = h('button', { class: 'lx-sbtn', type: 'button', 'aria-label': 'كتم الميكروفون' });
-      const paintM = () => { mb.replaceChildren(icon(s.muted ? 'micoff' : 'mic', 22)); mb.classList.toggle('off', s.muted); };
-      mb.onclick = () => { s.muted = !s.muted; s.stream?.getAudioTracks().forEach((t) => (t.enabled = !s.muted)); paintM(); toast(s.muted ? 'تم كتم الميكروفون' : 'تم تشغيل الميكروفون'); }; paintM();
-      const tools = h('div', { class: 'lx-sidetools' }, mb);
-      if (s.mode === 'camera') tools.append(h('button', { class: 'lx-sbtn', type: 'button', 'aria-label': 'قلب الكاميرا', onclick: () => flip() }, icon('flip', 22)));
-      el.append(tools); }
-    el.append(h('button', { class: 'lx-invite', type: 'button', onclick: () => openInvite() }, svg('<path d="M12 5v14M5 12h14" stroke-width="2.6"/>', 16), ' إرسال دعوة'));
+    el.append(ov.el); el.classList.add('live-on', 'tt-screen'); ov.setTitle(s.title);
     for (const p of s.queue.splice(0)) sendInviteTo(p, s.id, s.title);
-    if (s.title) ov.el.append(h('div', { class: 'lv-title-show' }, s.title));
-    s.timers.push(setInterval(ping, 8000)); s.timers.push(setInterval(pollSig, 2000)); ping(); toast('بدأ البث المباشر 🔴');
+    s.timers.push(setInterval(ping, 8000)); s.timers.push(setInterval(() => refreshRank(s.ov, state.me.id), 60000)); refreshRank(s.ov, state.me.id); s.timers.push(setInterval(pollSig, 2000)); ping(); toast('بدأ البث المباشر 🔴');
   }
   // ---- guests (invited people who talk with you): their mic is mixed into the broadcast audio ----
   // ---- SFU (LiveKit): the host publishes once; unlimited viewers subscribe. Falls back to P2P when unavailable. ----
@@ -442,6 +295,7 @@ function openLiveInner() {
       if (!t?.ok || s.ended) { if (!s.ended) toast('تعذّر تفعيل البث الموسّع؛ البث الحالي محدود بـ6 مشاهدين.', 'err'); return; }
       const room = new LK.Room({ dynacast: true });
       room.on(LK.RoomEvent.DataReceived, (payload, part) => { try { chatFrom(part?.identity, JSON.parse(dec(payload))); } catch {} });
+      room.on(LK.RoomEvent.ParticipantConnected, (part) => { announceJoin(part?.identity); });
       await room.connect(t.url, t.token);
       if (s.ended) { room.disconnect(); return; }
       s.lk = { room, LK };
@@ -511,12 +365,14 @@ function openLiveInner() {
     if (!uid || !m || !['c', 'h', 'g'].includes(m.t) || (m.t === 'c' && !s.opts.comments) || (m.t === 'g' && !s.opts.gifts)) return;
     const now = Date.now(); if (m.t === 'c' && now - (lastChat.get(uid) || 0) < 400) return;
     const clean = { t: m.t, u: uid, n: String(m.n || '').slice(0, 30), a: typeof m.a === 'string' && m.a.startsWith('http') ? m.a : null, x: String(m.x || '').slice(0, 160), g: String(m.g || '').slice(0, 40), giftName: String(m.giftName || '').slice(0, 40), giftIcon: String(m.giftIcon || '').slice(0, 12), giftTransactionId: m.giftTransactionId || null, receiverId: m.receiverId || null, recipientName: String(m.recipientName || '').slice(0, 30) };
+    clean.v = !!(await profileOf(uid))?.is_verified;
     if (clean.t === 'c') { try { if (!(await moderateLiveText(clean.x, false))) return; clean.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: clean.x }); } catch { return; } }
     if (clean.t === 'g') { try { const valid = await sb.rpc('verify_live_gift', { p_transaction_id: clean.giftTransactionId, p_live_id: s.id, p_sender_id: uid }); if (valid !== true) return; } catch { return; } }
     if (clean.t === 'c') lastChat.set(uid, now); s.ov?.addComment(clean); broadcast(clean, uid);
   }
   async function ping() {
-    try { const r = await sb.rpc('ping_live', { p_id: s.id }); if (r?.status === 'none' || r?.status === 'ended') return finish('انتهى البث'); s.ov?.setViewers(r?.viewers ?? 0); } catch {}
+    try { const r = await sb.rpc('ping_live', { p_id: s.id }); if (r?.status === 'none' || r?.status === 'ended') return finish('انتهى البث'); s.ov?.setViewers(r?.viewers ?? 0); s.ov?.setHearts(r?.hearts ?? 0); } catch {}
+    try { const vs = (await sb.rpc('live_viewer_list', { p_live_id: s.id })) || []; s.ov?.setFaces(vs.slice(0, 2).map((p) => ({ ...p, id: p.user_id || p.id }))); } catch {}
   }
   async function pollSig() {
     if (s.ended || !s.id) return;
@@ -526,12 +382,20 @@ function openLiveInner() {
     if (!sig || seen.has('h' + sig.id) || s.ended || sig.live_id !== s.id) return; seen.add('h' + sig.id); s.lastSig = Math.max(s.lastSig, sig.id);
     const from = sig.from_id;
     try {
-      if (sig.kind === 'join') await addViewer(from);
+      if (sig.kind === 'join') { await addViewer(from); announceJoin(from); }
       else if (sig.kind === 'answer') { const p = s.peers.get(from); if (p && !p.remoteSet) { await p.pc.setRemoteDescription(sig.payload); p.remoteSet = true; for (const c of p.ice.splice(0)) { try { await p.pc.addIceCandidate(c); } catch {} } } }
       else if (sig.kind === 'ice') { const p = s.peers.get(from); if (p && p.remoteSet) { try { await p.pc.addIceCandidate(sig.payload); } catch {} } else if (p) p.ice.push(sig.payload); }
       else if (sig.kind === 'bye') dropViewer(from);
       else if (sig.kind === 'gift') await chatFrom(from, { ...sig.payload, t: 'g' });
     } catch { /* bad signal */ }
+  }
+  const joinedAt = new Map();
+  async function announceJoin(uid) {
+    if (!uid || uid === state.me.id || s.ended) return;
+    const now = Date.now(); if (now - (joinedAt.get(uid) || 0) < 5 * 60 * 1000) return; joinedAt.set(uid, now);
+    const p = await profileOf(uid); if (!p || s.ended) return;
+    const m = { t: 'j', u: uid, n: String(p.display_name || p.username || '').slice(0, 30), a: typeof p.avatar_url === 'string' && p.avatar_url.startsWith('http') ? p.avatar_url : null, v: !!p.is_verified };
+    s.ov?.addComment(m); broadcast(m, uid);
   }
   async function addViewer(uid) {
     dropViewer(uid); if (s.peers.size >= P2P_MAX_VIEWERS) return; // Never fan out 100 direct streams from the host phone.
@@ -555,7 +419,7 @@ function openLiveInner() {
 
   async function requestClose() {
     if (!s.id) return finish(); // still on the setup screen
-    if (await confirmBox('إنهاء البث المباشر؟ سيتوقف البث لجميع المشاهدين.', 'إنهاء', true)) { try { await sb.rpc('end_live', { p_id: s.id }); } catch {} finish('تم إنهاء البث' + (s.t0 ? ' · المدة ' + fmt(Math.floor((Date.now() - s.t0) / 1000)) : '')); }
+    if (await confirmBox('هل تريد إنهاء البث؟ سيتوقف البث لجميع المشاهدين.', 'الإنهاء الآن', true)) { try { await sb.rpc('end_live', { p_id: s.id }); } catch {} finish('تم إنهاء البث' + (s.t0 ? ' · المدة ' + fmt(Math.floor((Date.now() - s.t0) / 1000)) : '')); }
   }
   function finish(text) {
     if (s.ended) return; s.ended = true; s.timers.forEach((t) => clearInterval(t)); bus.removeEventListener('rt:live-signal', onRt);
@@ -585,9 +449,11 @@ export async function openWatch(live, host, opts = {}) {
   const w = watchSession = { id: live.id, pc: null, dc: null, timers: [], ended: false, offer: false, ice: [], remoteSet: false, lastSig: 0, hostId: live.host_id, mic: null, guest: false };
   const video = h('video', { class: 'lv-video', playsinline: true, autoplay: true });
   const status = h('div', { class: 'lv-msg' }, 'جارٍ الاتصال بالبث...');
-  const ov = buildOverlay({
+  const ov = buildLiveOverlay({
     host: host || { id: live.host_id }, isHost: false, liveId: live.id, onClose: () => leave(), onShare: () => shareLive(host, live.title),
+    onSwitch: (l, p) => { leave(true); openWatch(l, p); },
     menuItems: () => [
+      { label: video.muted ? 'تشغيل صوت البث' : 'كتم صوت البث', run: () => { video.muted = !video.muted; toast(video.muted ? 'تم كتم صوت البث' : 'تم تشغيل صوت البث'); video.play?.().catch(() => {}); } },
       { label: 'الإبلاغ عن البث', run: () => sheet('الإبلاغ عن البث', (body, close) => {
         body.append(h('p', { class: 'muted' }, 'اختر سبب الإبلاغ عن صاحب البث:'));
         for (const reason of ['محتوى مخالف','إساءة أو تنمّر','انتحال شخصية','محتوى خطير','سبب آخر']) body.append(h('button', { class: 'lx-menu-row', type: 'button', onclick: async () => {
@@ -602,18 +468,14 @@ export async function openWatch(live, host, opts = {}) {
       } },
     ],
     onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: w.id, p_n: 1 }).catch(() => {}); let full = { ...m, ...me() }; if (m.t === 'g') { try { const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: w.hostId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: w.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full = { ...full, receiverId: w.hostId, recipientName: host?.display_name || host?.username || 'المضيف', giftTransactionId: tx.transaction_id, diamondsSpent: tx.diamonds_spent }; const delivered = await sendSig(w.id, w.hostId, 'gift', full); ov.addComment(full); toast(delivered ? 'تم إرسال الهدية' : 'وصلت الهدية إلى رصيد المضيف، لكن تعذّر إظهارها على البث بسبب الاتصال', delivered ? undefined : 'err'); return; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } ov.addComment(full); if (w.lk) { try { w.lk.localParticipant.publishData(enc(full), { reliable: true, destinationIdentities: [w.hostId] }); } catch { toast('تعذّر الإرسال', 'err'); } } else if (w.dc?.readyState === 'open') { try { w.dc.send(JSON.stringify(full)); } catch {} } else toast('التعليقات غير متاحة حالياً', 'err'); },
-    endBtn: h('button', { class: 'lx-end leave', type: 'button', onclick: () => leave() }, h('i', { class: 'lx-sq' }), h('span', null, 'خروج')),
   });
   ov.setViewers(live.viewers ?? 0);
-  async function receiveLiveMessage(m) { if (!m || !['c', 'h', 'g', 'p'].includes(m.t)) return; if (m.t === 'g') { try { const ok = await sb.rpc('verify_live_gift', { p_transaction_id: m.giftTransactionId, p_live_id: w.id, p_sender_id: m.u }); if (ok !== true) return; } catch { return; } } ov.addComment(m); }
+  async function receiveLiveMessage(m) { if (!m || !['c', 'h', 'g', 'p', 'j'].includes(m.t)) return; if (m.t === 'j' && m.u === state.me.id) return; if (m.t === 'g') { try { const ok = await sb.rpc('verify_live_gift', { p_transaction_id: m.giftTransactionId, p_live_id: w.id, p_sender_id: m.u }); if (ok !== true) return; } catch { return; } } ov.addComment(m); }
   const tap = h('button', { class: 'btn primary lv-tap', type: 'button', hidden: true, onclick: () => { video.play(); tap.hidden = true; } }, 'اضغط للتشغيل');
-  const el = h('div', { class: 'live-screen watch lx-screen', role: 'dialog' }, video, status, tap, ov.el);
-  if (live.title) ov.el.append(h('div', { class: 'lv-title-show' }, live.title));
-  { const sb2 = h('button', { class: 'lx-sbtn', type: 'button', 'aria-label': 'كتم صوت البث' });
-    const paintS = () => { sb2.replaceChildren(icon(video.muted ? 'micoff' : 'speaker', 22)); sb2.classList.toggle('off', video.muted); };
-    sb2.onclick = () => { video.muted = !video.muted; paintS(); toast(video.muted ? 'تم كتم صوت البث' : 'تم تشغيل صوت البث'); video.play?.().catch(() => {}); }; paintS();
-    el.append(h('div', { class: 'lx-sidetools' }, sb2)); }
+  const el = h('div', { class: 'live-screen watch lx-screen tt-screen', role: 'dialog' }, video, status, tap, ov.el);
+  ov.setTitle(live.title);
   document.body.append(el); el.classList.add('live-on'); el.addEventListener('m17:back', () => leave());
+  w.timers.push(setInterval(() => refreshRank(ov, w.hostId), 60000)); refreshRank(ov, w.hostId);
 
   let r; try { r = await sb.rpc('join_live', { p_id: live.id }); } catch (e) { r = { ok: false, error: 'x', msg: e.message }; }
   if (!r?.ok) { status.textContent = r.error === 'full' ? `البث ممتلئ حالياً (الحد الأقصى ${MAX_VIEWERS} مشاهدين). حاول لاحقاً.` : r.error === 'ended' ? 'انتهى هذا البث.' : r.error === 'forbidden' ? 'هذا البث لمتابعي المضيف فقط.' : (r.msg || 'تعذّر الانضمام للبث'); w.timers.push(setTimeout(() => leave(true), 2200)); return; }
@@ -648,7 +510,7 @@ export async function openWatch(live, host, opts = {}) {
     w.guestBar = h('div', { class: 'lx-guestbar' }, mb, h('button', { type: 'button', onclick: () => { try { w.dc.send(JSON.stringify({ t: 'leave' })); } catch {} } }, 'إنهاء المشاركة'));
     el.append(w.guestBar); toast('أنت الآن تتحدث مع المضيف 🎙️');
   }
-  pc.ondatachannel = (e) => { w.dc = e.channel; e.channel.onopen = () => { if (opts.guest) w.sendAccept(); }; e.channel.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (!m) return; if (m.t === 'off') handleOffer(String(m.sdp || '')); else if (m.t === 'full') toast('اكتمل عدد المتحدثين', 'err'); else if (['c', 'h', 'g', 'p'].includes(m.t)) receiveLiveMessage(m); } catch {} }; };
+  pc.ondatachannel = (e) => { w.dc = e.channel; e.channel.onopen = () => { if (opts.guest) w.sendAccept(); }; e.channel.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (!m) return; if (m.t === 'off') handleOffer(String(m.sdp || '')); else if (m.t === 'full') toast('اكتمل عدد المتحدثين', 'err'); else if (['c', 'h', 'g', 'p', 'j'].includes(m.t)) receiveLiveMessage(m); } catch {} }; };
   const remote = new MediaStream();
   pc.ontrack = (e) => { remote.addTrack(e.track); if (video.srcObject !== remote) video.srcObject = remote; video.play?.().catch(() => { tap.hidden = false; }); };
   const cnt = { host: 0, srflx: 0, relay: 0 };
@@ -659,7 +521,7 @@ export async function openWatch(live, host, opts = {}) {
   let tries = 0;
   w.timers.push(setInterval(() => { if (!w.offer && ++tries <= 3) join(); else if (!w.offer && tries > 3) { status.hidden = false; status.textContent = 'المضيف لا يستجيب حالياً...'; } }, 6000));
   w.timers.push(setInterval(pollSig, 2000));
-  w.timers.push(setInterval(async () => { try { const v = await sb.rpc('view_ping', { p_id: w.id }); ov.setViewers(v?.viewers ?? 0); if (v?.status !== 'live') { status.hidden = false; status.textContent = 'انتهى البث'; w.timers.push(setTimeout(() => leave(true), 1800)); } else if (!v?.joined) { await sb.rpc('join_live', { p_id: w.id }); } } catch {} }, 8000));
+  w.timers.push(setInterval(async () => { try { const v = await sb.rpc('view_ping', { p_id: w.id }); ov.setViewers(v?.viewers ?? 0); ov.setHearts(v?.hearts ?? 0); if (v?.status !== 'live') { status.hidden = false; status.textContent = 'انتهى البث'; w.timers.push(setTimeout(() => leave(true), 1800)); } else if (!v?.joined) { await sb.rpc('join_live', { p_id: w.id }); } } catch {} }, 8000));
   async function pollSig() { if (w.ended) return; try { const rows = await sb.from('live_signals').select('*').eq('live_id', w.id).eq('to_id', state.me.id).gt('id', w.lastSig).order('id').limit(200); for (const x of rows) await onSig(x); } catch {} }
   async function onSig(sig) {
     if (!sig || seen.has('w' + sig.id) || w.ended || sig.live_id !== w.id) return; seen.add('w' + sig.id); w.lastSig = Math.max(w.lastSig, sig.id);
@@ -682,14 +544,14 @@ export async function openWatch(live, host, opts = {}) {
       const room = new LK.Room({ adaptiveStream: true, dynacast: true }); const remote = new MediaStream();
       room.on(LK.RoomEvent.TrackSubscribed, (track) => { if (!track.mediaStreamTrack) return; remote.addTrack(track.mediaStreamTrack); if (video.srcObject !== remote) video.srcObject = remote; video.play?.().catch(() => { tap.hidden = false; }); });
       room.on(LK.RoomEvent.TrackUnsubscribed, (track) => { try { remote.removeTrack(track.mediaStreamTrack); } catch {} });
-      room.on(LK.RoomEvent.DataReceived, (payload) => { try { const m = JSON.parse(dec(payload)); if (m && ['c', 'h', 'g', 'p'].includes(m.t) && m.u !== state.me.id) receiveLiveMessage(m); } catch {} });
+      room.on(LK.RoomEvent.DataReceived, (payload) => { try { const m = JSON.parse(dec(payload)); if (m && ['c', 'h', 'g', 'p', 'j'].includes(m.t) && m.u !== state.me.id) receiveLiveMessage(m); } catch {} });
       room.on(LK.RoomEvent.Reconnecting, () => { status.hidden = false; status.textContent = 'الاتصال ضعيف...'; });
       room.on(LK.RoomEvent.Reconnected, () => { status.hidden = true; });
       room.on(LK.RoomEvent.Disconnected, () => { if (!w.ended) { status.hidden = false; status.textContent = 'انقطع الاتصال بالبث'; } });
       video.addEventListener('playing', () => { status.hidden = true; });
       await room.connect(t.url, t.token); if (w.ended) { room.disconnect(); return true; }
       w.lk = room;
-      w.timers.push(setInterval(async () => { try { const v = await sb.rpc('view_ping', { p_id: w.id }); ov.setViewers(v?.viewers ?? 0); if (v?.status !== 'live') { status.hidden = false; status.textContent = 'انتهى البث'; w.timers.push(setTimeout(() => leave(true), 1800)); } else if (!v?.joined) { await sb.rpc('join_live', { p_id: w.id }); } } catch {} }, 8000));
+      w.timers.push(setInterval(async () => { try { const v = await sb.rpc('view_ping', { p_id: w.id }); ov.setViewers(v?.viewers ?? 0); ov.setHearts(v?.hearts ?? 0); if (v?.status !== 'live') { status.hidden = false; status.textContent = 'انتهى البث'; w.timers.push(setTimeout(() => leave(true), 1800)); } else if (!v?.joined) { await sb.rpc('join_live', { p_id: w.id }); } } catch {} }, 8000));
       return true;
     } catch { try { w.lk?.disconnect(); } catch {} w.lk = null; if (!w.ended) toast('فشل اتصال LiveKit؛ جارٍ تجربة الاتصال العادي.', 'err'); return false; }
   }
