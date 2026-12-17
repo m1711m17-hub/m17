@@ -2453,3 +2453,16 @@ body.people-search-on .view{min-height:100dvh;padding:calc(10px + var(--safe-t))
 @media(min-width:600px){.ps-people-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.ps-video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* M17 public release: dedicated people search, translucent glass UI */
+
+
+/* M17 search previews: render actual video frames, never browser placeholder icons */
+.ps-video-card{background:rgba(18,34,65,.72);isolation:isolate}
+.ps-video-preview{display:block;width:100%;height:100%;object-fit:cover;background:#101a30}
+.ps-video-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#8bcfff;background:linear-gradient(145deg,rgba(18,43,82,.94),rgba(9,15,34,.98))}
+.ps-video-fallback[hidden]{display:none}
+.ps-video-card span{z-index:2}
+.ps-video-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}
+.ps-video-card span{z-index:3}
+
+/* Keep landscape clips fully visible instead of cropping faces/subjects in portrait Reels */
+body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;background:#000!important}
