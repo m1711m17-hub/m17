@@ -2,7 +2,6 @@ import { h, icon, avatar, clear, toast, compact, badge, verifiedBadge, sheet } f
 import { sb, state, enrichPosts, POST_SELECT } from '../api.js';
 import { openComments } from './postcard.js';
 import { sharePostSheet, hiddenReels } from './share.js';
-import { followButton } from './profile.js';
 import { openLive } from './live.js';
 
 // NEXORA Reels: CapCut integration is disabled.
