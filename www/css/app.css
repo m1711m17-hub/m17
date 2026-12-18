@@ -2655,3 +2655,32 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .auth.is-register>.btn.ghost{min-height:36px!important}
  .auth.is-register>.btn.ghost.block.lg{min-height:39px!important}
 }
+
+
+/* NEXORA PRO — password recovery sheet, matching the auth screen */
+.sheet.recovery-sheet{background:linear-gradient(155deg,#07132f 0%,#101b48 54%,#080d25 100%)!important;border:1px solid rgba(92,139,255,.38)!important;box-shadow:0 -12px 50px rgba(25,85,255,.2)!important}
+.sheet.recovery-sheet .sheet-grip{background:linear-gradient(90deg,#12d8ff,#536bff,#c13cff)!important}
+.sheet.recovery-sheet .sheet-head{color:#f1f5ff!important}
+.sheet.recovery-sheet .sheet-head .icon-btn{color:#dce8ff!important}
+.sheet.recovery-sheet .sheet-body{padding:10px 20px calc(22px + var(--safe-b))!important}
+.recovery-auth{display:flex;flex-direction:column;gap:14px;padding-bottom:10px}
+.recovery-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 2px}
+.recovery-wordmark{display:flex;align-items:center;gap:10px;font-size:clamp(25px,7vw,34px);font-weight:950;font-style:italic;letter-spacing:-1px;color:#f3f7ff;text-shadow:0 0 15px rgba(53,144,255,.65)}
+.recovery-wordmark b{font-size:.72em;font-style:italic;padding:5px 11px;border:2px solid #9c5cff;border-radius:13px;color:#d8b7ff;box-shadow:0 0 15px rgba(153,75,255,.48)}
+.recovery-symbol{display:grid;place-items:center;width:84px;height:84px;margin:14px auto 8px;border:3px solid #559bff;border-radius:24px;transform:rotate(45deg);font-size:48px;color:#b8eaff;text-shadow:0 0 18px #328cff;box-shadow:0 0 24px rgba(39,119,255,.65),inset 0 0 22px rgba(99,105,255,.45);background:linear-gradient(135deg,rgba(20,207,255,.25),rgba(113,55,255,.35))}
+.recovery-symbol::first-letter{transform:rotate(-45deg)}
+.recovery-hero p{margin:14px 0 0;color:#c4d5ff;font-size:14px}
+.recovery-intro{text-align:center;margin:0 0 2px}
+.recovery-intro h3{margin:0 0 7px;color:#f4f7ff;font-size:19px;font-weight:900}
+.recovery-intro p{margin:0;color:#aebfe5;font-size:13px;line-height:1.8}
+.recovery-auth .input{min-height:54px!important;border:1px solid rgba(124,163,255,.42)!important;border-radius:17px!important;background:rgba(9,22,55,.78)!important;color:#f2f6ff!important;text-align:center}
+.recovery-auth .input::placeholder{color:#9eafd5!important}
+.recovery-auth .recovery-submit{min-height:54px!important;border-radius:17px!important;background:linear-gradient(105deg,#08c7ed 0%,#246aff 48%,#a52bff 100%)!important;box-shadow:0 0 22px rgba(45,111,255,.3)!important;font-weight:900!important}
+@media(max-height:760px){
+ .sheet.recovery-sheet{max-height:91dvh!important}
+ .sheet.recovery-sheet .sheet-body{padding-top:5px!important}
+ .recovery-auth{gap:10px}
+ .recovery-symbol{width:66px;height:66px;font-size:38px;margin:8px auto 4px}
+ .recovery-hero p{margin-top:10px}
+ .recovery-auth .input,.recovery-auth .recovery-submit{min-height:48px!important}
+}
