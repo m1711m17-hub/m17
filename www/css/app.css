@@ -2599,3 +2599,34 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .auth>.btn.ghost{min-height:44px!important;margin-top:5px!important}
 }
 @media(max-width:360px){.auth-crystal{width:150px!important;height:168px!important}}
+
+/* Real NEXORA PRO galaxy artwork background */
+.auth{
+ background:
+  linear-gradient(180deg,rgba(2,6,20,.10) 0%,rgba(3,8,27,.08) 40%,rgba(2,6,20,.46) 100%),
+  url('../assets/nexora-auth-bg.webp') center top / 100% 100% no-repeat!important;
+ background-color:#020719!important;
+}
+.auth:before,.auth:after,.auth-glow{display:none!important}
+.auth-crystal{display:none!important}
+.auth .brand{margin:0 0 10px!important}
+.auth-hero{min-height:0!important}
+.auth-wordmark{position:relative;z-index:2;margin:0 auto!important}
+.auth .brand p{margin-top:clamp(245px,36vh,325px)!important;color:#eef5ff!important;text-shadow:0 2px 12px #06143d,0 0 14px rgba(36,125,255,.75)!important}
+.auth .seg{margin-bottom:7px!important}
+.auth-form{margin-top:0!important;gap:8px!important}
+.auth-form .form-err:empty{display:none!important}
+.auth-form .form-err{min-height:0!important;margin:0!important;padding:0!important}
+.auth-form .input,.auth .input{min-height:51px!important}
+.auth .btn.primary{min-height:52px!important}
+.auth>.btn.ghost{min-height:45px!important;margin-top:5px!important}
+.auth>.btn.ghost.block.lg{min-height:49px!important}
+.auth>.muted{margin-top:4px!important}
+@media(max-height:760px){
+ .auth{padding-top:calc(8px + var(--safe-t))!important}
+ .auth .brand p{margin-top:clamp(190px,30vh,245px)!important}
+ .auth-form{gap:6px!important}
+ .auth-form .input,.auth .input{min-height:46px!important}
+ .auth .btn.primary{min-height:47px!important}
+ .auth>.btn.ghost{min-height:41px!important}
+}
