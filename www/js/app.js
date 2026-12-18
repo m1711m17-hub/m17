@@ -20,6 +20,7 @@ import { postPage } from './pages/postpage.js';
 import { callsPage, initCalls, stopCalls, inCall } from './pages/calls.js';
 import { openLive, endLiveOnExit, initInvites } from './pages/live.js';
 import { checkForUpdates } from './update.js';
+import { maybeShowDailyRecoveryReminder } from './pages/recovery.js';
 import { friendlyBody } from './lib/postlink.js';
 import { storePage } from './pages/store.js';
 import { visitsPage } from './pages/visits.js';
@@ -114,6 +115,8 @@ async function boot() {
   // The call overlay is mounted on document.body, so it stays above the app shell.
   startRealtime(); initCalls();
   await route();
+  // Daily, dismissible security reminder; it never blocks navigation or login.
+  maybeShowDailyRecoveryReminder(state.me.id);
   refreshBadges();
   initPush();
   try { initGroupAlerts(); } catch (e) { console.warn(e); } try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
