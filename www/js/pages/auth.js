@@ -33,6 +33,8 @@ export function authPage(root, onDone) {
 
   function set(m) {
     mode = m; err.textContent = '';
+    const authShell = root.querySelector('.auth');
+    if (authShell) authShell.classList.toggle('is-register', m === 'register');
     tabL.classList.toggle('on', m === 'login'); tabR.classList.toggle('on', m === 'register');
     regOnly.forEach((e) => (e.style.display = m === 'register' ? '' : 'none'));
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
@@ -69,7 +71,7 @@ export function authPage(root, onDone) {
       try { await sb.auth.signInWithGoogle(); }
       catch (ex) { err.textContent = ex.message || 'تعذر بدء تسجيل الدخول باستخدام Google'; }
       finally { b.disabled = false; }
-    } }, 'المتابعة باستخدام Google'),
+    } }, h('span', { class: 'auth-google-mark', 'aria-hidden': 'true' }, 'G'), h('span', null, 'المتابعة باستخدام Google')),
     h('p', { class: 'muted small center' }, 'بإنشاء حساب فأنت توافق على قواعد المجتمع.')));
   set('login');
 }
