@@ -12,7 +12,11 @@ export function galleryPlugin() {
   if (window.__nexoraGalleryPlugin) return window.__nexoraGalleryPlugin; // test hook only
   if (cached !== undefined) return cached;
   try {
-    cached = cap?.isNativePlatform?.() && cap.registerPlugin ? cap.registerPlugin('NexoraGallery') : null;
+    // Capacitor 6 exposes native plugins on Capacitor.Plugins. registerPlugin is
+    // not guaranteed to exist on the global bridge object in a plain WebView module.
+    const native = cap?.isNativePlatform?.();
+    if (!native) { cached = null; return cached; }
+    cached = cap?.Plugins?.NexoraGallery || (cap?.registerPlugin ? cap.registerPlugin('NexoraGallery') : null);
   } catch { cached = null; }
   return cached;
 }
