@@ -3,6 +3,7 @@ const UpdateInstaller = cap?.registerPlugin ? cap.registerPlugin('UpdateInstalle
 const App = cap?.Plugins?.App || { getInfo: async () => ({ version: '0' }) };
 import { sb } from './api.js';
 const MANIFEST_URL = 'https://raw.githubusercontent.com/m1711m17-hub/m17/update-info/update.json';
+// Forced checks surface network/manifest failures instead of claiming the app is up to date.
 const CHECK_EVERY = 20 * 60 * 1000;
 let lastCheck = 0;
 export const updateState = { info: null, current: null, error: null };
