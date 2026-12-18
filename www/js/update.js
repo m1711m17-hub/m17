@@ -104,3 +104,5 @@ export function updateCard(h) {
     h('button', { class: 'btn primary block', onclick: (e) => { e.target.disabled = true; openExternal(info.downloadUrl).finally(() => { e.target.disabled = false; }); } }, 'تنزيل وتثبيت التحديث'),
     h('div', { class: 'muted sm' }, 'بعد انتهاء التنزيل افتح الملف واضغط "تثبيت". إن طلب الهاتف السماح بالتثبيت من هذا المصدر فوافق.'));
 }
+
+// Test release trigger: NEXORA 1.0.575.
