@@ -14,6 +14,11 @@ async function call(body) {
 const codeInput = () => h('input', { class: 'input', inputmode: 'numeric', maxlength: 6, placeholder: 'رمز التحقق (6 أرقام)', dir: 'ltr', autocomplete: 'one-time-code' });
 const busy = (btn, fn) => async () => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, 'err'); } finally { btn.disabled = false; } };
 
+// Add and send a verification code to the email entered during signup.
+export async function registerRecoveryEmail(email) {
+  return call({ action: 'add_email', email });
+}
+
 // Settings: add / confirm / remove the security email.
 export function recoveryEmailSheet() {
   sheet('البريد الإلكتروني للأمان', async (body, close) => {
