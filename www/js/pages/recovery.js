@@ -46,27 +46,38 @@ export function recoveryEmailSheet() {
 
 // Login screen: forgot password (code by email, then new password).
 export function forgotPasswordSheet(prefillUser = '') {
-  sheet('نسيت كلمة المرور', (body, close) => {
-    const user = h('input', { class: 'input', placeholder: 'اسم المستخدم', dir: 'ltr', autocapitalize: 'none', value: prefillUser });
-    const send = h('button', { class: 'btn primary block lg' }, 'إرسال الرمز إلى بريدي');
+  sheet('استعادة كلمة المرور', (body, close) => {
+    const panel = h('div', { class: 'recovery-auth' });
+    const hero = () => h('div', { class: 'recovery-hero' },
+      h('div', { class: 'recovery-wordmark', dir: 'ltr' }, h('span', null, 'NEXORA'), h('b', null, 'PRO')),
+      h('div', { class: 'recovery-symbol', 'aria-hidden': 'true' }, '✦'),
+      h('p', null, 'استعد حسابك وتابع لحظاتك'));
+    const intro = (title, detail) => h('div', { class: 'recovery-intro' },
+      h('h3', null, title), h('p', null, detail));
+    body.append(panel);
+    const user = h('input', { class: 'input', placeholder: 'اسم المستخدم', dir: 'ltr', autocapitalize: 'none', autocomplete: 'username', value: prefillUser });
+    const send = h('button', { class: 'btn primary block lg recovery-submit' }, 'إرسال الرمز إلى بريدي');
     send.onclick = busy(send, async () => {
       const u = user.value.trim().toLowerCase();
       if (!u) throw new Error('اكتب اسم المستخدم');
       const d = await call({ action: 'forgot', username: u });
-      if (d.no_email) { clear(body).append(h('p', { class: 'muted' }, 'هذا الحساب ليس عليه بريد إلكتروني مؤكد، لذلك لا يمكن استعادته تلقائياً. تواصل مع إدارة التطبيق.')); return; }
+      if (d.no_email) {
+        clear(panel).append(hero(), intro('لا يوجد بريد مؤكد', 'هذا الحساب ليس عليه بريد إلكتروني مؤكد، لذلك لا يمكن استعادته تلقائياً. تواصل مع إدارة التطبيق.'));
+        return;
+      }
       step2(u);
     });
     function step2(u) {
       const code = codeInput();
       const p1 = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور الجديدة', dir: 'ltr', autocomplete: 'new-password' });
-      const ok = h('button', { class: 'btn primary block lg' }, 'تغيير كلمة المرور');
+      const ok = h('button', { class: 'btn primary block lg recovery-submit' }, 'تغيير كلمة المرور');
       ok.onclick = busy(ok, async () => {
         if (p1.value.length < 6) throw new Error('كلمة المرور 6 أحرف على الأقل');
         await call({ action: 'reset', username: u, code: code.value, password: p1.value });
         toast('تم تغيير كلمة المرور. سجّل الدخول الآن', 'ok'); close();
       });
-      clear(body).append(h('p', { class: 'muted' }, 'إذا كان للحساب بريد مؤكد فقد أرسلنا إليه رمزاً. أدخله مع كلمة المرور الجديدة.'), code, p1, ok);
+      clear(panel).append(hero(), intro('تحقق من بريدك', 'أدخل رمز التحقق الذي أرسلناه إلى بريدك الإلكتروني، ثم اختر كلمة مرور جديدة.'), code, p1, ok);
     }
-    body.append(h('p', { class: 'muted' }, 'سنرسل رمزاً إلى البريد المسجّل في حسابك.'), user, send);
+    clear(panel).append(hero(), intro('نسيت كلمة المرور؟', 'اكتب اسم المستخدم وسنرسل رمز استعادة إلى البريد الإلكتروني المؤكد المرتبط بحسابك.'), user, send);
   });
 }
