@@ -33,11 +33,8 @@ jobs:
           else
             echo "::warning::google-services.json missing - push notifications disabled in this build"
           fi
-          M=android/app/src/main/AndroidManifest.xml
-          for P in POST_NOTIFICATIONS CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS USE_FULL_SCREEN_INTENT VIBRATE READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED READ_EXTERNAL_STORAGE; do
-            grep -q "android.permission.$P" $M || sed -i "/android.permission.INTERNET/a\\    <uses-permission android:name=\\"android.permission.$P\\" />" $M
-          done
-          grep -n "uses-permission" $M
+          node native/patch-android-manifest.mjs
+          grep -n "uses-permission" android/app/src/main/AndroidManifest.xml
       - name: Generate native notification sound assets
         run: node native/generate-notification-sounds.mjs
       - name: App icon + name
