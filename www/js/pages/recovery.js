@@ -49,6 +49,28 @@ export function recoveryEmailSheet() {
   });
 }
 
+// Show one non-blocking in-app security reminder per local day for accounts without a verified recovery email.
+export async function maybeShowDailyRecoveryReminder(userId) {
+  if (!userId) return;
+  const day = new Date().toLocaleDateString('en-CA');
+  const key = 'nexora.security-email-reminder.' + userId;
+  try { if (localStorage.getItem(key) === day) return; } catch {}
+  let state;
+  try { state = (await sb.rpc('my_recovery_email'))?.[0] || null; }
+  catch { return; } // Never interrupt app use when the account status cannot be checked.
+  if (state?.verified) return;
+  try { localStorage.setItem(key, day); } catch {}
+  sheet('تنبيه أمان الحساب', (body, close) => {
+    const card = h('div', { style: { textAlign: 'center', padding: '12px 4px 4px' } },
+      h('div', { style: { width: '66px', height: '66px', margin: '0 auto 14px', display: 'grid', placeItems: 'center', borderRadius: '22px', color: '#72baff', background: 'linear-gradient(145deg,rgba(28,117,255,.22),rgba(109,65,255,.18))', border: '1px solid rgba(95,166,255,.3)' } }, h('span', { style: { fontSize: '30px' } }, '🛡️')),
+      h('h3', { style: { margin: '0 0 8px', color: 'var(--text)' } }, 'حماية حسابك أهم!'),
+      h('p', { class: 'muted', style: { lineHeight: '1.8', margin: '0 0 18px' } }, 'أضف بريدك الإلكتروني لتأمين حسابك واستعادة كلمة المرور بسهولة إذا نسيتها.'),
+      h('button', { class: 'btn primary block lg', onclick: () => { close(); recoveryEmailSheet(); } }, 'ربط البريد الإلكتروني'),
+      h('button', { class: 'btn ghost block', style: { marginTop: '8px' }, onclick: close }, 'لاحقاً'));
+    body.append(card);
+  });
+}
+
 // Login screen: forgot password (code by email, then new password).
 export function forgotPasswordSheet(prefillUser = '') {
   sheet('استعادة كلمة المرور', (body, close) => {
