@@ -2731,3 +2731,23 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .auth.is-register>.btn.ghost{min-height:35px!important;height:35px!important}
  .auth.is-register>.btn.ghost.block.lg{min-height:37px!important;height:37px!important}
 }
+
+
+/* NEXORA camera: WhatsApp-style gallery preview + centered photo shutter and side video action */
+.cam-top{gap:10px}
+.cam-top .cam-btn{flex:0 0 44px}
+.cam-bottom{gap:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.cam-ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;justify-items:center;padding:0 22px;min-height:82px}
+.cam-recent{position:relative;width:54px;height:54px;padding:0;overflow:hidden;border:1.5px solid rgba(255,255,255,.82);border-radius:13px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.cam-recent img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.cam-recent.has-photo img{display:block}
+.cam-recent-fallback{display:grid;place-items:center}
+.cam-recent.has-photo .cam-recent-fallback{display:none}
+.cam-shutter{grid-column:2;width:78px;height:78px;border:5px solid #fff;background:rgba(255,255,255,.22);box-shadow:0 0 0 5px rgba(255,255,255,.13),0 4px 24px rgba(0,0,0,.25)}
+.cam-video-action{grid-column:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:58px;height:62px;border:0;background:transparent;color:#fff;font-size:12px;font-weight:700}
+.cam-video-action .ico{width:26px;height:26px}
+.cam-video-action:active{transform:scale(.94)}
+.cam-shutter{grid-row:1}
+.cam-recent{grid-column:1;grid-row:1}
+.cam-video-action{grid-row:1}
+.cam-shutter.rec{border-radius:22px;background:#e0243f}
