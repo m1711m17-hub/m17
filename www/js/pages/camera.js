@@ -14,6 +14,22 @@ export const FILTERS = [
 const MAX_VIDEO_MS = 60000;
 const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+let nativeCameraAccess;
+function cameraAccessPlugin() {
+  try {
+    const C = window.Capacitor;
+    if (!C || !C.isNativePlatform || !C.isNativePlatform() || !C.registerPlugin) return null;
+    if (!nativeCameraAccess) nativeCameraAccess = C.registerPlugin('NexoraCameraAccess');
+    return nativeCameraAccess;
+  } catch { return null; }
+}
+async function requestCameraAccess() {
+  const P = cameraAccessPlugin();
+  if (!P || !P.requestAccess) return;
+  const result = await P.requestAccess();
+  if (result && result.camera === false) throw new Error('لم تسمح باستخدام الكاميرا. فعّل صلاحية الكاميرا من إعدادات التطبيق.');
+}
+
 export const cameraSupported = () => !!navigator.mediaDevices?.getUserMedia;
 
 // onSend(File) is called with the final image/video file. Returns a close() function.
@@ -55,7 +71,10 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
     const P = galleryPlugin();
     if (!P) return;
     try {
-      const status = await P.status();
+      let status = await P.status();
+      if (status.status !== 'granted' && status.status !== 'limited') {
+        status = await P.requestAccess();
+      }
       if (status.status !== 'granted' && status.status !== 'limited') return;
       const page = await P.list({ type: 'all', limit: 1, offset: 0 });
       const item = page.items && page.items[0];
@@ -97,9 +116,11 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
   async function start() {
     stopStream(); msg.hidden = true;
     try {
+      await requestCameraAccess();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('الكاميرا غير مدعومة في إصدار WebView الحالي.');
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: allowVideo });
     } catch (e) {
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); } catch (e2) { msg.hidden = false; msg.textContent = e2?.name === 'NotAllowedError' ? 'لم تُمنح صلاحية الكاميرا. فعّلها من إعدادات التطبيق ثم أعد المحاولة، أو اختر من المعرض.' : 'تعذّر تشغيل الكاميرا على هذا الجهاز. يمكنك الاختيار من المعرض.'; return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); } catch (e2) { msg.hidden = false; msg.textContent = e2?.name === 'NotAllowedError' || e?.message?.includes('صلاحية الكاميرا') ? 'لم تُمنح صلاحية الكاميرا. اسمح لـ NEXORA باستخدام الكاميرا من نافذة الصلاحيات، ثم أعد المحاولة.' : (e?.message || 'تعذّر تشغيل الكاميرا على هذا الجهاز. يمكنك الاختيار من المعرض.'); return; }
     }
     if (closed) { stopStream(); return; }
     video.srcObject = stream; try { await video.play(); } catch {}
