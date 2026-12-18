@@ -173,6 +173,16 @@ export function createClient(url, key, loginDomain) {
         setSession(normalize(d));
         return session;
       },
+      async signInEmail(email, password) {
+        const r = await fetch(`${url}/functions/v1/account-recovery`, {
+          method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login_email', email: email.trim().toLowerCase(), password }),
+        });
+        const d = await parse(r);
+        if (!r.ok) throw new ApiError(arabicError(d?.error || d?.message), r.status, d);
+        setSession(normalize(d));
+        return session;
+      },
       async signInWithGoogle() {
         const bytes = new Uint8Array(32);
         crypto.getRandomValues(bytes);
