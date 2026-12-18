@@ -1,5 +1,5 @@
 import { h, avatar, badge, verifiedBadge } from '../lib/dom.js';
-import { reelsView } from './reels.js';
+import { reelsPage } from './reels.js';
 
 // Shared compact user row used by the messages search UI.
 // Kept as a utility export; it does not add people discovery to the Reels screen.
@@ -9,11 +9,7 @@ export function userRow(p, extra) {
 }
 
 // Reels-only screen: no people discovery, user lists, or live-room directory.
+// #/explore opens the same full-screen Reels page as #/reels (no bottom bar), so old links and saved routes look identical.
 export function explorePage(root) {
-  document.body.classList.add('reels-on');
-  const stop = reelsView(root);
-  return () => {
-    stop?.();
-    document.body.classList.remove('reels-on');
-  };
+  return reelsPage(root);
 }
