@@ -58,7 +58,7 @@ export function authPage(root, onDone) {
     h('div', { class: 'brand' },
       h('div', { class: 'auth-hero' },
         h('div', { class: 'auth-wordmark', dir: 'ltr' }, h('span', null, 'NEXORA'), h('b', null, 'PRO')),
-        h('div', { class: 'auth-crystal', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))
+        h('div', { class: 'auth-crystal', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i'), h('i'))
       ),
       h('p', null, 'تواصل مع من تحب، شارك لحظاتك')
     ),
