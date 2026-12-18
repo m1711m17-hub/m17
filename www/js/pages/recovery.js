@@ -41,7 +41,7 @@ export function recoveryEmailSheet() {
       body.append(h('p', { class: 'muted' }, 'أضف بريداً إلكترونياً لحماية حسابك، لتستعيد كلمة المرور إذا نسيتها. لن يتغير تسجيل دخولك الحالي.'), email, send);
     };
     await draw(null);
-  }, { full: true });
+  });
 }
 
 // Login screen: forgot password (code by email, then new password).
@@ -79,5 +79,5 @@ export function forgotPasswordSheet(prefillUser = '') {
       clear(panel).append(hero(), intro('تحقق من بريدك', 'أدخل رمز التحقق الذي أرسلناه إلى بريدك الإلكتروني، ثم اختر كلمة مرور جديدة.'), code, p1, ok);
     }
     clear(panel).append(hero(), intro('نسيت كلمة المرور؟', 'اكتب اسم المستخدم وسنرسل رمز استعادة إلى البريد الإلكتروني المؤكد المرتبط بحسابك.'), user, send);
-  });
+  }, { full: true });
 }
