@@ -2630,3 +2630,5 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .auth .btn.primary{min-height:47px!important}
  .auth>.btn.ghost{min-height:41px!important}
 }
+
+/* Trigger APK build for the real galaxy auth background asset. */
