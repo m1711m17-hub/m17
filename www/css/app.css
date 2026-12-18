@@ -2561,3 +2561,41 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .auth-form .input,.auth .input{min-height:50px}
 }
 @media(max-width:360px){.auth{padding-inline:14px}.auth-crystal{width:130px;height:146px}}
+
+
+/* NEXORA PRO auth refinement — tighter layout and faceted crystal */
+.auth{justify-content:flex-start!important;gap:0!important;padding-top:calc(14px + var(--safe-t))!important;padding-bottom:calc(18px + var(--safe-b))!important}
+.auth .brand{margin:0 0 12px!important}
+.auth-wordmark{margin-bottom:0!important;font-size:clamp(2rem,7.5vw,2.55rem)!important}
+.auth-crystal{width:190px!important;height:218px!important;margin:3px auto 7px!important;filter:drop-shadow(0 0 12px rgba(37,139,255,.95)) drop-shadow(0 0 34px rgba(123,62,255,.72))!important}
+.auth-crystal:before{inset:10px 8px 8px!important;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)!important;background:linear-gradient(145deg,#f3fbff 0%,#77caff 12%,#3159ed 29%,#d7baff 43%,#5d8dff 57%,#172c9d 76%,#b88aff 90%,#e8f8ff 100%)!important;box-shadow:inset 0 0 22px rgba(255,255,255,.85),0 0 28px rgba(36,133,255,.65)}
+.auth-crystal:after{inset:25px 24px 23px!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)!important;background:linear-gradient(145deg,rgba(225,245,255,.9),rgba(72,128,255,.45) 23%,rgba(12,24,111,.95) 58%,rgba(130,77,255,.72))!important;box-shadow:inset 0 0 32px rgba(173,218,255,.75),0 0 15px rgba(111,130,255,.55)}
+.auth-crystal i:nth-child(1){inset:42px 42px 39px!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important;background:linear-gradient(135deg,#e8f8ff 0%,#83baff 20%,#2936b4 53%,#070e50 100%)!important}
+.auth-crystal i:nth-child(2){inset:10px 8px 8px!important;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)!important;border:2px solid rgba(195,235,255,.95)!important}
+.auth-crystal i:nth-child(3){width:250px!important;height:76px!important;top:49%!important;border:3px solid #cda0ff!important;border-left-color:#28dfff!important;border-right-color:#8a55ff!important}
+.auth-crystal i:nth-child(4){inset:26px 24px 23px!important;clip-path:polygon(50% 0,50% 100%,0 75%,0 25%)!important;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(51,129,255,.15) 42%,rgba(8,18,82,.78))!important;z-index:3!important}
+.auth-crystal i:nth-child(5){inset:26px 24px 23px!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%)!important;background:linear-gradient(135deg,rgba(235,219,255,.7),rgba(80,94,255,.18) 48%,rgba(23,22,112,.9))!important;z-index:3!important}
+.auth-crystal i:nth-child(6){inset:53px 47px 45px!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important;background:linear-gradient(145deg,rgba(220,239,255,.82),rgba(52,83,216,.55) 40%,rgba(5,12,64,.96))!important;z-index:4!important}
+.auth-crystal i:nth-child(7){inset:8px 8px 8px!important;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)!important;border:1px solid rgba(231,247,255,.5)!important;z-index:5!important}
+.auth .brand p{margin-top:0!important;font-size:1rem!important}
+.auth .seg{margin:0 0 8px!important}
+.auth-form{margin-top:0!important;gap:9px!important}
+.auth-form .form-err:empty{display:none!important}
+.auth-form .form-err{min-height:0!important;margin:0!important;padding:0!important}
+.auth-form .input,.auth .input{min-height:54px!important}
+.auth .btn.primary{margin-top:0!important;min-height:54px!important}
+.auth>.btn.ghost{margin-top:7px!important;min-height:48px!important}
+.auth>.btn.ghost.block.lg{min-height:52px!important}
+.auth>.muted{margin-top:5px!important}
+@media(max-height:800px){
+ .auth{padding-top:calc(9px + var(--safe-t))!important}
+ .auth .brand{margin-bottom:9px!important}
+ .auth-crystal{width:164px!important;height:184px!important;margin:0 auto 5px!important}
+ .auth-wordmark{font-size:2rem!important}
+ .auth .seg{margin-bottom:6px!important}
+ .auth-form{gap:7px!important}
+ .auth-form .input,.auth .input{min-height:49px!important}
+ .auth .btn.primary{min-height:50px!important}
+ .auth>.btn.ghost{min-height:44px!important;margin-top:5px!important}
+}
+@media(max-width:360px){.auth-crystal{width:150px!important;height:168px!important}}
