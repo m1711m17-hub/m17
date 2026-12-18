@@ -5,7 +5,7 @@ import { forgotPasswordSheet, registerRecoveryEmail } from './recovery.js';
 export function authPage(root, onDone) {
   let mode = 'login';
   const err = h('div', { class: 'form-err', role: 'alert' });
-  const user = h('input', { class: 'input', placeholder: 'اسم المستخدم (إنجليزي)', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', maxlength: 20 });
+  const user = h('input', { class: 'input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', maxlength: 254 });
   const email = h('input', { class: 'input', type: 'email', placeholder: 'البريد الإلكتروني', autocomplete: 'email', autocapitalize: 'none', spellcheck: 'false', inputmode: 'email', dir: 'ltr', maxlength: 254 });
   const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'ltr' });
   const pass2 = h('input', { class: 'input', type: 'password', placeholder: 'تأكيد كلمة المرور', autocomplete: 'new-password', dir: 'ltr' });
@@ -37,13 +37,17 @@ export function authPage(root, onDone) {
     if (authShell) authShell.classList.toggle('is-register', m === 'register');
     tabL.classList.toggle('on', m === 'login'); tabR.classList.toggle('on', m === 'register');
     regOnly.forEach((e) => (e.style.display = m === 'register' ? '' : 'none'));
+    user.placeholder = m === 'login' ? 'اسم المستخدم أو البريد الإلكتروني' : 'اسم المستخدم (إنجليزي)';
+    user.maxLength = m === 'login' ? 254 : 20;
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
     btn.textContent = m === 'login' ? 'دخول' : 'إنشاء الحساب';
   }
   const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
     const u = user.value.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,20}$/.test(u)) return (err.textContent = 'اسم المستخدم: 3-20 حرفاً إنجليزياً أو أرقاماً أو _');
+    if (mode === 'register' && !/^[a-z0-9_]{3,20}$/.test(u)) return (err.textContent = 'اسم المستخدم: 3-20 حرفاً إنجليزياً أو أرقاماً أو _');
+    if (mode === 'login' && u.includes('@') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(u)) return (err.textContent = 'اكتب بريداً إلكترونياً صحيحاً');
+    if (mode === 'login' && !u) return (err.textContent = 'أدخل اسم المستخدم أو البريد الإلكتروني');
     if (mode === 'register' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) return (err.textContent = 'اكتب بريداً إلكترونياً صحيحاً');
     if (pass.value.length < 6) return (err.textContent = 'كلمة المرور 6 أحرف على الأقل');
     if (mode === 'register' && pass.value !== pass2.value) return (err.textContent = 'كلمتا المرور غير متطابقتين');
