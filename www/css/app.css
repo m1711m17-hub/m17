@@ -2684,3 +2684,28 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .recovery-hero p{margin-top:10px}
  .recovery-auth .input,.recovery-auth .recovery-submit{min-height:48px!important}
 }
+
+/* Password recovery: reuse the exact NEXORA login background and full-screen composition */
+.sheet-back:has(.sheet.recovery-sheet){align-items:stretch!important}
+.sheet.recovery-sheet{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border:0!important;border-radius:0!important;padding-bottom:var(--safe-b)!important;background:linear-gradient(180deg,rgba(2,6,20,.10),rgba(3,8,27,.10) 42%,rgba(2,6,20,.55)),url('../assets/nexora-auth-bg.webp') center top/100% 100% no-repeat!important}
+.sheet.recovery-sheet .sheet-grip{display:none!important}
+.sheet.recovery-sheet .sheet-head{position:absolute!important;z-index:5;top:calc(7px + var(--safe-t))!important;inset-inline:10px!important;padding:5px!important;justify-content:flex-end!important;background:transparent!important}
+.sheet.recovery-sheet .sheet-head b{display:none!important}
+.sheet.recovery-sheet .sheet-head .icon-btn{width:40px;height:40px;border-radius:14px;background:rgba(5,17,48,.55)!important;border:1px solid rgba(133,176,255,.4)!important;color:#eef5ff!important}
+.sheet.recovery-sheet .sheet-body{width:100%!important;max-width:440px!important;box-sizing:border-box!important;margin:0 auto!important;padding:calc(14px + var(--safe-t)) 22px calc(20px + var(--safe-b))!important;overflow-y:auto!important;background:transparent!important}
+.recovery-auth{width:100%;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:0 0 12px}
+.recovery-hero{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;padding:0}
+.recovery-hero .auth-wordmark{font-size:clamp(2rem,7.5vw,2.55rem)!important;margin:0 auto!important}
+.recovery-hero p{margin:clamp(245px,36vh,325px) 0 0!important;color:#eef5ff!important;font-size:1rem!important;text-shadow:0 2px 12px #06143d,0 0 14px rgba(36,125,255,.75)!important}
+.recovery-intro{text-align:center;margin:0 0 2px}
+.recovery-intro h3{margin:0 0 6px;color:#f4f7ff;font-size:19px;font-weight:900;text-shadow:0 1px 8px #06143d}
+.recovery-intro p{margin:0;color:#c2d2f5;font-size:13px;line-height:1.7}
+.recovery-auth .input{width:100%;box-sizing:border-box;min-height:52px!important;border:1px solid rgba(124,163,255,.48)!important;border-radius:18px!important;background:rgba(8,20,52,.78)!important;color:#f2f6ff!important;text-align:center!important;backdrop-filter:blur(16px)}
+.recovery-auth .input::placeholder{color:#aebfe7!important}
+.recovery-auth .recovery-submit{min-height:53px!important;border-radius:18px!important;background:linear-gradient(105deg,#08c7ff 0%,#176cff 43%,#7c2cff 78%,#d43dff 100%)!important;box-shadow:0 0 22px rgba(31,119,255,.42),0 0 30px rgba(155,55,255,.2)!important;font-weight:900!important}
+@media(max-height:760px){
+ .sheet.recovery-sheet .sheet-body{padding-top:calc(8px + var(--safe-t))!important}
+ .recovery-auth{gap:8px}
+ .recovery-hero p{margin-top:clamp(195px,31vh,245px)!important;font-size:.92rem!important}
+ .recovery-auth .input,.recovery-auth .recovery-submit{min-height:46px!important}
+}
