@@ -166,7 +166,7 @@ export function createClient(url, key, loginDomain) {
       async signIn(username, password) {
         const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
           method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: `${username.trim().toLowerCase()}@${loginDomain}`, password }),
+          body: JSON.stringify({ email: username.trim().includes('@') ? username.trim().toLowerCase() : `${username.trim().toLowerCase()}@${loginDomain}`, password }),
         });
         const d = await parse(r);
         if (!r.ok) throw fail(r, d);
