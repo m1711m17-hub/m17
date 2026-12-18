@@ -5,7 +5,7 @@ import { sb } from './api.js';
 const MANIFEST_URL = 'https://raw.githubusercontent.com/m1711m17-hub/m17/update-info/update.json';
 const CHECK_EVERY = 20 * 60 * 1000;
 let lastCheck = 0;
-export const updateState = { info: null, current: null };
+export const updateState = { info: null, current: null, error: null };
 export function openExternal(url) {
   if (!/^https:\/\//i.test(url || '')) return Promise.reject(new Error('bad url'));
   return UpdateInstaller.openDownload({ url }).catch(() => { window.open(url, '_blank'); });
@@ -76,9 +76,10 @@ export async function checkForUpdates({ force = false } = {}) {
     const app = await App.getInfo();
     updateState.current = app.version;
     const response = await fetch(MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } });
-    if (!response.ok) return updateState.info;
+    if (!response.ok) throw new Error('تعذّر الوصول إلى خادم التحديثات');
     const remote = await response.json();
-    if (!remote || !remote.version || !/^https:\/\//i.test(remote.downloadUrl || '')) return updateState.info;
+    if (!remote || !remote.version || !/^https:\/\//i.test(remote.downloadUrl || '')) throw new Error('بيانات التحديث غير صالحة');
+    updateState.error = null;
     if (newerVersion(remote.version, app.version)) {
       updateState.info = remote;
       window.dispatchEvent(new CustomEvent('nexora:update', { detail: remote }));
@@ -86,7 +87,9 @@ export async function checkForUpdates({ force = false } = {}) {
       if (seen !== remote.version) { try { localStorage.setItem('nexora.upd.seen', remote.version); } catch {} showUpdate(remote); }
     } else updateState.info = null;
   } catch (error) {
-    console.info('[NEXORA update] check skipped:', error?.message || error);
+    updateState.error = error?.message || 'تعذّر التحقق من التحديثات';
+    console.info('[NEXORA update] check skipped:', updateState.error);
+    if (force) throw error;
   }
   return updateState.info;
 }
