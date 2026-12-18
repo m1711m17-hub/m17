@@ -54,6 +54,7 @@ export function forgotPasswordSheet(prefillUser = '') {
       h('p', null, 'استعد حسابك وتابع لحظاتك'));
     const intro = (title, detail) => h('div', { class: 'recovery-intro' },
       h('h3', null, title), h('p', null, detail));
+    body.closest('.sheet')?.classList.add('recovery-sheet');
     body.append(panel);
     const user = h('input', { class: 'input', placeholder: 'اسم المستخدم', dir: 'ltr', autocapitalize: 'none', autocomplete: 'username', value: prefillUser });
     const send = h('button', { class: 'btn primary block lg recovery-submit' }, 'إرسال الرمز إلى بريدي');
