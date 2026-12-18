@@ -147,3 +147,5 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
 }
 
 // [publish] Ship the redesigned NEXORA in-chat camera and native device gallery.
+
+// [publish] Rebuild with the current 1.0.576 workflow version.
