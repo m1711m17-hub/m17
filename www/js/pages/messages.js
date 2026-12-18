@@ -335,15 +335,45 @@ export async function chatPage(root, params) {
   };
   function wireBubble(el, m, pending) {
     if (pending || !isReal(m)) return;
-    let timer = null, sx0 = 0, sy0 = 0, fired = false;
-    const cancel = () => { clearTimeout(timer); timer = null; el.classList.remove('pressing'); };
+    let timer = null, sx0 = 0, sy0 = 0, fired = false, swiping = false, swipeDx = 0, pointerId = null;
+    el.style.touchAction = 'pan-y';
+    const clearPress = () => { clearTimeout(timer); timer = null; el.classList.remove('pressing'); };
+    const resetSwipe = () => { el.style.transition = 'transform .16s ease'; el.style.transform = ''; swiping = false; swipeDx = 0; };
     el.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
-      fired = false; sx0 = e.clientX; sy0 = e.clientY; el.classList.add('pressing');
-      timer = setTimeout(() => { fired = true; cancel(); try { navigator.vibrate?.(15); } catch {} if (selMode) toggleSel(m.id); else openMenu(seen.get(m.id) || m); }, 430);
+      fired = false; swiping = false; swipeDx = 0; pointerId = e.pointerId;
+      sx0 = e.clientX; sy0 = e.clientY; el.classList.add('pressing');
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      timer = setTimeout(() => { fired = true; clearPress(); try { navigator.vibrate?.(15); } catch {} if (selMode) toggleSel(m.id); else openMenu(seen.get(m.id) || m); }, 430);
     });
-    el.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - sx0, e.clientY - sy0) > 10) cancel(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, cancel));
+    el.addEventListener('pointermove', (e) => {
+      if (pointerId !== e.pointerId || fired) return;
+      const dx = e.clientX - sx0, dy = e.clientY - sy0;
+      if (timer && Math.hypot(dx, dy) > 10) clearPress();
+      // Match WhatsApp: a deliberate left-to-right swipe starts a reply.
+      if (!selMode && (e.pointerType === 'touch' || e.pointerType === 'pen') && dx > 18 && dx > Math.abs(dy) * 1.2) {
+        swiping = true; swipeDx = dx;
+        el.style.transition = 'none';
+        el.style.transform = 'translateX(' + Math.min(76, dx * .38) + 'px)';
+        e.preventDefault();
+      } else if (swiping) {
+        swipeDx = dx;
+        if (dx <= 0) resetSwipe();
+      }
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (pointerId !== e.pointerId) return;
+      if (swiping && swipeDx >= 52 && !selMode) {
+        fired = true;
+        try { navigator.vibrate?.(12); } catch {}
+        startReply(seen.get(m.id) || m);
+      }
+      clearPress(); resetSwipe(); pointerId = null;
+    });
+    el.addEventListener('pointercancel', (e) => {
+      if (pointerId !== e.pointerId) return;
+      clearPress(); resetSwipe(); pointerId = null;
+    });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     el.addEventListener('click', (e) => { if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); return; } if (selMode) { e.preventDefault(); e.stopPropagation(); toggleSel(m.id); } }, true);
   }
