@@ -171,9 +171,13 @@ export async function settingsPage(root, params, ctx) {
 
   const wa = await getWhatsappUrl();
   const verRow = row('download', 'التحقق من التحديثات', 'إصدارك: ' + (updateState.current || '—'), null, async () => {
-    const i = await checkForUpdates({ force: true });
-    if (!i) return toast('أنت تستخدم أحدث إصدار', 'ok');
-    sheet('تحديث متاح', (b) => b.append(updateCard(h)));
+    try {
+      const i = await checkForUpdates({ force: true });
+      if (!i) return toast('أنت تستخدم أحدث إصدار (' + (updateState.current || '—') + ')', 'ok');
+      sheet('تحديث متاح', (b) => b.append(updateCard(h)));
+    } catch {
+      toast('تعذّر التحقق من التحديثات. تأكد من اتصال الإنترنت وحاول مجدداً.', 'err');
+    }
   });
   box.append(h('h4', { class: 'sec' }, 'التطبيق'), h('div', { class: 'card-list' }, verRow,
     wa ? row('chat', 'مجموعة واتساب', 'انضم للدعم والأخبار', null, () => openExternal(wa)) : null));
