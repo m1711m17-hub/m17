@@ -2632,3 +2632,26 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 }
 
 /* Trigger APK build for the real galaxy auth background asset. */
+
+
+/* NEXORA auth: keep Google action visible on the registration screen */
+.auth>.btn.ghost.block.lg{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important}
+.auth-google-mark{display:inline-flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-size:25px;font-weight:900;line-height:1;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 70%,#ea4335 70% 86%,#4285f4 86%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 5px rgba(66,133,244,.28))}
+.auth.is-register{padding-top:calc(5px + var(--safe-t))!important;padding-bottom:calc(8px + var(--safe-b))!important}
+.auth.is-register .brand{margin-bottom:5px!important}
+.auth.is-register .brand p{margin-top:clamp(155px,24vh,205px)!important;font-size:.88rem!important}
+.auth.is-register .seg{margin-bottom:4px!important}
+.auth.is-register .auth-form{gap:5px!important}
+.auth.is-register .auth-form .input,.auth.is-register .input{min-height:42px!important}
+.auth.is-register .auth .btn.primary,.auth.is-register .btn.primary{min-height:44px!important}
+.auth.is-register>.btn.ghost{min-height:39px!important;margin-top:3px!important}
+.auth.is-register>.btn.ghost.block.lg{min-height:42px!important}
+.auth.is-register>.muted{margin-top:2px!important;font-size:.72rem!important}
+@media(max-height:850px){
+ .auth.is-register .brand p{margin-top:clamp(125px,20vh,175px)!important}
+ .auth.is-register .auth-wordmark{font-size:1.8rem!important}
+ .auth.is-register .auth-form .input,.auth.is-register .input{min-height:39px!important}
+ .auth.is-register .btn.primary{min-height:41px!important}
+ .auth.is-register>.btn.ghost{min-height:36px!important}
+ .auth.is-register>.btn.ghost.block.lg{min-height:39px!important}
+}
