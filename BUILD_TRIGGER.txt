@@ -1,1 +1,1 @@
-Build trigger only. Source revision: 11aa17437f0a7a48b63f72b0475128aeb4b27add. No public release or update manifest requested.
+Build trigger: publish the latest NEXORA PRO APK and update manifest to the public download page.
