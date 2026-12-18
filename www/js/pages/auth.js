@@ -53,8 +53,10 @@ export function authPage(root, onDone) {
     if (mode === 'register' && pass.value !== pass2.value) return (err.textContent = 'كلمتا المرور غير متطابقتين');
     btn.disabled = true; btn.classList.add('loading');
     try {
-      if (mode === 'login') await sb.auth.signIn(u, pass.value);
-      else {
+      if (mode === 'login') {
+        if (u.includes('@')) await sb.auth.signInEmail(u, pass.value);
+        else await sb.auth.signIn(u, pass.value);
+      } else {
         await sb.auth.signUp(u, pass.value, u);
         try {
           await registerRecoveryEmail(email.value.trim().toLowerCase());
