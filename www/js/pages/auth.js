@@ -46,7 +46,7 @@ export function authPage(root, onDone) {
     e.preventDefault(); err.textContent = '';
     const u = user.value.trim().toLowerCase();
     if (mode === 'register' && !/^[a-z0-9_]{3,20}$/.test(u)) return (err.textContent = 'اسم المستخدم: 3-20 حرفاً إنجليزياً أو أرقاماً أو _');
-    if (mode === 'login' && u.includes('@') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(u)) return (err.textContent = 'اكتب بريداً إلكترونياً صحيحاً');
+    if (mode === 'login' && u.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) return (err.textContent = 'اكتب بريداً إلكترونياً صحيحاً');
     if (mode === 'login' && !u) return (err.textContent = 'أدخل اسم المستخدم أو البريد الإلكتروني');
     if (mode === 'register' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) return (err.textContent = 'اكتب بريداً إلكترونياً صحيحاً');
     if (pass.value.length < 6) return (err.textContent = 'كلمة المرور 6 أحرف على الأقل');
