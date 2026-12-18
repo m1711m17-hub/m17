@@ -1,6 +1,8 @@
 // In-app camera: live preview through a canvas (so the chosen filter is baked into photos AND videos),
 // photo + video, flash (only when the device exposes a torch), front/back switch, preview/retake/send, gallery pick.
 import { h, icon, toast } from '../lib/dom.js';
+import { galleryPlugin } from '../lib/gallery.js';
+import { pickFromGallery } from './gallery.js';
 
 export const FILTERS = [
   { id: 'natural', name: 'طبيعي', css: 'none', vig: 0 },
@@ -29,15 +31,15 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
     try { await tr.applyConstraints({ advanced: [{ torch }] }); flashBtn.classList.toggle('on', torch); } catch { torch = false; toast('الفلاش غير متاح', 'err'); }
   } }, icon('bolt', 22));
   const flipBtn = h('button', { class: 'cam-btn', type: 'button', 'aria-label': 'تبديل الكاميرا', onclick: () => { facing = facing === 'user' ? 'environment' : 'user'; start(); } }, icon('flip', 22));
-  const galBtn = h('button', { class: 'cam-btn', type: 'button', 'aria-label': 'المعرض', onclick: () => fileIn.click() }, icon('image', 24));
-  const shutter = h('button', { class: 'cam-shutter', type: 'button', 'aria-label': 'التقاط' });
-  const modeBtns = allowVideo ? ['photo', 'video'].map((m) => h('button', { type: 'button', class: 'cam-mode' + (m === 'photo' ? ' on' : ''), 'data-m': m, onclick: () => setMode(m) }, m === 'photo' ? 'صورة' : 'فيديو')) : [];
+  const recentImg = h('img', { alt: 'آخر صورة', draggable: 'false' });
+  const galBtn = h('button', { class: 'cam-recent', type: 'button', 'aria-label': 'فتح استديو الصور والفيديو', onclick: () => openGallery() }, recentImg, h('span', { class: 'cam-recent-fallback' }, icon('image', 22)));
+  const shutter = h('button', { class: 'cam-shutter', type: 'button', 'aria-label': 'التقاط صورة' });
+  const videoBtn = h('button', { class: 'cam-video-action', type: 'button', 'aria-label': 'بدء تصوير فيديو', onclick: () => toggleVideo() }, icon('video', 23), h('span', null, 'فيديو'));
   let mode = 'photo';
-  const modes = h('div', { class: 'cam-modes' }, ...modeBtns);
   const closeBtn = h('button', { class: 'cam-btn', type: 'button', 'aria-label': 'إغلاق', onclick: () => close() }, icon('close', 24));
   const live = h('div', { class: 'cam-live' },
-    h('div', { class: 'cam-top' }, closeBtn, timer, flashBtn),
-    h('div', { class: 'cam-bottom' }, filterBar, modes, h('div', { class: 'cam-ctrl' }, galBtn, shutter, flipBtn)));
+    h('div', { class: 'cam-top' }, closeBtn, timer, flashBtn, flipBtn),
+    h('div', { class: 'cam-bottom' }, filterBar, h('div', { class: 'cam-ctrl' }, galBtn, shutter, ...(allowVideo ? [videoBtn] : []))));
   const previewMedia = h('div', { class: 'cam-pv-media' });
   const preview = h('div', { class: 'cam-preview', hidden: true },
     previewMedia,
@@ -47,7 +49,38 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
   const el = h('div', { class: 'cam-screen', role: 'dialog' }, canvas, video, msg, live, preview, fileIn);
   document.body.append(el);
 
-  function setMode(m) { mode = m; modeBtns.forEach((b) => b.classList.toggle('on', b.dataset.m === m)); shutter.classList.toggle('video', m === 'video'); }
+  function setMode(m) { mode = m; shutter.classList.remove('video'); }
+
+  async function loadRecent() {
+    const P = galleryPlugin();
+    if (!P) return;
+    try {
+      const status = await P.status();
+      if (status.status !== 'granted' && status.status !== 'limited') return;
+      const page = await P.list({ type: 'all', limit: 1, offset: 0 });
+      const item = page.items && page.items[0];
+      if (!item || closed) return;
+      const thumb = await P.thumb({ id: String(item.id), type: item.type, size: 180 });
+      if (!closed) { recentImg.src = thumb.data; galBtn.classList.add('has-photo'); }
+    } catch {}
+  }
+
+  async function openGallery() {
+    stopRec(); stopStream();
+    try {
+      const picked = await pickFromGallery({ image: true, video: allowVideo, multiple: false, label: 'اختيار' });
+      if (closed) return;
+      if (picked === 'system') { fileIn.click(); return; }
+      if (picked && picked[0]) showResult(picked[0]);
+      else start();
+    } catch { if (!closed) start(); }
+  }
+
+  function toggleVideo() {
+    if (!allowVideo) return;
+    if (rec && rec.state !== 'inactive') { stopRec(); return; }
+    setMode('video'); startRec();
+  }
 
   function draw() {
     raf = requestAnimationFrame(draw);
@@ -101,7 +134,7 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
     recTimer = setInterval(() => { const ms = performance.now() - recT0; timer.textContent = fmt(ms); if (ms >= MAX_VIDEO_MS) stopRec(); }, 250);
   }
   function stopRec() { try { rec && rec.state !== 'inactive' && rec.stop(); } catch {} }
-  shutter.onclick = () => { if (mode === 'photo') takePhoto(); else rec ? stopRec() : startRec(); };
+  shutter.onclick = () => takePhoto();
 
   fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) { stopRec(); showResult(f); } };
 
@@ -109,5 +142,6 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
   const onBack = (e) => { if (!el.isConnected) return; if (!preview.hidden) retake(); else close(); };
   el.addEventListener('m17:back', onBack);
   start();
+  loadRecent();
   return close;
 }
