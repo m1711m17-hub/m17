@@ -1,12 +1,12 @@
 import { h, clear, toast } from '../lib/dom.js';
 import { sb } from '../api.js';
-import { forgotPasswordSheet } from './recovery.js';
+import { forgotPasswordSheet, registerRecoveryEmail } from './recovery.js';
 
 export function authPage(root, onDone) {
   let mode = 'login';
   const err = h('div', { class: 'form-err', role: 'alert' });
   const user = h('input', { class: 'input', placeholder: 'اسم المستخدم (إنجليزي)', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', maxlength: 20 });
-  const name = h('input', { class: 'input', placeholder: 'الاسم الظاهر', maxlength: 50, autocomplete: 'name' });
+  const email = h('input', { class: 'input', type: 'email', placeholder: 'البريد الإلكتروني', autocomplete: 'email', autocapitalize: 'none', spellcheck: 'false', inputmode: 'email', dir: 'ltr', maxlength: 254 });
   const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'ltr' });
   const pass2 = h('input', { class: 'input', type: 'password', placeholder: 'تأكيد كلمة المرور', autocomplete: 'new-password', dir: 'ltr' });
   const passwordField = (field, label) => {
@@ -29,7 +29,7 @@ export function authPage(root, onDone) {
   const btn = h('button', { class: 'btn primary block lg', type: 'submit' });
   const tabL = h('button', { type: 'button', class: 'seg-btn on', onclick: () => set('login') }, 'تسجيل الدخول');
   const tabR = h('button', { type: 'button', class: 'seg-btn', onclick: () => set('register') }, 'حساب جديد');
-  const regOnly = [name, pass2Field];
+  const regOnly = [email, pass2Field];
 
   function set(m) {
     mode = m; err.textContent = '';
@@ -44,16 +44,25 @@ export function authPage(root, onDone) {
     e.preventDefault(); err.textContent = '';
     const u = user.value.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(u)) return (err.textContent = 'اسم المستخدم: 3-20 حرفاً إنجليزياً أو أرقاماً أو _');
+    if (mode === 'register' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.value.trim())) return (err.textContent = 'اكتب بريداً إلكترونياً صحيحاً');
     if (pass.value.length < 6) return (err.textContent = 'كلمة المرور 6 أحرف على الأقل');
     if (mode === 'register' && pass.value !== pass2.value) return (err.textContent = 'كلمتا المرور غير متطابقتين');
     btn.disabled = true; btn.classList.add('loading');
     try {
       if (mode === 'login') await sb.auth.signIn(u, pass.value);
-      else await sb.auth.signUp(u, pass.value, name.value.trim());
+      else {
+        await sb.auth.signUp(u, pass.value, u);
+        try {
+          await registerRecoveryEmail(email.value.trim().toLowerCase());
+          toast('تم إنشاء الحساب. أرسلنا رمز تأكيد إلى بريدك الإلكتروني.', 'ok');
+        } catch (mailError) {
+          toast('تم إنشاء الحساب، لكن تعذر إرسال رمز تأكيد البريد. يمكنك إضافته لاحقاً من إعدادات الحساب.', 'err');
+        }
+      }
       await onDone();
     } catch (ex) { err.textContent = ex.message; }
     finally { btn.disabled = false; btn.classList.remove('loading'); }
-  } }, user, name, passField, pass2Field, err, btn);
+  } }, user, email, passField, pass2Field, err, btn);
 
   clear(root).append(h('div', { class: 'auth' },
     h('div', { class: 'auth-glow' }),
