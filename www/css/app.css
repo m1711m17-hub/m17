@@ -2709,3 +2709,25 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .recovery-hero p{margin-top:clamp(195px,31vh,245px)!important;font-size:.92rem!important}
  .recovery-auth .input,.recovery-auth .recovery-submit{min-height:46px!important}
 }
+
+
+/* Compact four-field NEXORA PRO signup: username, email, password, confirmation */
+.auth.is-register .auth-form{gap:5px!important;margin-top:0!important}
+.auth.is-register .auth-form>.input,
+.auth.is-register .auth-form>.auth-pass-wrap{width:100%!important}
+.auth.is-register .auth-form .input,
+.auth.is-register .input{min-height:40px!important;height:40px!important;padding-top:7px!important;padding-bottom:7px!important;font-size:.91rem!important;border-radius:15px!important}
+.auth.is-register .auth-form .auth-pass-wrap .input{height:40px!important;min-height:40px!important}
+.auth.is-register .btn.primary{min-height:43px!important;height:43px!important;margin-top:2px!important}
+.auth.is-register>.btn.ghost{min-height:38px!important;height:38px!important}
+.auth.is-register>.btn.ghost.block.lg{min-height:40px!important;height:40px!important}
+.auth.is-register>.muted{font-size:.68rem!important;line-height:1.35!important}
+@media(max-height:780px){
+ .auth.is-register .brand p{margin-top:clamp(105px,16vh,140px)!important}
+ .auth.is-register .auth-form{gap:4px!important}
+ .auth.is-register .auth-form .input,.auth.is-register .input{min-height:37px!important;height:37px!important}
+ .auth.is-register .auth-form .auth-pass-wrap .input{height:37px!important;min-height:37px!important}
+ .auth.is-register .btn.primary{min-height:40px!important;height:40px!important}
+ .auth.is-register>.btn.ghost{min-height:35px!important;height:35px!important}
+ .auth.is-register>.btn.ghost.block.lg{min-height:37px!important;height:37px!important}
+}
