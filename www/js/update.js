@@ -106,3 +106,5 @@ export function updateCard(h) {
 }
 
 // Test release trigger: NEXORA 1.0.575.
+
+// [publish] Build and publish the verified swipe-to-reply update.
