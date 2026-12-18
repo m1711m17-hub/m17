@@ -41,7 +41,7 @@ export function recoveryEmailSheet() {
       body.append(h('p', { class: 'muted' }, 'أضف بريداً إلكترونياً لحماية حسابك، لتستعيد كلمة المرور إذا نسيتها. لن يتغير تسجيل دخولك الحالي.'), email, send);
     };
     await draw(null);
-  });
+  }, { full: true });
 }
 
 // Login screen: forgot password (code by email, then new password).
@@ -49,9 +49,8 @@ export function forgotPasswordSheet(prefillUser = '') {
   sheet('استعادة كلمة المرور', (body, close) => {
     const panel = h('div', { class: 'recovery-auth' });
     const hero = () => h('div', { class: 'recovery-hero' },
-      h('div', { class: 'recovery-wordmark', dir: 'ltr' }, h('span', null, 'NEXORA'), h('b', null, 'PRO')),
-      h('div', { class: 'recovery-symbol', 'aria-hidden': 'true' }, '✦'),
-      h('p', null, 'استعد حسابك وتابع لحظاتك'));
+      h('div', { class: 'auth-wordmark recovery-wordmark', dir: 'ltr' }, h('span', null, 'NEXORA'), h('b', null, 'PRO')),
+      h('p', null, 'تواصل مع من تحب، شارك لحظاتك'));
     const intro = (title, detail) => h('div', { class: 'recovery-intro' },
       h('h3', null, title), h('p', null, detail));
     body.closest('.sheet')?.classList.add('recovery-sheet');
