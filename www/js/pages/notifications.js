@@ -2,19 +2,19 @@ import { watchHost } from './live.js';
 import { h, icon, avatar, clear, toast, timeAgo, dayLabel, verifiedBadge } from '../lib/dom.js';
 import { sb, state, refreshBadges, bus } from '../api.js';
 import { headerBar } from './home.js';
-import { updateCard, updateState, checkForUpdates } from '../update.js';
+import { updateCard, updateState, checkForUpdates, getWhatsappUrl, openExternal } from '../update.js';
 
 const FILTERS = [['all', 'الكل'], ['like', 'إعجابات'], ['comment', 'تعليقات'], ['follow', 'متابعات'], ['message', 'رسائل'], ['broadcast', 'الإدارة']];
 const TEXT = { like: 'أعجب بمنشورك', comment: 'علّق على منشورك', follow: 'بدأ بمتابعتك', message: 'أرسل لك رسالة', live: 'بدأ بثاً مباشراً' };
 const ICON = { like: 'heart', comment: 'comment', follow: 'users', message: 'chat', broadcast: 'megaphone', system: 'bell', live: 'live' };
 
 export async function notificationsPage(root) {
-  let filter = 'all', rows = [], loading = false, disposed = false, request = 0;
+  let filter = 'all', rows = [], waUrl = '', loading = false, disposed = false, request = 0;
   const chips = h('div', { class: 'chips scroll' });
   const list = h('div', { class: 'notifs' });
   const markAll = h('button', { class: 'btn ghost sm', onclick: async () => {
     try {
-      await sb.from('notifications').update({ is_read: true }).eq('user_id', state.me.id).eq('is_read', false);
+      await sb.from('notifications').update({ is_read: true }).eq('user_id', state.me.id).neq('type', 'message').eq('is_read', false);
       rows.forEach((n) => (n.is_read = true)); paint(); await refreshBadges();
     } catch (e) { toast(e.message, 'err'); }
   } }, 'تعليم الكل كمقروء');
@@ -24,7 +24,7 @@ export async function notificationsPage(root) {
     if (loading || disposed) return;
     loading = true; const seq = ++request;
     try {
-      const result = await sb.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role,is_verified)').eq('user_id', state.me.id).order('created_at', { ascending: false }).limit(100);
+      const result = await sb.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role,is_verified)').eq('user_id', state.me.id).neq('type', 'message').order('created_at', { ascending: false }).limit(100);
       if (disposed || seq !== request) return;
       rows = result || [];
       paint();
@@ -56,6 +56,7 @@ export async function notificationsPage(root) {
     clear(chips).append(...FILTERS.map(([k, l]) => h('button', { class: 'chip' + (k === filter ? ' on' : ''), onclick: () => { filter = k; paint(); } }, l)));
     clear(list);
     const uc = updateCard(h); if (uc) list.append(uc);
+    if (waUrl) list.append(h('button', { class: 'upd-card wa', onclick: () => openExternal(waUrl) }, h('b', null, '💬 انضم إلى مجموعة NEXORA على واتساب'), h('div', { class: 'muted' }, 'للدعم والأخبار والتحديثات')));
     const items = rows.filter((n) => filter === 'all' || (filter === 'broadcast' ? ['broadcast', 'system'].includes(n.type) : n.type === filter));
     if (!items.length) return list.append(h('div', { class: 'empty' }, icon('bell', 44), h('h3', null, 'لا توجد إشعارات'), h('p', null, 'ستظهر هنا الإعجابات والتعليقات والمتابعات.')));
     let day = '';
@@ -73,7 +74,7 @@ export async function notificationsPage(root) {
   }
 
   await loadRows();
-  checkForUpdates().catch(() => {});
+  Promise.all([checkForUpdates(), getWhatsappUrl()]).then(([, w]) => { if (!disposed) { waUrl = w || ''; paint(); } }).catch(() => {});
   const onNotification = (e) => {
     if (!e.detail || e.detail.user_id === state.me.id) { loadRows(); refreshBadges(); }
   };
