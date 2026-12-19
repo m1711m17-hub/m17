@@ -129,3 +129,86 @@
 .sheet.pf-switch-auth .sheet-body > button.pf-switch-login:disabled{
   opacity:.65!important;
 }
+
+
+/* Account switcher visual refresh — match the supplied NEXORA reference */
+.sheet.pf-switch-sheet{
+  height:min(88dvh,820px)!important;
+  max-height:90dvh!important;
+  border:1.5px solid #1679e8;
+  border-bottom:0;
+  border-radius:34px 34px 0 0!important;
+  background:linear-gradient(155deg,#061a40 0%,#06132f 58%,#050d22 100%)!important;
+  box-shadow:0 -10px 40px #006dff38, inset 0 1px 0 #398fff55;
+}
+.sheet.pf-switch-sheet .sheet-head{
+  min-height:96px;
+  padding:22px 58px 14px!important;
+  font-size:1.3rem!important;
+  letter-spacing:.1px;
+}
+.sheet.pf-switch-sheet .sheet-head .icon-btn{
+  width:42px;height:42px;
+  border-radius:50%;
+  background:#071a3a;
+  border:1px solid #173d70;
+  color:#fff!important;
+}
+.sheet.pf-switch-sheet .sheet-grip{
+  width:64px;height:6px;border-radius:99px;
+  background:#9bb4d8;
+  box-shadow:none;
+}
+.sheet.pf-switch-sheet .sheet-body{
+  padding:8px 20px calc(20px + var(--safe-b))!important;
+  gap:14px!important;
+}
+.pf-switch-list{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  max-height:52dvh!important;
+}
+.pf-switch-item{
+  direction:ltr;
+  min-height:104px!important;
+  padding:10px 12px!important;
+  gap:16px!important;
+  border-bottom:1px solid #17345f!important;
+}
+.pf-switch-item .avatar{
+  width:82px!important;height:82px!important;
+  border:2px solid #246fc4!important;
+  box-shadow:0 0 14px #087bff25;
+}
+.pf-switch-name{
+  direction:ltr;
+  text-align:right!important;
+  font-size:1.12rem!important;
+  color:#f4f7ff;
+}
+.pf-switch-mark{
+  width:48px;height:48px;
+  border-radius:50%;
+  background:transparent;
+  color:#fff;
+}
+.pf-switch-item.current .pf-switch-mark{
+  background:linear-gradient(135deg,#12c9ff,#1769ff)!important;
+  box-shadow:0 0 18px #087bff70!important;
+}
+.pf-switch-add{
+  direction:rtl;
+  min-height:82px!important;
+  border:1.5px solid #168dff!important;
+  border-radius:44px!important;
+  background:linear-gradient(100deg,#063a9c,#075be0 72%,#0750c8)!important;
+  box-shadow:0 0 22px #087bff55,inset 0 1px 0 #62c5ff55!important;
+  font-size:1.18rem!important;
+}
+.pf-switch-add svg{width:30px;height:30px;stroke-width:2.5}
+.pf-switch-limit{
+  font-size:1rem!important;
+  color:#a7bfdf!important;
+  padding:2px 0 4px!important;
+}
