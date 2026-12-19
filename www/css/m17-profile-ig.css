@@ -96,3 +96,10 @@
 .pf-switch-auth-error{min-height:22px;color:#ff6b8a;font-size:.85rem;padding:4px 3px}
 .pf-switch-back{display:block;width:100%;border:0;background:transparent;color:#9dbce8;padding:10px;font:inherit}
 .pf-switch-auth .sheet-body{display:flex!important;flex-direction:column;overflow-y:auto}
+
+/* Match the supplied add-account sheet: RTL fields and a bright primary login action. */
+.pf-switch-auth-input{direction:rtl;text-align:right;height:58px;border-radius:22px;padding:0 24px;margin:12px 0;font-size:1rem}
+.pf-switch-login{width:100%;min-height:64px;border:1px solid #168dff;border-radius:40px;background:linear-gradient(100deg,#0646ad,#075ee5);color:#fff;font:800 1.12rem inherit;box-shadow:0 0 20px #087bff35;margin-top:22px}
+.pf-switch-login:disabled{opacity:.65}
+.pf-switch-auth-title{font-size:1.2rem;margin:8px 0 22px}
+.pf-switch-back{font-size:1rem;margin-top:14px}
