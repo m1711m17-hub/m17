@@ -95,7 +95,7 @@ export async function refreshBadges() {
   if (!state.me) return;
   try {
     const [n, convs] = await Promise.all([
-      sb.from('notifications').select('id').eq('user_id', state.me.id).eq('is_read', false).count(),
+      sb.from('notifications').select('id').eq('user_id', state.me.id).neq('type', 'message').eq('is_read', false).count(),
       sb.rpc('my_conversations'),
     ]);
     state.unreadNotifs = n;
