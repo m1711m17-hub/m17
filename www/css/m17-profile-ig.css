@@ -56,3 +56,27 @@
 .pv-list .post{margin-bottom:12px}
 
 .pf-av-ver{position:absolute;inset-inline-start:0;bottom:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#e32636;border:3px solid var(--bg);font:800 16px/1 system-ui;box-shadow:0 0 12px #e3263666}
+
+
+/* NEXORA account switcher — Instagram-style bottom sheet */
+.pf-account-trigger{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-weight:800;direction:ltr}
+.pf-account-trigger>span{display:inline-flex;align-items:center;gap:5px}
+.pf-account-trigger>svg{opacity:.8;flex:none}
+.pf-switch-sheet{height:min(78dvh,760px);max-height:88dvh;background:linear-gradient(160deg,#071b43 0%,#06122c 52%,#080d20 100%);border:1px solid #147be9;border-bottom:0;box-shadow:0 -12px 45px #006dff30}
+.pf-switch-sheet .sheet-head{justify-content:center;position:relative;padding:12px 52px 14px;font-size:1.22rem;font-weight:850;color:#fff}
+.pf-switch-sheet .sheet-head .icon-btn{position:absolute;inset-inline-start:10px;top:6px;color:#fff}
+.pf-switch-sheet .sheet-grip{background:#7291bd}
+.pf-switch-sheet .sheet-body{padding:8px 16px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:10px}
+.pf-switch-count{text-align:center;color:#91b9ef;font-size:.83rem;font-weight:700}
+.pf-switch-list{display:flex;flex-direction:column;overflow-y:auto;min-height:0;flex:1;border-radius:18px;background:#07152ed9}
+.pf-switch-item{display:flex;align-items:center;gap:14px;min-height:76px;padding:9px 12px;border:0;border-bottom:1px solid #18345b;background:transparent;color:#fff;text-align:start}
+.pf-switch-item:last-child{border-bottom:0}
+.pf-switch-item:active{background:#12356a}
+.pf-switch-item .avatar{width:58px!important;height:58px!important;flex:none;border:2px solid #287edb}
+.pf-switch-name{flex:1;min-width:0;font-size:1.05rem;font-weight:800;direction:ltr;text-align:end;overflow:hidden;text-overflow:ellipsis}
+.pf-switch-mark{width:34px;height:34px;flex:none;display:grid;place-items:center;color:#fff}
+.pf-switch-item.current .pf-switch-mark{border-radius:50%;background:linear-gradient(135deg,#00c6ff,#1769ff);box-shadow:0 0 14px #087bff66}
+.pf-switch-add{min-height:62px;display:flex;align-items:center;justify-content:center;gap:14px;border:1px solid #00aaff;border-radius:40px;background:linear-gradient(100deg,#063b9d,#0759d9);color:#fff;font:800 1.05rem inherit;box-shadow:0 0 18px #087bff35}
+.pf-switch-add:disabled{opacity:.4}
+.pf-switch-limit{text-align:center;color:#8ca9d1;font-size:.83rem;padding-bottom:2px}
+.pf-switch-auth .sheet-body{display:block;overflow-y:auto}
