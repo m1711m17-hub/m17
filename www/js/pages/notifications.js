@@ -4,9 +4,9 @@ import { sb, state, refreshBadges, bus } from '../api.js';
 import { headerBar } from './home.js';
 import { updateCard, updateState, checkForUpdates, getWhatsappUrl, openExternal } from '../update.js';
 
-const FILTERS = [['all', 'الكل'], ['like', 'إعجابات'], ['comment', 'تعليقات'], ['follow', 'متابعات'], ['message', 'رسائل'], ['broadcast', 'الإدارة']];
-const TEXT = { like: 'أعجب بمنشورك', comment: 'علّق على منشورك', follow: 'بدأ بمتابعتك', message: 'أرسل لك رسالة', live: 'بدأ بثاً مباشراً' };
-const ICON = { like: 'heart', comment: 'comment', follow: 'users', message: 'chat', broadcast: 'megaphone', system: 'bell', live: 'live' };
+const FILTERS = [['all', 'الكل'], ['like', 'إعجابات'], ['comment', 'تعليقات'], ['follow', 'متابعات'], ['broadcast', 'الإدارة']];
+const TEXT = { like: 'أعجب بمنشورك', comment: 'علّق على منشورك', follow: 'بدأ بمتابعتك', live: 'بدأ بثاً مباشراً' };
+const ICON = { like: 'heart', comment: 'comment', follow: 'users', broadcast: 'megaphone', system: 'bell', live: 'live' };
 
 export async function notificationsPage(root) {
   let filter = 'all', rows = [], waUrl = '', loading = false, disposed = false, request = 0;
@@ -29,7 +29,7 @@ export async function notificationsPage(root) {
       rows = result || [];
       paint();
       if (rows.some((n) => !n.is_read)) {
-        await sb.from('notifications').update({ is_read: true }).eq('user_id', state.me.id).eq('is_read', false);
+        await sb.from('notifications').update({ is_read: true }).eq('user_id', state.me.id).neq('type', 'message').eq('is_read', false);
         rows.forEach((n) => (n.is_read = true));
         await refreshBadges();
         if (!disposed) paint();
@@ -48,7 +48,6 @@ export async function notificationsPage(root) {
     }
     if (n.type === 'like' || n.type === 'comment') location.hash = `#/post/${n.post_id}`;
     else if (n.type === 'follow' && n.actor) location.hash = `#/u/${n.actor.username}`;
-    else if (n.type === 'message' && n.actor) location.hash = `#/chat/${n.actor.username}`;
     else if (n.type === 'live' && n.actor) watchHost(n.actor.id);
   }
 
