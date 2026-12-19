@@ -1,5 +1,7 @@
 import { h, icon, avatar, clear, toast, sheet, actionSheet, verifiedBadge, compact, roleLabel } from '../lib/dom.js';
-import { sb, state, enrichPosts, uploadMedia, POST_SELECT, PROFILE_MINI } from '../api.js';
+import { sb, state, loadMe, enrichPosts, uploadMedia, POST_SELECT, PROFILE_MINI } from '../api.js';
+import { authPage } from './auth.js';
+import { dropPushToken } from '../push.js';
 import { postCard, blockUser, reportDialog, viewImage } from './postcard.js';
 import { headerBar } from './home.js';
 import { pending } from './quickcompose.js';
@@ -223,7 +225,76 @@ export async function profilePage(root, params) {
   const pick = (accept, story) => { asStory = story; fileIn.accept = accept; fileIn.click(); };
 
   const p = await sb.from('profiles').select('*').eq('username', uname).one();
-  const topbar = (right, left) => h('header', { class: 'topbar pf-top' }, left, h('div', { class: 'topbar-title pf-user' }, p ? h('span', null, p.username, verifiedBadge(p.is_verified)) : '@' + uname), h('div', { class: 'row' }, right));
+  const accountMenu = (() => {
+    if (!isMe) return null;
+    const key = 'nexora.saved.accounts';
+    const read = () => { try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.username) : []; } catch { return []; } };
+    const remember = (me) => {
+      const a = read().filter((x) => x.id !== me.id);
+      a.unshift({ id: me.id, username: me.username, display_name: me.display_name || me.username, avatar_url: me.avatar_url || null });
+      try { localStorage.setItem(key, JSON.stringify(a)); } catch {}
+    };
+    remember(state.me);
+    const trigger = h('button', { class: 'pf-account-trigger', type: 'button', 'aria-label': 'تبديل الحسابات' },
+      h('span', null, p.username, verifiedBadge(p.is_verified)), icon('chevron-down', 16));
+    trigger.onclick = () => {
+      const accounts = read();
+      const close = sheet('تبديل الحساب', (body, done) => {
+        body.closest('.sheet')?.classList.add('pf-switch-sheet');
+        const count = h('div', { class: 'pf-switch-count' }, `عدد الحسابات المحفوظة: ${accounts.length}`);
+        const list = h('div', { class: 'pf-switch-list' });
+        accounts.forEach((a) => {
+          const current = a.id === state.me.id;
+          list.append(h('button', { class: 'pf-switch-item' + (current ? ' current' : ''), type: 'button', onclick: () => {
+            if (current) return done();
+            const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة مرور @' + a.username, dir: 'ltr', autocomplete: 'current-password' });
+            sheet('تبديل الحساب', (b, finish) => b.append(
+              h('p', { class: 'muted small' }, 'أدخل كلمة مرور الحساب للمتابعة.'),
+              pass,
+              h('button', { class: 'btn primary block lg', onclick: async (e) => {
+                e.currentTarget.disabled = true;
+                try {
+                  await sb.auth.signIn(a.username, pass.value);
+                  const me = await loadMe();
+                  if (!me || me.id !== a.id) throw new Error('بيانات الحساب لا تطابق الحساب المحفوظ');
+                  remember(me);
+                  await dropPushToken().catch(() => {});
+                  finish(); done(); location.hash = '#/home';
+                } catch (er) { toast(er.message || 'تعذر تبديل الحساب', 'err'); e.currentTarget.disabled = false; }
+              } }, 'تسجيل الدخول')
+            ));
+          } },
+            h('span', { class: 'pf-switch-mark' }, current ? icon('check', 23) : ''),
+            h('span', { class: 'pf-switch-name' }, a.display_name || a.username),
+            avatar(a, 58)
+          ));
+        });
+        const owner = state.me.role === 'OWNER';
+        const full = accounts.length >= 3;
+        const add = h('button', { class: 'pf-switch-add', type: 'button', disabled: !owner && full, onclick: () => {
+          if (!owner && read().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
+          clear(body);
+          body.closest('.sheet')?.classList.add('pf-switch-auth');
+          authPage(body, async () => {
+            const me = await loadMe();
+            if (!me) throw new Error('تعذر تحميل الحساب بعد تسجيل الدخول');
+            const saved = read();
+            if (!owner && saved.length >= 3 && !saved.some((x) => x.id === me.id)) {
+              await sb.auth.signOut();
+              throw new Error('الحد الأقصى 3 حسابات');
+            }
+            remember(me);
+            await dropPushToken().catch(() => {});
+            done(); toast('تمت إضافة الحساب', 'ok'); location.hash = '#/home';
+          });
+        } }, icon('plus', 25), 'إضافة حساب');
+        body.append(count, list, add,
+          h('div', { class: 'pf-switch-limit' }, owner ? 'حساب المالك غير مقيّد بعدد الحسابات' : 'يمكنك إضافة حتى 3 حسابات'));
+      }, { full: true });
+    };
+    return trigger;
+  })();
+  const topbar = (right, left) => h('header', { class: 'topbar pf-top' }, left, h('div', { class: 'topbar-title pf-user' }, p ? (isMe ? accountMenu : h('span', null, p.username, verifiedBadge(p.is_verified))) : '@' + uname), h('div', { class: 'row' }, right));
   const back = h('button', { class: 'icon-btn', 'aria-label': 'رجوع', onclick: () => (history.length > 1 ? history.back() : (location.hash = '#/home')) }, icon('back', 22));
 
   if (!p) { root.append(topbar([], isMe ? null : back), box); clear(box); return box.append(h('div', { class: 'empty' }, icon('user', 44), h('h3', null, 'المستخدم غير موجود'))); }
