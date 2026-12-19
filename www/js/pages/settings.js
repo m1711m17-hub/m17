@@ -2,6 +2,7 @@ import { h, icon, avatar, clear, toast, sheet, confirmBox, verifiedBadge } from 
 import { goOffline, touchPresence, sb, state, loadMe, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
 import { recoveryEmailSheet } from './recovery.js';
+import { authPage } from './auth.js';
 import { pickPeople } from './people.js';
 import { VIS_LABEL } from './stories.js';
 import { pushSupported, pushStatus, initPush, dropPushToken, applyNotificationSound } from '../push.js';
@@ -117,27 +118,20 @@ export async function settingsPage(root, params, ctx) {
       }
       function addAccount() {
         if (state.me.role !== 'OWNER' && readAccounts().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
-        const username = h('input', { class: 'input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', dir: 'ltr', autocomplete: 'username' });
-        const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور', dir: 'ltr', autocomplete: 'current-password' });
-        sheet('إضافة حساب آخر', (b, done) => b.append(
-          h('p', { class: 'muted small' }, 'أدخل بيانات الحساب لإضافته إلى هذا الجهاز. لن نحفظ كلمة المرور.'),
-          username, pass,
-          h('button', { class: 'btn primary block', onclick: async (e) => {
-            const btn = e.currentTarget; btn.disabled = true;
-            try {
-              const u = username.value.trim().toLowerCase();
-              if (!u || !pass.value) throw new Error('أدخل اسم المستخدم وكلمة المرور');
-              if (u.includes('@')) await sb.auth.signInEmail(u, pass.value); else await sb.auth.signIn(u, pass.value);
-              const me = await loadMe();
-              if (!me) throw new Error('تعذر تحميل الحساب');
-              const existing = readAccounts();
-              if (state.me.role !== 'OWNER' && existing.length >= 3 && !existing.some((x) => x.id === me.id)) throw new Error('الحد الأقصى 3 حسابات');
-              rememberAccount(me);
-              await dropPushToken().catch(() => {});
-              done(); close(); toast('تمت إضافة الحساب', 'ok'); ctx.rerender();
-            } catch (er) { toast(er.message || 'تعذرت إضافة الحساب', 'err'); btn.disabled = false; }
-          } }, 'إضافة الحساب')
-        ));
+        authPage(body, async () => {
+          const me = await loadMe();
+          if (!me) throw new Error('تعذر تحميل الحساب بعد تسجيل الدخول');
+          const existing = readAccounts();
+          if (state.me.role !== 'OWNER' && existing.length >= 3 && !existing.some((x) => x.id === me.id)) {
+            await sb.auth.signOut();
+            throw new Error('الحد الأقصى 3 حسابات');
+          }
+          rememberAccount(me);
+          await dropPushToken().catch(() => {});
+          close();
+          toast('تمت إضافة الحساب', 'ok');
+          ctx.rerender();
+        });
       }
       draw();
     }, { full: true });
