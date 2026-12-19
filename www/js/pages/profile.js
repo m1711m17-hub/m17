@@ -274,8 +274,11 @@ export async function profilePage(root, params) {
         const add = h('button', { class: 'pf-switch-add', type: 'button', disabled: !owner && full, onclick: () => {
           if (!owner && read().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
           done();
-          const root = document.getElementById('root');
-          authPage(root, async () => {
+          const authRoot = document.getElementById('root');
+          if (!authRoot) return toast('تعذر فتح واجهة تسجيل الدخول', 'err');
+          // Reuse the exact standard login screen; do not send the user through
+          // the app's initial boot/login flow or change its visible button text.
+          authPage(authRoot, async () => {
             const me = await loadMe();
             if (!me) throw new Error('تعذر تحميل الحساب بعد تسجيل الدخول');
             const saved = read();
@@ -285,8 +288,9 @@ export async function profilePage(root, params) {
             }
             remember(me);
             await dropPushToken().catch(() => {});
+            location.hash = '#/home';
             location.reload();
-          }, { loginButtonText: 'إضافة حساب آخر' });
+          });
         } }, icon('plus', 25), 'إضافة حساب');
         body.append(count, list, add,
           h('div', { class: 'pf-switch-limit' }, owner ? 'حساب المالك غير مقيّد بعدد الحسابات' : 'يمكنك إضافة حتى 3 حسابات'));
