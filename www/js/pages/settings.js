@@ -76,6 +76,73 @@ export async function settingsPage(root, params, ctx) {
     });
   }
 
+
+  // Multi-account shortcuts: store identifiers only, never passwords or auth tokens.
+  const ACCOUNTS_KEY = 'nexora.saved.accounts';
+  const readAccounts = () => { try { const v = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const rememberAccount = (profile) => {
+    const list = readAccounts().filter((a) => a.id !== profile.id);
+    list.unshift({ id: profile.id, username: profile.username, display_name: profile.display_name || profile.username, avatar_url: profile.avatar_url || null });
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+  };
+  rememberAccount(state.me);
+  function accountsSheet() {
+    sheet('الحسابات', (body, close) => {
+      const draw = () => {
+        clear(body);
+        const list = readAccounts();
+        body.append(h('p', { class: 'muted small' }, 'الحسابات المحفوظة على هذا الجهاز. عند التبديل أدخل كلمة مرور الحساب المختار.'));
+        list.forEach((a) => body.append(h('div', { class: 'user-row' },
+          avatar({ display_name: a.display_name, username: a.username, avatar_url: a.avatar_url }, 44),
+          h('div', { class: 'grow' }, h('b', null, a.display_name), h('div', { class: 'muted small' }, '@' + a.username)),
+          a.id === state.me.id ? h('span', { class: 'muted small' }, 'الحالي') : h('button', { class: 'btn ghost sm', onclick: () => loginForAccount(a) }, 'تبديل'),
+          a.id === state.me.id ? null : h('button', { class: 'btn ghost sm', onclick: () => { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(readAccounts().filter((x) => x.id !== a.id))); draw(); } }, 'إزالة')
+        )));
+        const limitReached = state.me.role !== 'OWNER' && list.length >= 3;
+        body.append(h('button', { class: 'btn primary block lg', disabled: limitReached, onclick: () => addAccount() }, '+ إضافة حساب آخر'));
+        if (limitReached) body.append(h('p', { class: 'muted small center' }, 'وصلت إلى الحد الأقصى: 3 حسابات لهذا الجهاز.'));
+        if (state.me.role === 'OWNER') body.append(h('p', { class: 'muted small center' }, 'حساب المالك غير محدود.'));
+      };
+      async function loginForAccount(a) {
+        const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة مرور @' + a.username, dir: 'ltr', autocomplete: 'current-password' });
+        sheet('تبديل الحساب', (b, done) => b.append(pass, h('button', { class: 'btn primary block', onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          try {
+            await sb.auth.signIn(a.username, pass.value);
+            const me = await loadMe();
+            if (!me || me.id !== a.id) throw new Error('بيانات الحساب لا تطابق الحساب المحفوظ');
+            rememberAccount(me); await dropPushToken().catch(() => {}); done(); close(); ctx.rerender();
+          } catch (er) { toast(er.message || 'تعذر تبديل الحساب', 'err'); e.currentTarget.disabled = false; }
+        } }, 'تسجيل الدخول')));
+      }
+      function addAccount() {
+        if (state.me.role !== 'OWNER' && readAccounts().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
+        const username = h('input', { class: 'input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', dir: 'ltr', autocomplete: 'username' });
+        const pass = h('input', { class: 'input', type: 'password', placeholder: 'كلمة المرور', dir: 'ltr', autocomplete: 'current-password' });
+        sheet('إضافة حساب آخر', (b, done) => b.append(
+          h('p', { class: 'muted small' }, 'أدخل بيانات الحساب لإضافته إلى هذا الجهاز. لن نحفظ كلمة المرور.'),
+          username, pass,
+          h('button', { class: 'btn primary block', onclick: async (e) => {
+            const btn = e.currentTarget; btn.disabled = true;
+            try {
+              const u = username.value.trim().toLowerCase();
+              if (!u || !pass.value) throw new Error('أدخل اسم المستخدم وكلمة المرور');
+              if (u.includes('@')) await sb.auth.signInEmail(u, pass.value); else await sb.auth.signIn(u, pass.value);
+              const me = await loadMe();
+              if (!me) throw new Error('تعذر تحميل الحساب');
+              const existing = readAccounts();
+              if (state.me.role !== 'OWNER' && existing.length >= 3 && !existing.some((x) => x.id === me.id)) throw new Error('الحد الأقصى 3 حسابات');
+              rememberAccount(me);
+              await dropPushToken().catch(() => {});
+              done(); close(); toast('تمت إضافة الحساب', 'ok'); ctx.rerender();
+            } catch (er) { toast(er.message || 'تعذرت إضافة الحساب', 'err'); btn.disabled = false; }
+          } }, 'إضافة الحساب')
+        ));
+      }
+      draw();
+    }, { full: true });
+  }
+
   box.append(
     h('div', { class: 'user-row big' }, avatar(state.me, 60), h('div', { class: 'grow' }, h('b', null, state.me.display_name, verifiedBadge(state.me.is_verified)), h('div', { class: 'muted' }, '@' + state.me.username))),
     h('h4', { class: 'sec' }, 'الحساب'),
@@ -86,7 +153,8 @@ export async function settingsPage(root, params, ctx) {
       row('eye', 'خصوصية الحالات', 'من يرى حالاتك ومن تُخفى عنه', null, storyPrivacySheet),
       row('block', 'المحظورون', 'إدارة قائمة الحظر', null, blockedSheet),
       row('shield', 'تغيير كلمة المرور', null, null, passwordSheet),
-      row('mail', 'البريد الإلكتروني للأمان', 'لاستعادة كلمة المرور إذا نسيتها', null, recoveryEmailSheet)),
+      row('mail', 'البريد الإلكتروني للأمان', 'لاستعادة كلمة المرور إذا نسيتها', null, recoveryEmailSheet),
+      row('users', 'الحسابات', 'إضافة حساب آخر والتبديل بين حساباتك', null, accountsSheet)),
     state.perms.length ? h('h4', { class: 'sec' }, 'الإدارة') : null,
     state.perms.length ? h('div', { class: 'card-list' }, row('shield', 'لوحة الإدارة', 'حسب صلاحيات دورك', null, () => (location.hash = '#/admin'))) : null);
 
