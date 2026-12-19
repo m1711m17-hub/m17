@@ -13,3 +13,6 @@
 
 
 NEXCHAT app icon artwork updated.
+
+
+Release automation: public APK and update metadata are published from the main branch workflow.
