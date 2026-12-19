@@ -117,12 +117,13 @@ export async function settingsPage(root, params, ctx) {
         } }, 'تسجيل الدخول')));
       }
       function addAccount() {
-        if (state.me.role !== 'OWNER' && readAccounts().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
+        const ownerUnlimited = state.me.role === 'OWNER';
+        if (!ownerUnlimited && readAccounts().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
         authPage(body, async () => {
           const me = await loadMe();
           if (!me) throw new Error('تعذر تحميل الحساب بعد تسجيل الدخول');
           const existing = readAccounts();
-          if (state.me.role !== 'OWNER' && existing.length >= 3 && !existing.some((x) => x.id === me.id)) {
+          if (!ownerUnlimited && existing.length >= 3 && !existing.some((x) => x.id === me.id)) {
             await sb.auth.signOut();
             throw new Error('الحد الأقصى 3 حسابات');
           }
