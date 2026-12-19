@@ -224,6 +224,7 @@ export function createClient(url, key, loginDomain) {
         setSession(normalize(d));
         return session;
       },
+      setSession(s) { setSession(s); return session; },
       async signOut() {
         try { if (session) await fetch(`${url}/auth/v1/logout`, { method: 'POST', headers: headers() }); } catch {}
         setSession(null);
