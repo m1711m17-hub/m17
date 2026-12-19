@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>لوحة إدارة الشحن — NEXORA PRO</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="recharge.css">
+</head>
+<body>
+<main class="wrap wide" id="app" style="padding-top:20px"></main>
+<script type="module">
+import { $, $$, esc, fmtMoney, fmtInt, fmtUsdt, fmtDate, badge, STATUS, METHOD, setMsg, toast, copyText, adm, admLogin, admRpc } from './recharge.js';
+
+const app = $('#app');
+const TRON = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+let me = null, tab = 'ov';
+const ROLE = { OWNER: 'المالك', ADMIN: 'مدير', MODERATOR: 'مشرف', USER: 'مستخدم' };
+
+/* ---------- هيكل ---------- */
+function head(right = '') {
+  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+    <a class="brand" href="index.html"><img src="../icon-192.png" alt="" width="34" height="34"><span><b>NEXORA PRO</b><small>لوحة إدارة الشحن</small></span></a>${right}</div>`;
+}
+function showLogin(msg) {
+  app.innerHTML = `<div class="wrap">${head()}<section class="card"><h1 class="step" style="font-size:1.25rem">تسجيل دخول الإدارة</h1>
+    <p class="muted small" style="margin-top:0">استخدم حسابك في NEXORA PRO (المالك أو مدير مُصرَّح له). كلمة السر لا تُحفظ في الموقع، وتنتهي الجلسة بإغلاق التبويبة.</p>
+    <form id="lf" autocomplete="on"><label class="l" for="lu">اسم المستخدم</label><input class="field ltr" id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label class="l" for="lp" style="margin-top:10px">كلمة السر</label><input class="field ltr" id="lp" type="password" name="password" autocomplete="current-password" required>
+    <button class="btn block" style="margin-top:14px" type="submit">دخول</button><div id="lm" class="msg" hidden role="alert"></div></form></section></div>`;
+  if (msg) setMsg($('#lm'), 'err', msg);
+  $('#lf').onsubmit = async (e) => {
+    e.preventDefault(); const b = e.submitter; b.disabled = true; setMsg($('#lm'), '', '');
+    try { await admLogin($('#lu').value, $('#lp').value); $('#lp').value = ''; await boot(); }
+    catch (err) { setMsg($('#lm'), 'err', err.message); b.disabled = false; }
+  };
+}
+function logout() { adm.clear(); me = null; showLogin(); }
+async function boot() {
+  if (!adm.get()) return showLogin();
+  try { me = await admRpc('recharge_admin_whoami'); } catch (e) { return showLogin(e.code === 'NOAUTH' ? e.message : e.message); }
+  if (!me || !me.can_manage) {
+    app.innerHTML = `<div class="wrap">${head()}<section class="card"><div class="msg err" style="margin:0">حسابك <b dir="ltr">@${esc(me && me.username || '')}</b> لا يملك صلاحية إدارة الشحن. يمنحها المالك بصلاحية <b class="mono">wallets.manage</b>.</div><button class="btn ghost block" id="lo" style="margin-top:12px">تسجيل الخروج</button></section></div>`;
+    $('#lo').onclick = logout; return;
+  }
+  shell();
+}
+const TABS = () => [['ov', 'نظرة عامة'], ['or', 'الطلبات'], ['tx', 'دفعات USDT'], ['pk', 'الباقات والأسعار'],
+  ...(me.is_owner ? [['st', 'الإعدادات'], ['fr', 'شحن المالك المجاني']] : [])];
+function shell() {
+  app.innerHTML = head(`<div style="display:flex;align-items:center;gap:8px"><span class="muted small"><bdi dir="ltr">@${esc(me.username)}</bdi> · ${esc(ROLE[me.role] || me.role)}</span><button class="btn ghost sm" id="lo">خروج</button></div>`) +
+    `<div class="tabs" role="tablist">${TABS().map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+  $('#lo').onclick = logout;
+  $$('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $$('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
+  load();
+}
+async function guard(fn) {
+  try { return await fn(); }
+  catch (e) { if (e.code === 'NOAUTH') { showLogin(e.message); return; } toast(e.message); throw e; }
+}
+function load() {
+  const pane = $('#pane'); pane.innerHTML = '<p class="muted"><span class="spin"></span> جارٍ التحميل…</p>';
+  const f = { ov: tOverview, or: tOrders, tx: tTransfers, pk: tPackages, st: tSettings, fr: tFree }[tab];
+  guard(f).catch((e) => { pane.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; });
+}
+
+/* ---------- نظرة عامة ---------- */
+async function tOverview() {
+  const o = await admRpc('recharge_admin_overview'); const s = o.by_status || {}; const pane = $('#pane');
+  const st = (k, t) => `<div class="stat"><b>${fmtInt(s[k] || 0)}</b><span>${t}</span></div>`;
+  pane.innerHTML = `<div class="stats">${st('awaiting_review', 'بانتظار مراجعتك')}${st('awaiting_payment', 'بانتظار الدفع')}${st('paid', 'مكتملة')}${st('expired', 'منتهية')}${st('rejected', 'مرفوضة')}
+    <div class="stat"><b>${fmtInt(o.unmatched_transfers || 0)}</b><span>دفعات USDT غير مربوطة</span></div></div>
+    <section class="card"><h2 class="step" style="font-size:1rem">آخر 30 يوماً (طلبات مدفوعة)</h2>
+    ${(o.paid_30d || []).length ? `<div class="stats">${o.paid_30d.map((r) => `<div class="stat"><b>${esc(fmtMoney(r.currency, r.amount_minor))}</b><span>${fmtInt(r.orders)} طلب · 💎 ${fmtInt(r.diamonds)}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">لا توجد مدفوعات بعد.</p>'}</section>
+    ${(s.awaiting_review || 0) > 0 ? '<div class="msg warn">لديك طلبات تنتظر المراجعة — افتح تبويب «الطلبات».</div>' : ''}
+    ${(o.unmatched_transfers || 0) > 0 ? '<div class="msg warn">هناك دفعات USDT وصلت ولم تُربط بطلب — افتح تبويب «دفعات USDT».</div>' : ''}`;
+}
+
+/* ---------- الطلبات ---------- */
+const F = { status: '', q: '', offset: 0 };
+async function tOrders() {
+  const pane = $('#pane');
+  pane.innerHTML = `<form class="pgrid" id="of"><div><label class="l" for="os">الحالة</label><select class="field" id="os"><option value="">الكل</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${F.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div style="grid-column:span 2"><label class="l" for="oq">بحث (رقم طلب / مستخدم / رقم عملية)</label><input class="field" id="oq" value="${esc(F.q)}"></div><button class="btn" type="submit">بحث</button></form><div id="ol"></div>`;
+  $('#of').onsubmit = (e) => { e.preventDefault(); F.status = $('#os').value; F.q = $('#oq').value.trim(); F.offset = 0; guard(fillOrders); };
+  await fillOrders();
+}
+async function fillOrders(more = false) {
+  const list = await admRpc('recharge_admin_list_orders', { p_status: F.status || null, p_q: F.q || null, p_limit: 30, p_offset: F.offset });
+  const box = $('#ol'); if (!more) box.innerHTML = '';
+  if (!list.length && !more) { box.innerHTML = '<p class="muted">لا توجد طلبات مطابقة.</p>'; return; }
+  const frag = document.createElement('div');
+  frag.innerHTML = list.map(orderCard).join('');
+  box.querySelector('.moreb')?.remove();
+  box.append(...frag.children);
+  if (list.length === 30) { const b = document.createElement('button'); b.className = 'btn ghost block moreb'; b.textContent = 'تحميل المزيد'; b.onclick = () => { F.offset += 30; guard(() => fillOrders(true)); }; box.appendChild(b); }
+  wireOrders(box);
+}
+function orderCard(o) {
+  const money = o.method === 'usdt_trc20' ? `${fmtUsdt(o.pay_amount_micro)} USDT` : o.method === 'owner_free' ? 'مجاني (مالك)' : fmtMoney(o.currency, o.amount_minor);
+  const review = o.method === 'manual' && !['paid', 'rejected', 'cancelled'].includes(o.status);
+  return `<article class="oc" data-id="${esc(o.id)}"><header><b class="mono">${esc(o.order_no)}</b>${badge(o.status)}</header>
+    <dl class="kv"><dt>المستخدم</dt><dd dir="ltr" style="text-align:right">@${esc(o.username)}</dd>
+    <dt>الباقة</dt><dd>${esc(o.package_title)} — 💎 ${fmtInt(o.diamonds + (o.bonus_diamonds || 0))}</dd>
+    <dt>المبلغ</dt><dd>${esc(money)}</dd><dt>الوسيلة</dt><dd>${esc(o.method === 'manual' ? o.pay_channel : METHOD[o.method])}</dd>
+    ${o.reference ? `<dt>رقم العملية</dt><dd class="mono">${esc(o.reference)} <button class="btn ghost sm" data-copy="${esc(o.reference)}" type="button">نسخ</button></dd>` : ''}
+    ${o.customer_note ? `<dt>ملاحظة الزبون</dt><dd>${esc(o.customer_note)}</dd>` : ''}${o.admin_note ? `<dt>ملاحظة الإدارة</dt><dd>${esc(o.admin_note)}</dd>` : ''}
+    <dt>التاريخ</dt><dd>${esc(fmtDate(o.created_at))}</dd>${o.credited_diamonds ? `<dt>أُضيف</dt><dd>💎 ${fmtInt(o.credited_diamonds)}</dd>` : ''}</dl>
+    ${review ? `<input class="field note" placeholder="ملاحظة (اختياري، تظهر للزبون عند الرفض)" maxlength="300">` : ''}
+    <div class="act">${review && o.status === 'awaiting_review' ? '<button class="btn ok sm" data-a="approve" type="button">موافقة وإضافة الماس</button>' : ''}${review ? '<button class="btn bad sm" data-a="reject" type="button">رفض</button>' : ''}
+    <button class="btn ghost sm" data-a="log" type="button">سجل الطلب</button></div><div class="evbox"></div></article>`;
+}
+function wireOrders(root) {
+  $$('[data-copy]', root).forEach((b) => { b.onclick = () => copyText(b.dataset.copy); });
+  $$('.oc [data-a]', root).forEach((b) => {
+    if (b._w) return; b._w = true;
+    b.onclick = async () => {
+      const card = b.closest('.oc'), id = card.dataset.id, no = $('b.mono', card).textContent, note = ($('.note', card) || {}).value || '';
+      if (b.dataset.a === 'log') {
+        const ev = await guard(() => admRpc('recharge_admin_order_events', { p_order_id: id })); if (!ev) return;
+        $('.evbox', card).innerHTML = `<ul class="timeline">${ev.map((e) => `<li>${esc(e.action)} <span class="muted tiny">· ${esc(fmtDate(e.at))}${e.actor ? ' · ' + esc(e.actor) : ''}</span></li>`).join('') || '<li class="muted">لا أحداث</li>'}</ul>`; return;
+      }
+      const ap = b.dataset.a === 'approve';
+      if (!confirm(ap ? `تأكيد: هل وصلك المبلغ فعلاً؟ سيُضاف الماس مباشرة للطلب ${no} ولا يمكن التراجع.` : `رفض الطلب ${no}؟`)) return;
+      b.disabled = true;
+      try { await guard(() => admRpc('recharge_admin_review_order', { p_order_id: id, p_approve: ap, p_note: note })); toast(ap ? 'تمت الموافقة وإضافة الماس ✓' : 'تم الرفض'); load(); }
+      catch { b.disabled = false; }
+    };
+  });
+}
+
+/* ---------- دفعات USDT ---------- */
+async function tTransfers() {
+  const l = await admRpc('recharge_admin_list_transfers', { p_status: null, p_limit: 60 }); const pane = $('#pane');
+  const lab = { matched: 'مطابقة', unmatched: 'غير مربوطة', assigned: 'رُبطت يدوياً', ignored: 'مُهمَلة' };
+  pane.innerHTML = `<div class="msg info" style="margin-top:0">الدفعات تُقرأ تلقائياً من شبكة TRON. الدفعة <b>المطابقة</b> للمبلغ بالضبط تُضاف تلقائياً. اربط يدوياً فقط الدفعات «غير المربوطة» (خطأ في المبلغ أو بعد انتهاء المهلة) بعد التحقق.</div>` +
+    (l.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>المبلغ (USDT)</th><th>المرسِل</th><th>الوقت</th><th>الحالة</th><th>الطلب</th><th></th></tr></thead><tbody>${l.map((t) => `<tr data-tx="${esc(t.tx_hash)}">
+      <td class="mono">${esc(fmtUsdt(t.amount_micro))}</td><td class="mono tiny">${esc(String(t.from_addr).slice(0, 6))}…${esc(String(t.from_addr).slice(-4))}</td>
+      <td class="tiny">${esc(fmtDate(t.block_time))}</td><td><span class="badge ${t.status === 'unmatched' ? 'awaiting_review' : t.status === 'ignored' ? 'expired' : 'paid'}">${lab[t.status] || esc(t.status)}</span></td>
+      <td class="mono tiny">${esc(t.order_no || '—')}</td>
+      <td>${t.status === 'unmatched' ? '<button class="btn sm" data-a="as" type="button">ربط</button> <button class="btn ghost sm" data-a="ig" type="button">إهمال</button> ' : ''}<button class="btn ghost sm" data-copy="${esc(t.tx_hash)}" type="button">TXID</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">لا توجد دفعات مرصودة بعد.</p>');
+  $$('[data-copy]', pane).forEach((b) => { b.onclick = () => copyText(b.dataset.copy); });
+  $$('[data-a]', pane).forEach((b) => {
+    b.onclick = async () => {
+      const tx = b.closest('tr').dataset.tx;
+      if (b.dataset.a === 'ig') { if (!confirm('إهمال هذه الدفعة؟ لن تُربط بأي طلب.')) return; await guard(() => admRpc('recharge_admin_ignore_transfer', { p_tx: tx, p_note: '' })); toast('تم الإهمال'); return load(); }
+      const no = prompt('أدخل رقم الطلب الذي تريد ربط هذه الدفعة به (مثال NX-261218-ABC123)'); if (!no) return;
+      if (!confirm(`ربط الدفعة بالطلب ${no.trim().toUpperCase()} وإضافة الماس فوراً؟ لا يمكن التراجع.`)) return;
+      try { await guard(() => admRpc('recharge_admin_assign_transfer', { p_tx: tx, p_order_no: no.trim(), p_note: '' })); toast('تم الربط وإضافة الماس ✓'); load(); } catch { /* toast ظهر */ }
+    };
+  });
+}
+
+/* ---------- الباقات ---------- */
+const usd = (m) => (m == null ? '' : (m / 100).toFixed(2));
+async function tPackages() {
+  const l = await admRpc('recharge_admin_list_packages'); const pane = $('#pane'); const ro = me.is_owner ? '' : 'disabled';
+  const row = (p, isNew) => `<article class="oc pkrow" data-new="${isNew ? 1 : 0}"><div class="pgrid">
+    <div><label class="l">الرمز</label><input class="field ltr f-code" value="${esc(p.code)}" ${isNew ? '' : 'readonly'} ${ro} maxlength="40" placeholder="diamonds_100"></div>
+    <div><label class="l">الاسم</label><input class="field f-title" value="${esc(p.title)}" ${ro} maxlength="60"></div>
+    <div><label class="l">الماس 💎</label><input class="field ltr f-d" type="number" min="1" value="${esc(p.diamonds)}" ${ro}></div>
+    <div><label class="l">هدية إضافية</label><input class="field ltr f-b" type="number" min="0" value="${esc(p.bonus ?? 0)}" ${ro}></div>
+    <div><label class="l">السعر بالدولار ($)</label><input class="field ltr f-usd" inputmode="decimal" value="${esc(usd(p.price_usd_minor))}" placeholder="مثال 4.99" ${ro}></div>
+    <div><label class="l">السعر بالليرة (ل.س)</label><input class="field ltr f-syp" inputmode="numeric" value="${esc(p.price_syp ?? '')}" ${ro}></div>
+    <div><label class="l">الترتيب</label><input class="field ltr f-s" type="number" value="${esc(p.sort_order ?? 100)}" ${ro}></div>
+    <div><label class="sw"><input type="checkbox" class="f-en" ${p.site_enabled ? 'checked' : ''} ${ro}> ظاهرة في موقع الشحن</label>
+    ${me.is_owner ? '<button class="btn sm" data-a="save" type="button" style="margin-top:6px">حفظ</button>' : ''}</div></div></article>`;
+  pane.innerHTML = `${me.is_owner ? '' : '<div class="msg info" style="margin-top:0">عرض فقط — تعديل الباقات والأسعار للمالك.</div>'}
+    <div class="msg info" style="margin-top:0">الباقة لا تظهر في الموقع إلا إذا فعّلتها وحدّدت لها سعراً واحداً على الأقل. تغيير الأسعار لا يؤثر على الطلبات المفتوحة (تحتفظ بسعرها).</div>
+    <div id="pkl">${l.map((p) => row(p, false)).join('')}</div>${me.is_owner ? '<button class="btn ghost" id="addp" type="button">+ إضافة باقة</button>' : ''}`;
+  const wire = (root) => $$('[data-a=save]', root).forEach((b) => {
+    b.onclick = async () => {
+      const c = b.closest('.pkrow'); const g = (s) => $(s, c).value.trim();
+      const uv = g('.f-usd'), sv = g('.f-syp');
+      const cents = uv === '' ? null : Math.round(parseFloat(uv) * 100), syp = sv === '' ? null : parseInt(sv, 10);
+      if ((uv !== '' && !(cents > 0)) || (sv !== '' && !(syp > 0))) return toast('السعر غير صالح');
+      b.disabled = true;
+      try {
+        await guard(() => admRpc('recharge_admin_save_package', { p_code: g('.f-code'), p_title: g('.f-title'), p_diamonds: parseInt(g('.f-d'), 10) || 0, p_bonus: parseInt(g('.f-b'), 10) || 0,
+          p_price_usd_minor: cents, p_price_syp: syp, p_site_enabled: $('.f-en', c).checked, p_sort: parseInt(g('.f-s'), 10) || 100 }));
+        toast('تم الحفظ ✓'); load();
+      } catch { b.disabled = false; }
+    };
+  });
+  wire(pane);
+  const add = $('#addp'); if (add) add.onclick = () => { const d = document.createElement('div'); d.innerHTML = row({ code: '', title: '', diamonds: 100, bonus: 0, price_usd_minor: null, price_syp: null, site_enabled: false, sort_order: 100 }, true); $('#pkl').appendChild(d.firstElementChild); wire($('#pkl').lastElementChild); };
+}
+
+/* ---------- الإعدادات (المالك) ---------- */
+async function tSettings() {
+  const s = await admRpc('recharge_admin_get_settings'); const pane = $('#pane');
+  const u = s.usdt_trc20 || {}; let W = Array.isArray(s.manual_wallets) ? s.manual_wallets.map((w) => ({ ...w })) : [];
+  const expiry = Number(s.order_expiry_minutes ?? 60), mexp = Number(s.manual_expiry_minutes ?? 1440);
+  const wrow = (w, i) => `<div class="oc wr" data-i="${i}"><div class="pgrid">
+    <div><label class="l">الاسم الظاهر</label><input class="field w-label" maxlength="40" value="${esc(w.label)}" placeholder="شام كاش"></div>
+    <div><label class="l">الرقم / العنوان</label><input class="field ltr w-num" maxlength="80" value="${esc(w.number)}"></div>
+    <div><label class="l">عملة الدفع</label><select class="field w-cur"><option value="SYP" ${w.currency === 'SYP' ? 'selected' : ''}>ليرة سورية</option><option value="USD" ${w.currency === 'USD' ? 'selected' : ''}>دولار</option></select></div>
+    <div><label class="l">ملاحظة للزبون</label><input class="field w-note" maxlength="200" value="${esc(w.note || '')}"></div>
+    <div><label class="sw"><input type="checkbox" class="w-en" ${w.enabled ? 'checked' : ''}> مفعّلة</label><br><button class="btn bad sm w-del" type="button" style="margin-top:6px">حذف</button></div></div></div>`;
+  const paint = () => { $('#wl').innerHTML = W.map(wrow).join('') || '<p class="muted small">لا توجد محافظ يدوية.</p>'; $$('.w-del').forEach((b) => { b.onclick = () => { read(); W.splice(+b.closest('.wr').dataset.i, 1); paint(); }; }); };
+  const read = () => { W = $$('.wr').map((r, i) => ({ id: (W[i] && W[i].id) || ('w' + Date.now().toString(36).slice(-6) + i), label: $('.w-label', r).value.trim(), number: $('.w-num', r).value.trim(), currency: $('.w-cur', r).value, note: $('.w-note', r).value.trim(), enabled: $('.w-en', r).checked })); };
+  pane.innerHTML = `<section class="card"><h2 class="step" style="font-size:1.05rem">دفع USDT (شبكة TRON / TRC20) — تلقائي</h2>
+    <div class="msg warn" style="margin-top:0">أدخل <b>عنوان المحفظة العام فقط</b> (يبدأ بحرف T). لا تُدخل هنا أبداً مفتاحاً خاصاً أو عبارة استعادة. استخدم محفظة مخصّصة للموقع، ولا ترسل منها/إليها دفعات أخرى كي يسهل التدقيق.</div>
+    <label class="sw" style="margin:10px 0"><input type="checkbox" id="ue" ${u.enabled ? 'checked' : ''}> تفعيل الدفع بـ USDT</label>
+    <label class="l" for="ua">عنوان المحفظة</label><input class="field mono" id="ua" maxlength="40" value="${esc(u.address || '')}" placeholder="T..."></section>
+    <section class="card"><h2 class="step" style="font-size:1.05rem">محافظ التحويل اليدوي (سيرياتيل كاش، MTN، شام كاش…)</h2>
+    <p class="muted small" style="margin-top:0">الزبون يحوّل ثم يُدخل رقم العملية، وتراجعه أنت من تبويب «الطلبات». (حد أقصى 8)</p><div id="wl"></div><button class="btn ghost" id="aw" type="button">+ إضافة محفظة</button></section>
+    <section class="card"><h2 class="step" style="font-size:1.05rem">مدد الطلبات</h2><div class="pgrid">
+    <div><label class="l" for="ex1">مهلة طلب USDT (دقيقة، 10–1440)</label><input class="field ltr" id="ex1" type="number" min="10" max="1440" value="${esc(expiry)}"></div>
+    <div><label class="l" for="ex2">مهلة الطلب اليدوي (دقيقة، 30–10080)</label><input class="field ltr" id="ex2" type="number" min="30" max="10080" value="${esc(mexp)}"></div></div></section>
+    <button class="btn block" id="ss" type="button">حفظ الإعدادات</button>`;
+  paint();
+  $('#aw').onclick = () => { read(); if (W.length >= 8) return toast('الحد الأقصى 8 محافظ'); W.push({ id: 'w' + Date.now().toString(36).slice(-6), label: '', number: '', currency: 'SYP', note: '', enabled: false }); paint(); };
+  $('#ss').onclick = async () => {
+    read(); const addr = $('#ua').value.trim();
+    if (addr && !TRON.test(addr)) return toast('عنوان USDT غير صالح (يبدأ بـ T وطوله 34)');
+    if ($('#ue').checked && !addr) return toast('أدخل عنوان المحفظة أولاً');
+    const b = $('#ss'); b.disabled = true;
+    try { await guard(() => admRpc('recharge_admin_set_settings', { p_usdt_enabled: $('#ue').checked, p_usdt_address: addr, p_wallets: W, p_expiry: parseInt($('#ex1').value, 10), p_manual_expiry: parseInt($('#ex2').value, 10) })); toast('تم حفظ الإعدادات ✓'); }
+    catch { /* toast */ } finally { b.disabled = false; }
+  };
+}
+
+/* ---------- شحن المالك المجاني: يُرسم للمالك فقط، والخادم يتحقق من الدور ---------- */
+async function tFree() {
+  if (!me.is_owner) { $('#pane').innerHTML = ''; return; }
+  const l = await admRpc('recharge_admin_list_packages'); const pane = $('#pane');
+  pane.innerHTML = `<section class="card"><h2 class="step" style="font-size:1.05rem">شحن مجاني لحسابك (المالك)</h2>
+    <div class="msg info" style="margin-top:0">يُضاف الرصيد إلى حسابك أنت <b dir="ltr">@${esc(me.username)}</b> فقط، دون أي دفع ودون خصم أي مبلغ. تُسجَّل العملية في سجل الطلبات وسجل التدقيق. لا يستطيع غير المالك تنفيذها حتى لو عرف الرابط، لأن الخادم يتحقق من دورك في قاعدة البيانات.</div>
+    <label class="l" for="fp">اختر باقة</label><select class="field" id="fp"><option value="">— كمية مخصّصة —</option>${l.map((p) => `<option value="${esc(p.code)}">${esc(p.title)} — 💎 ${fmtInt(p.diamonds + (p.bonus || 0))}</option>`).join('')}</select>
+    <div id="cw" style="margin-top:10px"><label class="l" for="fd">الكمية (1 – 1,000,000)</label><input class="field ltr" id="fd" type="number" min="1" max="1000000" placeholder="مثال 5000"></div>
+    <button class="btn ok block" id="fg" type="button" style="margin-top:14px">شحن حسابي مجاناً</button><div id="fm" class="msg" hidden role="status"></div></section>`;
+  $('#fp').onchange = () => { $('#cw').hidden = !!$('#fp').value; };
+  $('#fg').onclick = async () => {
+    const code = $('#fp').value, d = parseInt($('#fd').value, 10);
+    if (!code && !(d >= 1 && d <= 1000000)) return setMsg($('#fm'), 'err', 'أدخل كمية بين 1 و1,000,000');
+    if (!confirm('شحن حسابك مجاناً الآن؟')) return;
+    const b = $('#fg'); b.disabled = true; setMsg($('#fm'), '', '');
+    try { const r = await guard(() => admRpc('recharge_owner_free_topup', { p_package_code: code || null, p_diamonds: code ? null : d })); setMsg($('#fm'), 'ok', `تمت الإضافة ✓ — 💎 ${fmtInt(r.credited)} (طلب ${r.order_no})`); }
+    catch (e) { setMsg($('#fm'), 'err', e.message); } finally { b.disabled = false; }
+  };
+}
+
+boot();
+</script>
+</body>
+</html>
