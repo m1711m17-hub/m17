@@ -70,7 +70,8 @@ export function authPage(root, onDone, options = {}) {
     finally { btn.disabled = false; btn.classList.remove('loading'); }
   } }, user, email, passField, pass2Field, err, btn);
 
-  clear(root).append(h('div', { class: 'auth' },
+  const authView = h('div', { class: 'auth' + (options.addAccountMode ? ' auth-add-account' : ''), style: { position: 'relative' } },
+    options.onBack ? h('button', { type: 'button', class: 'icon-btn auth-add-back', 'aria-label': 'العودة إلى الحسابات', style: { position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', right: '12px', zIndex: '5' }, onclick: () => options.onBack() }, h('span', { style: { fontSize: '24px', lineHeight: '1' } }, '↩')) : null,
     h('div', { class: 'auth-glow' }),
     h('div', { class: 'brand' },
       h('div', { class: 'auth-hero' },
@@ -79,7 +80,7 @@ export function authPage(root, onDone, options = {}) {
       ),
       h('p', null, 'تواصل مع من تحب، شارك لحظاتك')
     ),
-    h('div', { class: 'seg' }, tabL, tabR), form,
+    options.addAccountMode ? null : h('div', { class: 'seg' }, tabL, tabR), form,
     h('button', { type: 'button', class: 'btn ghost block', onclick: () => forgotPasswordSheet(user.value) }, 'نسيت كلمة المرور؟'),
     h('button', { type: 'button', class: 'btn ghost block lg', onclick: async (e) => {
       const b = e.currentTarget; err.textContent = ''; b.disabled = true;
@@ -87,6 +88,13 @@ export function authPage(root, onDone, options = {}) {
       catch (ex) { err.textContent = ex.message || 'تعذر بدء تسجيل الدخول باستخدام Google'; }
       finally { b.disabled = false; }
     } }, h('span', { class: 'auth-google-mark', 'aria-hidden': 'true' }, 'G'), h('span', null, 'المتابعة باستخدام Google')),
-    h('p', { class: 'muted small center' }, 'بإنشاء حساب فأنت توافق على قواعد المجتمع.')));
+    h('p', { class: 'muted small center' }, 'بإنشاء حساب فأنت توافق على قواعد المجتمع.'));
+  clear(root).append(authView);
   set('login');
+  if (options.addAccountMode) {
+    email.style.display = 'none';
+    pass2Field.style.display = 'none';
+    btn.textContent = options.loginButtonText || 'إضافة حساب آخر';
+    user.placeholder = 'اسم المستخدم أو البريد الإلكتروني';
+  }
 }
