@@ -103,3 +103,29 @@
 .pf-switch-login:disabled{opacity:.65}
 .pf-switch-auth-title{font-size:1.2rem;margin:8px 0 22px}
 .pf-switch-back{font-size:1rem;margin-top:14px}
+
+/* Strong, scoped account-login CTA styling (overrides generic button reset). */
+.sheet.pf-switch-auth .sheet-body > button.pf-switch-login{
+  display:flex!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:64px!important;
+  height:64px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 24px!important;
+  margin:22px 0 0!important;
+  border:1px solid #168dff!important;
+  border-radius:40px!important;
+  background:linear-gradient(100deg,#0646ad 0%,#075ee5 100%)!important;
+  color:#fff!important;
+  font-family:inherit!important;
+  font-size:1.12rem!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  box-shadow:0 0 20px rgba(8,123,255,.22)!important;
+  opacity:1!important;
+}
+.sheet.pf-switch-auth .sheet-body > button.pf-switch-login:disabled{
+  opacity:.65!important;
+}
