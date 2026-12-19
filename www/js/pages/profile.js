@@ -274,23 +274,37 @@ export async function profilePage(root, params) {
         const add = h('button', { class: 'pf-switch-add', type: 'button', disabled: !owner && full, onclick: () => {
           if (!owner && read().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
           clear(body);
+          const title = h('div', { class: 'pf-switch-auth-title' }, 'إضافة حساب آخر');
+          const user = h('input', { class: 'pf-switch-auth-input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', autocomplete: 'username', dir: 'ltr' });
+          const pass = h('input', { class: 'pf-switch-auth-input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'ltr' });
+          const err = h('div', { class: 'pf-switch-auth-error', role: 'alert' });
+          const login = h('button', { class: 'pf-switch-add', type: 'button', onclick: async (e) => {
+            const b = e.currentTarget;
+            const u = user.value.trim().toLowerCase();
+            if (!u || !pass.value) { err.textContent = 'أدخل اسم المستخدم وكلمة المرور'; return; }
+            b.disabled = true; err.textContent = '';
+            try {
+              if (u.includes('@')) await sb.auth.signInEmail(u, pass.value);
+              else await sb.auth.signIn(u, pass.value);
+              const me = await loadMe();
+              if (!me) throw new Error('تعذر تحميل الحساب بعد تسجيل الدخول');
+              const saved = read();
+              if (!owner && saved.length >= 3 && !saved.some((x) => x.id === me.id)) {
+                await sb.auth.signOut();
+                throw new Error('الحد الأقصى 3 حسابات');
+              }
+              remember(me);
+              await dropPushToken().catch(() => {});
+              done(); toast('تمت إضافة الحساب', 'ok'); location.hash = '#/home';
+            } catch (er) { err.textContent = er.message || 'تعذر تسجيل الدخول'; b.disabled = false; }
+          } }, 'تسجيل الدخول');
+          body.append(title, user, pass, err, login,
+            h('button', { class: 'pf-switch-back', type: 'button', onclick: () => { done(); trigger.click(); } }, 'رجوع إلى الحسابات'));
           body.closest('.sheet')?.classList.add('pf-switch-auth');
-          authPage(body, async () => {
-            const me = await loadMe();
-            if (!me) throw new Error('تعذر تحميل الحساب بعد تسجيل الدخول');
-            const saved = read();
-            if (!owner && saved.length >= 3 && !saved.some((x) => x.id === me.id)) {
-              await sb.auth.signOut();
-              throw new Error('الحد الأقصى 3 حسابات');
-            }
-            remember(me);
-            await dropPushToken().catch(() => {});
-            done(); toast('تمت إضافة الحساب', 'ok'); location.hash = '#/home';
-          });
         } }, icon('plus', 25), 'إضافة حساب');
         body.append(count, list, add,
           h('div', { class: 'pf-switch-limit' }, owner ? 'حساب المالك غير مقيّد بعدد الحسابات' : 'يمكنك إضافة حتى 3 حسابات'));
-      }, { full: true });
+      }, { full: false });
     };
     return trigger;
   })();
