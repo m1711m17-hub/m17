@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>تتبّع الطلب — NEXORA PRO</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="recharge.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero"><h1>تتبّع <em>طلب الشحن</em></h1><p id="sub">اعرف حالة طلبك وأكمل الدفع.</p></section>
+  <div id="view"></div>
+</main>
+<script type="module">
+import { $, $$, esc, api, fmtMoney, fmtInt, fmtUsdt, fmtDate, badge, STATUS, METHOD, mountChrome, setMsg, toast, copyText, qrSvg, saveOrder, savedOrders, forgetOrder, orderLink } from './recharge.js';
+mountChrome('order');
+
+const view = $('#view');
+const EV = { created: 'تم إنشاء الطلب', submitted: 'استلمنا رقم العملية', credited: 'تمت إضافة الماس إلى حسابك', rejected: 'تم رفض الطلب', expired: 'انتهت مهلة الطلب', matched: 'تم رصد الدفع', assigned: 'ربطت الإدارة دفعتك بالطلب', owner_free_created: 'شحن المالك' };
+const p = new URLSearchParams(location.hash.slice(1));
+const NO = (p.get('o') || '').toUpperCase().trim(), TOK = (p.get('t') || '').trim();
+let cur = null, timer = null, cd = null, busy = false, lastCheck = 0;
+
+/* ---------- بلا طلب: بحث + طلباتي ---------- */
+function home() {
+  const l = savedOrders();
+  view.innerHTML = `<section class="card"><h2 class="step">فتح طلب</h2>
+    <p class="muted small" style="margin-top:0">ادخل رقم الطلب والرمز السري الظاهرين لك عند إنشاء الطلب. الرابط الأصلي للطلب يحتويهما كذلك.</p>
+    <form id="f" autocomplete="off"><label class="l" for="no">رقم الطلب</label><input class="field mono" id="no" placeholder="NX-261218-ABC123" maxlength="30" required>
+    <label class="l" for="tk" style="margin-top:10px">الرمز السري</label><input class="field mono" id="tk" maxlength="80" required>
+    <button class="btn block" style="margin-top:12px" type="submit">عرض الطلب</button></form><div id="m" class="msg" hidden role="alert"></div></section>
+    <section class="card"><h2 class="step">طلباتي على هذا الجهاز</h2>${l.length ? `<div class="list">${l.map((o) => `<a class="item" href="${esc(orderLink(o.no, o.token))}"><span><b class="mono">${esc(o.no)}</b><br><small class="muted">${esc(o.title || '')} · ${esc(fmtDate(o.ts))}</small></span><span aria-hidden="true">←</span></a>`).join('')}</div>` : '<p class="muted small" style="margin:0">لا توجد طلبات محفوظة على هذا الجهاز.</p>'}</section>
+    <a class="btn block" href="index.html" style="display:block;text-align:center">شحن جديد</a>`;
+  $('#f').onsubmit = (e) => { e.preventDefault(); location.hash = `o=${encodeURIComponent($('#no').value.trim().toUpperCase())}&t=${encodeURIComponent($('#tk').value.trim())}`; location.reload(); };
+}
+
+/* ---------- عرض الطلب ---------- */
+function left(ms) { if (ms <= 0) return '00:00'; const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; const z = (n) => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(x)}` : `${z(m)}:${z(x)}`; }
+function startCountdown() {
+  clearInterval(cd); const el = $('#cd'); if (!el || !cur) return;
+  const end = new Date(cur.expires_at).getTime();
+  const tick = () => { const r = end - Date.now(); el.textContent = left(r); if (r <= 0) { clearInterval(cd); refresh(true); } };
+  tick(); cd = setInterval(tick, 1000);
+}
+function rows(o) {
+  const total = o.diamonds + (o.bonus || 0);
+  return `<dl class="kv">
+    <dt>رقم الطلب</dt><dd><span class="mono">${esc(o.order_no)}</span> <button class="btn ghost sm" data-copy="${esc(o.order_no)}" type="button">نسخ</button></dd>
+    <dt>الحالة</dt><dd>${badge(o.status)}</dd>
+    <dt>الحساب</dt><dd dir="ltr" style="text-align:right">@${esc(o.username)}</dd>
+    <dt>الباقة</dt><dd>${esc(o.package_title)} — 💎 ${fmtInt(o.diamonds)}${o.bonus > 0 ? ` <span class="muted">+ ${fmtInt(o.bonus)} هدية</span>` : ''}</dd>
+    <dt>إجمالي الماس</dt><dd>💎 ${fmtInt(total)}</dd>
+    <dt>المبلغ</dt><dd>${o.method === 'usdt_trc20' ? `${esc(fmtUsdt(o.pay_amount_micro))} USDT` : esc(fmtMoney(o.currency, o.amount_minor))}</dd>
+    <dt>وسيلة الدفع</dt><dd>${esc(o.method === 'manual' ? o.pay_channel : METHOD[o.method] || o.method)}</dd>
+    <dt>تاريخ الطلب</dt><dd>${esc(fmtDate(o.created_at))}</dd></dl>`;
+}
+function usdtBox(o) {
+  return `<div class="pay"><div class="msg warn" style="margin-top:0"><b>مهم:</b> أرسل المبلغ <b>بالضبط</b> كما يظهر (بكل الخانات العشرية) عبر شبكة <b>TRON (TRC20)</b> فقط. أي مبلغ مختلف أو شبكة أخرى لن يُطابق الطلب ولن تُضاف الماسات تلقائياً.</div>
+    <div class="muted small" style="margin-top:12px">المبلغ المطلوب</div>
+    <div class="big"><span class="mono" id="amt">${esc(fmtUsdt(o.pay_amount_micro))}</span><button class="btn sm" data-copy="${esc(fmtUsdt(o.pay_amount_micro))}" type="button">نسخ</button></div>
+    <div class="muted tiny">USDT · الشبكة: TRC20</div>
+    <div class="muted small" style="margin-top:12px">عنوان المحفظة</div>
+    <div class="copy"><code class="mono">${esc(o.pay_address)}</code><button class="btn ghost sm" data-copy="${esc(o.pay_address)}" type="button">نسخ</button></div>
+    <div class="qr">${qrSvg(o.pay_address)}</div>
+    <p class="muted small" style="text-align:center;margin:0">⏳ المهلة المتبقية: <b id="cd" class="mono"></b></p></div>
+    <button class="btn block" id="chk" type="button" style="margin-top:14px">تحقّق من الدفع الآن</button>
+    <p class="muted tiny" style="text-align:center;margin:8px 0 0"><span class="spin"></span> نراقب الشبكة تلقائياً. يصل التأكيد عادةً خلال دقائق من إرسال الدفعة.</p>`;
+}
+function manualBox(o, expired) {
+  return `<div class="pay"><p style="margin:0 0 8px">${expired ? 'انتهت مهلة الطلب. إن كنت حوّلت فعلاً فأدخل رقم العملية وسنراجعها.' : `حوّل مبلغ <b>${esc(fmtMoney(o.currency, o.amount_minor))}</b> إلى:`}</p>
+    <div class="muted small">${esc(o.pay_channel)}</div><div class="copy"><code class="mono">${esc(o.pay_address)}</code><button class="btn ghost sm" data-copy="${esc(o.pay_address)}" type="button">نسخ</button></div>
+    ${expired ? '' : '<p class="muted small" style="text-align:center;margin:10px 0 0">⏳ المهلة المتبقية: <b id="cd" class="mono"></b></p>'}</div>
+    <form id="rf" autocomplete="off" style="margin-top:14px"><label class="l" for="ref">رقم العملية (من إيصال التحويل)</label>
+    <input class="field mono" id="ref" maxlength="64" placeholder="مثال: 123456789" required>
+    <label class="l" for="nt" style="margin-top:10px">ملاحظة (اختياري)</label><input class="field" id="nt" maxlength="300" placeholder="اسم المرسل أو وقت التحويل">
+    <button class="btn block" style="margin-top:12px" type="submit">إرسال رقم العملية</button><div id="rm" class="msg" hidden role="alert"></div></form>
+    <p class="muted tiny" style="margin:10px 0 0">لا تُضاف الماسات إلا بعد مراجعة الإدارة والتأكد من وصول المبلغ. إدخال رقم عملية غير صحيح يؤدي لرفض الطلب.</p>`;
+}
+function render(o) {
+  cur = o; clearInterval(cd);
+  let body = '';
+  if (o.status === 'paid') {
+    body = `<div class="card success"><div class="tick">✓</div><h2 style="margin:0 0 6px">تمت العملية بنجاح</h2>
+      <p class="muted" style="margin:0">أُضيف <b style="color:var(--cyan)">💎 ${fmtInt(o.credited || (o.diamonds + (o.bonus || 0)))}</b> إلى حساب <b dir="ltr">@${esc(o.username)}</b>.<br>افتح تطبيق NEXORA PRO لرؤية رصيدك الجديد.</p></div>`;
+  } else if (o.status === 'awaiting_payment') {
+    body = `<div class="card"><h2 class="step">أكمل الدفع</h2>${o.method === 'usdt_trc20' ? usdtBox(o) : manualBox(o, false)}</div>`;
+  } else if (o.status === 'awaiting_review') {
+    body = `<div class="card"><h2 class="step">قيد المراجعة</h2><div class="msg info" style="margin-top:0">استلمنا رقم عمليتك <b class="mono">${esc(o.reference || '')}</b>. تجري الإدارة التحقق من وصول المبلغ، وستُضاف الماسات تلقائياً فور الموافقة. يمكنك إغلاق الصفحة والعودة لاحقاً بنفس الرابط.</div></div>`;
+  } else if (o.status === 'rejected') {
+    body = `<div class="card"><h2 class="step">تم رفض الطلب</h2><div class="msg err" style="margin-top:0">${o.admin_note ? esc(o.admin_note) : 'لم يتم التحقق من الدفع.'}<br>إن كنت واثقاً من دفعك فتواصل مع <a href="../support.html">الدعم</a> وأرسل رقم الطلب.</div></div>`;
+  } else {
+    body = `<div class="card"><h2 class="step">${esc(STATUS[o.status] || o.status)}</h2>
+      ${o.method === 'manual' ? manualBox(o, true) : `<div class="msg warn" style="margin-top:0">انتهت مهلة هذا الطلب. إن كنت قد أرسلت الدفعة فعلاً فتواصل مع <a href="../support.html">الدعم</a> وأرسل رقم الطلب وبصمة العملية (TXID)، وسنربطها بطلبك يدوياً. ولا تُرسل المزيد على نفس العنوان لهذا الطلب.</div>`}
+      <a class="btn ghost block" href="index.html" style="display:block;text-align:center;margin-top:12px">طلب جديد</a></div>`;
+  }
+  const ev = (o.events || []).map((e) => `<li>${esc(EV[e.action] || e.action)} <span class="muted tiny">· ${esc(fmtDate(e.at))}</span></li>`).join('');
+  view.innerHTML = `<section class="card"><h2 class="step" style="margin-bottom:4px">ملخص الطلب</h2>${rows(o)}</section>${body}
+    ${ev ? `<section class="card"><h2 class="step">سجل الطلب</h2><ul class="timeline">${ev}</ul></section>` : ''}
+    <a class="btn ghost block" href="order.html" style="display:block;text-align:center">طلباتي</a>`;
+  $('#sub').textContent = o.status === 'paid' ? 'اكتملت عملية الشحن.' : 'احفظ هذه الصفحة: رابطها يحتوي على الرمز السري لطلبك.';
+  $$('[data-copy]', view).forEach((b) => { b.onclick = () => copyText(b.dataset.copy); });
+  const chk = $('#chk'); if (chk) chk.onclick = () => refresh(true);
+  const rf = $('#rf'); if (rf) rf.onsubmit = sendRef;
+  if (o.status === 'awaiting_payment') startCountdown();
+  schedule();
+}
+async function sendRef(e) {
+  e.preventDefault(); const m = $('#rm'); setMsg(m, '', '');
+  const b = e.submitter || $('#rf button'); b.disabled = true;
+  try {
+    await api('reference', { order_no: NO, token: TOK, reference: $('#ref').value.trim(), note: $('#nt').value.trim() });
+    await refresh(true, true);
+  } catch (err) { setMsg(m, 'err', err.message); b.disabled = false; }
+}
+async function refresh(force = false, noScan = false) {
+  if (busy) return; busy = true;
+  const chk = $('#chk'); if (chk && force) chk.innerHTML = '<span class="spin"></span> جارٍ التحقق…';
+  try {
+    const usdtWait = !noScan && cur && cur.method === 'usdt_trc20' && cur.status === 'awaiting_payment';
+    const r = await api(usdtWait ? 'check' : 'status', { order_no: NO, token: TOK });
+    lastCheck = Date.now();
+    const o = r.order;
+    if (!cur || o.status !== cur.status || o.reference !== cur.reference || (o.events || []).length !== (cur.events || []).length) render(o);
+    else { cur = o; if (chk) chk.textContent = 'تحقّق من الدفع الآن'; }
+    if (force && cur === o && o.status === 'awaiting_payment') toast('لم يصلنا الدفع بعد');
+    saveOrder({ no: NO, token: TOK, ts: Date.now(), username: o.username, title: o.package_title });
+  } catch (err) {
+    if (!cur) { view.innerHTML = `<div class="card"><div class="msg err" style="margin:0">${esc(err.message)}</div><a class="btn block" href="order.html" style="display:block;text-align:center;margin-top:12px">رجوع</a></div>`; }
+    else if (chk) chk.textContent = 'تحقّق من الدفع الآن';
+    if (err.code === 'ORDER_NOT_FOUND' && savedOrders().some((o) => o.no === NO && o.token === TOK)) forgetOrder(NO);   // لا نحذف طلباً محفوظاً بسبب رمز خاطئ مكتوب يدوياً
+  } finally { busy = false; }
+}
+function schedule() {
+  clearTimeout(timer);
+  if (!cur || ['paid', 'rejected', 'cancelled'].includes(cur.status) || document.hidden) return;
+  const wait = cur.status === 'awaiting_payment' && cur.method === 'usdt_trc20' ? 12000 : 20000;
+  timer = setTimeout(async () => { await refresh(); schedule(); }, wait);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && Date.now() - lastCheck > 5000) refresh(); schedule(); });
+
+if (NO && TOK) refresh(); else home();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<title>شحن الماس — NEXORA PRO</title>
+<meta name="description" content="اشحن رصيد الماس في حسابك على NEXORA PRO باسم المستخدم فقط ودون كلمة سر. ادعم صنّاع البث وأرسل الهدايا بدفع آمن وإضافة تلقائية للرصيد.">
+<link rel="icon" href="../favicon.ico">
+<link rel="icon" type="image/svg+xml" href="../nexora-icon.svg">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="canonical" href="https://m1711m17-hub.github.io/m17/recharge/">
+<meta property="og:title" content="شحن الماس — NEXORA PRO">
+<meta property="og:description" content="اشحن رصيد الماس باسم المستخدم فقط. دفع آمن وإضافة تلقائية للرصيد.">
+<meta property="og:image" content="https://m1711m17-hub.github.io/m17/og.png">
+<link rel="stylesheet" href="recharge.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <h1>اشحن <em>ماس</em> حسابك في NEXORA PRO</h1>
+    <p>ادعم صنّاع البث وأرسل الهدايا. اكتب اسم المستخدم فقط — بلا كلمة سر وبلا تسجيل دخول.</p>
+  </section>
+
+  <div id="ownerBanner" class="msg info" hidden>أنت مسجّل كمالك. الشحن المجاني لحسابك متاح من <a href="admin.html">لوحة الإدارة</a>.</div>
+
+  <!-- 1) الحساب -->
+  <section class="card" id="c1" aria-labelledby="h1">
+    <h2 class="step" id="h1"><i>1</i> حساب الاستلام</h2>
+    <label class="l" for="u">اسم المستخدم في التطبيق</label>
+    <form class="row" id="f1" autocomplete="off">
+      <input class="field ltr" id="u" name="username" inputmode="latin" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="21" placeholder="username" dir="ltr" required>
+      <button class="btn" id="chk" type="submit">تحقّق</button>
+    </form>
+    <p class="muted tiny" style="margin:8px 0 0">اسم المستخدم كما يظهر في ملفك الشخصي (حروف إنجليزية صغيرة وأرقام و _).</p>
+    <div id="msg1" class="msg" hidden role="alert"></div>
+    <div id="acct" hidden></div>
+  </section>
+
+  <!-- 2) الباقة -->
+  <section class="card lock" id="c2" aria-labelledby="h2">
+    <h2 class="step" id="h2"><i>2</i> اختر الباقة</h2>
+    <div id="pk" class="pk" role="radiogroup" aria-label="الباقات"></div>
+    <div id="msg2" class="msg" hidden></div>
+  </section>
+
+  <!-- 3) الدفع -->
+  <section class="card lock" id="c3" aria-labelledby="h3">
+    <h2 class="step" id="h3"><i>3</i> وسيلة الدفع</h2>
+    <div id="methods" class="methods" role="radiogroup" aria-label="وسائل الدفع"></div>
+    <div id="msg3" class="msg" hidden role="alert"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="step" style="margin-bottom:6px">لديك طلب سابق؟</h2>
+    <p class="muted small" style="margin:0 0 10px">تابع حالة الطلب وأكمل الدفع من صفحة التتبّع.</p>
+    <div id="recent" class="list"></div>
+    <a class="btn ghost block" href="order.html" style="text-align:center;display:block">تتبّع طلب</a>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="wrap">
+    <div class="sum" id="sum"></div>
+    <button class="btn" id="go" type="button" disabled>إنشاء الطلب</button>
+  </div>
+</div>
+
+<noscript><div class="wrap"><div class="msg warn">يحتاج هذا الموقع إلى تفعيل جافاسكربت.</div></div></noscript>
+
+<script type="module">
+import { $, $$, esc, api, fmtMoney, fmtInt, mountChrome, setMsg, safeImg, saveOrder, savedOrders, orderLink, adm, admRpc } from './recharge.js';
+mountChrome('home');
+
+const st = { cfg: null, user: null, ok: false, pkg: null, method: null };
+const UNAME = /^[a-z0-9_]{3,20}$/;
+const norm = (v) => String(v || '').trim().replace(/^@+/, '').toLowerCase();
+
+function lock(on) { $('#c2').classList.toggle('lock', on); $('#c3').classList.toggle('lock', on); }
+
+/* ---------- الإعدادات ---------- */
+async function loadCfg() {
+  try { st.cfg = await api('config'); } catch (e) { setMsg($('#msg2'), 'err', e.message); st.cfg = { packages: [], wallets: [], usdt: { enabled: false } }; }
+  renderPackages();
+}
+function priceLines(p) {
+  const a = [];
+  if (p.price_usd_minor != null) a.push(fmtMoney('USD', p.price_usd_minor));
+  if (p.price_syp != null) a.push(fmtMoney('SYP', p.price_syp));
+  return a;
+}
+function renderPackages() {
+  const box = $('#pk'); const list = (st.cfg && st.cfg.packages) || [];
+  if (!list.length) {
+    box.innerHTML = '';
+    setMsg($('#msg2'), 'info', 'لا توجد باقات متاحة حالياً. الموقع قيد التجهيز، عُد لاحقاً.');
+    return;
+  }
+  setMsg($('#msg2'), '', '');
+  box.innerHTML = list.map((p) => {
+    const pr = priceLines(p);
+    return `<button type="button" class="pkg" role="radio" aria-checked="false" data-code="${esc(p.code)}">
+      <span class="gem" aria-hidden="true">💎</span><span class="n">${fmtInt(p.diamonds)}</span>
+      ${p.bonus > 0 ? `<span class="b">+${fmtInt(p.bonus)} هدية</span>` : ''}
+      <span class="t">${esc(p.title)}</span>
+      <span class="p">${pr.map((x, i) => i ? `<span>${esc(x)}</span>` : esc(x)).join('')}</span></button>`;
+  }).join('');
+}
+$('#pk').addEventListener('click', (e) => {
+  const b = e.target.closest('.pkg'); if (!b || !st.ok) return;
+  st.pkg = (st.cfg.packages || []).find((p) => p.code === b.dataset.code) || null;
+  $$('.pkg').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  st.method = null; renderMethods(); updateBar();
+});
+
+/* ---------- الدفع ---------- */
+function methodList() {
+  const p = st.pkg, c = st.cfg; if (!p) return [];
+  const out = [];
+  if (c.usdt && c.usdt.enabled) {
+    const ok = p.price_usd_minor != null;
+    out.push({ key: 'usdt', method: 'usdt_trc20', channel: '', icon: '₮', title: 'دفع بعملة <bdi>USDT</bdi> (شبكة <bdi>TRC20</bdi>)', html: true, tag: ['auto', 'تلقائي'],
+      sub: ok ? `${fmtMoney('USD', p.price_usd_minor)} · يُضاف رصيدك تلقائياً بعد تأكيد الشبكة` : 'غير متاح لهذه الباقة', ok, cur: 'USD', price: p.price_usd_minor });
+  }
+  for (const w of c.wallets || []) {
+    const price = w.currency === 'USD' ? p.price_usd_minor : p.price_syp; const ok = price != null;
+    out.push({ key: 'w:' + w.id, method: 'manual', channel: w.id, icon: '💳', title: w.label, tag: ['man', 'يدوي'],
+      sub: ok ? `${fmtMoney(w.currency, price)} · تحويل ثم إدخال رقم العملية للمراجعة${w.note ? ' · ' + w.note : ''}` : 'غير متاح لهذه الباقة', ok, cur: w.currency, price });
+  }
+  return out;
+}
+function renderMethods() {
+  const box = $('#methods');
+  if (!st.pkg) { box.innerHTML = '<p class="muted small" style="margin:0">اختر باقة أولاً لعرض وسائل الدفع المتاحة لها.</p>'; return; }
+  const list = methodList();
+  if (!list.length) { box.innerHTML = ''; setMsg($('#msg3'), 'info', 'لا توجد وسائل دفع مفعّلة حالياً. الموقع قيد التجهيز، عُد لاحقاً.'); return; }
+  setMsg($('#msg3'), '', '');
+  box.innerHTML = list.map((m) => `<button type="button" class="method" role="radio" aria-checked="false" data-k="${esc(m.key)}" ${m.ok ? '' : 'disabled'}>
+    <span class="ic" aria-hidden="true">${esc(m.icon)}</span><span><b>${m.html ? m.title : esc(m.title)}<span class="tag ${m.tag[0]}">${m.tag[1]}</span></b><small>${esc(m.sub)}</small></span></button>`).join('');
+}
+$('#methods').addEventListener('click', (e) => {
+  const b = e.target.closest('.method'); if (!b || b.disabled) return;
+  st.method = methodList().find((m) => m.key === b.dataset.k) || null;
+  $$('.method').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  updateBar();
+});
+
+function updateBar() {
+  const bar = $('#bar'); const ready = st.ok && st.pkg && st.method;
+  bar.hidden = !st.ok || !st.pkg;
+  if (!st.pkg) return;
+  const total = st.pkg.diamonds + (st.pkg.bonus || 0);
+  $('#sum').innerHTML = `إلى <b dir="ltr">@${esc(st.user.username)}</b> · 💎 <b>${fmtInt(total)}</b>` +
+    `<span class="amt">${st.method ? esc(fmtMoney(st.method.cur, st.method.price)) : 'اختر وسيلة الدفع'}</span>`;
+  $('#go').disabled = !ready;
+}
+
+/* ---------- 1) التحقق من الحساب ---------- */
+function resetAccount() {
+  st.user = null; st.ok = false; st.pkg = null; st.method = null;
+  $('#acct').hidden = true; $('#acct').innerHTML = ''; $('#u').disabled = false; $('#chk').disabled = false;
+  lock(true); $('#bar').hidden = true; $$('.pkg').forEach((x) => x.setAttribute('aria-checked', 'false')); renderMethods();
+}
+$('#f1').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = norm($('#u').value); $('#u').value = name;
+  resetAccount(); setMsg($('#msg1'), '', '');
+  if (!UNAME.test(name)) return setMsg($('#msg1'), 'err', 'اسم المستخدم من 3 إلى 20 حرفاً: إنجليزية صغيرة وأرقام و _ فقط');
+  const btn = $('#chk'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const r = await api('lookup', { username: name });
+    if (!r.found) { setMsg($('#msg1'), 'err', 'لم نجد هذا الحساب في NEXORA PRO. تأكد من كتابة اسم المستخدم كما يظهر في ملفك الشخصي.'); return; }
+    st.user = r; showAccount();
+  } catch (err) { setMsg($('#msg1'), 'err', err.message); }
+  finally { btn.disabled = !!st.ok; btn.textContent = 'تحقّق'; }
+});
+function showAccount() {
+  const u = st.user, box = $('#acct'); const img = safeImg(u.avatar_url);
+  box.innerHTML = `<div class="acct"><div class="av" id="av"></div><div style="min-width:0"><h3><span id="dn"></span>${u.is_verified ? '<span class="seal" title="حساب موثّق">✓</span>' : ''}</h3><div class="muted small ltr" id="un"></div></div></div>
+    <p class="msg info" style="margin-top:12px">تأكد أن هذا هو الحساب الذي تريد شحنه. الرصيد المضاف لا يمكن نقله لاحقاً.</p>
+    <div class="row" style="margin-top:12px"><button class="btn ok" id="yes" type="button" style="flex:2">نعم، هذا حسابي ✓</button><button class="btn ghost" id="no" type="button" style="flex:1">تغيير</button></div>`;
+  box.hidden = false;
+  $('#dn').textContent = u.display_name; $('#un').textContent = '@' + u.username;
+  const av = $('#av');
+  if (img) { const i = document.createElement('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.style.cssText = 'width:100%;height:100%;object-fit:cover'; i.src = img; i.onerror = () => { av.textContent = (u.display_name || '?').trim().charAt(0).toUpperCase(); i.remove(); }; av.appendChild(i); }
+  else av.textContent = (u.display_name || '?').trim().charAt(0).toUpperCase();
+  $('#no').onclick = () => { resetAccount(); $('#u').focus(); };
+  $('#yes').onclick = () => {
+    st.ok = true; $('#u').disabled = true; $('#chk').disabled = true;
+    $('#yes').parentElement.innerHTML = '<div class="msg ok" style="margin:0;flex:1">✓ تم تأكيد الحساب — أكمل الخطوتين التاليتين</div><button class="btn ghost sm" id="no2" type="button">تغيير</button>';
+    $('#no2').onclick = () => { resetAccount(); $('#u').focus(); };
+    lock(false); renderMethods(); $('#c2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+}
+
+/* ---------- إنشاء الطلب ---------- */
+$('#go').addEventListener('click', async () => {
+  if (!(st.ok && st.pkg && st.method)) return;
+  const b = $('#go'); b.disabled = true; const old = b.textContent; b.innerHTML = '<span class="spin"></span>';
+  setMsg($('#msg3'), '', '');
+  try {
+    const r = await api('order', { username: st.user.username, package: st.pkg.code, method: st.method.method, channel: st.method.channel });
+    const o = r.order;
+    saveOrder({ no: o.order_no, token: r.token, ts: Date.now(), username: o.username, title: o.package_title });
+    location.href = orderLink(o.order_no, r.token);
+  } catch (e) { setMsg($('#msg3'), 'err', e.message); $('#c3').scrollIntoView({ behavior: 'smooth', block: 'center' }); b.textContent = old; b.disabled = false; }
+});
+
+/* ---------- طلبات سابقة + شريط المالك ---------- */
+function recent() {
+  const l = savedOrders().slice(0, 3);
+  $('#recent').innerHTML = l.map((o) => `<a class="item" href="${esc(orderLink(o.no, o.token))}"><span><b class="mono">${esc(o.no)}</b><br><small class="muted">${esc(o.title || '')}</small></span><span aria-hidden="true">←</span></a>`).join('');
+}
+async function ownerBanner() {
+  if (!adm.get()) return;
+  try { const w = await admRpc('recharge_admin_whoami'); if (w && w.is_owner) $('#ownerBanner').hidden = false; } catch { /* غير مسجّل: لا شيء */ }
+}
+
+lock(true); renderMethods(); recent(); loadCfg(); ownerBanner();
+</script>
+</body>
+</html>
