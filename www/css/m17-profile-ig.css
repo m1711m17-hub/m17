@@ -69,5 +69,5 @@
 .pf-account-item .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
 .pf-account-item b{font-size:.9rem}
 .pf-account-item small{font-size:.72rem;color:var(--muted)}
-.pf-account-add{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:6px;padding:11px 8px;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;background:transparent;color:var(--accent);font:700 .9rem inherit;text-align:start}
+.pf-account-add{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:6px;padding:11px 8px;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;background:transparent;color:var(--accent);font-weight:700;font-size:.9rem;font-family:inherit;text-align:start}
 .pf-account-add:disabled{opacity:.45}
