@@ -274,10 +274,10 @@ export async function profilePage(root, params) {
           if (!owner && read().length >= 3) return toast('يمكنك إضافة 3 حسابات فقط', 'err');
           clear(body);
           const title = h('div', { class: 'pf-switch-auth-title' }, 'إضافة حساب آخر');
-          const user = h('input', { class: 'pf-switch-auth-input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', autocomplete: 'username', dir: 'ltr' });
-          const pass = h('input', { class: 'pf-switch-auth-input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'ltr' });
+          const user = h('input', { class: 'pf-switch-auth-input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', autocomplete: 'username', dir: 'rtl', style: { textAlign: 'right' } });
+          const pass = h('input', { class: 'pf-switch-auth-input', type: 'password', placeholder: 'كلمة المرور', autocomplete: 'current-password', dir: 'rtl', style: { textAlign: 'right' } });
           const err = h('div', { class: 'pf-switch-auth-error', role: 'alert' });
-          const login = h('button', { class: 'pf-switch-add', type: 'button', onclick: async (e) => {
+          const login = h('button', { class: 'pf-switch-login', type: 'button', onclick: async (e) => {
             const b = e.currentTarget;
             const u = user.value.trim().toLowerCase();
             if (!u || !pass.value) { err.textContent = 'أدخل اسم المستخدم وكلمة المرور'; return; }
