@@ -2,14 +2,14 @@ import { watchHost } from './live.js';
 import { h, icon, avatar, clear, toast, timeAgo, dayLabel, verifiedBadge } from '../lib/dom.js';
 import { sb, state, refreshBadges, bus } from '../api.js';
 import { headerBar } from './home.js';
-import { updateCard, updateState, checkForUpdates, getWhatsappUrl, openExternal } from '../update.js';
+import { updateCard, updateState, checkForUpdates } from '../update.js';
 
 const FILTERS = [['all', 'الكل'], ['like', 'إعجابات'], ['comment', 'تعليقات'], ['follow', 'متابعات'], ['message', 'رسائل'], ['broadcast', 'الإدارة']];
 const TEXT = { like: 'أعجب بمنشورك', comment: 'علّق على منشورك', follow: 'بدأ بمتابعتك', message: 'أرسل لك رسالة', live: 'بدأ بثاً مباشراً' };
 const ICON = { like: 'heart', comment: 'comment', follow: 'users', message: 'chat', broadcast: 'megaphone', system: 'bell', live: 'live' };
 
 export async function notificationsPage(root) {
-  let filter = 'all', rows = [], waUrl = '', loading = false, disposed = false, request = 0;
+  let filter = 'all', rows = [], loading = false, disposed = false, request = 0;
   const chips = h('div', { class: 'chips scroll' });
   const list = h('div', { class: 'notifs' });
   const markAll = h('button', { class: 'btn ghost sm', onclick: async () => {
@@ -56,7 +56,6 @@ export async function notificationsPage(root) {
     clear(chips).append(...FILTERS.map(([k, l]) => h('button', { class: 'chip' + (k === filter ? ' on' : ''), onclick: () => { filter = k; paint(); } }, l)));
     clear(list);
     const uc = updateCard(h); if (uc) list.append(uc);
-    if (waUrl) list.append(h('button', { class: 'upd-card wa', onclick: () => openExternal(waUrl) }, h('b', null, '💬 انضم إلى مجموعة NEXORA على واتساب'), h('div', { class: 'muted' }, 'للدعم والأخبار والتحديثات')));
     const items = rows.filter((n) => filter === 'all' || (filter === 'broadcast' ? ['broadcast', 'system'].includes(n.type) : n.type === filter));
     if (!items.length) return list.append(h('div', { class: 'empty' }, icon('bell', 44), h('h3', null, 'لا توجد إشعارات'), h('p', null, 'ستظهر هنا الإعجابات والتعليقات والمتابعات.')));
     let day = '';
@@ -74,7 +73,7 @@ export async function notificationsPage(root) {
   }
 
   await loadRows();
-  Promise.all([checkForUpdates(), getWhatsappUrl()]).then(([, w]) => { if (!disposed) { waUrl = w || ''; paint(); } }).catch(() => {});
+  checkForUpdates().catch(() => {});
   const onNotification = (e) => {
     if (!e.detail || e.detail.user_id === state.me.id) { loadRows(); refreshBadges(); }
   };
