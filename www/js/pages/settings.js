@@ -4,7 +4,7 @@ import { headerBar } from './home.js';
 import { recoveryEmailSheet } from './recovery.js';
 import { pickPeople } from './people.js';
 import { VIS_LABEL } from './stories.js';
-import { pushSupported, pushStatus, initPush, applyNotificationSound } from '../push.js';
+import { pushSupported, pushStatus, initPush, dropPushToken, applyNotificationSound } from '../push.js';
 import { editProfileSheet } from './profile.js';
 import { checkForUpdates, updateState, getWhatsappUrl, openExternal, updateCard } from '../update.js';
 import { setSoundFromFile, soundName, resetSound, previewSound, setSoundPreset, getSoundPresets, selectedSoundPreset, hasCustomSound } from '../sounds.js';

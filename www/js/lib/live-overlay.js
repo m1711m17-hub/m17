@@ -168,9 +168,9 @@ export function buildLiveOverlay(o) {
         if (isHost && selected) body.append(h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selected = null; render(); } }, 'إرسال إلى: ' + (selected.display_name || selected.username || 'المشاهد') + '  · تغيير'));
         body.append(h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
           const art = EMOJI[g.code] || '🎁';
+          const cost = Number(g.diamond_price || 0);
           return h('button', { type: 'button', onclick: async () => {
             if (isHost && !selected) return toast('لا يوجد مشاهد لإرسال الهدية إليه حالياً', 'err');
-            const cost = Number(g.diamond_price || 0);
             if (!await confirmBox('إرسال ' + g.title + ' مقابل ' + cost.toLocaleString('ar') + ' ماسة؟', 'تأكيد الإرسال', true)) return;
             const rec = isHost ? selected : { user_id: host?.id, display_name: host?.display_name || host?.username };
             close();
