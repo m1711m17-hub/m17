@@ -241,7 +241,6 @@ export async function profilePage(root, params) {
       const accounts = read();
       const close = sheet('تبديل الحساب', (body, done) => {
         body.closest('.sheet')?.classList.add('pf-switch-sheet');
-        const count = h('div', { class: 'pf-switch-count' }, `عدد الحسابات المحفوظة: ${accounts.length}`);
         const list = h('div', { class: 'pf-switch-list' });
         accounts.forEach((a) => {
           const current = a.id === state.me.id;
@@ -292,7 +291,7 @@ export async function profilePage(root, params) {
             location.reload();
           }, { addAccountMode: true, loginButtonText: 'إضافة حساب آخر', onBack: () => location.reload() });
         } }, icon('plus', 25), 'إضافة حساب');
-        body.append(count, list, add,
+        body.append(list, add,
           h('div', { class: 'pf-switch-limit' }, owner ? 'حساب المالك غير مقيّد بعدد الحسابات' : 'يمكنك إضافة حتى 3 حسابات'));
       }, { full: false });
     };
