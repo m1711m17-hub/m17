@@ -2,7 +2,7 @@ import { h, clear, toast } from '../lib/dom.js';
 import { sb } from '../api.js';
 import { forgotPasswordSheet, registerRecoveryEmail } from './recovery.js';
 
-export function authPage(root, onDone) {
+export function authPage(root, onDone, options = {}) {
   let mode = 'login';
   const err = h('div', { class: 'form-err', role: 'alert' });
   const user = h('input', { class: 'input', placeholder: 'اسم المستخدم أو البريد الإلكتروني', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', maxlength: 254 });
@@ -40,7 +40,7 @@ export function authPage(root, onDone) {
     user.placeholder = m === 'login' ? 'اسم المستخدم أو البريد الإلكتروني' : 'اسم المستخدم (إنجليزي)';
     user.maxLength = m === 'login' ? 254 : 20;
     pass.autocomplete = m === 'login' ? 'current-password' : 'new-password';
-    btn.textContent = m === 'login' ? 'دخول' : 'إنشاء الحساب';
+    btn.textContent = m === 'login' ? (options.loginButtonText || 'دخول') : 'إنشاء الحساب';
   }
   const form = h('form', { class: 'auth-form', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
