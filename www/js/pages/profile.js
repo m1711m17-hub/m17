@@ -1,6 +1,5 @@
 import { h, icon, avatar, clear, toast, sheet, actionSheet, verifiedBadge, compact, roleLabel } from '../lib/dom.js';
 import { sb, state, loadMe, enrichPosts, uploadMedia, POST_SELECT, PROFILE_MINI } from '../api.js';
-import { authPage } from './auth.js';
 import { dropPushToken } from '../push.js';
 import { postCard, blockUser, reportDialog, viewImage } from './postcard.js';
 import { headerBar } from './home.js';
