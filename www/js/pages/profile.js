@@ -289,7 +289,7 @@ export async function profilePage(root, params) {
             await dropPushToken().catch(() => {});
             location.hash = '#/home';
             location.reload();
-          }, { addAccountMode: true, loginButtonText: 'إضافة حساب آخر', onBack: () => location.reload() });
+          }, { addAccountMode: true, loginButtonText: 'إضافة حساب آخر', onBack: () => { location.hash = '#/home'; location.reload(); } });
         } }, icon('plus', 25), 'إضافة حساب');
         body.append(list, add,
           h('div', { class: 'pf-switch-limit' }, owner ? 'حساب المالك غير مقيّد بعدد الحسابات' : 'يمكنك إضافة حتى 3 حسابات'));
