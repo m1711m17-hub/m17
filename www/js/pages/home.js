@@ -13,7 +13,7 @@ export function headerBar(title, { back = false, right = [] } = {}) {
 export function bellButton() {
   const dot = h('span', { class: 'dot', style: { display: 'none' } });
   const b = h('button', { class: 'icon-btn', 'aria-label': 'الإشعارات', onclick: () => (location.hash = '#/notifications') }, icon('bell', 23), dot);
-  const upd = () => { dot.style.display = state.unreadNotifs ? '' : 'none'; dot.textContent = state.unreadNotifs > 9 ? '9+' : state.unreadNotifs; };
+  const upd = () => { dot.style.display = state.unreadNotifs ? 'flex' : 'none'; dot.textContent = state.unreadNotifs > 9 ? '9+' : state.unreadNotifs; };
   document.addEventListener('m17:badges', upd); upd();
   return b;
 }
