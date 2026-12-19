@@ -3,6 +3,10 @@
 import { h, icon, clear, toast, sheet, actionSheet, avatar, compact } from '../lib/dom.js';
 import { sb, state, compressImage } from '../api.js';
 import { verificationSheet, verificationStatus } from '../lib/verify.js';
+import { openExternal } from '../update.js';
+
+// موقع شحن الماس (NEXORA PRO): يتحقق من الحساب ويدفع العميل ثم يُضاف الرصيد تلقائياً.
+const RECHARGE_URL = 'https://m1711m17-hub.github.io/m17/recharge/';
 
 // Artwork cut from the approved design (www/img). Decorative only, so empty alt.
 const IMG = (name, cls = '') => h('img', { class: 'ds-img ' + cls, src: `img/${name}.png`, alt: '', draggable: 'false' });
@@ -101,6 +105,13 @@ export async function dashboardPage(root) {
     }, { full: true });
   }
 
+  /** زرّا «شحن» و«شحن الآن»: يفتحان موقع الشحن في المتصفح مع تعبئة اسم المستخدم (التأكيد يبقى بيد المستخدم في الموقع). */
+  function openRecharge() {
+    const url = RECHARGE_URL + (me?.username ? '?u=' + encodeURIComponent(me.username) : '');
+    openExternal(url).catch(() => toast('تعذّر فتح موقع الشحن', 'err'));
+  }
+
+  // النموذج القديم داخل التطبيق (طلب يدوي بإيصال) — لم يعد مربوطاً بأي زر؛ أُبقي للرجوع إليه.
   function topupSheet() {
     sheet('شحن رصيد الماس', async (box, close) => {
       box.append(h('div', { class: 'skeleton row-sk' }));
@@ -254,7 +265,7 @@ export async function dashboardPage(root) {
       h('div', { class: 'ds-pr-row' },
         h('div', { class: 'ds-wallet' },
           h('div', { class: 'ds-bal' }, IMG('gem', 'ds-gem'), h('div', { class: 'ds-bal-n' }, h('b', null, num(d.diamonds)), h('small', null, 'ماسة'))),
-          gbtn([IMG('i-wallet', 'ds-btn-ic'), 'شحن'], topupSheet, 'blue')),
+          gbtn([IMG('i-wallet', 'ds-btn-ic'), 'شحن'], openRecharge, 'blue')),
         h('div', { class: 'ds-id' },
           h('div', { class: 'ds-name' }, me.role === 'OWNER' ? IMG('crown', 'ds-crown') : null, h('b', null, me.display_name || me.username)),
           h('div', { class: 'ds-level' }, IMG('i-rs-star', 'ds-lv-ic'), tierTitle),
@@ -303,7 +314,7 @@ export async function dashboardPage(root) {
       btn: claimed ? gbtn(['سجل المكافآت', arrow()], ledgerSheet, 'violet') : gbtn(['فتح الصندوق', arrow()], (e) => claimDaily(e.currentTarget), 'violet') });
   }
   function topupCard() {
-    return pair({ title: 'شحن الرصيد', ic: 'i-wallet', sub: 'اشحن رصيدك واحصل على المزيد', art: 'gems', btn: gbtn(['شحن الآن', arrow()], topupSheet, 'blue') });
+    return pair({ title: 'شحن الرصيد', ic: 'i-wallet', sub: 'اشحن رصيدك واحصل على المزيد', art: 'gems', btn: gbtn(['شحن الآن', arrow()], openRecharge, 'blue') });
   }
   function verifyCard() {
     const v = S.verif;

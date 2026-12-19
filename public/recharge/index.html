@@ -217,6 +217,14 @@ async function ownerBanner() {
 }
 
 lock(true); renderMethods(); recent(); loadCfg(); ownerBanner();
+
+/* الفتح من التطبيق: ‎?u=username‎ يملأ الاسم ويبحث عنه تلقائياً؛ تأكيد الحساب («نعم، هذا حسابي») يبقى بيد العميل. */
+(function prefill() {
+  try {
+    const name = norm(new URLSearchParams(location.search).get('u'));
+    if (UNAME.test(name)) { $('#u').value = name; $('#f1').requestSubmit(); }
+  } catch { /* بلا تعبئة */ }
+})();
 </script>
 </body>
 </html>
