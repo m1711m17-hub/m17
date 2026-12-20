@@ -88,7 +88,7 @@ export async function settingsPage(root, params, ctx) {
         body.append(h('div', { class: 'set-row' }, h('div', { class: 'set-ico' }, icon('mail', 20)), h('div', { class: 'grow' }, h('b', null, 'بريد استلام الرموز'), h('div', { class: 'muted small', dir: 'ltr' }, status.email))));
       }
       const toggle = h('button', { class: 'btn ' + (status.enabled ? 'ghost' : 'primary') + ' block lg', style: { marginTop: '14px' } }, status.enabled ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين');
-      toggle.disabled = !status.email_verified;
+      toggle.disabled = !status.email_verified && !status.enabled;
       toggle.onclick = async () => {
         toggle.disabled = true;
         try {
