@@ -82,7 +82,7 @@ export function openComments(post, onCount) {
     };
     body.classList.add('comments-sheet-body');
     body.parentElement?.classList.add('comments-sheet');
-  }, { full: true });
+  });
 }
 
 // ---------------- post card ----------------
