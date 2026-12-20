@@ -93,9 +93,9 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
             toast('تنزيل الفيديو بعلامة NEXORA متاح من تطبيق أندرويد', 'err');
             return;
           }
-          toast('جارٍ تجهيز الفيديو وحفظه في الاستديو...');
+          toast('جاري حفظ الفيديو...');
           await plugin.downloadWithWatermark({ url: post.media_url });
-          toast('تم حفظ الفيديو في الاستديو مع علامة NEXORA PRO', 'ok');
+          toast('تم حفظ الفيديو', 'ok');
         } catch (error) {
           console.warn('[NEXORA video download]', error);
           toast('تعذّر تنزيل الفيديو مع العلامة المائية', 'err');
