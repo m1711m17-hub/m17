@@ -2924,3 +2924,32 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
   .sheet.lx-gift-sheet .lx-gifts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
   .sheet.lx-gift-sheet .lx-gifts button{min-height:70px!important}
 }
+
+
+/* NEXORA gift sheet: taller panel and transparent gift tiles */
+.sheet.lx-gift-sheet{
+  height:50dvh!important;
+  max-height:50dvh!important;
+}
+.sheet.lx-gift-sheet .sheet-body{
+  height:calc(50dvh - 44px)!important;
+}
+.sheet.lx-gift-sheet .lx-gifts button,
+.sheet.lx-gift-sheet .lx-gifts button.lx-gift-special{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-special{
+  border-color:transparent!important;
+}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-art{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-art img{
+  background:transparent!important;
+  box-shadow:none!important;
+}
