@@ -1,5 +1,5 @@
 import { authPage } from './auth.js';
-import { h, icon, avatar, clear, toast, sheet, actionSheet, verifiedBadge, compact, roleLabel } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, sheet, actionSheet, verifiedBadge, compact, roleLabel, memberRankBadge } from '../lib/dom.js';
 import { sb, state, loadMe, enrichPosts, uploadMedia, POST_SELECT, PROFILE_MINI } from '../api.js';
 import { dropPushToken } from '../push.js';
 import { postCard, blockUser, reportDialog, viewImage } from './postcard.js';
@@ -353,6 +353,7 @@ export async function profilePage(root, params) {
     p.is_verified ? h('span', { class: 'pf-av-ver', title: 'حساب موثّق بموافقة المالك', 'aria-label': 'حساب موثّق' }, '✓')
       : (isMe ? h('button', { class: 'pf-av-plus', type: 'button', 'aria-label': 'إضافة حالة', onclick: () => pick('image/*,video/*', true) }, icon('plus', 14)) : null));
   const roleChip = p.role && p.role !== 'USER' ? h('span', { class: 'pf-role' }, IMG('crown', 'pf-role-ic'), roleLabel[p.role]) : null;
+  const memberRank = memberRankBadge(p.member_rank);
   const ls = safeLinks(p.links);
   const pills = [];
   if (ls[0]) pills.push(linkChip(ls[0]));
@@ -362,7 +363,7 @@ export async function profilePage(root, params) {
 
   box.append(h('div', { class: 'pf-hero' },
     h('div', { class: 'pf-hero-grid' },
-      h('div', { class: 'pf-col-r' }, av, h('div', { class: 'pf-name' }, h('span', { class: 'pf-name-t' }, p.display_name || p.username), roleChip)),
+      h('div', { class: 'pf-col-r' }, av, h('div', { class: 'pf-name' }, h('span', { class: 'pf-name-t' }, p.display_name || p.username), roleChip, memberRank)),
       h('div', { class: 'pf-col-l' },
         h('img', { class: 'pf-brand', src: 'img/logo-tag.png', alt: 'NEXORA — Connect · Share · Discover', draggable: 'false' }),
         h('div', { class: 'pf-stats' },
