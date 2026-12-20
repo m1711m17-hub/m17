@@ -85,7 +85,22 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
         try { await copyText(shareUrl); toast('تم نسخ رابط الفيديو القصير', 'ok'); }
         catch (error) { console.warn('[NEXORA clipboard]', error); toast('تعذّر نسخ الرابط، حاول مرة أخرى', 'err'); }
       }) : null,
-      post.media_type === 'video' && post.media_url ? act('تنزيل', icon('download', 24), () => { openExternal(post.media_url).catch(() => toast('تعذّر فتح الفيديو', 'err')); }) : null,
+      post.media_type === 'video' && post.media_url ? act('تنزيل', icon('download', 24), async () => {
+        try {
+          const cap = window.Capacitor;
+          const plugin = cap?.Plugins?.NexoraVideoDownload || (cap?.registerPlugin ? cap.registerPlugin('NexoraVideoDownload') : null);
+          if (!cap?.isNativePlatform?.() || !plugin?.downloadWithWatermark) {
+            toast('تنزيل الفيديو بعلامة NEXORA متاح من تطبيق أندرويد', 'err');
+            return;
+          }
+          toast('جارٍ تجهيز الفيديو وحفظه في الاستديو...');
+          await plugin.downloadWithWatermark({ url: post.media_url });
+          toast('تم حفظ الفيديو في الاستديو مع علامة NEXORA PRO', 'ok');
+        } catch (error) {
+          console.warn('[NEXORA video download]', error);
+          toast('تعذّر تنزيل الفيديو مع العلامة المائية', 'err');
+        }
+      }) : null,
       post.author_id !== state.me.id ? act('غير مهتم', icon('heartoff', 24), () => { hideReel(post.id); close(); onHidden?.(post); toast('لن نعرض لك هذا الفيديو مجدداً', 'ok'); }) : null,
       post.author_id !== state.me.id ? act('إبلاغ', icon('flag', 24), () => { close(); reportDialog('post', post.id); }) : null);
 
