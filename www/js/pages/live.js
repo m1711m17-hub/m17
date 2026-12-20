@@ -106,7 +106,7 @@ const shareLive = async (host, title, liveId) => {
   }, { full: true });
   // Keep the share sheet compact: exactly 45% of the visible screen height.
   const shareSheet = document.querySelector('.sheet-back:last-child .sheet');
-  if (shareSheet) { shareSheet.style.height = '45dvh'; shareSheet.style.maxHeight = '45dvh'; }
+  if (shareSheet) { shareSheet.classList.add('lx-share-sheet'); shareSheet.style.height = '45dvh'; shareSheet.style.maxHeight = '45dvh'; shareSheet.style.minHeight = '45dvh'; }
 };
 
 // ============ image editor (crop / zoom / rotate / brightness) ============
