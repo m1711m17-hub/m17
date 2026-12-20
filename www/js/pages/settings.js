@@ -2,7 +2,7 @@ import { h, icon, avatar, clear, toast, sheet, confirmBox, verifiedBadge } from 
 import { goOffline, touchPresence, sb, state, loadMe, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
 import { recoveryEmailSheet } from './recovery.js';
-import { SUPABASE_URL, SUPABASE_KEY } from '../lib/config.js';
+import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 import { pickPeople } from './people.js';
 import { VIS_LABEL } from './stories.js';
 import { pushSupported, pushStatus, initPush, dropPushToken, applyNotificationSound } from '../push.js';
