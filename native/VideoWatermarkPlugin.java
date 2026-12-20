@@ -69,6 +69,7 @@ public class VideoWatermarkPlugin extends Plugin {
                         ImmutableList.of(),
                         ImmutableList.of(new OverlayEffect(ImmutableList.of(overlay)))))
                     .build();
+
                 getActivity().runOnUiThread(() -> {
                     try {
                         Transformer transformer = new Transformer.Builder(getContext())
@@ -105,22 +106,6 @@ public class VideoWatermarkPlugin extends Plugin {
                         call.reject("تعذّر بدء معالجة الفيديو: " + e.getMessage(), e);
                     }
                 });
-            } catch (Exception e) {
-                                call.reject("تعذّر حفظ الفيديو في الاستديو: " + e.getMessage(), e);
-                            } finally {
-                                inFile.delete();
-                                outFile.delete();
-                            }
-                        }
-
-                        @Override
-                        public void onError(Composition composition, ExportResult result, ExportException exception) {
-                            inFile.delete();
-                            outFile.delete();
-                            call.reject("تعذّر إضافة العلامة المائية إلى الفيديو: " + exception.getMessage(), exception);
-                        }
-                    }).build();
-                getActivity().runOnUiThread(() -> transformer.start(edited, outFile.getAbsolutePath()));
             } catch (Exception e) {
                 if (input != null) input.delete();
                 if (output != null) output.delete();
