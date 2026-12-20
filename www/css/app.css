@@ -2834,3 +2834,93 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 .comments-panel .composer-row .avatar{width:30px!important;height:30px!important}
 .comments-panel .composer-row .input{min-height:38px!important;height:38px!important;padding:7px 10px!important;margin:0!important;font-size:.82rem!important}
 .comments-panel .composer-row .icon-btn{width:36px!important;height:36px!important}
+
+
+/* NEXORA LIVE gifts: compact TikTok-inspired bottom drawer, 40% viewport height */
+.sheet-back:has(.sheet.lx-gift-sheet){
+  align-items:flex-end!important;
+  justify-content:center!important;
+  background:rgba(2,6,18,.20)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.sheet.lx-gift-sheet{
+  width:100%!important;
+  max-width:640px!important;
+  height:40dvh!important;
+  max-height:40dvh!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  overflow:hidden!important;
+  border-radius:22px 22px 0 0!important;
+}
+.sheet.lx-gift-sheet .sheet-head{min-height:38px!important;padding:4px 14px!important;font-size:15px!important}
+.sheet.lx-gift-sheet .sheet-grip{margin-top:5px!important}
+.sheet.lx-gift-sheet .sheet-body{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+  min-height:0!important;
+  height:calc(40dvh - 44px)!important;
+  overflow:hidden!important;
+  padding:5px 10px calc(7px + var(--safe-b))!important;
+}
+.sheet.lx-gift-sheet .lx-gift-note{flex:none!important;margin:0!important;font-size:10px!important;line-height:1.35!important}
+.sheet.lx-gift-sheet .lx-wallet-mini{
+  flex:none!important;
+  margin:0!important;
+  padding:5px 8px!important;
+  border-radius:10px!important;
+  font-size:10px!important;
+}
+.sheet.lx-gift-sheet .lx-gift-tabs{
+  display:flex!important;
+  flex:none!important;
+  gap:7px!important;
+  overflow-x:auto!important;
+  padding:2px 0 4px!important;
+  scrollbar-width:none!important;
+}
+.sheet.lx-gift-sheet .lx-gift-tabs::-webkit-scrollbar{display:none!important}
+.sheet.lx-gift-sheet .lx-gift-tab{
+  flex:1 0 auto!important;
+  min-width:58px!important;
+  padding:6px 11px!important;
+  border:1px solid rgba(139,165,220,.22)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.06)!important;
+  color:#d9e5ff!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+.sheet.lx-gift-sheet .lx-gift-tab.active{
+  border-color:#398cff!important;
+  background:linear-gradient(100deg,#087dff,#6544e8)!important;
+  color:#fff!important;
+  box-shadow:0 0 12px rgba(48,126,255,.25)!important;
+}
+.sheet.lx-gift-sheet .lx-gifts{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-content:start!important;
+  gap:5px!important;
+  overflow-y:auto!important;
+  padding:1px 1px 5px!important;
+}
+.sheet.lx-gift-sheet .lx-gifts button{
+  min-height:76px!important;
+  gap:2px!important;
+  padding:4px 2px!important;
+  border-radius:11px!important;
+}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-art{width:38px!important;height:36px!important;font-size:27px!important}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-art img{width:34px!important;height:34px!important}
+.sheet.lx-gift-sheet .lx-gifts button b{font-size:9px!important}
+.sheet.lx-gift-sheet .lx-gifts button small{font-size:9px!important}
+.sheet.lx-gift-sheet .lx-gifts .lx-gift-special{border-color:#398cff!important}
+@media(max-width:370px){
+  .sheet.lx-gift-sheet .lx-gifts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  .sheet.lx-gift-sheet .lx-gifts button{min-height:70px!important}
+}
