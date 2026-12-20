@@ -3023,3 +3023,14 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
   .sheet.lx-share-sheet .lx-share-friends{gap:8px!important}
   .sheet.lx-share-sheet .lx-share-friend{flex-basis:60px!important;width:60px!important;min-width:60px!important}
 }
+
+/* NEXORA live share in chat: vertical TikTok-style live preview, no side caption */
+.nx-live-share-card{position:relative!important;display:block!important;width:min(100%,230px)!important;aspect-ratio:9/16!important;padding:0!important;margin:3px 0!important;overflow:hidden!important;border:1px solid rgba(91,151,255,.42)!important;border-radius:16px!important;background:#09152d!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important;color:#fff!important;text-align:initial!important}
+.nx-live-share-cover{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.nx-live-share-placeholder{display:flex!important;align-items:center!important;justify-content:center!important;color:#fff!important;font-size:72px!important;font-weight:900!important;background:linear-gradient(145deg,#0b5bd7,#111b45 55%,#080d1d)!important}
+.nx-live-share-shade{position:absolute!important;inset:0!important;background:linear-gradient(180deg,rgba(0,0,0,.16),transparent 36%,rgba(0,0,0,.78))!important}
+.nx-live-share-live{position:absolute!important;top:10px!important;right:10px!important;display:flex!important;align-items:center!important;gap:5px!important;padding:5px 9px!important;border-radius:7px!important;background:#f1264d!important;color:#fff!important;font-size:11px!important;font-weight:900!important;letter-spacing:.3px!important}
+.nx-live-share-live i{width:7px!important;height:7px!important;border-radius:50%!important;background:#fff!important}
+.nx-live-share-play{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:54px!important;height:54px!important;display:grid!important;place-items:center!important;border-radius:50%!important;color:#fff!important;background:rgba(0,0,0,.42)!important;border:1px solid rgba(255,255,255,.65)!important;backdrop-filter:blur(5px)!important}
+.nx-live-share-host{position:absolute!important;right:13px!important;bottom:13px!important;left:13px!important;color:#fff!important;font-size:14px!important;font-weight:900!important;text-shadow:0 2px 8px #000!important;text-align:right!important}
+.bubble:has(.nx-live-share-card){padding:5px!important;max-width:78%!important}
