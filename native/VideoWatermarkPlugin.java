@@ -92,7 +92,7 @@ public class VideoWatermarkPlugin extends Plugin {
                             call.reject("تعذّر إضافة العلامة المائية إلى الفيديو: " + exception.getMessage(), exception);
                         }
                     }).build();
-                transformer.start(edited, outFile.getAbsolutePath());
+                getActivity().runOnUiThread(() -> transformer.start(edited, outFile.getAbsolutePath()));
             } catch (Exception e) {
                 if (input != null) input.delete();
                 if (output != null) output.delete();
