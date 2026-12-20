@@ -95,6 +95,9 @@ const shareLive = async (host, title, liveId) => {
       toast(bad ? `تم الإرسال إلى ${ok} وفشل ${bad}` : `تم إرسال رابط البث إلى ${ok} مستخدم`, bad ? 'err' : undefined);
     };
   }, { full: true });
+  // Keep the share sheet compact: exactly 45% of the visible screen height.
+  const shareSheet = document.querySelector('.sheet-back:last-child .sheet');
+  if (shareSheet) { shareSheet.style.height = '45dvh'; shareSheet.style.maxHeight = '45dvh'; }
 };
 
 // ============ image editor (crop / zoom / rotate / brightness) ============
