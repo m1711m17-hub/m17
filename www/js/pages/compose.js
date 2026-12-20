@@ -81,7 +81,7 @@ export function composePage(root, params) {
   function paintPrev() {
     clear(prev);
     if (!file) return;
-    prev.append(file.type.startsWith('video/') ? h('video', { src: previewUrl, controls: true, playsinline: true }) : h('img', { src: previewUrl, alt: '' }),
+    prev.append(file.type.startsWith('video/') ? h('div', { class: 'p-media-wrap' }, h('video', { src: previewUrl, controls: true, playsinline: true }), h('div', { class: 'nexora-video-watermark', 'aria-hidden': 'true' }, h('b', null, 'NEXORA'), h('span', null, 'ياسر'))) : h('img', { src: previewUrl, alt: '' }),
       overlay.value && mode === 'story' ? h('div', { class: 'sv-overlay static' }, overlay.value) : null,
       h('button', { class: 'icon-btn prev-x', 'aria-label': 'إزالة', onclick: () => { file = null; capcutInspection = null; capcutSearchQuery = ''; capcutSearchPromise = null; ++capcutGeneration; paintCapCutStatus('', false); fileIn.value = ''; paintPrev(); } }, icon('close', 18)));
   }
