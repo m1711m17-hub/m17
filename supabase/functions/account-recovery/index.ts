@@ -9,29 +9,30 @@ const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 100
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const EXPECTED_SENDER = 'nexorapro.verify@gmail.com';
 const mask = (e: string) => e.replace(/^(.{1,2}).*(@.*)$/, '$1•••$2');
-async function sendMail(to: string, subject: string, html: string) {
+async function sendMail(to: string, subject: string, html: string, text: string) {
   const gu = (Deno.env.get('GMAIL_USER') || '').trim(); const gp = (Deno.env.get('GMAIL_APP_PASSWORD') || '').replace(/\s+/g, '');
   if (gu && gp) {
     if (gu.toLowerCase() !== EXPECTED_SENDER) console.error('sender-mismatch: GMAIL_USER is not ' + EXPECTED_SENDER);
     const tr = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: gu, pass: gp }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
-    try { await tr.sendMail({ from: `NEXORA <${gu}>`, to, subject, html }); }
+    try { await tr.sendMail({ from: `NEXORA <${gu}>`, to, subject, html, text, headers: { 'Auto-Submitted': 'auto-generated' } }); }
     catch (e) { console.error('gmail send failed', (e as Error).message); throw new Error('mail-failed'); }
     console.log('mail sent via gmail from', gu, 'to', mask(to));
     return;
   }
   const key = Deno.env.get('BREVO_API_KEY'); const from = Deno.env.get('MAIL_FROM');
   if (!key || !from) throw new Error('mail-not-configured');
-  const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: 'NEXORA', email: from }, to: [{ email: to }], subject, htmlContent: html }) });
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: 'NEXORA', email: from }, to: [{ email: to }], subject, htmlContent: html, textContent: text }) });
   if (!r.ok) { console.error('brevo send failed', r.status); throw new Error('mail-failed'); }
   console.log('mail sent via brevo from', from, 'to', mask(to));
 }
 const mailHtml = (title: string, code: string) => `<div dir="rtl" style="font-family:Arial,sans-serif;background:#050a14;color:#fff;padding:28px;border-radius:14px"><h2 style="color:#2f9bff">NEXORA</h2><p>${title}</p><p style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#22e0ff">${code}</p><p style="color:#9ab">الرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.</p></div>`;
+const mailText = (title: string, code: string) => `NEXORA\n\n${title}\n\n${code}\n\nالرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.`;
 async function tooMany(uid: string) { const since = new Date(Date.now() - 3600e3).toISOString(); const { count } = await admin.from('recovery_codes').select('id', { count: 'exact', head: true }).eq('user_id', uid).gte('created_at', since); return (count ?? 0) >= 5; }
 async function issue(uid: string, email: string, purpose: 'verify' | 'reset' | 'login', title: string) {
   const code = newCode();
   const { data: row, error } = await admin.from('recovery_codes').insert({ user_id: uid, purpose, email, code_hash: await hash(code, uid), expires_at: new Date(Date.now() + 10 * 60e3).toISOString() }).select('id').single();
   if (error || !row) throw error || new Error('code-insert-failed');
-  try { await sendMail(email, 'رمز التحقق - NEXORA', mailHtml(title, code)); }
+  try { await sendMail(email, `${code} هو رمز NEXORA الخاص بك`, mailHtml(title, code), mailText(title, code)); } // الكود بالعنوان: يظهر بالإشعار ولا تنطوي الرسائل بمحادثة واحدة
   catch (e) { await admin.from('recovery_codes').delete().eq('id', row.id); throw e; } // فشل الإرسال لا يستهلك حد الطلبات ولا يُبطل الرمز السابق
   await admin.from('recovery_codes').update({ used: true }).eq('user_id', uid).eq('purpose', purpose).eq('used', false).lt('id', row.id); // الرمز الجديد فقط يبقى صالحاً
 }

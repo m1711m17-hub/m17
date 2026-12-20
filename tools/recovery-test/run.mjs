@@ -26,6 +26,7 @@ ok('app password spaces stripped', MAIL.sent[0].opts.auth.pass === 'abcdefghijkl
 const c1 = lastCode(); ok('code is 6 digits', /^\d{6}$/.test(c1), c1);
 const row = DB.tables.recovery_codes[0];
 ok('code stored hashed (not plaintext)', row.code_hash && !row.code_hash.includes(c1) && row.code_hash.length === 64);
+ok('subject carries the code & plain-text alternative exists', MAIL.sent[0].subject.includes(c1) && MAIL.sent[0].text.includes(c1) && MAIL.sent[0].text.includes('10 دقائق'));
 ok('TTL is exactly 10 minutes & matches the email text', Math.abs(new Date(row.expires_at) - new Date(row.created_at) - 600000) < 2000 && MAIL.sent[0].html.includes('10 دقائق'));
 ok('log shows sender and MASKED recipient', logs.some((l) => l.includes('from nexorapro.verify@gmail.com') && l.includes('ow•••@example.com')) && !logs.some((l) => l.includes(EM)));
 // -- unknown / invalid / no-email accounts
