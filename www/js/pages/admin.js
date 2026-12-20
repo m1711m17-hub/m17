@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, sheet, actionSheet, confirmBox, timeAgo, badge, roleLabel, MEMBER_RANKS, memberRankLabel } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, sheet, actionSheet, confirmBox, timeAgo, badge, roleLabel, MEMBER_RANKS, memberRankLabel, memberRankBadge } from '../lib/dom.js';
 import { sb, state, hasPerm, POST_SELECT, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
 import { resetWhatsappCache } from '../update.js';
@@ -44,9 +44,12 @@ async function usersTab(box) {
   box.append(input, list);
   async function load() {
     const rows = await sb.rpc('admin_list_users', { search: input.value.trim().replace(/[%]/g, ''), lim: 60, off: 0 });
+    const rankRows = rows.length ? await sb.from('profiles').select('id,member_rank').in('id', rows.map((u) => u.id)) : [];
+    const rankMap = new Map((rankRows || []).map((r) => [r.id, r.member_rank]));
+    rows.forEach((u) => { u.member_rank = rankMap.get(u.id) || 'member'; });
     clear(list); if (!rows.length) list.append(h('div', { class: 'empty small' }, 'لا نتائج'));
     rows.forEach((u) => list.append(h('div', { class: 'user-row' + (u.is_disabled ? ' disabled' : '') }, avatar(u, 44),
-      h('div', { class: 'grow' }, h('div', { class: 'p-name' }, u.display_name || u.username, badge(u.role), u.is_disabled ? h('span', { class: 'role-badge OFF' }, 'معطّل') : null), h('div', { class: 'muted small' }, '@' + u.username + ' · ' + timeAgo(u.created_at))),
+      h('div', { class: 'grow' }, h('div', { class: 'p-name' }, u.display_name || u.username, badge(u.role), memberRankBadge(u.member_rank), u.is_disabled ? h('span', { class: 'role-badge OFF' }, 'معطّل') : null), h('div', { class: 'muted small' }, '@' + u.username + ' · ' + timeAgo(u.created_at))),
       u.id !== state.me.id && u.role !== 'OWNER' ? h('button', { class: 'icon-btn', 'aria-label': 'إجراءات', onclick: () => userActions(u, load) }, icon('more', 20)) : null)));
   }
   let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => load().catch((e) => toast(e.message, 'err')), 300); });
