@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07152f">
+  <meta property="og:title" content="بث مباشر على NEXORA PRO">
+  <meta property="og:description" content="افتح رابط البث المباشر وشاهده عبر تطبيق NEXORA PRO.">
+  <title>بث مباشر | NEXORA PRO</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#173c75,#07152f 62%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100%,430px);padding:30px 24px;text-align:center;border:1px solid #ffffff24;border-radius:26px;background:#ffffff0d;box-shadow:0 24px 70px #0005}
+    .logo{width:72px;height:72px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,#168cff,#685cff);font-weight:900;font-size:28px}
+    h1{font-size:25px;margin:0 0 10px}p{color:#c7d7f2;line-height:1.8;margin:0 0 24px}
+    a{display:block;text-decoration:none;border-radius:14px;padding:15px 18px;margin-top:12px;font-weight:800}
+    .open{background:linear-gradient(90deg,#168cff,#5865ff);color:#fff}.download{border:1px solid #ffffff35;color:#e8f0ff}
+    #err{display:none;color:#ffc4c4;font-size:13px;margin-top:12px}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo">N</div>
+    <h1>بث مباشر على NEXORA</h1>
+    <p>وصلك رابط بث مباشر. اضغط لفتح البث داخل تطبيق NEXORA PRO.</p>
+    <a class="open" id="open" href="#">فتح البث في NEXORA</a>
+    <a class="download" href="https://m1711m17-hub.github.io/m17/download.html">تحميل تطبيق NEXORA PRO</a>
+    <div id="err">رابط البث غير صالح.</div>
+  </main>
+  <script>
+    const id = new URLSearchParams(location.search).get('id') || '';
+    const valid = /^[0-9a-f-]{36}$/i.test(id);
+    const open = document.getElementById('open');
+    if (valid) open.href = 'com.m17.social://live/' + id;
+    else { open.style.display = 'none'; document.getElementById('err').style.display = 'block'; }
+  </script>
+</body>
+</html>
