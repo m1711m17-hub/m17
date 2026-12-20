@@ -1,6 +1,6 @@
 {
   "name": "m17",
-  "version": "1.0.580",
+  "version": "1.0.5804",
   "private": true,
   "description": "M17 - Arabic social app (Capacitor + Supabase)",
   "scripts": {
