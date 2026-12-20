@@ -2789,3 +2789,48 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
     min-height:260px!important;
   }
 }
+
+
+/* NEXORA PRO compact comments: 50% sheet, smaller comment typography, collapsed replies */
+.sheet-back:has(.sheet.comments-sheet) .sheet.comments-sheet{
+  height:50dvh!important;
+  max-height:50dvh!important;
+  min-height:0!important;
+}
+@media(max-width:480px){
+  .sheet-back:has(.sheet.comments-sheet) .sheet.comments-sheet{
+    height:50dvh!important;
+    max-height:50dvh!important;
+    min-height:0!important;
+  }
+}
+.sheet-back:has(.sheet.comments-sheet) .sheet.comments-sheet .sheet-head{
+  min-height:46px!important;
+  padding-block:5px!important;
+}
+.sheet-back:has(.sheet.comments-sheet) .sheet.comments-sheet .sheet-body{
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  padding:8px 12px calc(10px + var(--safe-b))!important;
+}
+.comments-panel{display:flex;flex:1;flex-direction:column;min-height:0;gap:7px}
+.comments-panel .comments{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 1px 6px}
+.comments-panel .comment{gap:8px!important;padding:8px 2px!important;align-items:flex-start!important}
+.comments-panel .comment .avatar{width:32px!important;height:32px!important}
+.comments-panel .c-body{min-width:0;padding:0!important;border:0!important;background:transparent!important}
+.comments-panel .c-head{font-size:.76rem!important;line-height:1.35!important;gap:4px!important}
+.comments-panel .c-text{font-size:.82rem!important;line-height:1.42!important}
+.comments-panel .comment-actions{margin-top:2px}
+.comments-panel .comment-reply-link,.comments-panel .comment-reply-toggle{
+  color:var(--muted);font-size:.72rem;font-weight:650;padding:2px 0;
+}
+.comments-panel .comment-reply-toggle{margin:2px 42px 5px 0;color:var(--cyan)}
+.comments-panel .comment-replies{margin-inline-start:38px;padding-inline-start:8px;border-inline-start:1px solid rgba(73,166,255,.25)}
+.comments-panel .comment-replies[hidden]{display:none!important}
+.comments-panel .comment-replies .comment{padding-block:6px!important}
+.comments-panel .composer-row{gap:7px!important;padding-top:5px!important;flex:none}
+.comments-panel .composer-row .avatar{width:30px!important;height:30px!important}
+.comments-panel .composer-row .input{min-height:38px!important;height:38px!important;padding:7px 10px!important;margin:0!important;font-size:.82rem!important}
+.comments-panel .composer-row .icon-btn{width:36px!important;height:36px!important}
