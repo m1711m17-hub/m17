@@ -164,19 +164,21 @@ export function createClient(url, key, loginDomain) {
         return this.signIn(username, password);
       },
       async signIn(username, password) {
-        const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+        const r = await fetch(`${url}/functions/v1/account-recovery`, {
           method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: username.trim().includes('@') ? username.trim().toLowerCase() : `${username.trim().toLowerCase()}@${loginDomain}`, password }),
+          body: JSON.stringify({ action: 'login_password', username: username.trim().toLowerCase(), password }),
         });
         const d = await parse(r);
-        if (!r.ok) throw fail(r, d);
+        if (!r.ok) throw new ApiError(arabicError(d?.error || d?.message), r.status, d);
+        if (d?.requires_2fa) return d;
         setSession(normalize(d));
         return session;
       },
-      async signInEmail(email, password) {
+      async signInEmail(email, password) { return this.signIn(email, password); },
+      async verifyEmailLogin(challengeId, code) {
         const r = await fetch(`${url}/functions/v1/account-recovery`, {
           method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'login_email', email: email.trim().toLowerCase(), password }),
+          body: JSON.stringify({ action: 'verify_login', challenge_id: challengeId, code: String(code).trim() }),
         });
         const d = await parse(r);
         if (!r.ok) throw new ApiError(arabicError(d?.error || d?.message), r.status, d);
