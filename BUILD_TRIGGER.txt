@@ -15,3 +15,5 @@ Final cleanup: replace the watermarked download plugin method with a complete Me
 
 
 Publish: NEXORA PRO 1.0.5803 — corrected native registration for the compact translucent saved-video watermark. [publish]
+
+Publish: NEXORA PRO 1.0.5805 — TikTok-style recording camera + account switcher arrow fix. [publish]
