@@ -166,7 +166,7 @@ export function postCard(post, { onDeleted, detail = false } = {}) {
   let media = null;
   if (post.media_url) {
     media = post.media_type === 'video'
-      ? h('div', { class: 'p-media-wrap' }, h('video', { class: 'p-media', src: post.media_url, controls: true, playsinline: true, preload: 'metadata' }), h('div', { class: 'nexora-video-watermark', 'aria-hidden': 'true' }, h('b', null, 'NEXORA'), h('span', null, 'ياسر')))
+      ? h('video', { class: 'p-media', src: post.media_url, controls: true, playsinline: true, preload: 'metadata' })
       : h('img', { class: 'p-media', src: post.media_url, loading: 'lazy', alt: '', onclick: () => viewImage(post.media_url) });
   }
   card.append(
