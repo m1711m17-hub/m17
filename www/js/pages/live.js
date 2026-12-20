@@ -518,7 +518,7 @@ export async function openWatch(live, host, opts = {}) {
   const video = h('video', { class: 'lv-video', playsinline: true, autoplay: true });
   const status = h('div', { class: 'lv-msg' }, 'جارٍ الاتصال بالبث...');
   const ov = buildLiveOverlay({
-    host: host || { id: live.host_id }, isHost: false, liveId: live.id, onClose: () => leave(), onShare: () => shareLive(host, live.title),
+    host: host || { id: live.host_id }, isHost: false, liveId: live.id, onClose: () => leave(), onShare: () => shareLive(host, live.title, live.id),
     onSwitch: (l, p) => { leave(true); openWatch(l, p); },
     menuItems: () => [
       { label: video.muted ? 'تشغيل صوت البث' : 'كتم صوت البث', run: () => { video.muted = !video.muted; toast(video.muted ? 'تم كتم صوت البث' : 'تم تشغيل صوت البث'); video.play?.().catch(() => {}); } },
