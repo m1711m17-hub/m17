@@ -53,7 +53,7 @@ async function refreshRank(ov, hostId) {
 }
 const shareLive = async (host, title, liveId) => {
   if (!liveId) return toast('ابدأ البث أولاً حتى تتمكن من مشاركة رابطه', 'err');
-  const url = `https://m1711m17-hub.github.io/m17/#/live/${liveId}`;
+  const url = `https://m1711m17-hub.github.io/m17/live.html?id=${liveId}`;
   const text = `${host?.display_name || host?.username || 'مضيف'} في بث مباشر الآن على NEXORA${title ? ' — ' + title : ''}`;
   sheet('مشاركة البث المباشر', async (body, close) => {
     const external = h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-bottom:12px', onclick: async () => {
