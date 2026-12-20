@@ -2,7 +2,7 @@ import { h, icon, clear, toast } from './lib/dom.js';
 import { initPush } from './push.js';
 import { sb, state, loadMe, refreshBadges, bus, emit, rt, startRealtime, stopRealtime, touchPresence, goOffline, PROFILE_MINI } from './api.js';
 import { POLL_BADGE_MS } from './config.js';
-import { authPage } from './pages/auth.js';
+import { authPage, twoFactorLoginSheet } from './pages/auth.js';
 import { homePage } from './pages/home.js';
 import { aiPage } from './pages/ai.js';
 import { explorePage } from './pages/explore.js';
@@ -161,9 +161,13 @@ async function handleOAuthDeepLink(url) {
   if (um) { location.hash = '#/u/' + um[1].toLowerCase(); return; }
   if (!url || !url.startsWith('com.m17.social://auth/callback')) return;
   try {
-    await sb.auth.handleOAuthCallback(url);
-    await loadMe();
+    const login = await sb.auth.handleOAuthCallback(url);
     try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
+    if (login?.requires_2fa) {
+      twoFactorLoginSheet(login, async () => { await loadMe(); await boot(); });
+      return;
+    }
+    await loadMe();
     await boot();
   } catch (e) {
     try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
