@@ -1,7 +1,6 @@
 package com.m17.social;
 
 import android.content.ContentValues;
-import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -10,14 +9,13 @@ import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
-import android.util.Log;
 
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.effect.BitmapOverlay;
-import androidx.media3.effect.Effects;
+import androidx.media3.transformer.Effects;
 import androidx.media3.effect.OverlayEffect;
-import androidx.media3.effect.StaticOverlaySettings;
+import androidx.media3.effect.OverlaySettings;
 import androidx.media3.transformer.Composition;
 import androidx.media3.transformer.ExportException;
 import androidx.media3.transformer.ExportResult;
@@ -36,7 +34,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Collections;
+import com.google.common.collect.ImmutableList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -60,30 +58,54 @@ public class VideoWatermarkPlugin extends Plugin {
                 output = new File(getContext().getCacheDir(), "nexora_mark_" + System.currentTimeMillis() + ".mp4");
                 final File inFile = input;
                 final File outFile = output;
-                StaticOverlaySettings settings = new StaticOverlaySettings.Builder()
-                    .setOverlayFrameAnchor(-1f, 0f)
-                    .setBackgroundFrameAnchor(-0.90f, 0f)
-                    .build();
-                settings = new StaticOverlaySettings.Builder()
+                OverlaySettings settings = new OverlaySettings.Builder()
                     .setOverlayFrameAnchor(-1f, 0f)
                     .setBackgroundFrameAnchor(-0.90f, 0f)
                     .setAlphaScale(0.78f)
                     .build();
                 BitmapOverlay overlay = BitmapOverlay.createStaticBitmapOverlay(makeWatermark(), settings);
                 EditedMediaItem edited = new EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(inFile)))
-                    .setEffects(new Effects(Collections.emptyList(), Collections.singletonList(new OverlayEffect(Collections.singletonList(overlay)))))
+                    .setEffects(new Effects(
+                        ImmutableList.of(),
+                        ImmutableList.of(new OverlayEffect(ImmutableList.of(overlay)))))
                     .build();
-                Transformer transformer = new Transformer.Builder(getContext())
-                    .addListener(new Transformer.Listener() {
-                        @Override
-                        public void onCompleted(Composition composition, ExportResult result) {
-                            try {
-                                Uri saved = saveToGallery(outFile);
-                                JSObject response = new JSObject();
-                                response.put("uri", saved.toString());
-                                response.put("name", "NEXORA_" + System.currentTimeMillis() + ".mp4");
-                                call.resolve(response);
-                            } catch (Exception e) {
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        Transformer transformer = new Transformer.Builder(getContext())
+                            .addListener(new Transformer.Listener() {
+                                @Override
+                                public void onCompleted(Composition composition, ExportResult result) {
+                                    worker.execute(() -> {
+                                        try {
+                                            Uri saved = saveToGallery(outFile);
+                                            JSObject response = new JSObject();
+                                            response.put("uri", saved.toString());
+                                            response.put("name", "NEXORA_" + System.currentTimeMillis() + ".mp4");
+                                            call.resolve(response);
+                                        } catch (Exception e) {
+                                            call.reject("تعذّر حفظ الفيديو في الاستديو: " + e.getMessage(), e);
+                                        } finally {
+                                            inFile.delete();
+                                            outFile.delete();
+                                        }
+                                    });
+                                }
+
+                                @Override
+                                public void onError(Composition composition, ExportResult result, ExportException exception) {
+                                    inFile.delete();
+                                    outFile.delete();
+                                    call.reject("تعذّر إضافة العلامة المائية إلى الفيديو: " + exception.getMessage(), exception);
+                                }
+                            }).build();
+                        transformer.start(edited, outFile.getAbsolutePath());
+                    } catch (Exception e) {
+                        inFile.delete();
+                        outFile.delete();
+                        call.reject("تعذّر بدء معالجة الفيديو: " + e.getMessage(), e);
+                    }
+                });
+            } catch (Exception e) {
                                 call.reject("تعذّر حفظ الفيديو في الاستديو: " + e.getMessage(), e);
                             } finally {
                                 inFile.delete();
