@@ -6,3 +6,6 @@ Publish: NEXORA PRO 1.0.5801 — in-app gallery and no video watermark.
 
 
 Publish: NEXORA PRO 1.0.5802 — add a small translucent NEXORA PRO watermark to videos saved from in-app download. [publish]
+
+
+Build fix: Media3 1.4.1 overlay API compatibility; keep NEXORA PRO version 1.0.5802. [publish]
