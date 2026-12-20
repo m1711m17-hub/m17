@@ -43,7 +43,8 @@ function wanted(input) {
 
 let installed = false;
 export function installGallery() {
-  if (installed || !galleryPlugin()) return;
+  // Only intercept inside the native Android app. Keep the browser's normal picker on web.
+  if (installed || !cap?.isNativePlatform?.()) return;
   installed = true;
   const nativeClick = HTMLInputElement.prototype.click;
   // Opens the real Android picker for this input (skipping our own interception).
@@ -63,8 +64,8 @@ export function installGallery() {
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
     } catch (e) {
-      console.warn('gallery failed, using the system picker', e);
-      systemPicker(input);
+      console.warn('NEXORA in-app gallery failed; staying inside the app', e);
+      // Never leave the app and open Google Photos/system picker as a silent fallback.
     } finally { input.__galBusy = false; }
   }
 

@@ -13,7 +13,7 @@ const fmtDur = (ms) => {
 export function pickFromGallery({ image = true, video = true, multiple = false, max = 10, label = '' } = {}) {
   return new Promise((resolve) => {
     const P = galleryPlugin();
-    if (!P) { resolve('system'); return; }
+    if (!P) { toast('معرض NEXORA الداخلي غير متاح في هذه النسخة. حدّث التطبيق ثم جرّب مجدداً.', 'err'); resolve(null); return; }
     const baseType = image && video ? 'all' : image ? 'image' : 'video';
     const st = {
       perm: 'checking', tab: baseType, album: '', albumName: 'الأحدث', albums: [], total: 0,
@@ -225,7 +225,7 @@ export function pickFromGallery({ image = true, video = true, multiple = false, 
             ? h('button', { class: 'gal-primary', type: 'button', onclick: () => { try { P.openSettings()?.catch?.(() => {}); } catch {} } }, 'فتح الإعدادات')
             : h('button', { class: 'gal-primary', type: 'button', onclick: () => askAccess() }, 'السماح بالوصول'),
           denied && !st.permanent ? h('button', { class: 'gal-link', type: 'button', onclick: () => askAccess() }, 'جرّب مرة ثانية') : null,
-          h('button', { class: 'gal-link', type: 'button', onclick: () => done('system') }, 'استخدام منتقي الصور الخاص بالنظام'));
+          null);
       }
     }
     async function askAccess() {
@@ -242,7 +242,7 @@ export function pickFromGallery({ image = true, video = true, multiple = false, 
     }
     async function init() {
       let s;
-      try { s = (await P.status()).status; } catch { done('system'); return; } // plugin missing in this build
+      try { s = (await P.status()).status; } catch { toast('تعذّر تشغيل معرض NEXORA الداخلي. حدّث التطبيق ثم أعد المحاولة.', 'err'); done(null); return; }
       if (st.closed) return;
       try { P.cleanup?.().catch(() => {}); } catch {}
       if (s === 'granted' || s === 'limited') {
