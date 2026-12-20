@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Build;
@@ -62,6 +63,11 @@ public class VideoWatermarkPlugin extends Plugin {
                 StaticOverlaySettings settings = new StaticOverlaySettings.Builder()
                     .setOverlayFrameAnchor(-1f, 0f)
                     .setBackgroundFrameAnchor(-0.90f, 0f)
+                    .build();
+                settings = new StaticOverlaySettings.Builder()
+                    .setOverlayFrameAnchor(-1f, 0f)
+                    .setBackgroundFrameAnchor(-0.90f, 0f)
+                    .setAlphaScale(0.78f)
                     .build();
                 BitmapOverlay overlay = BitmapOverlay.createStaticBitmapOverlay(makeWatermark(), settings);
                 EditedMediaItem edited = new EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(inFile)))
@@ -123,15 +129,24 @@ public class VideoWatermarkPlugin extends Plugin {
     }
 
     private Bitmap makeWatermark() {
-        Bitmap bitmap = Bitmap.createBitmap(300, 64, Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(190, 46, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.WHITE);
-        paint.setAlpha(128);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         paint.setTextSize(27f);
-        paint.setFakeBoldText(true);
-        paint.setShadowLayer(2f, 1f, 1f, Color.BLACK);
-        canvas.drawText("NEXORA PRO", 12f, 43f, paint);
+        paint.setColor(Color.rgb(65, 160, 255));
+        paint.setShadowLayer(1.5f, 0.5f, 0.5f, Color.BLACK);
+        canvas.drawText("N", 3f, 32f, paint);
+        paint.setTextSize(17f);
+        paint.setColor(Color.WHITE);
+        paint.setAlpha(205);
+        canvas.drawText("NEXORA", 29f, 29f, paint);
+        paint.setColor(Color.rgb(65, 160, 255));
+        canvas.drawText("PRO", 105f, 29f, paint);
+        paint.setAlpha(255);
+        paint.setColor(Color.rgb(245, 194, 66));
+        paint.setTextSize(12f);
+        canvas.drawText("♛", 5f, 11f, paint);
         return bitmap;
     }
 
@@ -144,7 +159,9 @@ public class VideoWatermarkPlugin extends Plugin {
             values.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/NEXORA PRO");
             values.put(MediaStore.Video.Media.IS_PENDING, 1);
         }
-        Uri collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        Uri collection = Build.VERSION.SDK_INT >= 29
+            ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            : MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
         Uri uri = getContext().getContentResolver().insert(collection, values);
         if (uri == null) throw new Exception("تعذّر إنشاء ملف في الاستديو");
         try (InputStream in = new java.io.FileInputStream(file);
