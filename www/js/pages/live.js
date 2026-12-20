@@ -58,7 +58,7 @@ const shareLive = async (host, title, liveId) => {
   sheet('مشاركة البث المباشر', async (body, close) => {
     const external = h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-bottom:12px', onclick: async () => {
       try { if (navigator.share) { await navigator.share({ title: 'بث مباشر على NEXORA', text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
-      try { await navigator.clipboard.writeText(text + '\\n' + url); toast('تم نسخ رابط البث'); } catch { toast(url); }
+      try { await navigator.clipboard.writeText(text + '\n' + url); toast('تم نسخ رابط البث'); } catch { toast(url); }
     } }, icon('share', 18), ' مشاركة الرابط خارج NEXORA');
     const q = h('input', { class: 'lx-search', placeholder: 'ابحث عن شخص داخل NEXORA...' });
     const note = h('textarea', { class: 'input', rows: 2, placeholder: 'اكتب رسالة اختيارية مثل: فوت هون وشاهد البث...', style: 'width:100%;resize:vertical;margin:10px 0' });
@@ -85,7 +85,7 @@ const shareLive = async (host, title, liveId) => {
     send.onclick = async () => {
       if (!chosen.size) return;
       send.disabled = true; send.textContent = 'جارٍ الإرسال...';
-      const message = [note.value.trim(), text, url].filter(Boolean).join('\\n');
+      const message = [note.value.trim(), text, url].filter(Boolean).join('\n');
       let ok = 0, bad = 0;
       for (const p of chosen.values()) {
         try { await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: message }); ok++; }
