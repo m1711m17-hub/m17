@@ -25,7 +25,7 @@ function cameraAccessPlugin() {
     return nativeCameraAccess;
   } catch { return null; }
 }
-async function requestCameraAccess() {
+export async function requestCameraAccess() {
   const P = cameraAccessPlugin();
   if (!P || !P.requestAccess) return;
   const result = await P.requestAccess();

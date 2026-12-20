@@ -1,0 +1,378 @@
+// NEXORA recorder — شاشة تصوير بأسلوب تيك توك: معاينة كاملة الشاشة، أدوات على اليسار، مدد 15ث/60ث/3د/صورة/نص،
+// فلاتر حول زر التسجيل، إضافة صوت (ملف من الجهاز)، ملقّن، مؤقت، تنميق، ثم «قصتك» / «التالي».
+// كل زر هنا يعمل فعلاً. غير مدعوم عمداً: مؤثرات الوجه الذكية (AR) ومكتبة أصوات جاهزة والتخطيط المقسّم والسرعة.
+import { h, icon, avatar, toast, sheet } from '../lib/dom.js';
+import { state } from '../api.js';
+import { galleryPlugin } from '../lib/gallery.js';
+import { pickFromGallery } from './gallery.js';
+import { FILTERS as BASE_FILTERS, requestCameraAccess } from './camera.js';
+import { pending } from './quickcompose.js';
+
+const FILTERS = [
+  ...BASE_FILTERS,
+  { id: 'vivid', name: 'زاهي', css: 'saturate(1.55) contrast(1.1) brightness(1.02)', vig: 0 },
+  { id: 'fade', name: 'باهت', css: 'contrast(.88) brightness(1.1) saturate(.78)', vig: 0.1 },
+  { id: 'rose', name: 'وردي', css: 'sepia(.18) hue-rotate(-32deg) saturate(1.45) brightness(1.03)', vig: 0.12 },
+  { id: 'night', name: 'ليلي', css: 'brightness(.9) contrast(1.22) hue-rotate(190deg) saturate(1.25)', vig: 0.45 },
+];
+const MODES = [
+  { id: 'v3m', label: '3 د', ms: 180000 }, { id: 'v60', label: '60 ث', ms: 60000 }, { id: 'v15', label: '15 ث', ms: 15000 },
+  { id: 'photo', label: 'صورة' }, { id: 'text', label: 'نص' },
+];
+const TIMERS = [0, 3, 10];
+const SPEEDS = [['بطيء', 14], ['متوسط', 28], ['سريع', 55]]; // بكسل بالثانية
+const MAX_AUDIO = 10 * 1024 * 1024;
+const OUT_W = 720, OUT_H = 1280;
+const fmt = (ms) => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const NS = 'http://www.w3.org/2000/svg';
+const ico = (paths, size = 28) => {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('fill', 'none');
+  s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.9'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+  s.innerHTML = paths; return s;
+};
+const P = {
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5"/>',
+  beauty: '<circle cx="10.5" cy="12.5" r="6.8"/><path d="M8.2 14c1 1.3 3.8 1.3 4.8 0M8.4 10.6h.01M12.6 10.6h.01M19 3.5v4M17 5.5h4"/>',
+  tele: '<rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="M8 9h8M8 13h5.5M8 17h3"/>',
+  gallery: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m4.5 16 4.2-4.2 3.3 3.3 2.2-2.2 5.3 5.3"/>',
+};
+
+/**
+ * يفتح شاشة التصوير. onLive: العودة لشاشة البث؛ onClose: عند الإغلاق. يرجع دالة close().
+ */
+export function openRecorder({ onLive, onClose } = {}) {
+  let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, beauty = false, torch = false, timerIdx = 0;
+  let mode = 'v15', rec = null, chunks = [], recState = 'idle', activeMs = 0, tickAt = 0, tickT = 0, discard = false, countT = null;
+  let result = null, resultUrl = null, music = null, script = '', speedIdx = 1, teleRaf = 0, thumbT = 0;
+  let audioCtx = null;
+
+  // ---------- DOM ----------
+  const video = h('video', { playsinline: true, autoplay: true, muted: true, style: { display: 'none' } }); video.muted = true; video.volume = 0;
+  const canvas = h('canvas', { class: 'rc-canvas', width: OUT_W, height: OUT_H });
+  const ctx = canvas.getContext('2d');
+  const msg = h('div', { class: 'rc-msg', hidden: true });
+  const count = h('div', { class: 'rc-count', hidden: true });
+  const teleText = h('div', { class: 'rc-tele-t' });
+  const tele = h('div', { class: 'rc-tele', hidden: true }, h('button', { class: 'rc-tele-x', type: 'button', 'aria-label': 'إخفاء الملقّن', onclick: () => { tele.hidden = true; stopTele(); paintTools(); } }, icon('close', 16)), teleText);
+
+  const closeBtn = h('button', { class: 'rc-top-btn', type: 'button', 'aria-label': 'إغلاق', onclick: () => requestBack() }, icon('close', 26));
+  const soundTitle = h('span', null, 'إضافة صوت');
+  const soundX = h('button', { class: 'rc-sound-x', type: 'button', 'aria-label': 'إزالة الصوت', hidden: true, onclick: (e) => { e.stopPropagation(); clearMusic(); } }, icon('close', 15));
+  const soundPill = h('button', { class: 'rc-sound', type: 'button', onclick: () => openSound() }, soundX, soundTitle, icon('music', 17));
+
+  const flipBtn = h('button', { class: 'rc-tool', type: 'button', 'aria-label': 'تبديل الكاميرا', onclick: () => { facing = facing === 'user' ? 'environment' : 'user'; start(); } }, icon('flip', 30));
+  // الفلاش: كشّاف حقيقي إن دعمته الكاميرا (غالباً الخلفية)، وإلا إضاءة الشاشة (للكاميرا الأمامية) — بدون تسجيلها داخل الفيديو
+  const screenLight = h('div', { class: 'rc-light', hidden: true });
+  const flashBtn = h('button', { class: 'rc-tool', type: 'button', 'aria-label': 'الفلاش', onclick: async () => {
+    torch = !torch; flashBtn.classList.toggle('on', torch);
+    const tr = stream?.getVideoTracks()[0];
+    if (hasTorch && tr) { try { await tr.applyConstraints({ advanced: [{ torch }] }); screenLight.hidden = true; return; } catch { /* نكمل بإضاءة الشاشة */ } }
+    screenLight.hidden = !torch;
+  } }, icon('bolt', 30));
+  const tool = (cls, ic, label, fn) => h('button', { class: 'rc-tool lbl ' + cls, type: 'button', onclick: fn }, ic, h('span', null, label), h('i', { class: 'rc-badge', hidden: true }));
+  const tTimer = tool('t-timer', ico(P.timer), 'المؤقت', () => { timerIdx = (timerIdx + 1) % TIMERS.length; paintTools(); toast(TIMERS[timerIdx] ? `سيبدأ التسجيل بعد ${TIMERS[timerIdx]} ثوانٍ` : 'المؤقت متوقف'); });
+  const tBeauty = tool('t-beauty', ico(P.beauty), 'التنميق', () => { beauty = !beauty; paintTools(); });
+  const tTele = tool('t-tele', ico(P.tele), 'الملقّن', () => openTele());
+  const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tBeauty, tTele);
+
+  const modeEls = MODES.map((m) => h('button', { class: 'rc-mode', type: 'button', 'data-m': m.id, onclick: () => setMode(m.id) }, m.label));
+  const modes = h('div', { class: 'rc-modes' }, ...modeEls);
+
+  // carousel of filters (each item is a live thumbnail); the centre item sits under the record button
+  const thumbs = FILTERS.map(() => h('canvas', { width: 92, height: 92 }));
+  const items = FILTERS.map((f, i) => h('button', { class: 'rc-fxi', type: 'button', 'aria-label': 'فلتر ' + f.name, onclick: () => goFilter(i, true) }, thumbs[i]));
+  const fx = h('div', { class: 'rc-fx', dir: 'ltr' }, ...items);
+  const ring = h('button', { class: 'rc-ring', type: 'button', 'aria-label': 'تسجيل', onclick: () => onRing() }, h('i'));
+  const fxName = h('div', { class: 'rc-fxname' });
+  const pill = h('div', { class: 'rc-pill' });
+  const galImg = h('img', { alt: '', draggable: 'false' });
+  const galBtn = h('button', { class: 'rc-gal', type: 'button', 'aria-label': 'فتح الاستديو', onclick: () => openGallery() }, galImg, h('span', null, ico(P.gallery, 22)));
+  const strip = h('div', { class: 'rc-strip' },
+    h('button', { class: 'on', type: 'button' }, 'الكاميرا'),
+    h('button', { type: 'button', onclick: () => { close(); onLive?.(); } }, 'LIVE'));
+  const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' } });
+  const audioIn = h('input', { type: 'file', accept: 'audio/*', style: { display: 'none' } });
+
+  // recording-state header
+  const stopBtn = h('button', { class: 'rc-stop', type: 'button', 'aria-label': 'إنهاء التسجيل', onclick: () => finishRec() }, h('i'));
+  const pauseBtn = h('button', { class: 'rc-pause', type: 'button', 'aria-label': 'إيقاف مؤقت', onclick: () => togglePause() }, icon('pause', 22));
+  const timerTxt = h('span', { class: 'rc-time' }, '00:00');
+  const recTop = h('div', { class: 'rc-rec-top', hidden: true }, stopBtn, pauseBtn, h('span', { class: 'rc-grow' }), timerTxt, h('i', { class: 'rc-recdot' }));
+  const bar = h('div', { class: 'rc-progress', hidden: true }, h('i'));
+
+  const live = h('div', { class: 'rc-live' },
+    h('div', { class: 'rc-top' }, closeBtn, soundPill), rail, recTop,
+    h('div', { class: 'rc-bottom' }, fxName, modes, h('div', { class: 'rc-fxwrap' }, fx, ring), h('div', { class: 'rc-row' }, pill, galBtn), strip));
+
+  // result (preview) screen
+  const pvMedia = h('div', { class: 'rc-pv-media' });
+  const pv = h('div', { class: 'rc-pv', hidden: true },
+    pvMedia,
+    h('button', { class: 'rc-top-btn rc-pv-back', type: 'button', 'aria-label': 'رجوع', onclick: () => retake() }, icon('close', 26)),
+    h('div', { class: 'rc-pv-bar' },
+      h('button', { class: 'rc-pv-story', type: 'button', onclick: () => next(true) }, 'قصتك', h('span', { class: 'rc-pv-av' }, avatar(state.me, 30))),
+      h('button', { class: 'rc-pv-next', type: 'button', onclick: () => next(false) }, 'التالي')));
+
+  const el = h('div', { class: 'rc-screen', role: 'dialog', 'aria-label': 'تصوير' }, canvas, video, screenLight, msg, tele, count, bar, live, pv, fileIn, audioIn);
+  document.body.append(el);
+
+  // ---------- helpers ----------
+  const maxMs = () => MODES.find((m) => m.id === mode)?.ms || 0;
+  const isVideo = () => mode.startsWith('v');
+
+  function paintTools() {
+    flipBtn.classList.toggle('mirror', facing === 'user');
+    tTimer.classList.toggle('on', TIMERS[timerIdx] > 0);
+    const b = tTimer.querySelector('.rc-badge'); b.hidden = !TIMERS[timerIdx]; b.textContent = TIMERS[timerIdx] || '';
+    tBeauty.classList.toggle('on', beauty);
+    tTele.classList.toggle('on', !!script && !tele.hidden);
+    canvas.classList.toggle('mirror', facing === 'user');
+    modeEls.forEach((b2) => b2.classList.toggle('on', b2.dataset.m === mode));
+    soundPill.classList.toggle('off', !isVideo());
+    fxName.textContent = '';
+    pill.textContent = 'الفلتر: ' + FILTERS[fi].name;
+    items.forEach((it, i) => it.classList.toggle('on', i === fi));
+  }
+  function setRecUi(on) {
+    live.classList.toggle('recording', on);
+    recTop.hidden = !on; bar.hidden = !on;
+  }
+
+  function setMode(m) {
+    if (recState !== 'idle' || countT) return;
+    if (m === 'text') { close(); location.hash = '#/compose?story=1&kind=text'; return; }
+    mode = m; paintTools();
+    ring.classList.toggle('photo', m === 'photo');
+  }
+
+  // ---------- camera ----------
+  async function start() {
+    stopStream(); msg.hidden = true;
+    try {
+      await requestCameraAccess();
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('الكاميرا غير مدعومة في إصدار WebView الحالي.');
+      const vid = { facingMode: { ideal: facing }, width: { ideal: 720 }, height: { ideal: 1280 } };
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (e) {
+        if (e?.name === 'NotAllowedError' && /Camera|video/i.test(e.message || '') === false) throw e;
+        stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: false });
+        toast('لا يوجد إذن للميكروفون: سيكون الفيديو بدون صوت', 'err');
+      }
+    } catch (e) {
+      msg.hidden = false;
+      msg.textContent = e?.name === 'NotAllowedError' || e?.message?.includes('صلاحية') ? 'لم تُمنح صلاحية الكاميرا. فعّلها من إعدادات التطبيق ثم أعد المحاولة.' : (e?.message || 'تعذّر فتح الكاميرا');
+      return;
+    }
+    if (closed) { stopStream(); return; }
+    video.srcObject = stream; try { await video.play(); } catch { /* يبدأ تلقائياً */ }
+    const tr = stream.getVideoTracks()[0]; const caps = tr?.getCapabilities ? tr.getCapabilities() : {};
+    hasTorch = !!caps.torch; torch = false; flashBtn.classList.remove('on'); screenLight.hidden = true;
+    const used = tr?.getSettings?.().facingMode; if (used) facing = used === 'user' ? 'user' : 'environment';
+    paintTools(); cancelAnimationFrame(raf); draw();
+  }
+  function stopStream() { cancelAnimationFrame(raf); try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* */ } stream = null; }
+
+  function srcRect() {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    if (vh < vw) return { sx: 0, sy: 0, sw: vw, sh: vh, cw: vw, ch: vh }; // مصدر أفقي: نتركه كما هو
+    const target = OUT_W / OUT_H; let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (vw / vh > target) { sw = Math.round(vh * target); sx = Math.round((vw - sw) / 2); } else { sh = Math.round(vw / target); sy = Math.round((vh - sh) / 2); }
+    return { sx, sy, sw, sh, cw: OUT_W, ch: OUT_H };
+  }
+  function draw() {
+    raf = requestAnimationFrame(draw);
+    const r = srcRect(); if (!r) return;
+    if (canvas.width !== r.cw || canvas.height !== r.ch) { canvas.width = r.cw; canvas.height = r.ch; }
+    const f = FILTERS[fi];
+    ctx.filter = f.css; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.cw, r.ch);
+    if (beauty) { ctx.globalAlpha = 0.5; ctx.filter = (f.css === 'none' ? '' : f.css + ' ') + 'blur(4px) brightness(1.08) saturate(1.06)'; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.cw, r.ch); ctx.globalAlpha = 1; }
+    ctx.filter = 'none';
+    if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }
+  }
+  function paintThumbs() {
+    const r = srcRect(); if (!r || recState !== 'idle') return;
+    const side = Math.min(r.sw, r.sh), sx = r.sx + (r.sw - side) / 2, sy = r.sy + (r.sh - side) / 2;
+    thumbs.forEach((c, i) => { const g = c.getContext('2d'); g.filter = FILTERS[i].css; g.drawImage(video, sx, sy, side, side, 0, 0, 92, 92); g.filter = 'none'; });
+  }
+
+  // ---------- filter carousel ----------
+  const step = () => (items[1]?.offsetLeft || 60) - (items[0]?.offsetLeft || 0) || 60;
+  function goFilter(i, smooth) { fi = Math.max(0, Math.min(FILTERS.length - 1, i)); fx.scrollTo({ left: fi * step(), behavior: smooth ? 'smooth' : 'auto' }); paintTools(); }
+  let scrollT = 0;
+  fx.addEventListener('scroll', () => {
+    clearTimeout(scrollT);
+    scrollT = setTimeout(() => { const i = Math.max(0, Math.min(FILTERS.length - 1, Math.round(fx.scrollLeft / step()))); if (i !== fi) { fi = i; paintTools(); } }, 60);
+  }, { passive: true });
+
+  // ---------- sound (ملف صوتي من الجهاز) ----------
+  function clearMusic() {
+    if (music) { try { music.el.pause(); } catch { /* */ } URL.revokeObjectURL(music.url); }
+    music = null; soundTitle.textContent = 'إضافة صوت'; soundX.hidden = true; soundPill.classList.remove('has');
+  }
+  function setMusic(file) {
+    clearMusic();
+    const url = URL.createObjectURL(file); const el = new Audio(url); el.loop = true; el.preload = 'auto';
+    music = { file, url, el, title: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'صوت' };
+    soundTitle.textContent = music.title; soundX.hidden = false; soundPill.classList.add('has');
+  }
+  audioIn.onchange = () => {
+    const f = audioIn.files[0]; audioIn.value = ''; if (!f) return;
+    if (!/^audio\//.test(f.type)) return toast('اختر ملفاً صوتياً', 'err');
+    if (f.size > MAX_AUDIO) return toast('حجم الملف الصوتي كبير (الحد 10 ميغابايت)', 'err');
+    setMusic(f); toast('تمت إضافة الصوت: سيُسجَّل مع الفيديو بدل الميكروفون', 'ok');
+  };
+  function openSound() {
+    if (!isVideo()) return toast('الصوت متاح عند تصوير الفيديو', 'err');
+    sheet('إضافة صوت', (body, done) => {
+      body.append(
+        h('p', { class: 'muted small' }, 'مكتبة الأصوات الجاهزة غير متوفرة حالياً. اختر ملفاً صوتياً من جهازك (حتى 10 ميغابايت)، وسيُسجَّل مع الفيديو بدل صوت الميكروفون.'),
+        h('button', { class: 'btn primary block lg', type: 'button', onclick: () => { done(); audioIn.click(); } }, icon('music', 20), music ? 'تغيير الملف الصوتي' : 'اختيار من الجهاز'),
+        music ? h('button', { class: 'btn ghost block', type: 'button', onclick: () => { clearMusic(); done(); } }, 'إزالة الصوت: ' + music.title) : null);
+    });
+  }
+  function recordingAudioTrack() {
+    if (music) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!music.node) { music.node = audioCtx.createMediaElementSource(music.el); music.dest = audioCtx.createMediaStreamDestination(); music.node.connect(music.dest); music.node.connect(audioCtx.destination); }
+        return music.dest.stream.getAudioTracks()[0] || null;
+      } catch { toast('تعذّر استخدام الصوت المختار: سيُسجَّل صوت الميكروفون', 'err'); }
+    }
+    return stream?.getAudioTracks()[0] || null;
+  }
+
+  // ---------- teleprompter ----------
+  function paintTele() { teleText.textContent = script; tele.hidden = !script; teleText.style.transform = 'translateY(0)'; paintTools(); }
+  function startTele() {
+    stopTele(); if (!script || tele.hidden) return; let y = 0, last = performance.now();
+    const tick = (now) => { teleRaf = requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (recState !== 'recording') return; y += SPEEDS[speedIdx][1] * dt; teleText.style.transform = `translateY(${-y}px)`; };
+    teleRaf = requestAnimationFrame(tick);
+  }
+  function stopTele() { cancelAnimationFrame(teleRaf); teleRaf = 0; teleText.style.transform = 'translateY(0)'; }
+  function openTele() {
+    sheet('الملقّن', (body, done) => {
+      const ta = h('textarea', { class: 'input', rows: 6, maxlength: 1500, placeholder: 'اكتب النص الذي تريد قراءته أثناء التصوير…', dir: 'auto' }); ta.value = script;
+      const chips = h('div', { class: 'chips' }, SPEEDS.map(([l], i) => h('button', { class: 'chip' + (i === speedIdx ? ' on' : ''), type: 'button', onclick: (e) => { speedIdx = i; [...chips.children].forEach((c, k) => c.classList.toggle('on', k === i)); } }, l)));
+      body.append(h('p', { class: 'muted small' }, 'يظهر النص على الشاشة ويتحرك أثناء التسجيل، ولا يظهر داخل الفيديو المسجَّل.'), ta, h('div', { class: 'muted small' }, 'سرعة الحركة'), chips,
+        h('button', { class: 'btn primary block lg', type: 'button', onclick: () => { script = ta.value.trim(); done(); paintTele(); startTele(); } }, 'حفظ'),
+        script ? h('button', { class: 'btn ghost block', type: 'button', onclick: () => { script = ''; done(); paintTele(); stopTele(); } }, 'حذف النص') : null);
+    });
+  }
+
+  // ---------- recording ----------
+  function onRing() {
+    if (countT) { clearInterval(countT); countT = null; count.hidden = true; return; }
+    if (recState === 'recording') return togglePause();
+    if (recState === 'paused') return togglePause();
+    if (!stream) return toast('الكاميرا غير جاهزة بعد', 'err');
+    const secs = TIMERS[timerIdx];
+    const go = () => (mode === 'photo' ? takePhoto() : startRec());
+    if (!secs) return go();
+    let n = secs; count.hidden = false; count.textContent = n;
+    countT = setInterval(() => { n -= 1; if (n <= 0) { clearInterval(countT); countT = null; count.hidden = true; go(); } else count.textContent = n; }, 1000);
+  }
+  function takePhoto() {
+    if (!canvas.width) return toast('الكاميرا غير جاهزة بعد', 'err');
+    canvas.toBlob((b) => { if (!b) return toast('تعذّر التقاط الصورة', 'err'); showResult(new File([b], `photo_${Date.now()}.jpg`, { type: 'image/jpeg' })); }, 'image/jpeg', 0.9);
+  }
+  function startRec() {
+    if (!window.MediaRecorder || !canvas.captureStream) return toast('تسجيل الفيديو غير مدعوم على هذا الجهاز', 'err');
+    const out = canvas.captureStream(30);
+    const a = recordingAudioTrack(); if (a) out.addTrack(a);
+    const mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const long = mode === 'v3m';
+    chunks = []; discard = false;
+    try { rec = new MediaRecorder(out, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: long ? 1_300_000 : 2_000_000, audioBitsPerSecond: 96000 }); }
+    catch { rec = null; return toast('تعذّر بدء التسجيل على هذا الجهاز', 'err'); }
+    rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      clearInterval(tickT); setRecUi(false); ring.classList.remove('rec'); stopTele(); music?.el.pause();
+      const type = (rec?.mimeType || 'video/webm').split(';')[0]; const blob = new Blob(chunks, { type }); rec = null; recState = 'idle'; chunks = [];
+      if (discard || closed) return;
+      if (blob.size < 500) { toast('الفيديو قصير جداً، أعد المحاولة', 'err'); return; }
+      showResult(new File([blob], `video_${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}`, { type }));
+    };
+    rec.start(500); recState = 'recording'; activeMs = 0; tickAt = performance.now();
+    setRecUi(true); ring.classList.add('rec'); pauseBtn.replaceChildren(icon('pause', 22));
+    if (music) { try { music.el.currentTime = 0; music.el.play(); } catch { /* */ } }
+    startTele();
+    clearInterval(tickT);
+    tickT = setInterval(() => {
+      const now = performance.now(); if (recState === 'recording') activeMs += now - tickAt; tickAt = now;
+      timerTxt.textContent = fmt(activeMs); bar.firstChild.style.width = Math.min(100, (activeMs / maxMs()) * 100) + '%';
+      if (activeMs >= maxMs()) finishRec();
+    }, 200);
+  }
+  function togglePause() {
+    if (!rec) return;
+    if (recState === 'recording') { try { rec.pause(); } catch { return; } recState = 'paused'; music?.el.pause(); pauseBtn.replaceChildren(icon('play', 22)); ring.classList.remove('rec'); }
+    else if (recState === 'paused') { try { rec.resume(); } catch { return; } recState = 'recording'; tickAt = performance.now(); if (music) { try { music.el.play(); } catch { /* */ } } pauseBtn.replaceChildren(icon('pause', 22)); ring.classList.add('rec'); }
+  }
+  function finishRec() { try { rec && rec.state !== 'inactive' && rec.stop(); } catch { /* */ } }
+  function abortRec() { discard = true; finishRec(); }
+
+  // ---------- result ----------
+  function showResult(file) {
+    result = file; if (resultUrl) URL.revokeObjectURL(resultUrl); resultUrl = URL.createObjectURL(file);
+    pvMedia.replaceChildren(file.type.startsWith('video') ? h('video', { src: resultUrl, playsinline: true, autoplay: true, loop: true, muted: false }) : h('img', { src: resultUrl, alt: '' }));
+    stopStream(); clearInterval(thumbT); live.hidden = true; pv.hidden = false; tele.hidden = true; stopTele();
+  }
+  function retake() {
+    result = null; pvMedia.replaceChildren(); pv.hidden = true; live.hidden = false; paintTele();
+    start(); thumbT = setInterval(paintThumbs, 700);
+  }
+  function next(story) {
+    if (!result) return;
+    pending.file = result; pending.story = !!story;
+    const hash = story ? '#/compose?story=1' : '#/compose';
+    close(); location.hash = hash;
+  }
+
+  // ---------- gallery ----------
+  async function loadRecent() {
+    const G = galleryPlugin(); if (!G) return;
+    try {
+      let st = await G.status(); if (st.status !== 'granted' && st.status !== 'limited') st = await G.requestAccess();
+      if (st.status !== 'granted' && st.status !== 'limited') return;
+      const page = await G.list({ type: 'all', limit: 1, offset: 0 }); const item = page.items && page.items[0]; if (!item || closed) return;
+      const t = await G.thumb({ id: String(item.id), type: item.type, size: 180 }); if (!closed) { galImg.src = t.data; galBtn.classList.add('has'); }
+    } catch { /* بدون صورة مصغّرة */ }
+  }
+  async function openGallery() {
+    if (recState !== 'idle' || countT) return;
+    if (!galleryPlugin()) { fileIn.click(); return; } // خارج التطبيق: منتقي الملفات العادي
+    stopStream();
+    try {
+      const picked = await pickFromGallery({ image: true, video: true, multiple: false, label: 'اختيار' });
+      if (closed) return;
+      if (picked === 'system') { fileIn.click(); return; }
+      if (picked && picked[0]) showResult(picked[0]); else start();
+    } catch { if (!closed) start(); }
+  }
+  fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) showResult(f); else if (!stream) start(); };
+
+  // ---------- lifecycle ----------
+  function close() {
+    if (closed) return; closed = true;
+    abortRec(); clearInterval(tickT); clearInterval(thumbT); clearInterval(countT); stopTele(); stopStream(); clearMusic();
+    try { audioCtx?.close(); } catch { /* */ }
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    el.remove(); onClose?.();
+  }
+  function requestBack() {
+    if (!pv.hidden) return retake();
+    if (countT) { clearInterval(countT); countT = null; count.hidden = true; return; }
+    if (recState !== 'idle') return abortRec();
+    close();
+  }
+  el.addEventListener('m17:back', () => { if (el.isConnected) requestBack(); });
+
+  ring.classList.toggle('photo', mode === 'photo');
+  paintTools(); paintTele();
+  requestAnimationFrame(() => goFilter(0, false));
+  start(); loadRecent(); thumbT = setInterval(paintThumbs, 700);
+  return close;
+}

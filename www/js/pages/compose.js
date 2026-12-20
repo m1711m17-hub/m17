@@ -9,7 +9,7 @@ import { suggestCapCutSearch } from '../lib/capcut-visual-match.js';
 
 export function composePage(root, params) {
   let mode = params.story ? 'story' : 'post';
-  let sKind = 'media';                       // story: 'media' | 'text'
+  let sKind = params.kind === 'text' ? 'text' : 'media';                       // story: 'media' | 'text'
   let file = null, previewUrl = null, music = null, bg = 'g1';
   let capcutInspection = null, capcutGeneration = 0, capcutSearchQuery = '', capcutSearchPromise = null;
   let vis = ['everyone', 'followers', 'custom'].includes(state.me.story_default) ? state.me.story_default : 'everyone';
