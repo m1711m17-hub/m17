@@ -1,6 +1,25 @@
-import { h, clear, toast } from '../lib/dom.js';
+import { h, clear, toast, sheet } from '../lib/dom.js';
 import { sb } from '../api.js';
 import { forgotPasswordSheet, registerRecoveryEmail } from './recovery.js';
+
+
+function twoFactorLoginSheet(challenge, onDone) {
+  sheet('التحقق بخطوتين', (body, close) => {
+    const code = h('input', { class: 'input', inputmode: 'numeric', maxlength: 6, placeholder: 'رمز التحقق المكوّن من 6 أرقام', dir: 'ltr', autocomplete: 'one-time-code' });
+    const submit = h('button', { class: 'btn primary block lg' }, 'تأكيد تسجيل الدخول');
+    submit.onclick = async () => {
+      if (!/^\\d{6}$/.test(code.value.trim())) return toast('أدخل الرمز المكوّن من 6 أرقام', 'err');
+      submit.disabled = true;
+      try {
+        await sb.auth.verifyEmailLogin(challenge.challenge_id, code.value);
+        close();
+        toast('تم التحقق من هويتك', 'ok');
+        await onDone();
+      } catch (e) { toast(e.message || 'رمز غير صحيح', 'err'); submit.disabled = false; }
+    };
+    body.append(h('p', { class: 'muted', style: { lineHeight: '1.8' } }, 'أرسلنا رمزاً إلى بريدك الإلكتروني ' + (challenge.masked_email || '') + '. أدخله لإكمال تسجيل الدخول.'), code, submit);
+  }, { full: true });
+}
 
 export function authPage(root, onDone, options = {}) {
   let mode = 'login';
@@ -53,9 +72,13 @@ export function authPage(root, onDone, options = {}) {
     if (mode === 'register' && pass.value !== pass2.value) return (err.textContent = 'كلمتا المرور غير متطابقتين');
     btn.disabled = true; btn.classList.add('loading');
     try {
+      let waitingFor2FA = false;
       if (mode === 'login') {
-        if (u.includes('@')) await sb.auth.signInEmail(u, pass.value);
-        else await sb.auth.signIn(u, pass.value);
+        const login = u.includes('@') ? await sb.auth.signInEmail(u, pass.value) : await sb.auth.signIn(u, pass.value);
+        if (login?.requires_2fa) {
+          waitingFor2FA = true;
+          twoFactorLoginSheet(login, onDone);
+        }
       } else {
         await sb.auth.signUp(u, pass.value, u);
         try {
@@ -65,7 +88,7 @@ export function authPage(root, onDone, options = {}) {
           toast('تم إنشاء الحساب، لكن تعذر إرسال رمز تأكيد البريد. يمكنك إضافته لاحقاً من إعدادات الحساب.', 'err');
         }
       }
-      await onDone();
+      if (!waitingFor2FA) await onDone();
     } catch (ex) { err.textContent = ex.message; }
     finally { btn.disabled = false; btn.classList.remove('loading'); }
   } }, user, email, passField, pass2Field, err, btn);
