@@ -12,3 +12,6 @@ Build fix: Media3 1.4.1 overlay API compatibility; keep NEXORA PRO version 1.0.5
 
 
 Final cleanup: replace the watermarked download plugin method with a complete Media3 1.4.1 implementation. [publish]
+
+
+Publish: NEXORA PRO 1.0.5803 — corrected native registration for the compact translucent saved-video watermark. [publish]
