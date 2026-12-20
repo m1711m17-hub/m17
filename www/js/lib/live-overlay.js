@@ -22,7 +22,7 @@ const S = {
 const HEART_PATH = 'M12 21.2 10.6 20C5.4 15.4 2 12.4 2 8.7 2 5.7 4.3 3.5 7.2 3.5c1.7 0 3.3.8 4.8 2.3 1.5-1.5 3.1-2.3 4.8-2.3 2.9 0 5.2 2.2 5.2 5.2 0 3.7-3.4 6.7-8.6 11.3z';
 const heartSvg = (v) => `<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="tthg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#c04bff"/></linearGradient></defs><path d="${HEART_PATH}" fill="${v === 2 ? 'url(#tthg)' : v === 1 ? '#ff4d7e' : v === 3 ? '#ff6b86' : '#ff2d4f'}"/><ellipse cx="8" cy="8" rx="2.6" ry="1.5" fill="#fff" opacity=".32" transform="rotate(-35 8 8)"/></svg>`;
 
-const EMOJI = { heart: '❤️', rose: '🌹', star: '⭐', crown: '👑', rocket: '🚀', coffee: '☕', chocolate: '🍫', teddy: '🧸', cake: '🎂', bouquet: '💐', balloon: '🎈', music: '🎵', butterfly: '🦋', rainbow: '🌈', diamond: '💎', fireworks: '🎆', trophy: '🏆', car: '🏎️', lion: '🦁', whale: '🐳', plane: '✈️', castle: '🏰' };
+const EMOJI = { heart: '❤️', rose: '🌹', star: '⭐', crown: '👑', rocket: '🚀', coffee: '☕', chocolate: '🍫', teddy: '🧸', cake: '🎂', bouquet: '💐', balloon: '🎈', music: '🎵', butterfly: '🦋', rainbow: '🌈', diamond: '💎', fireworks: '🎆', trophy: '🏆', car: '🏎️', lion: '🦁', whale: '🐳', plane: '✈️', castle: '🏰', dragon: '🐉', unicorn: '🦄', yacht: '🛥️', galaxy: '🌌', phoenix: '🔥', ring: '💍', love: '💌', sports_car: '🏎️', rocketship: '🚀' };
 const PHOTO = { rose: IMG('rose.png'), lion: IMG('lion.png') };
 const giftArt = (code, fallback) => PHOTO[code] ? h('img', { class: 'tt-gimg', src: PHOTO[code], alt: '', draggable: 'false' }) : h('span', { class: 'tt-gemo' }, fallback || EMOJI[code] || '🎁');
 const EMOJIS = ['😍', '🔥', '👏', '❤️', '😂', '🇸🇾', '💙', '🙌'];
@@ -152,11 +152,18 @@ export function buildLiveOverlay(o) {
     } catch { return toast('تعذّر تحميل الهدايا أو رصيدك', 'err'); }
     if (!catalog?.length) return toast('لا توجد هدايا متاحة حالياً', 'err');
     let selected = isHost ? null : { user_id: host?.id, display_name: host?.display_name, username: host?.username };
+    const groupFor = (g) => {
+      const code = String(g.code || '').toLowerCase();
+      if (['rose','heart','love','coffee','chocolate','teddy','cake','bouquet','balloon','music'].includes(code)) return 'popular';
+      if (['butterfly','rainbow','star','rocket','unicorn'].includes(code)) return 'new';
+      return Number(g.diamond_price || 0) >= 1000 ? 'special' : 'popular';
+    };
     sheet('هدايا NEXORA', (body, close) => {
       body.closest('.sheet')?.classList.add('lx-gift-sheet');
+      let activeTab = 'all';
       const render = () => {
         clear(body);
-        body.append(h('p', { class: 'lx-gift-note' }, isHost ? 'اختر المشاهد الذي تريد إرسال الهدية إليه.' : 'اختر هدية لإرسالها إلى صاحب البث. يتم تأكيد الخصم قبل الإرسال.'),
+        body.append(h('p', { class: 'lx-gift-note' }, isHost ? 'اختر المشاهد الذي تريد إرسال الهدية إليه.' : 'اختر هدية لإرسالها إلى صاحب البث.'),
           h('div', { class: 'lx-wallet-mini' }, '💎 ' + Number(wallet?.diamonds || 0).toLocaleString('ar') + ' ماسة  ·  ⭐ ' + Number(wallet?.points || 0).toLocaleString('ar') + ' نقطة'));
         if (isHost && !selected) {
           if (recipients.length) {
@@ -166,10 +173,17 @@ export function buildLiveOverlay(o) {
           } else body.append(h('p', { class: 'lx-gift-note' }, 'لا يوجد مشاهدون حالياً. يمكنك استعراض الهدايا، وستتمكن من إرسالها عند دخول مشاهد.'));
         }
         if (isHost && selected) body.append(h('button', { type: 'button', class: 'lx-menu-row', onclick: () => { selected = null; render(); } }, 'إرسال إلى: ' + (selected.display_name || selected.username || 'المشاهد') + '  · تغيير'));
-        body.append(h('div', { class: 'lx-gifts' }, ...catalog.map((g) => {
+        const tabs = [
+          ['all','الكل'], ['popular','شعبية'], ['special','مميزة'], ['new','جديدة']
+        ];
+        body.append(h('div', { class: 'lx-gift-tabs', role: 'tablist', 'aria-label': 'تصنيفات الهدايا' },
+          ...tabs.map(([id,label]) => h('button', { type: 'button', class: 'lx-gift-tab' + (activeTab === id ? ' active' : ''), 'aria-selected': activeTab === id ? 'true' : 'false', onclick: () => { activeTab = id; render(); } }, label))));
+        const visible = catalog.filter((g) => activeTab === 'all' || groupFor(g) === activeTab);
+        body.append(h('div', { class: 'lx-gifts' }, ...visible.map((g) => {
           const art = EMOJI[g.code] || '🎁';
           const cost = Number(g.diamond_price || 0);
-          return h('button', { type: 'button', onclick: async () => {
+          const premium = cost >= 1000;
+          return h('button', { type: 'button', class: premium ? 'lx-gift-special' : '', onclick: async () => {
             if (isHost && !selected) return toast('لا يوجد مشاهد لإرسال الهدية إليه حالياً', 'err');
             if (!await confirmBox('إرسال ' + g.title + ' مقابل ' + cost.toLocaleString('ar') + ' ماسة؟', 'تأكيد الإرسال', true)) return;
             const rec = isHost ? selected : { user_id: host?.id, display_name: host?.display_name || host?.username };
