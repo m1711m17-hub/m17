@@ -3,6 +3,7 @@ import { initPush } from './push.js';
 import { sb, state, loadMe, refreshBadges, bus, emit, rt, startRealtime, stopRealtime, touchPresence, goOffline, PROFILE_MINI } from './api.js';
 import { POLL_BADGE_MS } from './config.js';
 import { authPage, twoFactorLoginSheet } from './pages/auth.js';
+// Email 2FA is checked before any password or Google login session is activated.
 import { homePage } from './pages/home.js';
 import { aiPage } from './pages/ai.js';
 import { explorePage } from './pages/explore.js';
