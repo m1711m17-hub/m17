@@ -95,9 +95,9 @@ export async function settingsPage(root, params, ctx) {
           const next = !status.enabled;
           await securityCall({ action: 'twofa_set', enabled: next });
           status.enabled = next;
+          toggle.textContent = next ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين';
+          toggle.className = 'btn ' + (next ? 'ghost' : 'primary') + ' block lg';
           toast(next ? 'تم تفعيل التحقق بخطوتين' : 'تم إيقاف التحقق بخطوتين', 'ok');
-          clear(body);
-          twoFactorSheet();
         } catch (e) { toast(e.message, 'err'); toggle.disabled = false; }
       };
       body.append(toggle);
