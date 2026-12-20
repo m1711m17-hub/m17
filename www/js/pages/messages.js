@@ -13,7 +13,7 @@ import { postLinkRe, postIdOfMatch, rawMediaRe, isVideoUrl, friendlyBody } from 
 import { openExternal } from '../update.js';
 
 function readLiveShare(body) {
-  const hit = /^NEXORA_LIVE\\|([^|]+)\\|([^|]+)\\|([^|]*)\\|([^|]*)(?:\\n([\\s\\S]*))?$/.exec(String(body || ''));
+  const hit = /^NEXORA_LIVE\|([^|]+)\|([^|]+)\|([^|]*)\|([^|]*)(?:\n([\s\S]*))?$/.exec(String(body || ''));
   if (!hit) return null;
   const dec = (v) => { try { return decodeURIComponent(v || ''); } catch { return ''; } };
   return { id: hit[1], hostId: hit[2], name: dec(hit[3]), avatar: dec(hit[4]), note: hit[5] || '' };
