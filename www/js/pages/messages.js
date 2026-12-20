@@ -8,9 +8,16 @@ import { createRecorder, recorderSupported, voiceBubble, fmtDur, decodeWave } fr
 import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
 import { openCamera, cameraSupported } from './camera.js';
 import { placeCall } from './calls.js';
+import { openWatch } from './live.js';
 import { postLinkRe, postIdOfMatch, rawMediaRe, isVideoUrl, friendlyBody } from '../lib/postlink.js';
 import { openExternal } from '../update.js';
 
+function readLiveShare(body) {
+  const hit = /^NEXORA_LIVE\\|([^|]+)\\|([^|]+)\\|([^|]*)\\|([^|]*)(?:\\n([\\s\\S]*))?$/.exec(String(body || ''));
+  if (!hit) return null;
+  const dec = (v) => { try { return decodeURIComponent(v || ''); } catch { return ''; } };
+  return { id: hit[1], hostId: hit[2], name: dec(hit[3]), avatar: dec(hit[4]), note: hit[5] || '' };
+}
 function readCallEvent(body) {
   const m = /^NEXORA_CALL\|([^|]+)\|(audio|video)\|(completed|missed|rejected|cancelled)\|(\d+)$/.exec(String(body || ''));
   return m ? { id: m[1], kind: m[2], outcome: m[3], duration: Number(m[4]) } : null;
@@ -23,6 +30,7 @@ function callEventPreview(e) {
   return '📞 ' + kind + ' · ' + state + duration;
 }
 function lastText(c) {
+  const live = readLiveShare(c.last_body); if (live) return '🔴 بث مباشر على NEXORA';
   const call = readCallEvent(c.last_body);
   if (call) return callEventPreview(call);
   if (c.last_kind === 'deleted') return '🚫 تم حذف هذه الرسالة';
@@ -297,6 +305,7 @@ export async function chatPage(root, params) {
   function bubbleInner(m, pending = false) {
     const mine = m.sender_id === state.me.id;
     const kids = [];
+    const liveShare = readLiveShare(m.body);
     const call = readCallEvent(m.body);
     if (m.deleted_all) {
       kids.push(h('div', { class: 'b-text deleted-note' }, '🚫 تم حذف هذه الرسالة'));
@@ -305,7 +314,23 @@ export async function chatPage(root, params) {
     }
     if (m.forwarded) kids.push(h('div', { class: 'fwd-label' }, icon('forward', 13), ' معاد توجيهها'));
     if (m.reply_to) { const qe = h('div', { class: 'reply-quote', 'data-q': m.reply_to, onclick: (e) => { e.stopPropagation(); if (!selMode) jumpTo(m.reply_to); } }); paintQuote(qe, seen.get(m.reply_to) || quoteCache.get(m.reply_to)); kids.push(qe); }
-    if (call) {
+    if (liveShare) {
+      const card = h('button', { class: 'nx-live-share-card', type: 'button', 'aria-label': 'مشاهدة البث المباشر', onclick: async () => {
+        try {
+          const live = ((await sb.rpc('live_now')) || []).find((x) => x.id === liveShare.id);
+          if (!live) return toast('انتهى هذا البث', 'err');
+          const host = await sb.from('profiles').select(PROFILE_MINI).eq('id', live.host_id).one();
+          await openWatch(live, host || { id: live.host_id, display_name: liveShare.name, avatar_url: liveShare.avatar });
+        } catch (e) { toast(e.message || 'تعذّر فتح البث', 'err'); }
+      } },
+        liveShare.avatar ? h('img', { class: 'nx-live-share-cover', src: liveShare.avatar, alt: '' }) : h('div', { class: 'nx-live-share-cover nx-live-share-placeholder' }, 'N'),
+        h('span', { class: 'nx-live-share-shade' }),
+        h('span', { class: 'nx-live-share-live' }, h('i'), 'LIVE'),
+        h('span', { class: 'nx-live-share-play' }, icon('play', 28)),
+        h('span', { class: 'nx-live-share-host' }, liveShare.name || 'بث مباشر'));
+      kids.push(card);
+      if (liveShare.note) kids.push(h('div', { class: 'b-text' }, ...bodyParts(liveShare.note)));
+    } else if (call) {
       const kind = call.kind === 'video' ? 'مكالمة فيديو' : 'مكالمة صوتية';
       const outcome = call.outcome === 'completed' ? 'تمت المكالمة' : call.outcome === 'missed' ? (mine ? 'لم يتم الرد' : 'مكالمة فائتة') : call.outcome === 'rejected' ? 'تم رفض المكالمة' : 'تم إلغاء المكالمة';
       const duration = call.duration ? String(Math.floor(call.duration / 60)).padStart(2, '0') + ':' + String(call.duration % 60).padStart(2, '0') : '';
