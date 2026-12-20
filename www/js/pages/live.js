@@ -62,26 +62,35 @@ const shareLive = async (host, title, liveId) => {
     } }, icon('share', 18), ' مشاركة الرابط خارج NEXORA');
     const q = h('input', { class: 'lx-search', placeholder: 'ابحث عن شخص داخل NEXORA...' });
     const note = h('textarea', { class: 'input', rows: 2, placeholder: 'اكتب رسالة اختيارية مثل: فوت هون وشاهد البث...', style: 'width:100%;resize:vertical;margin:10px 0' });
-    const list = h('div', { class: 'lx-plist' });
-    const send = h('button', { class: 'btn primary', type: 'button', disabled: true, style: 'width:100%;margin-top:12px' }, 'حدد الأشخاص أولاً');
+    const list = h('div', { class: 'lx-plist lx-share-friends' });
+    const send = h('button', { class: 'btn primary', type: 'button', disabled: true, style: 'width:100%;margin-top:12px' }, 'حدد الأصدقاء أولاً');
     const chosen = new Map(); let people = [];
     const paint = () => {
       const term = q.value.trim().toLowerCase();
       const shown = people.filter(p => !term || String(p.display_name || '').toLowerCase().includes(term) || String(p.username || '').toLowerCase().includes(term));
       clear(list);
-      if (!shown.length) list.append(h('div', { class: 'muted' }, people.length ? 'لا توجد نتائج مطابقة' : 'لا يوجد مستخدمون حالياً'));
+      if (!shown.length) list.append(h('div', { class: 'muted lx-share-empty' }, people.length ? 'لا توجد نتائج مطابقة' : 'لا يوجد أصدقاء حالياً'));
       for (const p of shown) {
         const selected = chosen.has(p.id);
-        list.append(h('button', { class: 'user-row fwd-row' + (selected ? ' on' : ''), type: 'button', onclick: () => { selected ? chosen.delete(p.id) : chosen.set(p.id, p); paint(); } },
-          avatar(p, 42), h('b', { class: 'grow' }, p.display_name || p.username || 'مستخدم'), h('span', { class: 'fwd-check' }, selected ? icon('check', 16) : null)));
+        list.append(h('button', { class: 'lx-share-friend' + (selected ? ' on' : ''), type: 'button', 'aria-label': p.display_name || p.username || 'صديق', onclick: () => { selected ? chosen.delete(p.id) : chosen.set(p.id, p); paint(); } },
+          h('span', { class: 'lx-share-avatar' }, avatar(p, 48), selected ? h('i', { class: 'lx-share-check' }, icon('check', 12)) : null),
+          h('b', null, p.display_name || p.username || 'صديق')));
       }
       send.disabled = !chosen.size;
-      send.textContent = chosen.size ? `إرسال إلى ${chosen.size}` : 'حدد الأشخاص أولاً';
+      send.textContent = chosen.size ? `إرسال إلى ${chosen.size}` : 'حدد الأصدقاء أولاً';
     };
     q.addEventListener('input', paint);
-    body.append(external, h('div', { class: 'muted', style: 'margin:4px 0 8px' }, 'أو أرسل البث إلى أشخاص داخل NEXORA'), q, list, note, send);
-    try { people = (await sb.from('profiles').select(PROFILE_MINI).limit(300)).filter(p => p.id !== state.me.id); paint(); }
-    catch { clear(list).append(h('div', { class: 'muted' }, 'تعذّر تحميل المستخدمين')); }
+    body.append(external, h('div', { class: 'muted', style: 'margin:4px 0 8px' }, 'أصدقاؤك على NEXORA'), q, list, note, send);
+    try {
+      const [following, followers] = await Promise.all([
+        sb.from('follows').select('following_id').eq('follower_id', state.me.id).limit(500),
+        sb.from('follows').select('follower_id').eq('following_id', state.me.id).limit(500)
+      ]);
+      const followerIds = new Set((followers || []).map(x => x.follower_id));
+      const friendIds = [...new Set((following || []).map(x => x.following_id).filter(id => id && id !== state.me.id && followerIds.has(id)))];
+      people = friendIds.length ? await sb.from('profiles').select(PROFILE_MINI).in('id', friendIds) : [];
+      paint();
+    } catch { clear(list).append(h('div', { class: 'muted' }, 'تعذّر تحميل الأصدقاء')); }
     send.onclick = async () => {
       if (!chosen.size) return;
       send.disabled = true; send.textContent = 'جارٍ الإرسال...';
