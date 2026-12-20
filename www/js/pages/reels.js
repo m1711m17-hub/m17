@@ -233,7 +233,7 @@ export function reelsView(host, opts = {}) {
     sb.from('saved_reels').select('post_id').eq('post_id', post.id).count()
       .then((count) => { post.nSaves = Number(count || 0); saveBtn.dataset.saveCount = String(post.nSaves); paint(); })
       .catch((err) => console.warn('[NEXORA reel save count]', err));
-    const el = h('section', { class: 'reel reel-full' }, v, h('div', { class: 'nexora-video-watermark', 'aria-hidden': 'true' }, h('b', null, 'NEXORA'), h('span', null, 'ياسر')), playIcon, muteBtn,
+    const el = h('section', { class: 'reel reel-full' }, v, playIcon, muteBtn,
       h('div', { class: 'reel-side' },
         h('div', { class: 'reel-av-wrap' }, h('a', { class: 'reel-av', href: '#/u/' + a.username, 'aria-label': 'الملف الشخصي' }, avatar(a, 52)), followRail),
         likeBtn, cBtn, sBtn, saveBtn, soundDisc),
