@@ -21,8 +21,15 @@ jobs:
       - run: npm install
       - name: Enable native incoming-call notifications
         run: node native/patch-push-service.mjs
-      - name: Add Android platform
-        run: npx cap add android
+      - name: Add Android platform + Media3 video processing
+        run: |
+          npx cap add android
+          cat >> android/app/build.gradle <<'GRADLE'
+          dependencies {
+            implementation "androidx.media3:media3-transformer:1.5.1"
+            implementation "androidx.media3:media3-effect:1.5.1"
+          }
+          GRADLE
       - name: Configure NEXORA Google OAuth deep link
         run: node native/patch-oauth-deeplink.mjs
       - name: Firebase config + manifest permissions
