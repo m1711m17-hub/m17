@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, toast, sheet, actionSheet, confirmBox, timeAgo, badge, roleLabel } from '../lib/dom.js';
+import { h, icon, avatar, clear, toast, sheet, actionSheet, confirmBox, timeAgo, badge, roleLabel, MEMBER_RANKS, memberRankLabel } from '../lib/dom.js';
 import { sb, state, hasPerm, POST_SELECT, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
 import { resetWhatsappCache } from '../update.js';
@@ -59,6 +59,14 @@ function userActions(u, reload) {
     hasPerm('users.disable') && { label: u.is_disabled ? 'تفعيل الحساب' : 'تعطيل الحساب', icon: 'block', danger: !u.is_disabled, run: run(() => sb.rpc('admin_set_disabled', { target: u.id, disabled: !u.is_disabled }), u.is_disabled ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب') },
     hasPerm('users.set_role') && u.role !== 'MODERATOR' && { label: 'تعيين كمراقب', icon: 'shield', run: run(() => sb.rpc('admin_set_role', { target: u.id, new_role: 'MODERATOR' }), 'تم تعيينه مراقباً') },
     isOwner() && u.role !== 'ADMIN' && { label: 'تعيين كمشرف عام', icon: 'shield', run: run(() => sb.rpc('admin_set_role', { target: u.id, new_role: 'ADMIN' }), 'تم تعيينه مشرفاً') },
+    isOwner() && { label: 'تعيين رتبة العضوية', icon: 'crown', run: () => sheet('رتبة العضو', (body, close) => {
+      body.append(h('p', { class: 'muted small' }, 'اختر رتبة تظهر بجانب اسم العضو في NEXORA.'));
+      MEMBER_RANKS.forEach((rank) => body.append(h('button', { class: 'menu-item' + (u.member_rank === rank.key ? ' selected' : ''), onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { await sb.rpc('owner_set_member_rank', { p_user_id: u.id, p_rank: rank.key }); u.member_rank = rank.key; toast('تم تعيين رتبة ' + rank.label, 'ok'); close(); reload(); }
+        catch (er) { toast(er.message, 'err'); e.currentTarget.disabled = false; }
+      } }, rank.label, u.member_rank === rank.key ? ' ✓' : '')));
+    }) },
     hasPerm('users.set_role') && u.role !== 'USER' && { label: 'سحب الصلاحيات (مستخدم عادي)', icon: 'user', run: run(() => sb.rpc('admin_set_role', { target: u.id, new_role: 'USER' }), 'تم سحب الصلاحيات') },
     hasPerm('users.delete') && { label: 'حذف الحساب نهائياً', icon: 'trash', danger: true, run: async () => { if (await confirmBox(`حذف حساب @${u.username} وكل بياناته نهائياً؟`, 'حذف', true)) run(() => sb.rpc('admin_delete_user', { target: u.id }), 'تم حذف الحساب')(); } },
   ]);
