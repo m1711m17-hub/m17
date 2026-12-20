@@ -15,6 +15,8 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.effect.BitmapOverlay;
 import androidx.media3.effect.Effects;
+import androidx.media3.effect.OverlayEffect;
+import androidx.media3.effect.StaticOverlaySettings;
 import androidx.media3.transformer.Composition;
 import androidx.media3.transformer.ExportException;
 import androidx.media3.transformer.ExportResult;
@@ -57,9 +59,13 @@ public class VideoWatermarkPlugin extends Plugin {
                 output = new File(getContext().getCacheDir(), "nexora_mark_" + System.currentTimeMillis() + ".mp4");
                 final File inFile = input;
                 final File outFile = output;
-                BitmapOverlay overlay = BitmapOverlay.createStaticBitmapOverlay(makeWatermark());
+                StaticOverlaySettings settings = new StaticOverlaySettings.Builder()
+                    .setOverlayFrameAnchor(-1f, 0f)
+                    .setBackgroundFrameAnchor(-0.90f, 0f)
+                    .build();
+                BitmapOverlay overlay = BitmapOverlay.createStaticBitmapOverlay(makeWatermark(), settings);
                 EditedMediaItem edited = new EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(inFile)))
-                    .setEffects(new Effects(Collections.emptyList(), Collections.singletonList(overlay)))
+                    .setEffects(new Effects(Collections.emptyList(), Collections.singletonList(new OverlayEffect(Collections.singletonList(overlay)))))
                     .build();
                 Transformer transformer = new Transformer.Builder(getContext())
                     .addListener(new Transformer.Listener() {
@@ -117,15 +123,15 @@ public class VideoWatermarkPlugin extends Plugin {
     }
 
     private Bitmap makeWatermark() {
-        Bitmap bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(300, 64, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setColor(Color.WHITE);
-        paint.setAlpha(145);
-        paint.setTextSize(34f);
+        paint.setAlpha(128);
+        paint.setTextSize(27f);
         paint.setFakeBoldText(true);
         paint.setShadowLayer(2f, 1f, 1f, Color.BLACK);
-        canvas.drawText("NEXORA PRO", 34f, 970f, paint);
+        canvas.drawText("NEXORA PRO", 12f, 43f, paint);
         return bitmap;
     }
 
