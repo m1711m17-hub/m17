@@ -94,14 +94,17 @@ const shareLive = async (host, title, liveId) => {
     send.onclick = async () => {
       if (!chosen.size) return;
       send.disabled = true; send.textContent = 'جارٍ الإرسال...';
-      const message = [note.value.trim(), text, url].filter(Boolean).join('\n');
+      const hostId = host?.id || state.me.id;
+      const hostName = host?.display_name || host?.username || state.me.display_name || state.me.username || 'مضيف';
+      const hostAvatar = host?.avatar_url || state.me.avatar_url || '';
+      const message = 'NEXORA_LIVE|' + liveId + '|' + hostId + '|' + encodeURIComponent(hostName) + '|' + encodeURIComponent(hostAvatar) + (note.value.trim() ? '\n' + note.value.trim() : '');
       let ok = 0, bad = 0;
       for (const p of chosen.values()) {
         try { await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: message }); ok++; }
         catch { bad++; }
       }
       close();
-      toast(bad ? `تم الإرسال إلى ${ok} وفشل ${bad}` : `تم إرسال رابط البث إلى ${ok} مستخدم`, bad ? 'err' : undefined);
+      toast(bad ? `تم إرسال البث إلى ${ok} وفشل ${bad}` : `تم إرسال البث إلى ${ok} مستخدم`, bad ? 'err' : undefined);
     };
   }, { full: true });
   // Keep the share sheet compact: exactly 45% of the visible screen height.
