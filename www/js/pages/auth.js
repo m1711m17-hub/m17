@@ -3,7 +3,7 @@ import { sb } from '../api.js';
 import { forgotPasswordSheet, registerRecoveryEmail } from './recovery.js';
 
 
-function twoFactorLoginSheet(challenge, onDone) {
+export function twoFactorLoginSheet(challenge, onDone) {
   sheet('التحقق بخطوتين', (body, close) => {
     const code = h('input', { class: 'input', inputmode: 'numeric', maxlength: 6, placeholder: 'رمز التحقق المكوّن من 6 أرقام', dir: 'ltr', autocomplete: 'one-time-code' });
     const submit = h('button', { class: 'btn primary block lg' }, 'تأكيد تسجيل الدخول');
