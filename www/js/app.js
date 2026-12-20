@@ -153,7 +153,7 @@ bus.addEventListener('rt:notification', () => refreshBadges());
 // Android hardware back button: close overlays first, then navigate, never just kill the app
 const CapApp = window.Capacitor?.Plugins?.App;
 async function handleOAuthDeepLink(url) {
-  const lm = /^com\\.m17\\.social:\\/\\/live\\/([0-9a-f-]{36})/i.exec(url || '');
+  const lm = /^com\.m17\.social:\/\/live\/([0-9a-f-]{36})/i.exec(url || '');
   if (lm) { location.hash = '#/live/' + lm[1]; return; }
   const pm = /^com\.m17\.social:\/\/post\/([0-9a-f-]{36})/i.exec(url || '');
   if (pm) { location.hash = '#/post/' + pm[1]; return; }
