@@ -36,21 +36,58 @@ export async function renderComments(container, postId, onCount) {
   const list = h('div', { class: 'comments' });
   const input = h('input', { class: 'input', placeholder: 'اكتب تعليقاً...', maxlength: 500 });
   const sendBtn = h('button', { class: 'icon-btn accent', 'aria-label': 'إرسال' }, icon('send', 20));
+  let replyTo = null;
+
   async function load() {
     const rows = await sb.from('comments').select(`*,author:profiles!comments_author_id_fkey(${PROFILE_MINI})`).eq('post_id', postId).order('created_at', { ascending: true }).limit(200);
     clear(list);
-    if (!rows.length) list.append(h('div', { class: 'empty small' }, 'لا توجد تعليقات بعد. كن أول من يعلّق!'));
-    rows.forEach((c) => list.append(h('div', { class: 'comment' },
-      h('a', { href: `#/u/${c.author.username}` }, avatar(c.author, 36)),
-      h('div', { class: 'c-body' },
+    const byParent = new Map();
+    rows.forEach((c) => {
+      const key = c.parent_id || '__root__';
+      if (!byParent.has(key)) byParent.set(key, []);
+      byParent.get(key).push(c);
+    });
+    const roots = byParent.get('__root__') || [];
+    if (!roots.length) list.append(h('div', { class: 'empty small' }, 'لا توجد تعليقات بعد. كن أول من يعلّق!'));
+
+    function renderThread(c) {
+      const node = h('div', { class: 'comment-thread' });
+      const replies = byParent.get(c.id) || [];
+      const replyBtn = h('button', { class: 'comment-reply-link', onclick: () => {
+        replyTo = c;
+        input.placeholder = 'الرد على ' + (c.author.display_name || c.author.username) + '...';
+        input.focus();
+      } }, 'رد');
+      const content = h('div', { class: 'c-body' },
         h('div', { class: 'c-head' }, h('b', null, c.author.display_name || c.author.username), badge(c.author.role), verifiedBadge(c.author.is_verified), h('span', { class: 'muted' }, timeAgo(c.created_at))),
-        h('div', { class: 'c-text' }, c.body)),
-      h('button', { class: 'icon-btn sm', 'aria-label': 'خيارات', onclick: () => actionSheet('التعليق', [
-        c.author_id === state.me.id && { label: 'حذف تعليقي', icon: 'trash', danger: true, run: async () => { try { await sb.from('comments').delete().eq('id', c.id); await load(); onCount?.(-1); } catch (e) { toast(e.message, 'err'); } } },
-        c.author_id !== state.me.id && { label: 'إبلاغ عن التعليق', icon: 'flag', run: () => reportDialog('comment', c.id) },
-        c.author_id !== state.me.id && hasPerm('comments.delete') && { label: 'حذف (إشراف)', icon: 'shield', danger: true, run: async () => { try { await sb.rpc('admin_delete_comment', { target: c.id }); await load(); onCount?.(-1); toast('تم الحذف', 'ok'); } catch (e) { toast(e.message, 'err'); } } },
-      ]) }, icon('more', 18)))));
+        h('div', { class: 'c-text' }, c.body),
+        h('div', { class: 'comment-actions' }, replyBtn));
+      node.append(
+        h('div', { class: 'comment' },
+          h('a', { href: `#/u/${c.author.username}` }, avatar(c.author, 32)),
+          content,
+          h('button', { class: 'icon-btn sm', 'aria-label': 'خيارات', onclick: () => actionSheet('التعليق', [
+            c.author_id === state.me.id && { label: 'حذف تعليقي', icon: 'trash', danger: true, run: async () => { try { await sb.from('comments').delete().eq('id', c.id); await load(); onCount?.(-1); } catch (e) { toast(e.message, 'err'); } } },
+            c.author_id !== state.me.id && { label: 'إبلاغ عن التعليق', icon: 'flag', run: () => reportDialog('comment', c.id) },
+            c.author_id !== state.me.id && hasPerm('comments.delete') && { label: 'حذف (إشراف)', icon: 'shield', danger: true, run: async () => { try { await sb.rpc('admin_delete_comment', { target: c.id }); await load(); onCount?.(-1); toast('تم الحذف', 'ok'); } catch (e) { toast(e.message, 'err'); } } },
+          ]) }, icon('more', 18)))
+      );
+      if (replies.length) {
+        const replyList = h('div', { class: 'comment-replies', hidden: true });
+        const moreBtn = h('button', { class: 'comment-reply-toggle', 'aria-expanded': 'false', onclick: () => {
+          const expanded = !replyList.hidden;
+          replyList.hidden = expanded;
+          moreBtn.setAttribute('aria-expanded', String(!expanded));
+          moreBtn.textContent = expanded ? `عرض المزيد (${replies.length})` : 'إخفاء الردود';
+        } }, `عرض المزيد (${replies.length})`);
+        replies.forEach((reply) => replyList.append(renderThread(reply)));
+        node.append(moreBtn, replyList);
+      }
+      return node;
+    }
+    roots.forEach((c) => list.append(renderThread(c)));
   }
+
   async function send() {
     const body = input.value.trim(); if (!body) return;
     if (!feature('comments')) return toast('التعليقات متوقفة حالياً', 'err');
@@ -58,13 +95,16 @@ export async function renderComments(container, postId, onCount) {
     try {
       const allowed = await sb.rpc('moderate_comment_text', { p_text: body, p_notify: true });
       if (!allowed) { input.value = ''; toast('تم حظر تعليقك لمخالفته إرشادات المجتمع', 'err'); return; }
-      await sb.from('comments').insert({ post_id: postId, author_id: state.me.id, body });
-      input.value = ''; await load(); onCount?.(1); list.scrollTop = list.scrollHeight;
+      await sb.from('comments').insert({ post_id: postId, author_id: state.me.id, body, parent_id: replyTo?.id || null });
+      input.value = '';
+      replyTo = null;
+      input.placeholder = 'اكتب تعليقاً...';
+      await load(); onCount?.(1); list.scrollTop = list.scrollHeight;
     } catch (e) { toast(e.message, 'err'); } finally { sendBtn.disabled = false; }
   }
   sendBtn.onclick = send;
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-  container.append(list, h('div', { class: 'composer-row' }, avatar(state.me, 36), input, sendBtn));
+  container.append(list, h('div', { class: 'composer-row' }, avatar(state.me, 32), input, sendBtn));
   try { await load(); } catch (e) { list.append(h('div', { class: 'empty small' }, e.message)); }
 }
 export function openComments(post, onCount) {
