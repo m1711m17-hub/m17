@@ -878,8 +878,8 @@ body.in-chat .tabbar{display:none}
 
 /* NEXORA comments sheet: stable bottom composer and clean scroll area */
 .sheet.comments-sheet{
-  height: min(92dvh, 920px);
-  max-height: 92dvh;
+  height: min(68dvh, 720px);
+  max-height: 68dvh;
   min-height: 0;
   border: 1px solid rgba(75,157,255,.42);
   border-bottom: 0;
@@ -951,7 +951,7 @@ body.in-chat .tabbar{display:none}
   box-shadow:0 4px 13px rgba(39,112,255,.32);
 }
 @media(max-height:560px){
-  .sheet.comments-sheet{height:96dvh;max-height:96dvh}
+  .sheet.comments-sheet{height:78dvh;max-height:78dvh}
 }
 
 /* NEXORA live gifts — animated on-screen gift reveal */
