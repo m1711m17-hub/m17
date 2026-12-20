@@ -1,4 +1,4 @@
-import { h, icon, avatar, clear, badge, verifiedBadge } from '../lib/dom.js';
+import { h, icon, avatar, clear, badge, verifiedBadge, memberRankBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI, POST_SELECT, enrichPosts } from '../api.js';
 
 // Standalone people search opened from the Reels search icon.
@@ -22,7 +22,7 @@ export async function peopleSearchPage(root) {
   function personCard(p) {
     return h('a', { class: 'ps-person', href: '#/u/' + encodeURIComponent(p.username || '') },
       avatar(p, 58),
-      h('b', null, p.display_name || p.username || 'مستخدم', badge(p.role), verifiedBadge(p.is_verified)),
+      h('b', null, p.display_name || p.username || 'مستخدم', badge(p.role), memberRankBadge(p.member_rank), verifiedBadge(p.is_verified)),
       h('small', null, '@' + (p.username || '')));
   }
   async function searchPeople(term = '') {
