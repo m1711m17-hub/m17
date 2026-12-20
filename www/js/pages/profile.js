@@ -236,7 +236,7 @@ export async function profilePage(root, params) {
     };
     remember(state.me);
     const trigger = h('button', { class: 'pf-account-trigger', type: 'button', 'aria-label': 'تبديل الحسابات' },
-      h('span', null, p.username, verifiedBadge(p.is_verified)), icon('chevron-down', 16));
+      h('span', null, p.username, verifiedBadge(p.is_verified)), icon('chevd', 16));
     trigger.onclick = () => {
       const accounts = read();
       const close = sheet('تبديل الحساب', (body, done) => {

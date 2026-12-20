@@ -61,7 +61,8 @@
 /* NEXORA account switcher — Instagram-style bottom sheet */
 .pf-account-trigger{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-weight:800;direction:ltr}
 .pf-account-trigger>span{display:inline-flex;align-items:center;gap:5px}
-.pf-account-trigger>svg{opacity:.8;flex:none}
+.pf-account-trigger>svg{opacity:.9;flex:none;color:#8fc4ff}
+.pf-account-trigger:active{background:rgba(47,155,255,.16)}
 .pf-switch-sheet{height:min(78dvh,760px);max-height:88dvh;background:linear-gradient(160deg,#071b43 0%,#06122c 52%,#080d20 100%);border:1px solid #147be9;border-bottom:0;box-shadow:0 -12px 45px #006dff30}
 .pf-switch-sheet .sheet-head{justify-content:center;position:relative;padding:12px 52px 14px;font-size:1.22rem;font-weight:850;color:#fff}
 .pf-switch-sheet .sheet-head .icon-btn{position:absolute;inset-inline-start:10px;top:6px;color:#fff}
