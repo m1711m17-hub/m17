@@ -223,6 +223,13 @@ export function createClient(url, key, loginDomain) {
         const d = await parse(r);
         if (!r.ok) { localStorage.removeItem('nexora.google.pkce'); throw fail(r, d); }
         localStorage.removeItem('nexora.google.pkce');
+        const gate = await fetch(`${url}/functions/v1/account-recovery`, {
+          method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login_oauth', access_token: d.access_token, session_data: d }),
+        });
+        const gateData = await parse(gate);
+        if (!gate.ok) throw new ApiError(arabicError(gateData?.error || gateData?.message), gate.status, gateData);
+        if (gateData?.requires_2fa) return gateData;
         setSession(normalize(d));
         return session;
       },
