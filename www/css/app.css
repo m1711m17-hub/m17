@@ -3034,3 +3034,10 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 .nx-live-share-play{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:54px!important;height:54px!important;display:grid!important;place-items:center!important;border-radius:50%!important;color:#fff!important;background:rgba(0,0,0,.42)!important;border:1px solid rgba(255,255,255,.65)!important;backdrop-filter:blur(5px)!important}
 .nx-live-share-host{position:absolute!important;right:13px!important;bottom:13px!important;left:13px!important;color:#fff!important;font-size:14px!important;font-weight:900!important;text-shadow:0 2px 8px #000!important;text-align:right!important}
 .bubble:has(.nx-live-share-card){padding:5px!important;max-width:78%!important}
+
+
+/* NEXORA member ranks */
+.member-rank-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:800;line-height:1.55;border:1px solid rgba(80,160,255,.28);background:rgba(47,107,255,.12);color:#9ccaff;white-space:nowrap}
+.member-rank-badge.rank-featured_creator{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.38);color:#c7a8ff}
+.member-rank-badge.rank-vip{background:rgba(255,179,64,.14);border-color:rgba(255,179,64,.4);color:#ffc66e}
+.member-rank-badge.rank-ambassador{background:linear-gradient(110deg,rgba(34,224,255,.18),rgba(139,92,246,.2));border-color:rgba(34,224,255,.48);color:#8deaff;box-shadow:0 0 12px rgba(34,224,255,.12)}
