@@ -170,6 +170,20 @@ export function dayLabel(iso) {
 }
 export const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n));
 export const roleLabel = { OWNER: 'المالك', ADMIN: 'مشرف عام', MODERATOR: 'مراقب', USER: 'مستخدم' };
+export const MEMBER_RANKS = [
+  { key: 'member', label: 'عضو عادي' },
+  { key: 'active', label: 'عضو نشط' },
+  { key: 'creator', label: 'صانع محتوى' },
+  { key: 'featured_creator', label: 'صانع محتوى مميز' },
+  { key: 'vip', label: 'VIP' },
+  { key: 'ambassador', label: 'سفير NEXORA' },
+];
+export const memberRankLabel = (rank) => MEMBER_RANKS.find((r) => r.key === rank)?.label || 'عضو عادي';
+export function memberRankBadge(rank) {
+  if (!rank || rank === 'member') return null;
+  const item = MEMBER_RANKS.find((r) => r.key === rank);
+  return item ? h('span', { class: 'member-rank-badge rank-' + rank }, item.label) : null;
+}
 export function badge(role) { return role && role !== 'USER' ? h('span', { class: 'role-badge ' + role }, roleLabel[role]) : null; }
 
 // Official red verification mark; granted only by the account owner.
