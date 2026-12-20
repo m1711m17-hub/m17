@@ -7,7 +7,7 @@ export const state = { me: null, perms: [], flags: {}, unreadNotifs: 0, unreadCh
 export const hasPerm = (p) => state.perms.includes(p);
 export const isStaff = () => ['OWNER', 'ADMIN', 'MODERATOR'].includes(state.me?.role);
 
-export const PROFILE_MINI = 'id,username,display_name,avatar_url,role,is_private,is_verified';
+export const PROFILE_MINI = 'id,username,display_name,avatar_url,role,member_rank,is_private,is_verified';
 // Which of these profile ids are verified (for lists whose RPC doesn't return is_verified, e.g. my_conversations).
 export async function verifiedSet(ids) {
   const list = [...new Set((ids || []).filter(Boolean))];
