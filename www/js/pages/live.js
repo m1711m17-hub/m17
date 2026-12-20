@@ -51,10 +51,50 @@ async function refreshRank(ov, hostId) {
   if (!rankOk || !ov) return;
   try { const rows = await sb.rpc('live_hour_rank'); if (!Array.isArray(rows)) throw new Error('x'); const r = rows.find((x) => x.host_id === hostId); ov.setRank(r ? r.rank : 0); } catch { rankOk = false; }
 }
-const shareLive = async (host, title) => {
-  const text = `${host?.display_name || host?.username || ''} في بث مباشر الآن على NEXORA${title ? ' — ' + title : ''}`;
-  try { if (navigator.share) return await navigator.share({ title: 'بث مباشر', text }); } catch { return; }
-  try { await navigator.clipboard.writeText(text); toast('تم نسخ رابط/نص البث'); } catch { toast(text); }
+const shareLive = async (host, title, liveId) => {
+  if (!liveId) return toast('ابدأ البث أولاً حتى تتمكن من مشاركة رابطه', 'err');
+  const url = `https://m1711m17-hub.github.io/m17/#/live/${liveId}`;
+  const text = `${host?.display_name || host?.username || 'مضيف'} في بث مباشر الآن على NEXORA${title ? ' — ' + title : ''}`;
+  sheet('مشاركة البث المباشر', async (body, close) => {
+    const external = h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-bottom:12px', onclick: async () => {
+      try { if (navigator.share) { await navigator.share({ title: 'بث مباشر على NEXORA', text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(text + '\\n' + url); toast('تم نسخ رابط البث'); } catch { toast(url); }
+    } }, icon('share', 18), ' مشاركة الرابط خارج NEXORA');
+    const q = h('input', { class: 'lx-search', placeholder: 'ابحث عن شخص داخل NEXORA...' });
+    const note = h('textarea', { class: 'input', rows: 2, placeholder: 'اكتب رسالة اختيارية مثل: فوت هون وشاهد البث...', style: 'width:100%;resize:vertical;margin:10px 0' });
+    const list = h('div', { class: 'lx-plist' });
+    const send = h('button', { class: 'btn primary', type: 'button', disabled: true, style: 'width:100%;margin-top:12px' }, 'حدد الأشخاص أولاً');
+    const chosen = new Map(); let people = [];
+    const paint = () => {
+      const term = q.value.trim().toLowerCase();
+      const shown = people.filter(p => !term || String(p.display_name || '').toLowerCase().includes(term) || String(p.username || '').toLowerCase().includes(term));
+      clear(list);
+      if (!shown.length) list.append(h('div', { class: 'muted' }, people.length ? 'لا توجد نتائج مطابقة' : 'لا يوجد مستخدمون حالياً'));
+      for (const p of shown) {
+        const selected = chosen.has(p.id);
+        list.append(h('button', { class: 'user-row fwd-row' + (selected ? ' on' : ''), type: 'button', onclick: () => { selected ? chosen.delete(p.id) : chosen.set(p.id, p); paint(); } },
+          avatar(p, 42), h('b', { class: 'grow' }, p.display_name || p.username || 'مستخدم'), h('span', { class: 'fwd-check' }, selected ? icon('check', 16) : null)));
+      }
+      send.disabled = !chosen.size;
+      send.textContent = chosen.size ? `إرسال إلى ${chosen.size}` : 'حدد الأشخاص أولاً';
+    };
+    q.addEventListener('input', paint);
+    body.append(external, h('div', { class: 'muted', style: 'margin:4px 0 8px' }, 'أو أرسل البث إلى أشخاص داخل NEXORA'), q, list, note, send);
+    try { people = (await sb.from('profiles').select(PROFILE_MINI).limit(300)).filter(p => p.id !== state.me.id); paint(); }
+    catch { clear(list).append(h('div', { class: 'muted' }, 'تعذّر تحميل المستخدمين')); }
+    send.onclick = async () => {
+      if (!chosen.size) return;
+      send.disabled = true; send.textContent = 'جارٍ الإرسال...';
+      const message = [note.value.trim(), text, url].filter(Boolean).join('\\n');
+      let ok = 0, bad = 0;
+      for (const p of chosen.values()) {
+        try { await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: message }); ok++; }
+        catch { bad++; }
+      }
+      close();
+      toast(bad ? `تم الإرسال إلى ${ok} وفشل ${bad}` : `تم إرسال رابط البث إلى ${ok} مستخدم`, bad ? 'err' : undefined);
+    };
+  }, { full: true });
 };
 
 // ============ image editor (crop / zoom / rotate / brightness) ============
@@ -192,7 +232,7 @@ function openLiveInner() {
       s.mode === 'image' && s.img ? mkTool('edit', 'تعديل', () => editCurrent()) : null,
       mkTool(s.muted ? 'micoff' : 'mic', s.muted ? 'مكتوم' : 'الصوت', () => { s.muted = !s.muted; s.stream?.getAudioTracks().forEach((t) => (t.enabled = !s.muted)); paintOpts(); }, s.muted),
       mkTool('users', 'دعوة', () => openInvite()),
-      mkTool('share', 'مشاركة', () => shareLive(state.me, title.value.trim())),
+      mkTool('share', 'مشاركة', () => shareLive(state.me, title.value.trim(), s.id)),
       mkTool('settings', 'الإعدادات', () => sheet('إعدادات البث', (body) => {
         for (const [k, lbl] of [['comments', 'السماح بالتعليقات'], ['gifts', 'السماح بالهدايا']]) {
           const cb = h('input', { type: 'checkbox', checked: s.opts[k], onchange: () => { s.opts[k] = cb.checked; } });
@@ -270,7 +310,7 @@ function openLiveInner() {
     setupAudio(); lkHostStart();
     setup.hidden = true; bgc.style.display = 'none'; preview.style.display = ''; preview.srcObject = s.stream; preview.classList.toggle('mirror', s.mode === 'camera' && s.facing === 'user'); preview.classList.toggle('cover', true); preview.play?.().catch(() => {});
     const ov = s.ov = buildLiveOverlay({
-      host: state.me, isHost: true, liveId: s.id, startedAt: s.t0, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title), onInvite: () => openInvite(),
+      host: state.me, isHost: true, liveId: s.id, startedAt: s.t0, onClose: () => requestClose(), onShare: () => shareLive(state.me, s.title, s.id), onInvite: () => openInvite(),
       onSend: async (m) => { if (m.t === 'c' && !(await moderateLiveText(m.x, true))) return; if (m.t === 'h') sb.rpc('live_hearts', { p_id: s.id, p_n: 1 }).catch(() => {}); const full = { ...m, ...me() }; if (m.t === 'g') { try { if (!m.receiverId || m.receiverId === state.me.id) throw new Error('اختر مشاهداً من الموجودين في البث'); const tx = await sb.rpc('send_nexora_gift', { p_receiver_id: m.receiverId, p_gift_id: m.giftId, p_quantity: m.quantity || 1, p_live_id: s.id }); if (!tx?.ok) throw new Error(tx?.message || 'تعذّر إرسال الهدية'); full.giftTransactionId = tx.transaction_id; full.diamondsSpent = tx.diamonds_spent; full.receiverId = m.receiverId; full.recipientName = m.recipientName; ov.addComment(full); broadcast(full); toast('تم إرسال الهدية إلى ' + (m.recipientName || 'المشاهد')); return; } catch (e) { toast(e.message || 'تعذّر إرسال الهدية', 'err'); return; } } if (m.t === 'c') { try { full.commentId = await sb.rpc('live_comment', { p_id: s.id, p_body: m.x }); } catch (e) { return toast(e.message || 'تعذّر حفظ التعليق', 'err'); } } ov.addComment(full); broadcast(full); },
       onPin: async (m) => { try { await sb.rpc('pin_live_comment', { p_live_id: s.id, p_comment_id: m?.commentId ?? null }); const pin = { t: 'p', x: m?.x || '' }; ov.addComment(pin); broadcast(pin); toast(m ? 'تم تثبيت التعليق' : 'تم إلغاء التثبيت'); } catch (e) { toast(e.message || 'تعذّر تثبيت التعليق', 'err'); } },
       menuItems: () => [
@@ -442,6 +482,19 @@ export function openLive() {
 }
 export const isLiveHost = () => !!hostSession;
 export function endLiveOnExit() { if (hostSession?.id && !hostSession.ended) beaconRpc('end_live', { p_id: hostSession.id }); }
+
+export async function liveLinkPage(root, { id }) {
+  root.replaceChildren(h('div', { class: 'empty' }, h('p', null, 'جارٍ فتح البث المباشر...')));
+  try {
+    const live = await sb.from('lives').select('*').eq('id', id).one();
+    if (!live || live.status !== 'live' || Date.now() - new Date(live.last_ping || live.started_at).getTime() > 60000) throw new Error('انتهى هذا البث أو أن رابطه غير متاح');
+    const host = await sb.from('profiles').select(PROFILE_MINI).eq('id', live.host_id).one();
+    root.replaceChildren();
+    openWatch(live, host);
+  } catch (e) {
+    root.replaceChildren(h('div', { class: 'empty' }, h('h3', null, 'تعذّر فتح البث'), h('p', null, e.message || 'قد يكون البث انتهى أو خاصاً بالمتابعين')));
+  }
+}
 
 // ============ VIEWER ============
 export async function openWatch(live, host, opts = {}) {
