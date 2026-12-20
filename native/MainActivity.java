@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ClipboardPlugin.class);
         registerPlugin(GalleryPlugin.class);
         registerPlugin(NexoraCameraAccessPlugin.class);
+        registerPlugin(VideoWatermarkPlugin.class);
         super.onCreate(savedInstanceState);
     }
 
