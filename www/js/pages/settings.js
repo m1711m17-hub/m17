@@ -67,43 +67,6 @@ export async function settingsPage(root, params, ctx) {
     });
   }
 
-  async function securityCall(body) {
-    const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
-    if (sb.session?.access_token) headers.Authorization = 'Bearer ' + sb.session.access_token;
-    const r = await fetch(SUPABASE_URL + '/functions/v1/account-recovery', { method: 'POST', headers, body: JSON.stringify(body) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'تعذر تنفيذ الطلب');
-    return d;
-  }
-  function twoFactorSheet() {
-    sheet('التحقق بخطوتين', async (body) => {
-      clear(body);
-      body.append(h('p', { class: 'muted', style: { lineHeight: '1.8' } }, 'عند تفعيل الميزة، سيُطلب رمز يصل إلى بريد الأمان عند تسجيل الدخول بكلمة المرور. يمكنك إيقافها متى شئت.'));
-      let status;
-      try { status = await securityCall({ action: 'twofa_status' }); }
-      catch (e) { body.append(h('p', { class: 'muted' }, e.message)); return; }
-      if (!status.email_verified) {
-        body.append(h('div', { class: 'card-list' }, row('mail', 'بريد الأمان غير مؤكّد', 'أكّد بريدك أولاً حتى تستقبل رموز الدخول', null, () => { recoveryEmailSheet(); })));
-      } else {
-        body.append(h('div', { class: 'set-row' }, h('div', { class: 'set-ico' }, icon('mail', 20)), h('div', { class: 'grow' }, h('b', null, 'بريد استلام الرموز'), h('div', { class: 'muted small', dir: 'ltr' }, status.email))));
-      }
-      const toggle = h('button', { class: 'btn ' + (status.enabled ? 'ghost' : 'primary') + ' block lg', style: { marginTop: '14px' } }, status.enabled ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين');
-      toggle.disabled = !status.email_verified && !status.enabled;
-      toggle.onclick = async () => {
-        toggle.disabled = true;
-        try {
-          const next = !status.enabled;
-          await securityCall({ action: 'twofa_set', enabled: next });
-          status.enabled = next;
-          toggle.textContent = next ? 'إيقاف التحقق بخطوتين' : 'تفعيل التحقق بخطوتين';
-          toggle.className = 'btn ' + (next ? 'ghost' : 'primary') + ' block lg';
-          toast(next ? 'تم تفعيل التحقق بخطوتين' : 'تم إيقاف التحقق بخطوتين', 'ok');
-        } catch (e) { toast(e.message, 'err'); toggle.disabled = false; }
-      };
-      body.append(toggle);
-    }, { full: true });
-  }
-
   function claimSheet() {
     sheet('تفعيل حساب المالك', (body, close) => {
       const code = h('input', { class: 'input', placeholder: 'رمز المالك', dir: 'ltr', autocapitalize: 'characters' });
@@ -127,7 +90,6 @@ export async function settingsPage(root, params, ctx) {
       row('block', 'المحظورون', 'إدارة قائمة الحظر', null, blockedSheet),
       row('shield', 'تغيير كلمة المرور', null, null, passwordSheet),
       row('mail', 'البريد الإلكتروني للأمان', 'لاستعادة كلمة المرور إذا نسيتها', null, recoveryEmailSheet),
-      row('shield-check', 'التحقق بخطوتين', 'رمز Gmail إضافي عند تسجيل الدخول — اختياري', null, twoFactorSheet),
     ),
     state.perms.length ? h('h4', { class: 'sec' }, 'الإدارة') : null,
     state.perms.length ? h('div', { class: 'card-list' }, row('shield', 'لوحة الإدارة', 'حسب صلاحيات دورك', null, () => (location.hash = '#/admin'))) : null);
