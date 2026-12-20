@@ -9,3 +9,6 @@ Publish: NEXORA PRO 1.0.5802 — add a small translucent NEXORA PRO watermark to
 
 
 Build fix: Media3 1.4.1 overlay API compatibility; keep NEXORA PRO version 1.0.5802. [publish]
+
+
+Final cleanup: replace the watermarked download plugin method with a complete Media3 1.4.1 implementation. [publish]
