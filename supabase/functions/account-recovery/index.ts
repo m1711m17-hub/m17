@@ -7,32 +7,44 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
 const hash = async (code: string, uid: string) => { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${code}:${uid}:${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); };
 const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+const EXPECTED_SENDER = 'nexorapro.verify@gmail.com';
+const mask = (e: string) => e.replace(/^(.{1,2}).*(@.*)$/, '$1•••$2');
 async function sendMail(to: string, subject: string, html: string) {
-  const gu = Deno.env.get('GMAIL_USER'); const gp = (Deno.env.get('GMAIL_APP_PASSWORD') || '').replace(/\s+/g, '');
-  if (gu && gp) { const tr = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: gu, pass: gp } }); try { await tr.sendMail({ from: `NEXORA <${gu}>`, to, subject, html }); } catch (e) { console.error('gmail send failed', (e as Error).message); throw new Error('mail-failed'); } return; }
+  const gu = (Deno.env.get('GMAIL_USER') || '').trim(); const gp = (Deno.env.get('GMAIL_APP_PASSWORD') || '').replace(/\s+/g, '');
+  if (gu && gp) {
+    if (gu.toLowerCase() !== EXPECTED_SENDER) console.error('sender-mismatch: GMAIL_USER is not ' + EXPECTED_SENDER);
+    const tr = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: gu, pass: gp }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
+    try { await tr.sendMail({ from: `NEXORA <${gu}>`, to, subject, html }); }
+    catch (e) { console.error('gmail send failed', (e as Error).message); throw new Error('mail-failed'); }
+    console.log('mail sent via gmail from', gu, 'to', mask(to));
+    return;
+  }
   const key = Deno.env.get('BREVO_API_KEY'); const from = Deno.env.get('MAIL_FROM');
   if (!key || !from) throw new Error('mail-not-configured');
   const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: 'NEXORA', email: from }, to: [{ email: to }], subject, htmlContent: html }) });
-  if (!r.ok) throw new Error('mail-failed');
+  if (!r.ok) { console.error('brevo send failed', r.status); throw new Error('mail-failed'); }
+  console.log('mail sent via brevo from', from, 'to', mask(to));
 }
 const mailHtml = (title: string, code: string) => `<div dir="rtl" style="font-family:Arial,sans-serif;background:#050a14;color:#fff;padding:28px;border-radius:14px"><h2 style="color:#2f9bff">NEXORA</h2><p>${title}</p><p style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#22e0ff">${code}</p><p style="color:#9ab">الرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.</p></div>`;
 async function tooMany(uid: string) { const since = new Date(Date.now() - 3600e3).toISOString(); const { count } = await admin.from('recovery_codes').select('id', { count: 'exact', head: true }).eq('user_id', uid).gte('created_at', since); return (count ?? 0) >= 5; }
 async function issue(uid: string, email: string, purpose: 'verify' | 'reset' | 'login', title: string) {
   const code = newCode();
-  await admin.from('recovery_codes').update({ used: true }).eq('user_id', uid).eq('purpose', purpose).eq('used', false);
-  const { error } = await admin.from('recovery_codes').insert({ user_id: uid, purpose, email, code_hash: await hash(code, uid), expires_at: new Date(Date.now() + 10 * 60e3).toISOString() });
-  if (error) throw error;
-  await sendMail(email, 'رمز التحقق - NEXORA', mailHtml(title, code));
+  const { data: row, error } = await admin.from('recovery_codes').insert({ user_id: uid, purpose, email, code_hash: await hash(code, uid), expires_at: new Date(Date.now() + 10 * 60e3).toISOString() }).select('id').single();
+  if (error || !row) throw error || new Error('code-insert-failed');
+  try { await sendMail(email, 'رمز التحقق - NEXORA', mailHtml(title, code)); }
+  catch (e) { await admin.from('recovery_codes').delete().eq('id', row.id); throw e; } // فشل الإرسال لا يستهلك حد الطلبات ولا يُبطل الرمز السابق
+  await admin.from('recovery_codes').update({ used: true }).eq('user_id', uid).eq('purpose', purpose).eq('used', false).lt('id', row.id); // الرمز الجديد فقط يبقى صالحاً
 }
 async function consume(uid: string, purpose: 'verify' | 'reset' | 'login', code: string) {
   const { data: row } = await admin.from('recovery_codes').select('*').eq('user_id', uid).eq('purpose', purpose).eq('used', false).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (!row || row.attempts >= 5) return null;
   if (row.code_hash !== await hash(code, uid)) { await admin.from('recovery_codes').update({ attempts: row.attempts + 1 }).eq('id', row.id); return null; }
-  await admin.from('recovery_codes').update({ used: true }).eq('id', row.id);
+  const { data: claimed } = await admin.from('recovery_codes').update({ used: true }).eq('id', row.id).eq('used', false).select('id').maybeSingle();
+  if (!claimed) return null; // استُهلك للتو من طلب آخر
   return row;
 }
 async function authedUser(req: Request) { const t = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); if (!t) return null; const { data } = await admin.auth.getUser(t); return data?.user ?? null; }
-const mailErr = (e: Error) => e.message === 'mail-not-configured' ? json({ error: 'خدمة البريد غير مفعّلة بعد. أبلغ المالك.' }, 503) : json({ error: 'تعذر إرسال البريد. حاول لاحقاً.' }, 502);
+const mailErr = (e: Error) => e.message === 'mail-not-configured' ? json({ error: 'خدمة البريد غير مفعّلة بعد. أبلغ المالك.' }, 503) : e.message === 'mail-failed' ? json({ error: 'تعذر إرسال البريد. حاول لاحقاً.' }, 502) : json({ error: 'حدث خطأ غير متوقع. حاول لاحقاً.' }, 500);
 
 async function passwordLogin(usernameOrEmail: string, password: string) {
   const input = usernameOrEmail.trim().toLowerCase();
@@ -126,9 +138,11 @@ Deno.serve(async (req: Request) => {
       const email = String(b.email || '').trim().toLowerCase();
       if (!EMAIL.test(email)) return json({ error: 'البريد الإلكتروني غير صالح' }, 400);
       if (await tooMany(u.id)) return json({ error: 'محاولات كثيرة، حاول بعد ساعة' }, 429);
+      const { data: prev } = await admin.from('recovery_emails').select('*').eq('user_id', u.id).maybeSingle();
       const { error } = await admin.from('recovery_emails').upsert({ user_id: u.id, email, verified: false, created_at: new Date().toISOString() });
       if (error) throw error;
-      await issue(u.id, email, 'verify', 'رمز تأكيد بريدك الإلكتروني لحماية حسابك:');
+      try { await issue(u.id, email, 'verify', 'رمز تأكيد بريدك الإلكتروني لحماية حسابك:'); }
+      catch (e) { if (prev) await admin.from('recovery_emails').upsert(prev); else await admin.from('recovery_emails').delete().eq('user_id', u.id); throw e; } // فشل الإرسال: يرجع البريد السابق كما كان
       return json({ ok: true });
     }
     if (action === 'verify_email') {
