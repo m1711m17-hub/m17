@@ -68,6 +68,16 @@ export async function messagesPage(root) {
     tabsBox.querySelectorAll('.inbox-tab').forEach((b, i) => {
       b.classList.toggle('on', i === activeInboxTab);
       b.setAttribute('aria-pressed', i === activeInboxTab ? 'true' : 'false');
+      const count = i === 0 ? inboxRows.reduce((n, c) => n + Number(c.unread_count || 0), 0)
+        : i === 1 ? requestRows.length
+        : i === 2 ? (alertRows || []).filter((n) => n.type === 'follow').length
+        : i === 3 ? starredIds.size
+        : i === 4 ? (alertRows || []).filter((n) => ['like', 'comment', 'live'].includes(n.type)).length : 0;
+      let badge = b.querySelector('.inbox-tab-count');
+      if (count > 0) {
+        if (!badge) { badge = h('span', { class: 'inbox-tab-count' }); b.append(badge); }
+        badge.textContent = count > 99 ? '99+' : String(count);
+      } else if (badge) badge.remove();
     });
   }
   function paintConversations() {
@@ -165,6 +175,7 @@ export async function messagesPage(root) {
         .select('id,type,title,body,is_read,created_at,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role,is_verified)')
         .eq('user_id', state.me.id).order('created_at', { ascending: false }).limit(100) || [];
       paintInboxAlerts();
+      paintInboxTabs();
     } catch { clear(alertsBox); }
   }
 
@@ -219,6 +230,7 @@ export async function messagesPage(root) {
       ]);
       requestRows = requests || [];
       starredIds = new Set((stars || []).map((s) => s.partner_id));
+      paintInboxTabs();
       inboxPresence = new Map();
       const verP = verifiedSet(inboxRows.map((r) => r.partner_id));
       try { (await sb.rpc('get_presence', { ids: inboxRows.map((r) => r.partner_id) }) || []).forEach((p) => inboxPresence.set(p.user_id, p)); } catch {}
