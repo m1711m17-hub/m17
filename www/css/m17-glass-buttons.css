@@ -190,3 +190,8 @@
 .system-notice-more{display:block;margin:24px 0 0 auto;color:#f2f2f2;font-weight:650}
 .system-notice-expanded{margin-top:12px!important;padding-top:12px;border-top:1px solid rgba(70,150,255,.2)}
 @media(max-width:380px){.follower-line{gap:8px}.follower-message{min-width:92px;padding:0 10px}.suggestion-card{grid-template-columns:22px auto 1fr;gap:8px}.suggestion-card .follow-action{min-width:96px}.activity-preview{width:76px;height:76px}.system-notice-card{padding:17px 14px}}
+
+/* Inbox category counters — compact TikTok-style red badges. */
+.messages-page .inbox-tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.messages-page .inbox-tab-count{min-width:19px;height:19px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#f3295e;color:#fff;font-size:.68rem;font-weight:900;line-height:1;box-shadow:0 0 10px rgba(243,41,94,.35)}
+.messages-page .inbox-tab.on .inbox-tab-count{background:#ff315f;color:#fff}
