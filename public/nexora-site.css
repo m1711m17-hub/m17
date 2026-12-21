@@ -40,3 +40,42 @@ footer{border-top:1px solid rgba(130,190,255,.14)!important;color:#8199ba!import
 .faq summary{color:#eef6ff}
 @media(max-width:900px){main.wrap,footer{width:calc(100% - 110px)!important;margin-left:86px!important;margin-right:18px!important}.site-visual{grid-template-columns:1fr;gap:8px}.site-visual-copy{text-align:center}.site-visual img{max-width:620px;margin:auto}}
 @media(max-width:620px){main.wrap,footer{width:calc(100% - 28px)!important;margin:0 auto!important}.cs-sidebar{left:10px!important}.pagehead{padding:38px 0 20px!important}.site-visual{padding:12px;border-radius:21px;margin-bottom:22px}.site-visual-copy{padding:8px 6px}.site-visual-copy h2{font-size:24px}.card{padding:18px!important}}
+
+
+/* NEXORA PRO — vivid blue / red / gold premium finish */
+:root{--site-blue:#168cff;--site-red:#ff315d;--site-gold:#ffd43b;--site-cyan:#45d9ff}
+body{background-color:#050918!important;background-image:radial-gradient(ellipse at 82% 4%,rgba(20,119,255,.30),transparent 34%),radial-gradient(ellipse at 12% 42%,rgba(255,39,83,.20),transparent 31%),radial-gradient(ellipse at 55% 100%,rgba(255,190,25,.10),transparent 34%),linear-gradient(145deg,#050918 0%,#09152b 48%,#100b1b 100%)!important}
+.pagehead .eyebrow,.site-visual-copy small{color:#ffd84a!important;text-shadow:0 0 18px rgba(255,205,45,.26)}
+.pagehead h1{background:linear-gradient(100deg,#fff 4%,#50caff 34%,#ffd43b 68%,#ff496c 96%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.cs-brandmark,.cs-avatar{background:linear-gradient(135deg,#168cff 0%,#2458dc 48%,#ff315d 78%,#ffd43b 100%)!important}
+.cs-status{color:#ffd84a!important;text-shadow:0 0 12px rgba(255,212,59,.28)}
+.cs-link:hover,.cs-link.active{background:linear-gradient(100deg,rgba(22,140,255,.28),rgba(255,49,93,.20),rgba(255,212,59,.10))!important;border-color:rgba(255,212,59,.38)!important;box-shadow:inset 0 1px rgba(255,255,255,.10),0 0 22px rgba(22,140,255,.12)!important}
+.card,.notice,.faq details{border-color:rgba(255,212,59,.20)!important;background:linear-gradient(145deg,rgba(18,48,88,.84),rgba(12,20,42,.88) 58%,rgba(55,19,37,.72))!important}
+.card:hover{border-color:rgba(255,212,59,.55)!important;box-shadow:0 22px 48px rgba(0,0,0,.3),0 0 25px rgba(255,190,35,.10)!important}
+.btn{background:linear-gradient(105deg,#0878ff 0%,#245de5 42%,#ed3159 76%,#f4bd25 100%)!important;border:1px solid rgba(255,224,115,.65)!important;box-shadow:0 12px 30px rgba(18,116,255,.25),0 0 22px rgba(255,49,93,.12),inset 0 1px rgba(255,255,255,.38)!important}
+.btn:hover{box-shadow:0 16px 38px rgba(18,116,255,.34),0 0 26px rgba(255,196,45,.20)!important}
+.btn.secondary{background:linear-gradient(120deg,rgba(22,140,255,.15),rgba(255,49,93,.10),rgba(255,212,59,.08))!important;border-color:rgba(255,212,59,.30)!important}
+input,textarea,select{border-color:rgba(255,212,59,.25)!important}
+input:focus,textarea:focus,select:focus{outline-color:rgba(255,212,59,.38)!important}
+.site-visual{border-color:rgba(255,212,59,.30)!important;background:linear-gradient(120deg,rgba(12,56,111,.88),rgba(12,20,41,.91) 55%,rgba(100,18,43,.66))!important;box-shadow:0 24px 64px rgba(0,0,0,.30),0 0 34px rgba(20,126,255,.10),inset 0 1px rgba(255,255,255,.10)!important}
+.site-visual:before{background:#ffca28!important;opacity:.18!important}
+.site-visual img{filter:drop-shadow(0 22px 35px rgba(0,0,0,.38)) drop-shadow(0 0 14px rgba(22,140,255,.12))!important}
+footer{border-color:rgba(255,212,59,.18)!important}
+@media(max-width:900px){main.wrap,footer{width:calc(100% - 104px)!important;margin-left:86px!important;margin-right:18px!important}}
+@media(max-width:620px){
+  html,body{max-width:100%;overflow-x:hidden!important}
+  main.wrap,footer{width:calc(100% - 24px)!important;max-width:100%!important;margin:0 auto!important}
+  .cs-sidebar{left:7px!important;right:auto!important;top:8px!important;bottom:8px!important}
+  .pagehead{padding:34px 0 18px!important}
+  .pagehead h1{font-size:clamp(27px,8vw,36px)!important}
+  .site-visual{grid-template-columns:minmax(0,1fr)!important;width:100%;padding:12px!important;gap:10px!important;border-radius:20px!important}
+  .site-visual-copy{padding:8px 5px!important;text-align:center!important}
+  .site-visual-copy h2{font-size:22px!important}
+  .site-visual-copy p{font-size:14px!important;line-height:1.8!important}
+  .site-visual img{width:100%!important;max-width:100%!important;height:auto!important}
+  .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  .card,.notice{padding:17px!important;border-radius:18px!important}
+  .btn{max-width:100%;min-height:46px;padding:11px 16px!important}
+  footer{padding-bottom:28px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
