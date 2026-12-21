@@ -62,6 +62,8 @@ export async function messagesPage(root) {
   const tabNames = ['الرئيسي', 'الطلبات', 'غير مقروءة', 'تم وضع نجمة'];
   let activeInboxTab = 0;
   let inboxRows = [];
+  let requestRows = [];
+  let starredIds = new Set();
   function paintInboxTabs() {
     tabsBox.querySelectorAll('.inbox-tab').forEach((b, i) => {
       b.classList.toggle('on', i === activeInboxTab);
@@ -70,18 +72,35 @@ export async function messagesPage(root) {
   }
   function paintConversations() {
     clear(list);
-    const visible = activeInboxTab === 2
-      ? inboxRows.filter((c) => Number(c.unread_count) > 0)
-      : inboxRows;
+    if (activeInboxTab === 1) {
+      if (!requestRows.length) return list.append(h('div', { class: 'empty' }, icon('mail', 42), h('h3', null, 'لا توجد طلبات رسائل'), h('p', null, 'ستظهر هنا رسائل الأشخاص الذين لا تتابعهم.')));
+      requestRows.forEach((r) => {
+        const item = h('div', { class: 'user-row conv inbox-request-row' },
+          h('span', { class: 'av-wrap' }, avatar(r, 52)),
+          h('div', { class: 'grow' }, h('b', null, r.display_name || r.username),
+            h('div', { class: 'muted ellipsis' }, r.last_body || (r.last_media_type ? 'أرسل وسائط' : 'طلب مراسلة')),
+            h('div', { class: 'row inbox-request-actions' },
+              h('button', { class: 'btn primary', type: 'button', onclick: async (e) => { e.stopPropagation(); try { const ok = await sb.rpc('respond_to_message_request', { p_sender_id: r.sender_id, p_accept: true }); if (ok === false) throw new Error('تعذر قبول الطلب'); toast('تم قبول طلب المراسلة'); await load(); } catch (err) { toast(err.message, 'err'); } } }, 'قبول'),
+              h('button', { class: 'btn ghost', type: 'button', onclick: async (e) => { e.stopPropagation(); try { const ok = await sb.rpc('respond_to_message_request', { p_sender_id: r.sender_id, p_accept: false }); if (ok === false) throw new Error('تعذر رفض الطلب'); toast('تم رفض الطلب'); await load(); } catch (err) { toast(err.message, 'err'); } } }, 'رفض'))));
+        list.append(item);
+      });
+      return;
+    }
+    let visible = activeInboxTab === 2 ? inboxRows.filter((c) => Number(c.unread_count) > 0) : inboxRows;
+    if (activeInboxTab === 3) visible = inboxRows.filter((c) => starredIds.has(c.partner_id));
     if (!visible.length) {
-      list.append(h('div', { class: 'empty' },
-        icon('chat', 44),
-        h('h3', null, activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : 'لا توجد محادثات'),
-        h('p', null, activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
+      const title = activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
+      list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, title),
+        h('p', null, activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط النجمة بجانب أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
     } else {
-      visible.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !inboxPresence.get(c.partner_id)?.online })),
-        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(inboxVerified.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
-          h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
+      visible.forEach((c) => {
+        const row = h('div', { class: 'inbox-conv-wrap' },
+          h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !inboxPresence.get(c.partner_id)?.online })),
+            h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(inboxVerified.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
+              h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null))),
+          h('button', { class: 'inbox-star-btn' + (starredIds.has(c.partner_id) ? ' on' : ''), type: 'button', 'aria-label': starredIds.has(c.partner_id) ? 'إزالة النجمة' : 'تمييز المحادثة', onclick: async () => { const next = !starredIds.has(c.partner_id); try { await sb.rpc('set_conversation_star', { p_partner_id: c.partner_id, p_starred: next }); if (next) starredIds.add(c.partner_id); else starredIds.delete(c.partner_id); paintConversations(); } catch (e) { toast(e.message, 'err'); } } }, icon('star', 19)));
+        list.append(row);
+      });
     }
     if (activeInboxTab === 0) list.append(aiRow);
   }
@@ -89,10 +108,6 @@ export async function messagesPage(root) {
     type: 'button', class: 'inbox-tab' + (i === 0 ? ' on' : ''),
     'aria-pressed': i === 0 ? 'true' : 'false',
     onclick: () => {
-      if (i === 1 || i === 3) {
-        toast(i === 1 ? 'فلتر الطلبات يحتاج ربط نظام طلبات المحادثات.' : 'ميزة تمييز المحادثات بنجمة غير مربوطة حالياً.', 'info');
-        return;
-      }
       activeInboxTab = i;
       paintInboxTabs();
       paintConversations();
@@ -196,6 +211,12 @@ export async function messagesPage(root) {
     try {
       const rows = await sb.rpc('my_conversations');
       inboxRows = rows || [];
+      const [requests, stars] = await Promise.all([
+        sb.rpc('get_message_requests').catch(() => []),
+        sb.from('conversation_stars').select('partner_id').eq('user_id', state.me.id).catch(() => [])
+      ]);
+      requestRows = requests || [];
+      starredIds = new Set((stars || []).map((s) => s.partner_id));
       inboxPresence = new Map();
       const verP = verifiedSet(inboxRows.map((r) => r.partner_id));
       try { (await sb.rpc('get_presence', { ids: inboxRows.map((r) => r.partner_id) }) || []).forEach((p) => inboxPresence.set(p.user_id, p)); } catch {}
