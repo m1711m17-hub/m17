@@ -578,6 +578,7 @@ export async function chatPage(root, params) {
       !call ? { label: 'إعادة توجيه', icon: 'forward', run: () => forwardDialog([m]) } : null,
       m.body && !call ? { label: 'نسخ', icon: 'copy', run: () => copyText(m.body) } : null,
       { label: 'تحديد', icon: 'selectall', run: () => enterSel(m.id) },
+      !mine ? { label: 'إبلاغ عن الرسالة', icon: 'flag', run: () => reportDialog('message', m.id) } : null,
       { label: 'حذف لديّ', icon: 'trash', danger: true, run: () => delMine([m.id]) },
       mine ? { label: 'حذف لدى الجميع', icon: 'trash', danger: true, run: () => delAll([m.id]) } : null,
     ]);
