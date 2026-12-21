@@ -7,6 +7,7 @@ import { galleryPlugin } from '../lib/gallery.js';
 import { pickFromGallery } from './gallery.js';
 import { FILTERS as BASE_FILTERS, requestCameraAccess } from './camera.js';
 import { pending } from './quickcompose.js';
+import { openPublish } from './publish.js';
 
 const FILTERS = [
   ...BASE_FILTERS,
@@ -44,7 +45,7 @@ const P = {
 export function openRecorder({ onLive, onClose } = {}) {
   let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, beauty = false, torch = false, timerIdx = 0;
   let mode = 'v15', rec = null, chunks = [], recState = 'idle', activeMs = 0, tickAt = 0, tickT = 0, discard = false, countT = null;
-  let result = null, resultUrl = null, music = null, script = '', speedIdx = 1, teleRaf = 0, thumbT = 0;
+  let result = null, resultMeta = { durationMs: 0, fromGallery: false }, publishClose = null, resultUrl = null, music = null, script = '', speedIdx = 1, teleRaf = 0, thumbT = 0;
   let audioCtx = null;
 
   // ---------- DOM ----------
@@ -276,7 +277,7 @@ export function openRecorder({ onLive, onClose } = {}) {
   }
   function takePhoto() {
     if (!canvas.width) return toast('الكاميرا غير جاهزة بعد', 'err');
-    canvas.toBlob((b) => { if (!b) return toast('تعذّر التقاط الصورة', 'err'); showResult(new File([b], `photo_${Date.now()}.jpg`, { type: 'image/jpeg' })); }, 'image/jpeg', 0.9);
+    canvas.toBlob((b) => { if (!b) return toast('تعذّر التقاط الصورة', 'err'); showResult(new File([b], `photo_${Date.now()}.jpg`, { type: 'image/jpeg' }), { durationMs: 0, fromGallery: false }); }, 'image/jpeg', 0.9);
   }
   function startRec() {
     if (!window.MediaRecorder || !canvas.captureStream) return toast('تسجيل الفيديو غير مدعوم على هذا الجهاز', 'err');
@@ -293,7 +294,7 @@ export function openRecorder({ onLive, onClose } = {}) {
       const type = (rec?.mimeType || 'video/webm').split(';')[0]; const blob = new Blob(chunks, { type }); rec = null; recState = 'idle'; chunks = [];
       if (discard || closed) return;
       if (blob.size < 500) { toast('الفيديو قصير جداً، أعد المحاولة', 'err'); return; }
-      showResult(new File([blob], `video_${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}`, { type }));
+      showResult(new File([blob], `video_${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}`, { type }), { durationMs: activeMs, fromGallery: false });
     };
     rec.start(500); recState = 'recording'; activeMs = 0; tickAt = performance.now();
     setRecUi(true); ring.classList.add('rec'); pauseBtn.replaceChildren(icon('pause', 22));
@@ -315,8 +316,8 @@ export function openRecorder({ onLive, onClose } = {}) {
   function abortRec() { discard = true; finishRec(); }
 
   // ---------- result ----------
-  function showResult(file) {
-    result = file; if (resultUrl) URL.revokeObjectURL(resultUrl); resultUrl = URL.createObjectURL(file);
+  function showResult(file, meta = {}) {
+    result = file; resultMeta = { durationMs: meta.durationMs || 0, fromGallery: !!meta.fromGallery }; if (resultUrl) URL.revokeObjectURL(resultUrl); resultUrl = URL.createObjectURL(file);
     pvMedia.replaceChildren(file.type.startsWith('video') ? h('video', { src: resultUrl, playsinline: true, autoplay: true, loop: true, muted: false }) : h('img', { src: resultUrl, alt: '' }));
     stopStream(); clearInterval(thumbT); live.hidden = true; pv.hidden = false; tele.hidden = true; stopTele();
   }
@@ -326,9 +327,14 @@ export function openRecorder({ onLive, onClose } = {}) {
   }
   function next(story) {
     if (!result) return;
-    pending.file = result; pending.story = !!story;
-    const hash = story ? '#/compose?story=1' : '#/compose';
-    close(); location.hash = hash;
+    if (story) { pending.file = result; pending.story = true; close(); location.hash = '#/compose?story=1'; return; }
+    // «التالي»: شاشة النشر بأسلوب تيك توك فوق المعاينة؛ الرجوع منها يعيدك للمعاينة، والنشر الناجح يغلق كل شيء.
+    pvMedia.querySelector('video')?.pause();
+    publishClose = openPublish({
+      file: result, durationMs: resultMeta.durationMs, fromGallery: resultMeta.fromGallery,
+      onBack: () => { publishClose = null; pvMedia.querySelector('video')?.play?.().catch(() => {}); },
+      onDone: () => { publishClose = null; close(); location.hash = '#/home'; },
+    });
   }
 
   // ---------- gallery ----------
@@ -349,14 +355,15 @@ export function openRecorder({ onLive, onClose } = {}) {
       const picked = await pickFromGallery({ image: true, video: true, multiple: false, label: 'اختيار' });
       if (closed) return;
       if (picked === 'system') { fileIn.click(); return; }
-      if (picked && picked[0]) showResult(picked[0]); else start();
+      if (picked && picked[0]) showResult(picked[0], { durationMs: 0, fromGallery: true }); else start();
     } catch { if (!closed) start(); }
   }
-  fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) showResult(f); else if (!stream) start(); };
+  fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) showResult(f, { durationMs: 0, fromGallery: true }); else if (!stream) start(); };
 
   // ---------- lifecycle ----------
   function close() {
     if (closed) return; closed = true;
+    try { publishClose?.(); } catch { /* */ } publishClose = null;
     abortRec(); clearInterval(tickT); clearInterval(thumbT); clearInterval(countT); stopTele(); stopStream(); clearMusic();
     try { audioCtx?.close(); } catch { /* */ }
     if (resultUrl) URL.revokeObjectURL(resultUrl);
