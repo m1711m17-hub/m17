@@ -732,3 +732,5 @@ export async function chatPage(root, params) {
     root.classList.remove('chat-root');
   };
 }
+
+// Inbox refresh trigger for NEXORA glass layout
