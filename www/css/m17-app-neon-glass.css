@@ -67,3 +67,41 @@ body::before{background:radial-gradient(900px 500px at 85% -10%,rgba(33,111,255,
 .empty{background:linear-gradient(145deg,rgba(9,29,57,.55),rgba(18,9,43,.58));border:1px solid rgba(75,163,255,.2);border-radius:24px}
 @media(max-width:380px){.page{padding-inline:11px}.tabbar{inset-inline:8px}.tab{min-width:48px}}
 @media(prefers-reduced-motion:reduce){.user-row,.set-row{transition:none}}
+
+
+/* NEXORA inbox reference palette: keep existing geometry, restore blue glass
+   after the later notification-page rules above. */
+.social-notify-page .chip{
+  background:linear-gradient(145deg,rgba(15,29,55,.92),rgba(5,13,29,.96))!important;
+  border:1px solid rgba(43,145,255,.35)!important;
+  color:var(--text)!important;
+}
+.social-notify-page .chip.on{
+  color:#29d9ff!important;
+  border-color:#078dff!important;
+  background:linear-gradient(145deg,rgba(0,105,190,.28),rgba(3,17,40,.98))!important;
+  box-shadow:0 0 12px rgba(0,139,255,.22),inset 0 0 12px rgba(0,139,255,.08)!important;
+}
+.social-notify-page .follower-message{
+  background:linear-gradient(145deg,rgba(8,42,78,.96),rgba(5,18,39,.98))!important;
+  border:1px solid rgba(43,145,255,.42)!important;
+  color:#eaf6ff!important;
+}
+.social-notify-page .suggestion-card{border-bottom-color:rgba(43,145,255,.22)!important}
+.social-notify-page .suggestion-card .follow-action.following{
+  background:linear-gradient(145deg,rgba(8,42,78,.96),rgba(5,18,39,.98))!important;
+  color:#dceeff!important;
+  border:1px solid rgba(43,145,255,.35)!important;
+}
+.social-notify-page .activity-item{border-bottom-color:rgba(43,145,255,.20)!important}
+.social-notify-page .activity-preview{
+  background:linear-gradient(145deg,rgba(12,31,58,.96),rgba(5,14,31,.98))!important;
+  border:1px solid rgba(43,145,255,.3)!important;
+  color:#8bcaff!important;
+}
+.social-notify-page .system-notice-card{
+  background:linear-gradient(145deg,rgba(8,25,52,.98),rgba(4,12,29,.99))!important;
+  border:1px solid rgba(43,145,255,.42)!important;
+  box-shadow:0 0 14px rgba(0,115,255,.12),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+.social-notify-page .system-notice-expanded{border-top-color:rgba(43,145,255,.25)!important}
