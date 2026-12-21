@@ -58,6 +58,15 @@ function bodyParts(text) {
 export async function messagesPage(root) {
   root.classList.add('messages-page');
   const storiesBox = h('section', { class: 'inbox-stories-wrap' });
+  const tabsBox = h('nav', { class: 'inbox-tabs', 'aria-label': 'فلاتر صندوق الوارد' });
+  const tabNames = ['الرئيسي', 'الطلبات', 'غير مقروءة', 'تم وضع نجمة'];
+  tabNames.forEach((name, i) => tabsBox.append(h('button', {
+    type: 'button', class: 'inbox-tab' + (i === 0 ? ' on' : ''),
+    onclick: () => {
+      tabsBox.querySelectorAll('.inbox-tab').forEach((b) => b.classList.remove('on'));
+      tabsBox.children[i]?.classList.add('on');
+    }
+  }, name)));
   const alertsBox = h('section', { class: 'inbox-alerts' });
   const list = h('div', { class: 'card-list inbox-conversations' });
   const newBtn = h('button', { class: 'icon-btn', 'aria-label': 'محادثة جديدة', onclick: newChat }, icon('edit', 22));
@@ -69,7 +78,7 @@ export async function messagesPage(root) {
       h('div', { class: 'row between' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
       h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
   root.append(headerBar('صندوق الوارد', { right: [groupsBtn, logBtn, newBtn] }),
-    h('div', { class: 'page inbox-page' }, storiesBox, alertsBox, list));
+    h('div', { class: 'page inbox-page' }, storiesBox, tabsBox, alertsBox, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {
