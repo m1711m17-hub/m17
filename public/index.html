@@ -133,4 +133,4 @@ document.getElementById("adminRefresh").addEventListener("click",loadStats);
 document.getElementById("saveAnnouncement").addEventListener("click",async()=>{const b=document.getElementById("saveAnnouncement"),m=document.getElementById("contentMessage");b.disabled=true;m.textContent="جارٍ الحفظ…";try{await adminCall({action:"save_content",content_key:"announcement",content_value:{message:document.getElementById("announcementText").value.trim(),link:document.getElementById("announcementLink").value.trim(),link_label:document.getElementById("announcementLabel").value.trim(),enabled:document.getElementById("announcementEnabled").checked}});m.textContent="تم حفظ الإعلان. سيظهر للزوار عند تحديث صفحات الموقع."}catch(e){m.textContent=e.message}finally{b.disabled=false}});
 const saved=sessionStorage.getItem(tokenKey);if(saved){call({action:"verify",token:saved}).then(()=>loggedIn()).catch(()=>loggedOut())}
 })();
-</script><script src="nexora-analytics.js?v=1" defer></script></body></html>
+</script><script src="nexora-analytics.js?v=1" defer></script><script src="nexora-site.js?v=1" defer></script></body></html>
