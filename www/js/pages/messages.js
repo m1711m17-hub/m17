@@ -1,5 +1,5 @@
 import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox, verifiedBadge } from '../lib/dom.js';
-import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verifiedSet, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence } from '../api.js';
+import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verifiedSet, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence, followingIds } from '../api.js';
 import { POLL_CHAT_MS } from '../config.js';
 import { headerBar, bellButton } from './home.js';
 import { userRow } from './explore.js';
@@ -11,6 +11,7 @@ import { placeCall } from './calls.js';
 import { openWatch } from './live.js';
 import { postLinkRe, postIdOfMatch, rawMediaRe, isVideoUrl, friendlyBody } from '../lib/postlink.js';
 import { openExternal } from '../update.js';
+import { loadStoryGroups, storyBar } from './stories.js';
 
 function readLiveShare(body) {
   const hit = /^NEXORA_LIVE\|([^|]+)\|([^|]+)\|([^|]*)\|([^|]*)(?:\n([\s\S]*))?$/.exec(String(body || ''));
@@ -56,7 +57,9 @@ function bodyParts(text) {
 }
 export async function messagesPage(root) {
   root.classList.add('messages-page');
-  const list = h('div', { class: 'card-list' });
+  const storiesBox = h('section', { class: 'inbox-stories-wrap' });
+  const alertsBox = h('section', { class: 'inbox-alerts' });
+  const list = h('div', { class: 'card-list inbox-conversations' });
   const newBtn = h('button', { class: 'icon-btn', 'aria-label': 'محادثة جديدة', onclick: newChat }, icon('edit', 22));
   const logBtn = h('button', { class: 'icon-btn', 'aria-label': 'سجل المكالمات', onclick: () => (location.hash = '#/calls') }, icon('phone', 22));
   const groupsBtn = h('button', { class: 'icon-btn', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, icon('users', 22));
@@ -65,7 +68,8 @@ export async function messagesPage(root) {
     h('div', { class: 'grow' },
       h('div', { class: 'row between' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
       h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
-  root.append(headerBar('الرسائل', { right: [groupsBtn, logBtn, newBtn, bellButton()] }), h('div', { class: 'page' }, aiRow, list));
+  root.append(headerBar('صندوق الوارد', { right: [groupsBtn, logBtn, newBtn] }),
+    h('div', { class: 'page inbox-page' }, storiesBox, alertsBox, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {
@@ -75,7 +79,7 @@ export async function messagesPage(root) {
       input.addEventListener('input', () => {
         clearTimeout(t);
         t = setTimeout(async () => {
-          const q = input.value.trim().replace(/^@/, '').replace(/[%*,()\\]/g, ' ').trim();
+          const q = input.value.trim().replace(/^@/, '').replace(/[%*,()\\\\]/g, ' ').trim();
           if (!q) return clear(res);
           try {
             const us = (await sb.from('profiles').select(PROFILE_MINI).or(`username.ilike.*${q}*,display_name.ilike.*${q}*`).limit(15)).filter((u) => u.id !== state.me.id);
@@ -89,29 +93,89 @@ export async function messagesPage(root) {
     }, { full: true });
   }
 
+  async function loadStories() {
+    try {
+      const ids = await followingIds();
+      const groups = await loadStoryGroups(ids);
+      clear(storiesBox).append(storyBar(groups, loadStories));
+    } catch (e) { clear(storiesBox); }
+  }
+
+  let alertRows = [];
+  async function loadInboxAlerts() {
+    try {
+      alertRows = await sb.from('notifications')
+        .select('id,type,title,body,is_read,created_at,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role,is_verified)')
+        .eq('user_id', state.me.id).order('created_at', { ascending: false }).limit(100) || [];
+      paintInboxAlerts();
+    } catch { clear(alertsBox); }
+  }
+
+  function paintInboxAlerts() {
+    clear(alertsBox);
+    const follows = alertRows.filter((n) => n.type === 'follow');
+    const activity = alertRows.filter((n) => ['like', 'comment', 'live'].includes(n.type));
+    const system = alertRows.filter((n) => ['system', 'broadcast'].includes(n.type));
+    const latest = (items) => items[0];
+    const makeCard = (kind, title, detail, count, item) => {
+      const iconName = kind === 'followers' ? 'users' : kind === 'activity' ? 'heart' : 'inbox';
+      const tone = kind === 'followers' ? 'followers' : kind === 'activity' ? 'activity' : 'system';
+      const unread = itemsUnread(kind);
+      const card = h('button', { class: 'inbox-alert-card ' + tone, onclick: () => { location.hash = '#/notifications'; } },
+        h('span', { class: 'inbox-alert-icon' }, icon(iconName, 23)),
+        h('span', { class: 'inbox-alert-copy' },
+          h('b', null, title),
+          h('span', { class: 'inbox-alert-detail' }, detail || 'لا توجد إشعارات جديدة'),
+          item ? h('span', { class: 'inbox-alert-time' }, timeAgo(item.created_at)) : null),
+        count ? h('span', { class: 'inbox-alert-count' }, count > 99 ? '99+' : count) : null,
+        unread ? h('i', { class: 'inbox-alert-dot' }) : null);
+      return card;
+    };
+    function itemsUnread(kind) {
+      const items = kind === 'followers' ? follows : kind === 'activity' ? activity : system;
+      return items.some((n) => !n.is_read);
+    }
+    const f = latest(follows), a = latest(activity), s = latest(system);
+    const fText = f ? (f.actor?.display_name || f.actor?.username || 'مستخدم') + ' بدأ بمتابعتك' : 'ستظهر هنا المتابعات الجديدة';
+    const aText = a ? (a.actor?.display_name || a.actor?.username || 'مستخدم') + ' ' + ({ like: 'أعجب بمنشورك', comment: 'علّق على منشورك', live: 'بدأ بثاً مباشراً' }[a.type] || 'تفاعل معك') : 'الإعجابات والتعليقات والبث المباشر';
+    const sText = s ? (s.title || s.body || 'لديك إشعار من إدارة NEXORA') : 'تنبيهات الإدارة وتذكيرات LIVE';
+    alertsBox.append(
+      makeCard('followers', 'متابعون جدد', fText, follows.length, f),
+      makeCard('activity', 'النشاط', aText, activity.length, a),
+      makeCard('system', 'إشعارات النظام', sText, system.length, s));
+  }
+
   let unwatchList = () => {};
   async function load() {
     try {
       const rows = await sb.rpc('my_conversations');
       clear(list);
-      if (!rows.length) list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, 'لا توجد محادثات'), h('p', null, 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
       let pres = new Map();
       const verP = verifiedSet(rows.map((r) => r.partner_id));
       try { (await sb.rpc('get_presence', { ids: rows.map((r) => r.partner_id) }) || []).forEach((p) => pres.set(p.user_id, p)); } catch {}
       const ver = await verP;
       unwatchList(); unwatchList = watchPresence(rows.map((r) => r.partner_id), (r) => { const d = list.querySelector(`.online-dot[data-uid="${r.user_id}"]`); if (d) d.hidden = !r.online; });
+      if (!rows.length) list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, 'لا توجد محادثات'), h('p', null, 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
       rows.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !pres.get(c.partner_id)?.online })),
         h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(ver.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
           h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
+      list.append(aiRow);
     } catch (e) { clear(list).append(h('div', { class: 'empty' }, e.message)); }
   }
-  await load();
+  await Promise.all([loadStories(), loadInboxAlerts(), load()]);
   let t = null; const soon = () => { clearTimeout(t); t = setTimeout(load, 350); };
+  let alertTimer = null;
+  const refreshAlerts = () => { clearTimeout(alertTimer); alertTimer = setTimeout(loadInboxAlerts, 250); };
   ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.addEventListener(e, soon));
-  const iv = setInterval(() => { if (!document.hidden && !rtLive()) load(); }, 6000);
-  return () => { unwatchList(); clearInterval(iv); clearTimeout(t); ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.removeEventListener(e, soon)); root.classList.remove('messages-page'); };
+  ['rt:notification', 'm17:resume'].forEach((e) => bus.addEventListener(e, refreshAlerts));
+  const iv = setInterval(() => { if (!document.hidden && !rtLive()) { load(); loadInboxAlerts(); } }, 12000);
+  return () => {
+    unwatchList(); clearInterval(iv); clearTimeout(t); clearTimeout(alertTimer);
+    ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.removeEventListener(e, soon));
+    ['rt:notification', 'm17:resume'].forEach((e) => bus.removeEventListener(e, refreshAlerts));
+    root.classList.remove('messages-page');
+  };
 }
-
 export async function chatPage(root, params) {
   const peer = await sb.from('profiles').select(PROFILE_MINI).eq('username', params.username).one();
   if (!peer) { root.append(headerBar('محادثة', { back: true }), h('div', { class: 'empty' }, 'المستخدم غير موجود')); return; }
