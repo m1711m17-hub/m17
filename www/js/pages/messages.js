@@ -60,11 +60,42 @@ export async function messagesPage(root) {
   const storiesBox = h('section', { class: 'inbox-stories-wrap' });
   const tabsBox = h('nav', { class: 'inbox-tabs', 'aria-label': 'فلاتر صندوق الوارد' });
   const tabNames = ['الرئيسي', 'الطلبات', 'غير مقروءة', 'تم وضع نجمة'];
+  let activeInboxTab = 0;
+  let inboxRows = [];
+  function paintInboxTabs() {
+    tabsBox.querySelectorAll('.inbox-tab').forEach((b, i) => {
+      b.classList.toggle('on', i === activeInboxTab);
+      b.setAttribute('aria-pressed', i === activeInboxTab ? 'true' : 'false');
+    });
+  }
+  function paintConversations() {
+    clear(list);
+    const visible = activeInboxTab === 2
+      ? inboxRows.filter((c) => Number(c.unread_count) > 0)
+      : inboxRows;
+    if (!visible.length) {
+      list.append(h('div', { class: 'empty' },
+        icon('chat', 44),
+        h('h3', null, activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : 'لا توجد محادثات'),
+        h('p', null, activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
+    } else {
+      visible.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !inboxPresence.get(c.partner_id)?.online })),
+        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(inboxVerified.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
+          h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
+      if (activeInboxTab === 0) list.append(aiRow);
+    }
+  }
   tabNames.forEach((name, i) => tabsBox.append(h('button', {
     type: 'button', class: 'inbox-tab' + (i === 0 ? ' on' : ''),
+    'aria-pressed': i === 0 ? 'true' : 'false',
     onclick: () => {
-      tabsBox.querySelectorAll('.inbox-tab').forEach((b) => b.classList.remove('on'));
-      tabsBox.children[i]?.classList.add('on');
+      if (i === 1 || i === 3) {
+        toast(i === 1 ? 'فلتر الطلبات يحتاج ربط نظام طلبات المحادثات.' : 'ميزة تمييز المحادثات بنجمة غير مربوطة حالياً.', 'info');
+        return;
+      }
+      activeInboxTab = i;
+      paintInboxTabs();
+      paintConversations();
     }
   }, name)));
   const alertsBox = h('section', { class: 'inbox-alerts' });
@@ -159,21 +190,18 @@ export async function messagesPage(root) {
     }
   }
 
+  let inboxPresence = new Map(), inboxVerified = new Set();
   let unwatchList = () => {};
   async function load() {
     try {
       const rows = await sb.rpc('my_conversations');
-      clear(list);
-      let pres = new Map();
-      const verP = verifiedSet(rows.map((r) => r.partner_id));
-      try { (await sb.rpc('get_presence', { ids: rows.map((r) => r.partner_id) }) || []).forEach((p) => pres.set(p.user_id, p)); } catch {}
-      const ver = await verP;
-      unwatchList(); unwatchList = watchPresence(rows.map((r) => r.partner_id), (r) => { const d = list.querySelector(`.online-dot[data-uid="${r.user_id}"]`); if (d) d.hidden = !r.online; });
-      if (!rows.length) list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, 'لا توجد محادثات'), h('p', null, 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
-      rows.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !pres.get(c.partner_id)?.online })),
-        h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(ver.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
-          h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
-      list.append(aiRow);
+      inboxRows = rows || [];
+      inboxPresence = new Map();
+      const verP = verifiedSet(inboxRows.map((r) => r.partner_id));
+      try { (await sb.rpc('get_presence', { ids: inboxRows.map((r) => r.partner_id) }) || []).forEach((p) => inboxPresence.set(p.user_id, p)); } catch {}
+      inboxVerified = await verP;
+      unwatchList(); unwatchList = watchPresence(inboxRows.map((r) => r.partner_id), (r) => { const d = list.querySelector(`.online-dot[data-uid="${r.user_id}"]`); if (d) d.hidden = !r.online; });
+      paintConversations();
     } catch (e) { clear(list).append(h('div', { class: 'empty' }, e.message)); }
   }
   await Promise.all([loadStories(), loadInboxAlerts(), load()]);
