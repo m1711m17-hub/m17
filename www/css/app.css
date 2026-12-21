@@ -3041,3 +3041,55 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 .member-rank-badge.rank-featured_creator{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.38);color:#c7a8ff}
 .member-rank-badge.rank-vip{background:rgba(255,179,64,.14);border-color:rgba(255,179,64,.4);color:#ffc66e}
 .member-rank-badge.rank-ambassador{background:linear-gradient(110deg,rgba(34,224,255,.18),rgba(139,92,246,.2));border-color:rgba(34,224,255,.48);color:#8deaff;box-shadow:0 0 12px rgba(34,224,255,.12)}
+
+
+/* ---------- NEXORA social notifications: dedicated reference-style pages ---------- */
+.social-notify-page{padding-top:14px;padding-bottom:calc(var(--tab) + 30px)}
+.social-notify-page .chips{gap:8px;margin:2px 0 18px}
+.social-notify-page .chip{background:#252525;border:0;color:#f1f1f1;border-radius:15px;padding:9px 17px;font-weight:750}
+.social-notify-page .chip.on{background:#073f4a;color:#63eaff;box-shadow:none}
+.followers-screen{padding-top:18px}
+.followers-recent{display:flex;flex-direction:column;gap:22px;margin:20px 0 12px}
+.follower-line{display:flex;align-items:center;gap:12px;min-height:82px;direction:rtl}
+.follower-person{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.follower-person .grow{display:flex;flex-direction:column;gap:2px}
+.follower-person b{font-size:1rem}
+.follower-message{min-width:112px;border-radius:24px;background:#303030;color:#fff;border:0}
+.followers-show-more{display:flex;justify-content:center;min-height:30px;margin:4px 0 26px}
+.followers-more-btn{color:#999;font-weight:700;padding:4px 16px}
+.followers-screen .sec{margin:14px 0 18px}
+.followers-suggestions{display:flex;flex-direction:column;gap:18px}
+.suggestion-card{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:12px;direction:rtl;padding:4px 0 18px;border-bottom:1px solid #242424}
+.suggestion-dismiss{color:#777;grid-column:1;grid-row:1}
+.suggestion-card .follow-action{grid-column:2;grid-row:1;background:#ff2858;color:#fff;border-radius:24px;min-width:116px;height:40px}
+.suggestion-card .follow-action.following{background:#303030;color:#fff}
+.suggestion-info{grid-column:3;grid-row:1;display:flex;align-items:center;gap:10px;min-width:0}
+.suggestion-info .grow{display:flex;flex-direction:column;gap:1px}
+.suggestion-info b{font-size:.95rem}
+.activity-list{display:flex;flex-direction:column;gap:6px}
+.activity-item{width:100%;display:flex;align-items:center;gap:12px;padding:14px 2px;min-height:92px;text-align:start;direction:rtl;border-bottom:1px solid rgba(255,255,255,.055)}
+.activity-avatar{width:58px;height:58px;flex:none}
+.activity-avatar .avatar{width:58px!important;height:58px!important}
+.activity-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.activity-copy b{font-size:.98rem;font-weight:800}
+.activity-copy>span{color:#c4c4c4;font-size:.9rem;line-height:1.45}
+.activity-copy small{color:#858585;font-size:.78rem}
+.activity-preview{width:96px;height:96px;flex:none;border-radius:7px;background:#202020;display:grid;place-items:center;color:#777}
+.activity-item .inbox-alert-dot{margin-inline-start:3px}
+.system-notice-list{display:flex;flex-direction:column;gap:26px;padding:2px 0 30px}
+.system-notice-card{background:#202020;border-radius:16px;padding:20px 18px 18px;direction:rtl;color:#f5f5f5}
+.system-notice-meta{display:flex;align-items:center;gap:8px;color:#eee;font-size:.85rem;margin-bottom:14px}
+.system-notice-meta b{font-weight:800}
+.system-notice-meta small{margin-inline-start:auto;color:#999}
+.system-notice-dot{width:9px;height:9px;border-radius:50%;background:#ff315f;flex:none}
+.system-notice-card h3{font-size:1.16rem;font-weight:850;margin:4px 0 8px}
+.system-notice-card p{font-size:.96rem;line-height:1.65;color:#d0d0d0;white-space:pre-wrap}
+.system-notice-more{display:block;margin:24px 0 0 auto;color:#f2f2f2;font-weight:650}
+.system-notice-expanded{margin-top:12px!important;padding-top:12px;border-top:1px solid #3a3a3a}
+@media(max-width:380px){
+ .follower-line{gap:8px}.follower-message{min-width:92px;padding:0 10px}
+ .suggestion-card{grid-template-columns:22px auto 1fr;gap:8px}
+ .suggestion-card .follow-action{min-width:96px}
+ .activity-preview{width:76px;height:76px}
+ .system-notice-card{padding:17px 14px}
+}
