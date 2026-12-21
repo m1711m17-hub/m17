@@ -136,3 +136,27 @@
  .messages-page .inbox-conversations{gap:7px}
  .messages-page .inbox-conversations>a.user-row.conv{min-height:64px;padding:8px 10px;border-radius:19px}
 }
+
+
+/* Compact sizing pass: keep the same design, reduce oversized UI */
+.messages-page .topbar-title{font-size:1.08rem}
+.inbox-stories-wrap .stories-bar{gap:9px;padding:5px 3px 9px}
+.inbox-stories-wrap .story-item{width:66px;font-size:.69rem}
+.inbox-stories-wrap .story-ring{padding:2px}
+.inbox-stories-wrap .story-ring .avatar{width:56px!important;height:56px!important}
+.inbox-alerts{gap:6px;margin:2px 0 10px}
+.inbox-alert-card{min-height:56px;gap:9px;padding:7px 9px;border-radius:17px}
+.inbox-alert-icon{width:39px;height:39px}
+.inbox-alert-copy b{font-size:.88rem}
+.inbox-alert-detail{font-size:.74rem}
+.inbox-alert-time{font-size:.65rem}
+.inbox-alert-count{min-width:20px;height:20px;font-size:.66rem}
+.messages-page .inbox-conversations{gap:6px;margin:3px 0 12px}
+.messages-page .inbox-conversations>a.user-row.conv{min-height:57px;padding:7px 9px;gap:9px;border-radius:17px}
+.messages-page .inbox-conversations>a.user-row.conv .grow b{font-size:.86rem}
+.messages-page .inbox-conversations>a.user-row.conv .grow .muted{font-size:.72rem}
+.messages-page .inbox-conversations>a.user-row.conv .av-wrap>img,
+.messages-page .inbox-conversations>a.user-row.conv .av-wrap .avatar{width:46px;height:46px}
+.messages-page .inbox-conversations>a.user-row.conv .pill{font-size:.65rem;padding:2px 6px}
+.messages-page .inbox-conversations>a.user-row.conv.ai-conv{padding:8px 9px}
+.messages-page .inbox-conversations>a.user-row.conv.ai-conv .ai-chat-avatar{width:42px;height:42px}
