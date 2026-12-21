@@ -1,0 +1,38 @@
+name: NEXORA uptime monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexora-uptime-monitor
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public website
+        run: |
+          code="$(curl -L -sS -o /tmp/nexora-site.html -w '%{http_code}' --max-time 25 https://nexorapro.pages.dev/)"
+          echo "Website HTTP: $code"
+          test "$code" = "200"
+          grep -qi "NEXORA" /tmp/nexora-site.html
+
+      - name: Check admin page availability
+        run: |
+          code="$(curl -L -sS -o /tmp/nexora-admin.html -w '%{http_code}' --max-time 25 https://nexorapro.pages.dev/nexora-control-7f3c9b2e.html)"
+          echo "Admin page HTTP: $code"
+          test "$code" = "200"
+          grep -q "سجل أخطاء الموقع" /tmp/nexora-admin.html
+
+      - name: Check Supabase admin API preflight
+        run: |
+          code="$(curl -sS -o /tmp/nexora-api.txt -w '%{http_code}' --max-time 25 -X OPTIONS 'https://zjxpsjgqtfoianxafsue.supabase.co/functions/v1/nexora-admin-auth' -H 'Origin: https://nexorapro.pages.dev' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type, authorization')"
+          echo "Supabase API preflight HTTP: $code"
+          test "$code" = "200"
