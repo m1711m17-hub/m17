@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a33"><meta name="robots" content="noindex,nofollow">
+<title>NEXORA PRO — مركز الأنظمة</title>
+<style>
+:root{color-scheme:dark;--bg:#081225;--panel:#111f3b;--line:#263a60;--text:#edf4ff;--muted:#9aacca;--blue:#38bdf8;--red:#fb5574;--yellow:#f6c453}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#183c70 0,transparent 42%),linear-gradient(140deg,#081225,#11152e 60%,#25152d);color:var(--text);font:14px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1250px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px;border:1px solid var(--line);border-radius:22px;background:#101d36cc;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:22px;background:linear-gradient(135deg,#19b9ed,#645be8 65%,#e44d75);box-shadow:0 8px 28px #2374d555}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.15em}
+button,.link{border:1px solid #45608d;border-radius:12px;padding:9px 13px;background:#182b4c;color:#eaf4ff;font:inherit;text-decoration:none;cursor:pointer}.primary{background:linear-gradient(120deg,#148fc7,#674bd0);border:0;font-weight:800}
+h1{font-size:25px;margin:25px 0 4px}.sub{color:var(--muted);margin:0 0 20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#152747ed,#101b32ed);border:1px solid var(--line);border-radius:20px;padding:17px;min-width:0;box-shadow:0 14px 40px #02081755}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.card h2{font-size:16px;margin:0}.num{font-size:28px;font-weight:900;color:#fff;line-height:1.2;margin:14px 0 2px}.muted{color:var(--muted);font-size:12px}.tag{font-size:10px;color:#9ddcff;background:#123b59;border:1px solid #24577c;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.list{display:grid;gap:7px;margin-top:12px}.item{border-top:1px solid #263957;padding-top:8px;font-size:12px;overflow-wrap:anywhere}.item b{color:#dceaff}.empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed #405575;border-radius:12px;margin-top:10px}.status{color:var(--muted);font-size:12px;min-height:24px;margin-top:15px}
+@media(max-width:700px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.top{padding:14px}.num{font-size:25px}h1{font-size:21px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">N</div><div><strong>NEXORA PRO</strong><small>OWNER OPERATIONS CENTER</small></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="link" href="nexora-control-7f3c9b2e.html">لوحة الإدارة</a><button class="primary" id="refresh">تحديث البيانات ↻</button></div></header>
+<h1>مركز الأنظمة العشرة</h1><p class="sub">نظرة تشغيلية موحدة على المحتوى والحسابات والرسائل والبث والميزات والنشاط. البيانات للمالك فقط ولا تعرض نصوص الرسائل الخاصة.</p>
+<section class="grid" id="grid"><div class="card"><div class="empty">جارٍ تحميل بيانات الأنظمة…</div></div></section><p class="status" id="status"></p>
+</main>
+<script>
+(()=>{const endpoint="https://zjxpsjgqtfoianxafsue.supabase.co/functions/v1/nexora-admin-auth";const key="sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp";const token=sessionStorage.getItem("nexora_site_admin_token");const $=id=>document.getElementById(id);const fmt=n=>n==null?"—":Number(n).toLocaleString("ar");
+function card(title,tag,value,desc,items=[]){const el=document.createElement("article");el.className="card";const head=document.createElement("div");head.className="card-head";const h=document.createElement("h2");h.textContent=title;const t=document.createElement("span");t.className="tag";t.textContent=tag;head.append(h,t);const n=document.createElement("div");n.className="num";n.textContent=fmt(value);const p=document.createElement("div");p.className="muted";p.textContent=desc;el.append(head,n,p);if(items.length){const list=document.createElement("div");list.className="list";items.slice(0,6).forEach(x=>{const row=document.createElement("div");row.className="item";row.textContent=x;list.append(row)});el.append(list)}return el}
+async function load(){const b=$("refresh");b.disabled=true;b.textContent="جارٍ التحديث…";$("status").textContent="";try{if(!token)throw new Error("انتهت جلسة الإدارة. ارجع إلى لوحة الإدارة وسجّل الدخول.");const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify({action:"operations_overview",token})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"تعذر تحميل البيانات");const o=d.overview;const grid=$("grid");grid.replaceChildren();
+const posts=o.content.posts||[],stories=o.content.storyItems||[],reels=posts.filter(x=>String(x.media_type||"").toLowerCase().includes("video"));
+grid.append(card("إدارة المحتوى","منشورات وقصص",o.content.count,"عدد المنشورات المسجلة · القصص: "+fmt(o.content.stories),posts.map(x=>"منشور "+x.id+" · "+(x.media_type||"نص")+" · "+(x.is_hidden?"مخفي":"ظاهر"))));
+grid.append(card("مراجعة الحسابات","مؤشرات الحسابات",o.users.count,"إجمالي ملفات المستخدمين. الاشتباه لا يُحسم آلياً دون مراجعة بشرية."));
+grid.append(card("إدارة الحظر","حظر المستخدمين",o.blocks.count,"عدد علاقات الحظر المسجلة. لا يتم تغيير أي حظر من هذه الشاشة."));
+grid.append(card("نشاط المستخدمين","زيارات وحضور",o.engagement.visits,"زيارات الملفات الشخصية · الحضور المسجل: "+fmt(o.engagement.online)));
+grid.append(card("مراقبة الرسائل","خصوصية محفوظة",o.messages.count,"عدد الرسائل المسجلة فقط؛ لا يتم عرض محتوى المحادثات."));
+grid.append(card("مراقبة البث المباشر","جلسات البث",o.lives.items.filter(x=>x.status==="live"||x.status==="active").length,"إجمالي جلسات البث المسجلة: "+fmt(o.lives.count),(o.lives.items||[]).map(x=>(x.title||"بث بدون عنوان")+" · "+(x.status||"غير محدد")+" · ذروة "+fmt(x.peak))));
+grid.append(card("إدارة الريلز","فيديوهات",reels.length,"فيديوهات ضمن أحدث المنشورات المعروضة؛ العدد ليس إجمالي مكتبة الريلز."));
+grid.append(card("الإعلانات والتنبيهات","محتوى الموقع",o.announcements.count,"عدد مفاتيح المحتوى المحفوظة. إدارة الإشعارات الجماعية تبقى من قسم التنبيهات في لوحة الإدارة.",(o.announcements.items||[]).map(x=>x.content_key)));
+grid.append(card("التحكم بالميزات","Feature flags",o.features.count,"إعدادات الميزات الموجودة.",(o.features.items||[]).map(x=>x.key+" · "+(x.enabled?"مفعّلة":"متوقفة"))));
+grid.append(card("سجل النظام والتدقيق","عمليات مسجلة",o.activity.count,"سجلات التدقيق الأخيرة: "+fmt(o.activity.items.length),(o.activity.items||[]).map(x=>(x.actor_username||"مستخدم")+" · "+x.action+" · "+new Date(x.created_at).toLocaleString("ar"))));
+$("status").textContent="تم تحديث البيانات: "+new Date().toLocaleString("ar")+" · هذه لوحة متابعة، ولا تنفذ إجراءات حذف أو حظر.";
+}catch(e){$("grid").innerHTML='<div class="card"><div class="empty"></div></div>';$("grid").firstElementChild.querySelector(".empty").textContent=e.message||"تعذر تحميل البيانات";$("status").textContent="تحقق من تسجيل الدخول واتصال الخدمة."}finally{b.disabled=false;b.textContent="تحديث البيانات ↻"}}
+$("refresh").addEventListener("click",load);load();
+})();
+</script></body></html>
