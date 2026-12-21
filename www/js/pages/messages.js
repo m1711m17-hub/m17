@@ -105,8 +105,8 @@ export async function messagesPage(root) {
     if (activeInboxTab === 5) list.append(aiRow);
   }
   tabNames.forEach((name, i) => tabsBox.append(h('button', {
-    type: 'button', class: 'inbox-tab' + (i === 0 ? ' on' : ''),
-    'aria-pressed': i === 0 ? 'true' : 'false',
+    type: 'button', class: 'inbox-tab' + (i === activeInboxTab ? ' on' : ''),
+    'aria-pressed': i === activeInboxTab ? 'true' : 'false',
     onclick: () => {
       if (i === 2) { location.hash = '#/followers'; return; }
       if (i === 4) { location.hash = '#/activity'; return; }
