@@ -1,3 +1,6 @@
 node_modules/
 android/
 backup/
+# مخرجات اختبار account-recovery المحلي (رابط esbuild وملف التجميع المؤقت) — لا تُرفع
+tools/recovery-test/node_modules
+tools/recovery-test/bundle.mjs
