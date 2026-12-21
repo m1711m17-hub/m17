@@ -82,8 +82,8 @@ export async function messagesPage(root) {
       visible.forEach((c) => list.append(h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !inboxPresence.get(c.partner_id)?.online })),
         h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(inboxVerified.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
           h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null)))));
-      if (activeInboxTab === 0) list.append(aiRow);
     }
+    if (activeInboxTab === 0) list.append(aiRow);
   }
   tabNames.forEach((name, i) => tabsBox.append(h('button', {
     type: 'button', class: 'inbox-tab' + (i === 0 ? ' on' : ''),
