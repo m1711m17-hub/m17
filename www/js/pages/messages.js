@@ -59,8 +59,8 @@ export async function messagesPage(root) {
   root.classList.add('messages-page');
   const storiesBox = h('section', { class: 'inbox-stories-wrap' });
   const tabsBox = h('nav', { class: 'inbox-tabs', 'aria-label': 'فلاتر صندوق الوارد' });
-  const tabNames = ['الرئيسي', 'الطلبات', 'غير مقروءة', 'تم وضع نجمة'];
-  let activeInboxTab = 0;
+  const tabNames = ['غير مقروءة', 'الطلبات', 'المتابعون', 'تم وضعها بنجمة', 'النشاط', 'الرئيسية'];
+  let activeInboxTab = 5;
   let inboxRows = [];
   let requestRows = [];
   let starredIds = new Set();
@@ -86,12 +86,12 @@ export async function messagesPage(root) {
       });
       return;
     }
-    let visible = activeInboxTab === 2 ? inboxRows.filter((c) => Number(c.unread_count) > 0) : inboxRows;
+    let visible = activeInboxTab === 0 ? inboxRows.filter((c) => Number(c.unread_count) > 0) : inboxRows;
     if (activeInboxTab === 3) visible = inboxRows.filter((c) => starredIds.has(c.partner_id));
     if (!visible.length) {
-      const title = activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
+      const title = activeInboxTab === 0 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
       list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, title),
-        h('p', null, activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط النجمة بجانب أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
+        h('p', null, activeInboxTab === 0 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط النجمة بجانب أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
     } else {
       visible.forEach((c) => {
         const row = h('div', { class: 'inbox-conv-wrap' },
@@ -102,12 +102,14 @@ export async function messagesPage(root) {
         list.append(row);
       });
     }
-    if (activeInboxTab === 0) list.append(aiRow);
+    if (activeInboxTab === 5) list.append(aiRow);
   }
   tabNames.forEach((name, i) => tabsBox.append(h('button', {
     type: 'button', class: 'inbox-tab' + (i === 0 ? ' on' : ''),
     'aria-pressed': i === 0 ? 'true' : 'false',
     onclick: () => {
+      if (i === 2) { location.hash = '#/followers'; return; }
+      if (i === 4) { location.hash = '#/activity'; return; }
       activeInboxTab = i;
       paintInboxTabs();
       paintConversations();
@@ -124,7 +126,7 @@ export async function messagesPage(root) {
       h('div', { class: 'row between' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
       h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
   root.append(headerBar('صندوق الوارد', { right: [groupsBtn, logBtn, newBtn] }),
-    h('div', { class: 'page inbox-page' }, storiesBox, tabsBox, alertsBox, list));
+    h('div', { class: 'page inbox-page' }, storiesBox, tabsBox, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {
