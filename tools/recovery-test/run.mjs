@@ -85,6 +85,16 @@ DB.tables.recovery_emails.find((e) => e.user_id === U).email = EM; DB.tables.rec
 MAIL.failNext = 1; r = await call({ action: 'add_email', email: 'other@example.com' }, { authorization: 'Bearer TOK' });
 const re = DB.tables.recovery_emails.find((e) => e.user_id === U);
 ok('add_email + provider failure -> 502 and previous verified email restored', r.s === 502 && re.email === EM && re.verified === true, JSON.stringify(re));
+// -- Gmail accepts the connection but rejects the recipient: must be a real failure (502), logged with the SMTP result, no code row left
+DB.tables.recovery_codes.length = 0; MAIL.sent.length = 0; logs.length = 0;
+MAIL.rejectNext = 1; r = await call({ action: 'forgot', username: 'tester' });
+ok('recipient rejected by Gmail -> 502 and no code row kept', r.s === 502 && DB.tables.recovery_codes.length === 0, 'status=' + r.s);
+ok('rejection logged without the full address', logs.some((l) => l.includes('did not accept') && l.includes('ow•••@example.com') && !l.includes(EM)));
+// -- accepted send logs the SMTP result (accepted/rejected/response/id) and never the full address or the code
+logs.length = 0; r = await call({ action: 'forgot', username: 'tester' }); const sentCode = lastCode();
+const okLine = logs.find((l) => l.includes('mail sent via gmail'));
+ok('success log has accepted=1 rejected=0 smtp + id', !!okLine && okLine.includes('accepted=1 rejected=0') && okLine.includes('smtp="250') && okLine.includes('id=<'), okLine);
+ok('success log leaks neither the full recipient nor the code', !!okLine && !okLine.includes(EM) && !okLine.includes(sentCode));
 // -- misc
 r = await handler(new Request('http://x/', { method: 'GET' })); ok('GET -> 405', r.status === 405);
 r = await call({ action: 'nope' }); ok('unknown action -> 400', r.s === 400);

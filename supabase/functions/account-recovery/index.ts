@@ -14,9 +14,12 @@ async function sendMail(to: string, subject: string, html: string, text: string)
   if (gu && gp) {
     if (gu.toLowerCase() !== EXPECTED_SENDER) console.error('sender-mismatch: GMAIL_USER is not ' + EXPECTED_SENDER);
     const tr = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: gu, pass: gp }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
-    try { await tr.sendMail({ from: `NEXORA <${gu}>`, to, subject, html, text, headers: { 'Auto-Submitted': 'auto-generated' } }); }
+    let info: any;
+    try { info = await tr.sendMail({ from: `NEXORA <${gu}>`, to, subject, html, text, headers: { 'Auto-Submitted': 'auto-generated' } }); }
     catch (e) { console.error('gmail send failed', (e as Error).message); throw new Error('mail-failed'); }
-    console.log('mail sent via gmail from', gu, 'to', mask(to));
+    const acc = (info?.accepted || []).length, rej = (info?.rejected || []).length; // نتيجة SMTP الفعلية من Gmail (بدون عناوين كاملة)
+    console.log('mail sent via gmail from', gu, 'to', mask(to), `accepted=${acc} rejected=${rej} smtp="${String(info?.response || '').slice(0, 80)}" id=${String(info?.messageId || '').slice(0, 60)}`);
+    if (!acc || rej) { console.error('gmail did not accept recipient', mask(to)); throw new Error('mail-failed'); }
     return;
   }
   const key = Deno.env.get('BREVO_API_KEY'); const from = Deno.env.get('MAIL_FROM');

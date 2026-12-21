@@ -1,6 +1,6 @@
 // in-memory fakes for supabase-js (just the query-builder surface account-recovery uses) and nodemailer
 export const DB = (globalThis.__DB ||= { tables: {}, seq: 1, authUsers: {}, passwordUpdates: [] });
-export const MAIL = (globalThis.__MAIL ||= { sent: [], failNext: 0 });
+export const MAIL = (globalThis.__MAIL ||= { sent: [], failNext: 0, rejectNext: 0 });
 const tbl = (n) => (DB.tables[n] ||= []);
 class Q {
   constructor(t) { this.t = t; this.op = 'select'; this.f = []; this.ord = null; this.lim = null; this.payload = null; this.head = false; this.countMode = false; this.ret = false; }
@@ -35,4 +35,4 @@ export const createClient = () => ({
   from: (t) => new Q(t),
   auth: { getUser: async (tok) => ({ data: { user: DB.authUsers[tok] ?? null } }), admin: { updateUserById: async (id, p) => { DB.passwordUpdates.push({ id, p }); return { error: null }; } } },
 });
-export default { createTransport: (o) => ({ sendMail: async (m) => { if (MAIL.failNext > 0) { MAIL.failNext--; throw new Error('Invalid login: 535 simulated'); } MAIL.sent.push({ opts: o, ...m }); } }) };
+export default { createTransport: (o) => ({ sendMail: async (m) => { if (MAIL.failNext > 0) { MAIL.failNext--; throw new Error('Invalid login: 535 simulated'); } MAIL.sent.push({ opts: o, ...m }); if (MAIL.rejectNext > 0) { MAIL.rejectNext--; return { accepted: [], rejected: [m.to], response: '550 simulated', messageId: '<x@test>' }; } return { accepted: [m.to], rejected: [], response: '250 2.0.0 OK simulated', messageId: '<x@test>' }; } }) };
