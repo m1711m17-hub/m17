@@ -105,3 +105,9 @@ body::before{background:radial-gradient(900px 500px at 85% -10%,rgba(33,111,255,
   box-shadow:0 0 14px rgba(0,115,255,.12),inset 0 1px 0 rgba(255,255,255,.05)!important;
 }
 .social-notify-page .system-notice-expanded{border-top-color:rgba(43,145,255,.25)!important}
+
+/* Inbox request cards are actionable controls, not conversation links. */
+.messages-page .inbox-request-row::after{display:none!important;content:none!important}
+.messages-page .inbox-request-row{min-width:0;overflow:hidden}
+.messages-page .inbox-request-row>.grow{flex:1;min-width:0}
+.messages-page .inbox-request-row .inbox-request-actions{display:flex;flex-wrap:wrap}
