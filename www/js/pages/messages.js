@@ -281,7 +281,7 @@ export async function chatPage(root, params) {
   } catch {}
   const chatStarBtn = h('button', {
     class: 'icon-btn chat-head-action chat-head-star' + (chatStarred ? ' on' : ''),
-    type: 'button', 'aria-label': chatStarred ? 'إزالة نجمة المحادثة' : 'تمييز المحادثة بنجمة',
+    type: 'button', title: 'تمييز المحادثة بنجمة', 'aria-label': chatStarred ? 'إزالة نجمة المحادثة' : 'تمييز المحادثة بنجمة',
     'aria-pressed': chatStarred ? 'true' : 'false',
     onclick: async () => {
       if (chatStarBusy) return;
