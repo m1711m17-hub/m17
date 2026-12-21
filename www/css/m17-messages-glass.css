@@ -32,3 +32,11 @@
 .messages-page .inbox-request-row{display:flex;align-items:center;gap:12px}
 .messages-page .inbox-request-actions{gap:8px;margin-top:9px}
 .messages-page .inbox-request-actions .btn{min-height:34px;padding:5px 14px;font-size:.85rem}
+
+/* Small persistent star in the conversation header. */
+.chat-root .chat-topbar .chat-head-star{width:34px;height:34px;min-width:34px;flex:0 0 34px;border-radius:12px;color:#9ab7dc;border:1px solid rgba(77,166,255,.3);background:linear-gradient(145deg,rgba(8,29,60,.7),rgba(5,12,32,.82));transition:color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.chat-root .chat-topbar .chat-head-star .ico{width:18px;height:18px}
+.chat-root .chat-topbar .chat-head-star.on{color:#ffd45a;border-color:rgba(255,211,91,.68);background:linear-gradient(145deg,rgba(49,40,13,.72),rgba(8,22,47,.9));box-shadow:0 0 10px rgba(255,203,65,.22),inset 0 0 7px rgba(255,220,105,.08)}
+.chat-root .chat-topbar .chat-head-star:active{transform:scale(.92)}
+.chat-root .chat-topbar .chat-head-star:disabled{opacity:.65}
+@media(max-width:370px){.chat-root .chat-topbar .chat-head-star{width:31px;height:31px;min-width:31px;flex-basis:31px}}
