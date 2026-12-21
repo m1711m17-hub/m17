@@ -148,7 +148,7 @@ async function runSystemCheck(){
 }
 $("systemCheckButton").addEventListener("click",runSystemCheck);
 $("systemHistoryExport").addEventListener("click",()=>{const rows=systemCheckRows;if(!rows.length){$("systemCheckStatus").textContent="لا يوجد سجل مركزي لتصديره.";return}const data=[["التاريخ","الموظف","API","API ms","Database","Database ms"],...rows.map(r=>[r.created_at,r.admin_username,r.api_ok?"متصل":"متعذر",r.api_ms,r.db_ok?"متصلة":"متعذرة",r.db_ms])];const csv="\\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="nexora-system-checks.csv";a.click();URL.revokeObjectURL(a.href)});
-loadSystemHistory();
+loadSystemHistory();loadClientErrors();
 $("reportsRefresh").addEventListener("click",loadReports);
 $("reportDays").addEventListener("change",loadReports);
 $("reportsExport").addEventListener("click",()=>{if(reportSnapshot.length)csvDownload("nexora-admin-report.csv",reportSnapshot);else $("reportsStatus").textContent="حدّث التقرير أولاً قبل التنزيل."});
