@@ -60,6 +60,29 @@ main.wrap,footer{width:min(960px,calc(100% - 300px));margin-left:24px;margin-rig
 .nx-visual-grid-more .nx-visual-copy p{color:#b5c5df;margin:0;font-size:14px}
 @media(max-width:760px){.nx-visual-grid-more{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nx-visual-grid-more .nx-visual-copy{padding:11px}.nx-visual-grid-more .nx-visual-copy h3{font-size:15px}.nx-visual-grid-more .nx-visual-copy p{font-size:12px}}
 @media(max-width:420px){.nx-visual-grid-more{grid-template-columns:1fr}.nx-visual-grid-more .nx-visual-card img{aspect-ratio:420/540;object-fit:contain}}
+</style><style>
+.nx-experience,.nx-install{margin:54px 0!important}
+.nx-exp-heading,.nx-install-head{text-align:center;max-width:720px;margin:0 auto 22px}
+.nx-exp-heading small,.nx-install-head small{color:#ffdc73;font-weight:900;letter-spacing:.16em}
+.nx-exp-heading h2,.nx-install-head h2{margin:8px 0;font-size:clamp(25px,4vw,36px);background:linear-gradient(100deg,#fff,#7bd7ff 48%,#ffdb75);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nx-exp-heading p,.nx-install-head p{color:#afc2dd;margin:0}
+.nx-exp-shell{padding:18px;border:1px solid rgba(255,212,90,.28);border-radius:27px;background:linear-gradient(135deg,rgba(12,43,85,.82),rgba(8,17,37,.94) 60%,rgba(70,17,42,.58));box-shadow:0 22px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08)}
+.nx-exp-tabs{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.nx-exp-tab{cursor:pointer;border:1px solid rgba(155,205,255,.24);border-radius:999px;padding:10px 17px;background:rgba(255,255,255,.045);color:#dceaff;font:700 14px system-ui;transition:.2s}
+.nx-exp-tab:hover,.nx-exp-tab.is-active{border-color:rgba(255,212,90,.58);background:linear-gradient(100deg,rgba(22,119,255,.28),rgba(255,49,92,.16),rgba(255,212,90,.12));color:#fff;box-shadow:0 0 22px rgba(35,140,255,.12)}
+.nx-exp-stage{display:grid;grid-template-columns:1fr minmax(230px,.85fr);align-items:center;gap:24px;min-height:320px;padding:10px 18px}
+.nx-exp-copy{padding:14px}.nx-exp-kicker{color:#ffdc73;font-size:11px;font-weight:900;letter-spacing:.16em}
+.nx-exp-copy h3{font-size:clamp(23px,3vw,34px);line-height:1.35;margin:9px 0;color:#fff}
+.nx-exp-copy p{color:#b9cbe4;line-height:2;margin:0 0 16px}
+.nx-exp-device{display:flex;justify-content:center;align-items:center;min-height:280px}
+.nx-exp-device img{display:block;width:min(100%,350px);max-height:380px;object-fit:contain;filter:drop-shadow(0 22px 30px rgba(0,0,0,.42))}
+.nx-install{text-align:center;padding:28px 22px;border:1px solid rgba(255,212,90,.24);border-radius:26px;background:linear-gradient(120deg,rgba(12,43,85,.58),rgba(9,17,35,.86),rgba(70,17,42,.38))}
+.nx-install-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;text-align:right;margin:22px 0}
+.nx-install-steps article{display:flex;gap:12px;align-items:flex-start;padding:17px;border:1px solid rgba(145,195,255,.18);border-radius:17px;background:rgba(255,255,255,.045)}
+.nx-install-steps article>span{font-size:20px;font-weight:900;color:#ffdb75}
+.nx-install-steps b{color:#fff}.nx-install-steps p{font-size:13px;color:#afc2dd;line-height:1.8;margin:5px 0 0}
+@media(max-width:720px){.nx-exp-shell{padding:12px}.nx-exp-stage{grid-template-columns:1fr;gap:0;padding:4px}.nx-exp-copy{text-align:center;padding:10px 4px}.nx-exp-device{min-height:190px}.nx-exp-device img{max-height:280px;max-width:270px}.nx-install-steps{grid-template-columns:1fr}.nx-install{padding:22px 14px}.nx-exp-tab{padding:9px 12px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.nx-exp-tab{transition:none}}
 </style></head><body><aside class="cs-sidebar" aria-label="NEXORA PRO navigation"><div class="cs-top"><div class="cs-brand"><span class="cs-brandmark">N</span><span> NEXORA PRO</span></div><button class="cs-toggle" id="csToggle" aria-label="طي القائمة">‹</button></div><div class="cs-profile"><div class="cs-avatar">N</div><strong>NEXORA PRO</strong><span class="cs-status">● OFFICIAL</span></div><label class="cs-search"><span>⌕</span><input id="csSearch" type="search" placeholder="بحث في الأقسام..."></label><nav class="cs-links" id="csLinks"><a class="cs-link active" href="index.html"><span class="cs-ico">⌂</span><span>الرئيسية</span></a><a class="cs-link" href="features.html"><span class="cs-ico">✧</span><span>المميزات</span></a><a class="cs-link" href="download.html"><span class="cs-ico">⇩</span><span>التحميل</span></a><a class="cs-link" href="gallery.html"><span class="cs-ico">▧</span><span>الصور والفيديوهات</span></a><a class="cs-link" href="explore.html"><span class="cs-ico">◉</span><span>استكشف التطبيق</span></a><a class="cs-link" href="support.html"><span class="cs-ico">◈</span><span>الدعم الفني</span></a><a class="cs-link" href="updates.html"><span class="cs-ico">↻</span><span>التحديثات</span></a><a class="cs-link" href="faq.html"><span class="cs-ico">?</span><span>الأسئلة الشائعة</span></a><a class="cs-link" href="about.html"><span class="cs-ico">◌</span><span>من نحن</span></a><a class="cs-link" href="contact.html"><span class="cs-ico">✉</span><span>تواصل معنا</span></a><a class="cs-link" href="social.html"><span class="cs-ico">◎</span><span>حساباتنا الرسمية</span></a><a class="cs-link" href="privacy.html"><span class="cs-ico">◇</span><span>سياسة الخصوصية</span></a><a class="cs-link" href="terms.html"><span class="cs-ico">≡</span><span>الشروط والأحكام</span></a></nav><div class="cs-bottom"><div class="cs-version"><div><b>2.0</b><small>NEXORA PRO EXPERIENCE</small></div><span>✦</span></div><a class="cs-footlink" href="contact.html"><span>⚙</span><span>الدعم والإعدادات</span></a><a class="cs-footlink" href="index.html"><span>↩</span><span>العودة للرئيسية</span></a></div></aside><main class="wrap">
 <section class="hero"><div class="mark" style="width:82px;height:82px;border-radius:25px;margin:auto;font-size:36px">N</div><div class="eyebrow">الموقع الرسمي لتطبيق NEXORA PRO</div><h1>عالمك الاجتماعي… بمكان واحد</h1><p class="muted">شارك لحظاتك، تواصل مع أصدقائك، اكتشف محتوى جديداً، واستفد من مساعد NEXORA PRO AI — كل ذلك ضمن تجربة عربية مصممة للموبايل.</p><a class="btn" href="download.html">⬇ تحميل التطبيق للأندرويد</a><a class="btn secondary" href="features.html">اكتشف جميع المميزات</a></section>
 <section class="site-visual home-visual"><div class="site-visual-copy"><small>WELCOME TO NEXORA PRO</small><h2>تواصل بطريقتك. شارك لحظاتك. اكتشف عالمك.</h2><p>منشورات ورسائل وريلز وبث مباشر في تجربة اجتماعية عربية مصممة لتكون أقرب إليك.</p><a class="btn" href="download.html">شاهد تجربة التطبيق</a></div><img src="nexora-showcase.svg" alt="تصميم توضيحي لثلاث واجهات هاتف من تطبيق NEXORA PRO باللون الأزرق النيون"></section>
@@ -78,6 +101,24 @@ main.wrap,footer{width:min(960px,calc(100% - 300px));margin-left:24px;margin-rig
 <article class="nx-visual-card"><img src="nexora-voice-message-visual.svg" loading="lazy" alt="واجهة الرسائل الصوتية في NEXORA PRO"><div class="nx-visual-copy"><small>VOICE MESSAGES</small><h3>أرسل صوتك</h3><p>تصور بصري للرسائل الصوتية وموجات التسجيل والاستماع.</p></div></article>
 <article class="nx-visual-card"><img src="nexora-attachments-visual.svg" loading="lazy" alt="واجهة مشاركة الصور والملفات في NEXORA PRO"><div class="nx-visual-copy"><small>SHARE FILES</small><h3>شارك الصور والملفات</h3><p>صور ومستندات وموقعك ضمن المحادثة.</p></div></article>
 </div></section>
+<section class="nx-experience" aria-label="NEXORA interactive experience">
+<div class="nx-exp-heading"><small>THE NEXORA EXPERIENCE</small><h2>كل عالمك… بتجربة واحدة</h2><p>تنقّل بين الواجهات وشاهد لمحة عن كل مساحة داخل NEXORA PRO.</p></div>
+<div class="nx-exp-shell">
+<div class="nx-exp-tabs" role="tablist" aria-label="أقسام التطبيق">
+<button class="nx-exp-tab is-active" type="button" role="tab" aria-selected="true" data-view="messages">💬 الرسائل</button>
+<button class="nx-exp-tab" type="button" role="tab" aria-selected="false" data-view="reels">🎬 الريلز</button>
+<button class="nx-exp-tab" type="button" role="tab" aria-selected="false" data-view="profile">👤 حسابك</button>
+<button class="nx-exp-tab" type="button" role="tab" aria-selected="false" data-view="groups">👥 المجموعات</button>
+</div>
+<div class="nx-exp-stage">
+<div class="nx-exp-copy"><span class="nx-exp-kicker" id="nxExpKicker">STAY CONNECTED</span><h3 id="nxExpTitle">محادثاتك أقرب إليك</h3><p id="nxExpText">مساحة تجمع محادثاتك وتساعدك على متابعة التواصل ومشاركة اللحظات مع أصدقائك.</p><a class="btn secondary" href="gallery.html">استكشف معرض الصور</a></div>
+<div class="nx-exp-device"><img id="nxExpImage" src="nexora-messages-visual.svg" alt="واجهة الرسائل في NEXORA PRO" loading="lazy"></div>
+</div></div></section>
+<section class="nx-install" aria-label="طريقة تثبيت التطبيق"><div class="nx-install-head"><small>QUICK START</small><h2>ثلاث خطوات وتبدأ رحلتك</h2><p>دليل بسيط لتثبيت نسخة Android على هاتفك.</p></div><div class="nx-install-steps">
+<article><span>01</span><div><b>حمّل ملف التطبيق</b><p>افتح صفحة التحميل واضغط على زر تنزيل APK.</p></div></article>
+<article><span>02</span><div><b>افتح الملف</b><p>بعد اكتمال التنزيل، افتح ملف APK من إشعارات الهاتف أو مدير الملفات.</p></div></article>
+<article><span>03</span><div><b>ثبّت وافتح NEXORA</b><p>إذا طلب Android إذناً للتثبيت من هذا المصدر، راجع الإذن واسمح به عند رغبتك، ثم أكمل التثبيت.</p></div></article>
+</div><a class="btn" href="download.html">⬇ انتقل إلى صفحة التحميل</a></section>
 <div class="nx-pill-row"><span>✦ منشورات وقصص</span><span>✦ رسائل ومجموعات</span><span>✦ ريلز واستكشاف</span><span>✦ بث مباشر</span><span>✦ مساعد NEXORA AI</span></div>
 <section><h2>كل ما تحتاجه للتواصل والإبداع</h2><p class="muted">NEXORA PRO يجمع أدوات التواصل والمحتوى في تجربة واحدة.</p><div class="grid">
 <article class="card"><h3>📰 المنشورات والتفاعل</h3><p>انشر أفكارك وصورك وفيديوهاتك، وتفاعل مع منشورات الآخرين بالإعجاب والتعليقات والمشاركة.</p></article>
@@ -170,4 +211,6 @@ document.getElementById("adminRefresh").addEventListener("click",loadStats);
 document.getElementById("saveAnnouncement").addEventListener("click",async()=>{const b=document.getElementById("saveAnnouncement"),m=document.getElementById("contentMessage");b.disabled=true;m.textContent="جارٍ الحفظ…";try{await adminCall({action:"save_content",content_key:"announcement",content_value:{message:document.getElementById("announcementText").value.trim(),link:document.getElementById("announcementLink").value.trim(),link_label:document.getElementById("announcementLabel").value.trim(),enabled:document.getElementById("announcementEnabled").checked}});m.textContent="تم حفظ الإعلان. سيظهر للزوار عند تحديث صفحات الموقع."}catch(e){m.textContent=e.message}finally{b.disabled=false}});
 const saved=sessionStorage.getItem(tokenKey);if(saved){call({action:"verify",token:saved}).then(()=>loggedIn()).catch(()=>loggedOut())}
 })();
-</script><script src="nexora-analytics.js?v=1" defer></script><script src="nexora-site.js?v=1" defer></script></body></html>
+</script><script src="nexora-analytics.js?v=1" defer></script><script src="nexora-site.js?v=1" defer></script><script>
+(()=>{const data={messages:{kicker:"STAY CONNECTED",title:"محادثاتك أقرب إليك",text:"مساحة تجمع محادثاتك وتساعدك على متابعة التواصل ومشاركة اللحظات مع أصدقائك.",image:"nexora-messages-visual.svg",alt:"واجهة الرسائل في NEXORA PRO"},reels:{kicker:"DISCOVER MORE",title:"اكتشف مقاطع تلهمك",text:"انتقل إلى تجربة الفيديوهات القصيرة واستكشف محتوى وحسابات جديدة.",image:"nexora-reels-visual.svg",alt:"واجهة الريلز في NEXORA PRO"},profile:{kicker"YOUR SPACE",title:"مساحتك وهويتك",text:"عرّف الآخرين بك، واعرض محتواك ومعلومات حسابك ضمن ملفك الشخصي.",image:"nexora-profile-visual.svg",alt:"الملف الشخصي في NEXORA PRO"},groups:{kicker:"TOGETHER",title:"اجمع أصدقاءك بمكان واحد",text:"تصميم مساحة للمجموعات ومشاركة النقاشات واللحظات مع أكثر من شخص.",image:"nexora-group-visual.svg",alt:"واجهة المجموعات في NEXORA PRO"}};const tabs=document.querySelectorAll(".nx-exp-tab");if(!tabs.length)return;const set=(key)=>{const d=data[key];if(!d)return;document.getElementById("nxExpKicker").textContent=d.kicker;document.getElementById("nxExpTitle").textContent=d.title;document.getElementById("nxExpText").textContent=d.text;const img=document.getElementById("nxExpImage");img.src=d.image;img.alt=d.alt;tabs.forEach(t=>{const active=t.dataset.view===key;t.classList.toggle("is-active",active);t.setAttribute("aria-selected",String(active))})};tabs.forEach(t=>t.addEventListener("click",()=>set(t.dataset.view)));})();
+</script></body></html>
