@@ -1,6 +1,6 @@
 import { watchHost } from './live.js';
 import { h, icon, avatar, clear, toast, timeAgo, dayLabel, verifiedBadge } from '../lib/dom.js';
-import { sb, state, refreshBadges, bus } from '../api.js';
+import { sb, state, refreshBadges, bus, PROFILE_MINI } from '../api.js';
 import { headerBar } from './home.js';
 import { updateCard, updateState, checkForUpdates, getWhatsappUrl, openExternal } from '../update.js';
 
