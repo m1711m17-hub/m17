@@ -138,25 +138,8 @@
 }
 
 
-/* Compact sizing pass: keep the same design, reduce oversized UI */
-.messages-page .topbar-title{font-size:1.08rem}
-.inbox-stories-wrap .stories-bar{gap:9px;padding:5px 3px 9px}
-.inbox-stories-wrap .story-item{width:66px;font-size:.69rem}
-.inbox-stories-wrap .story-ring{padding:2px}
-.inbox-stories-wrap .story-ring .avatar{width:56px!important;height:56px!important}
-.inbox-alerts{gap:6px;margin:2px 0 10px}
-.inbox-alert-card{min-height:56px;gap:9px;padding:7px 9px;border-radius:17px}
-.inbox-alert-icon{width:39px;height:39px}
-.inbox-alert-copy b{font-size:.88rem}
-.inbox-alert-detail{font-size:.74rem}
-.inbox-alert-time{font-size:.65rem}
-.inbox-alert-count{min-width:20px;height:20px;font-size:.66rem}
-.messages-page .inbox-conversations{gap:6px;margin:3px 0 12px}
-.messages-page .inbox-conversations>a.user-row.conv{min-height:57px;padding:7px 9px;gap:9px;border-radius:17px}
-.messages-page .inbox-conversations>a.user-row.conv .grow b{font-size:.86rem}
-.messages-page .inbox-conversations>a.user-row.conv .grow .muted{font-size:.72rem}
-.messages-page .inbox-conversations>a.user-row.conv .av-wrap>img,
-.messages-page .inbox-conversations>a.user-row.conv .av-wrap .avatar{width:46px;height:46px}
-.messages-page .inbox-conversations>a.user-row.conv .pill{font-size:.65rem;padding:2px 6px}
-.messages-page .inbox-conversations>a.user-row.conv.ai-conv{padding:8px 9px}
-.messages-page .inbox-conversations>a.user-row.conv.ai-conv .ai-chat-avatar{width:42px;height:42px}
+/* Inbox tabs: reference-sized pills directly below stories */
+.messages-page .inbox-tabs{display:flex;direction:rtl;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px;margin:0 0 4px}
+.messages-page .inbox-tabs::-webkit-scrollbar{display:none}
+.messages-page .inbox-tab{flex:0 0 auto;min-height:42px;padding:0 16px;border-radius:17px;border:1px solid rgba(43,145,255,.35);background:linear-gradient(145deg,rgba(15,29,55,.92),rgba(5,13,29,.96));color:var(--text);font-size:.82rem;font-weight:750;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.messages-page .inbox-tab.on{color:#29d9ff;border-color:#078dff;background:linear-gradient(145deg,rgba(0,105,190,.28),rgba(3,17,40,.98));box-shadow:0 0 12px rgba(0,139,255,.22),inset 0 0 12px rgba(0,139,255,.08)}
