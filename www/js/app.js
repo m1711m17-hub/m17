@@ -12,7 +12,7 @@ import { composePage } from './pages/compose.js';
 import { messagesPage, chatPage } from './pages/messages.js';
 import { groupsPage, groupChatPage, joinRoute, initGroupAlerts } from './pages/groups.js';
 import { groupInfoPage } from './pages/group-info.js';
-import { notificationsPage } from './pages/notifications.js';
+import { notificationsPage, followersPage, activityPage, systemNotificationsPage } from './pages/notifications.js';
 import { profilePage } from './pages/profile.js';
 import { settingsPage } from './pages/settings.js';
 import { adminPage } from './pages/admin.js';
