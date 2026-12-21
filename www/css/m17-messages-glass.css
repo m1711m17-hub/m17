@@ -23,3 +23,12 @@
 .messages-page .user-row.conv .online-dot{box-shadow:0 0 0 2px #071126,0 0 12px #24e6ff}
 .messages-page .empty{background:linear-gradient(140deg,rgba(8,28,58,.8),rgba(20,8,46,.78));border:1px solid rgba(71,170,255,.35);border-radius:26px;box-shadow:0 0 22px rgba(40,123,255,.16)}
 .messages-page .tabbar{background:linear-gradient(110deg,rgba(5,22,48,.94),rgba(10,8,39,.96));border-color:rgba(60,174,255,.48);box-shadow:0 0 18px rgba(0,156,255,.2),0 0 20px rgba(147,39,255,.16),inset 0 1px 12px rgba(255,255,255,.06)}
+
+/* Functional inbox controls; retain the existing conversation dimensions. */
+.messages-page .inbox-conv-wrap{position:relative;display:flex;align-items:stretch;gap:4px}
+.messages-page .inbox-conv-wrap>.user-row.conv{flex:1;min-width:0}
+.messages-page .inbox-conv-wrap>.inbox-star-btn{flex:0 0 42px;align-self:center;width:42px;height:42px;border-radius:15px;border:1px solid rgba(72,171,255,.42);background:linear-gradient(145deg,rgba(5,22,48,.94),rgba(5,10,28,.97));color:#91a8c9}
+.messages-page .inbox-conv-wrap>.inbox-star-btn.on{color:#ffd65a;border-color:rgba(255,214,90,.7);box-shadow:0 0 13px rgba(255,197,58,.22)}
+.messages-page .inbox-request-row{display:flex;align-items:center;gap:12px}
+.messages-page .inbox-request-actions{gap:8px;margin-top:9px}
+.messages-page .inbox-request-actions .btn{min-height:34px;padding:5px 14px;font-size:.85rem}
