@@ -121,7 +121,7 @@ export async function messagesPage(root) {
       const iconName = kind === 'followers' ? 'users' : kind === 'activity' ? 'heart' : 'inbox';
       const tone = kind === 'followers' ? 'followers' : kind === 'activity' ? 'activity' : 'system';
       const unread = itemsUnread(kind);
-      const card = h('button', { class: 'inbox-alert-card ' + tone, onclick: () => { location.hash = '#/notifications'; } },
+      const card = h('button', { class: 'inbox-alert-card ' + tone, onclick: () => { location.hash = kind === 'followers' ? '#/followers' : kind === 'activity' ? '#/activity' : '#/system-notifications'; } },
         h('span', { class: 'inbox-alert-icon' }, icon(iconName, 23)),
         h('span', { class: 'inbox-alert-copy' },
           h('b', null, title),
