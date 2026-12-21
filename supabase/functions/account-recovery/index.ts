@@ -28,7 +28,7 @@ async function sendMail(to: string, subject: string, html: string, text: string)
   if (!r.ok) { console.error('brevo send failed', r.status); throw new Error('mail-failed'); }
   console.log('mail sent via brevo from', from, 'to', mask(to));
 }
-const mailHtml = (title: string, code: string) => `<div dir="rtl" style="font-family:Arial,sans-serif;background:#050a14;color:#fff;padding:28px;border-radius:14px"><h2 style="color:#2f9bff">NEXORA</h2><p>${title}</p><p style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#22e0ff">${code}</p><p style="color:#9ab">الرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.</p></div>`;
+const mailHtml = (title: string, code: string) => `<div dir="rtl" style="font-family:Arial,Tahoma,sans-serif;max-width:420px;margin:0 auto;padding:20px;color:#202124;line-height:1.7"><h2 style="margin:0 0 12px;font-size:18px;color:#202124">NEXORA</h2><p style="margin:0 0 12px">${title}</p><p style="font-size:30px;letter-spacing:8px;font-weight:bold;margin:12px 0;color:#202124">${code}</p><p style="margin:12px 0 0;color:#5f6368;font-size:13px">الرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.</p></div>`;
 const mailText = (title: string, code: string) => `NEXORA\n\n${title}\n\n${code}\n\nالرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.`;
 async function tooMany(uid: string) { const since = new Date(Date.now() - 3600e3).toISOString(); const { count } = await admin.from('recovery_codes').select('id', { count: 'exact', head: true }).eq('user_id', uid).gte('created_at', since); return (count ?? 0) >= 5; }
 async function issue(uid: string, email: string, purpose: 'verify' | 'reset' | 'login', title: string) {
