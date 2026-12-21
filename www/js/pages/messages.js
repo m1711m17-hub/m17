@@ -139,10 +139,15 @@ export async function messagesPage(root) {
     const fText = f ? (f.actor?.display_name || f.actor?.username || 'مستخدم') + ' بدأ بمتابعتك' : 'ستظهر هنا المتابعات الجديدة';
     const aText = a ? (a.actor?.display_name || a.actor?.username || 'مستخدم') + ' ' + ({ like: 'أعجب بمنشورك', comment: 'علّق على منشورك', live: 'بدأ بثاً مباشراً' }[a.type] || 'تفاعل معك') : 'الإعجابات والتعليقات والبث المباشر';
     const sText = s ? (s.title || s.body || 'لديك إشعار من إدارة NEXORA') : 'تنبيهات الإدارة وتذكيرات LIVE';
+    // Keep the reference layout and dimensions unchanged. The system card is
+    // inserted directly below Activity only while there is at least one real
+    // system/broadcast notification; it disappears again when none remain.
     alertsBox.append(
       makeCard('followers', 'متابعون جدد', fText, follows.length, f),
-      makeCard('activity', 'النشاط', aText, activity.length, a),
-      makeCard('system', 'إشعارات النظام', sText, system.length, s));
+      makeCard('activity', 'النشاط', aText, activity.length, a));
+    if (system.length) {
+      alertsBox.append(makeCard('system', 'إشعارات النظام', sText, system.length, s));
+    }
   }
 
   let unwatchList = () => {};
