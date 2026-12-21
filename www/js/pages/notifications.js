@@ -103,7 +103,7 @@ export async function followersPage(root) {
       ]);
       followerRows = notes || []; followIds = new Set((following || []).map(x => x.following_id));
       const excluded = new Set([state.me.id, ...followIds, ...followerRows.map(n => n.actor?.id).filter(Boolean)]);
-      const all = await sb.from('profiles').select(PROFILE_MINI).neq('id', state.me.id).order('created_at', { ascending: false }).limit(40);
+      const all = await sb.from('profiles').select(PROFILE_MINI).neq('id', state.me.id).limit(40);
       suggestionRows = (all || []).filter(p => !excluded.has(p.id)).slice(0, 15);
       paint();
     } catch (e) { clear(recent).append(h('div', { class: 'empty' }, e.message)); }
