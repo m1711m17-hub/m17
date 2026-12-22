@@ -1,0 +1,231 @@
+/* NEXORA PRO — dedicated storefront reference layout
+   This file is loaded after recharge.css and owns storefront presentation only. */
+:root{
+  --ref-bg:#02091d;
+  --ref-panel:#041735;
+  --ref-panel2:#061f49;
+  --ref-line:#087fff;
+  --ref-cyan:#43d7ff;
+  --ref-gold:#ffd747;
+}
+html{background:var(--ref-bg)!important;scroll-behavior:smooth}
+body:has(main .nx-store-head){
+  margin:0!important;min-height:100vh!important;padding:0 0 28px!important;
+  color:#f5f9ff!important;
+  background:
+    radial-gradient(ellipse at 50% 15%,rgba(0,102,255,.24),transparent 47%),
+    radial-gradient(ellipse at 0% 45%,rgba(0,162,255,.10),transparent 36%),
+    radial-gradient(ellipse at 100% 72%,rgba(0,100,255,.12),transparent 38%),
+    linear-gradient(180deg,#020719,#03112c 55%,#020719)!important;
+}
+body:has(main .nx-store-head) .top{display:none!important}
+body:has(main .nx-store-head) main.wrap{
+  display:flex!important;flex-direction:column!important;gap:16px!important;
+  width:min(100% - 28px,1360px)!important;max-width:1360px!important;
+  margin:0 auto!important;padding:12px 0 0!important;
+}
+/* Main navigation */
+body:has(main .nx-store-head) .nx-store-head{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;isolation:isolate;overflow:hidden;
+  direction:ltr!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;height:78px!important;min-height:78px!important;
+  margin:0!important;padding:8px 24px!important;
+  border:1px solid #078cff!important;border-radius:15px!important;
+  background:linear-gradient(100deg,#02091d 0%,#06285f 48%,#02091d 100%)!important;
+  box-shadow:0 0 22px rgba(0,128,255,.48),inset 0 0 20px rgba(0,128,255,.16)!important;
+}
+.nx-store-head:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  border-top:2px solid #45dfff;
+  background:linear-gradient(115deg,transparent 10%,rgba(0,134,255,.12),transparent 65%);
+}
+.nx-store-head .nx-menu{order:1!important;display:grid!important;place-items:center;width:48px!important;height:48px!important;flex:none;border:1px solid #087fff!important;border-radius:12px!important;background:rgba(2,24,62,.86)!important;color:#54d8ff!important;font-size:2rem!important}
+.nx-store-head .nx-logo{order:2!important;display:flex!important;align-items:center!important;gap:12px!important;margin-inline:auto!important;color:#fff!important;text-decoration:none!important;font-size:clamp(1.35rem,3vw,2.5rem)!important;font-weight:950!important;letter-spacing:.6px!important;white-space:nowrap;text-shadow:0 0 16px rgba(0,142,255,.5)}
+.nx-store-head .nx-logo b{color:#ffd84b!important;text-shadow:0 0 14px rgba(255,208,47,.35)}
+.nx-store-head .nx-logo-gem{font-size:2.9rem!important;filter:drop-shadow(0 0 12px #008eff)}
+.nx-store-head .nx-user-icon{order:3!important;display:grid!important;place-items:center;width:48px!important;height:48px!important;flex:none;border:1px solid #087fff!important;border-radius:50%!important;background:rgba(2,24,62,.86)!important;color:#63d8ff!important;font-size:1.8rem!important}
+/* Hero and diamond stage */
+body:has(main .nx-store-head) .hero-premium{
+  position:relative!important;isolation:isolate;overflow:hidden;
+  display:grid!important;grid-template-columns:1fr 1fr!important;align-items:center!important;
+  width:100%!important;min-height:300px!important;margin:0!important;padding:18px 30px!important;
+  border:1px solid #078cff!important;border-radius:20px!important;
+  background:
+    radial-gradient(ellipse at 23% 63%,rgba(0,115,255,.42),transparent 43%),
+    radial-gradient(ellipse at 77% 35%,rgba(0,83,238,.25),transparent 44%),
+    linear-gradient(115deg,#03153c,#02091d 56%,#041b43)!important;
+  box-shadow:0 0 26px rgba(0,117,255,.30),inset 0 0 28px rgba(0,114,255,.12)!important;
+}
+.hero-premium:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.38;
+  background:
+   linear-gradient(132deg,transparent 35%,rgba(0,165,255,.20) 36%,transparent 37%),
+   linear-gradient(42deg,transparent 67%,rgba(0,165,255,.17) 68%,transparent 69%);
+}
+.hero-premium:after{
+  content:"";position:absolute;z-index:-1;inset:auto 4% -85px;height:165px;
+  border:1px solid rgba(0,133,255,.5);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(0,125,255,.035),0 0 40px rgba(0,128,255,.20);
+  pointer-events:none;
+}
+.hero-art{position:relative!important;display:grid!important;place-items:center!important;min-height:250px!important}
+.hero-gem{
+  position:relative!important;z-index:2;display:grid!important;place-items:center!important;
+  width:215px!important;height:190px!important;border:0!important;background:transparent!important;
+  box-shadow:none!important;font-size:9.2rem!important;
+  filter:drop-shadow(0 0 14px #00b5ff) drop-shadow(0 0 36px rgba(0,120,255,.9))!important;
+  animation:refGemFloat 4.4s ease-in-out infinite;
+}
+@keyframes refGemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero-orbit{position:absolute!important;z-index:1;width:285px!important;height:72px!important;bottom:14px!important;border:3px solid #08aaff!important;border-radius:50%!important;box-shadow:0 0 23px #087cff,inset 0 0 15px rgba(0,160,255,.4)!important;transform:perspective(130px) rotateX(62deg)!important}
+.orbit-two{width:330px!important;height:94px!important;bottom:0!important;border-width:1px!important}
+.hero-copy{position:relative!important;z-index:2;text-align:center!important}
+.nx-crown{font-size:3.1rem!important;color:#ffdc28!important;text-shadow:0 0 20px #ffcb00!important}
+.hero-copy h1{margin:0 0 8px!important;color:#f8fbff!important;font-size:clamp(2.5rem,5vw,4.6rem)!important;line-height:1.16!important;text-shadow:0 0 20px #087dff,0 0 40px rgba(0,130,255,.5)!important}
+.hero-copy h2{margin:0 0 16px!important;color:#f3f8ff!important;font-size:clamp(1.2rem,2.3vw,1.9rem)!important;font-weight:900!important}
+.nx-promise{display:inline-block!important;padding:7px 24px!important;border:2px solid #ffd52c!important;border-radius:999px!important;background:linear-gradient(90deg,#07152e,#161c2a)!important;color:#ffe34b!important;font-size:1rem!important;font-weight:950!important;box-shadow:0 0 17px rgba(255,205,30,.42)!important}
+/* Recipient verification */
+body:has(main .nx-store-head) #c1{
+  width:100%!important;margin:0!important;padding:18px 22px!important;
+  border:1px solid #087fff!important;border-radius:17px!important;
+  background:linear-gradient(105deg,#031331,#05275a 52%,#031331)!important;
+  box-shadow:0 0 20px rgba(0,115,255,.2),inset 0 0 18px rgba(0,115,255,.09)!important;
+}
+#c1 .step{display:flex!important;align-items:center!important;color:#fff!important;font-size:1.08rem!important;font-weight:950!important}
+#c1 .step i{display:grid!important;width:30px!important;height:30px!important;background:linear-gradient(145deg,#37dcff,#0874ff)!important;color:#fff!important}
+#c1 label{display:block!important;color:#c9e7ff!important}
+#c1 .field{min-width:0!important;min-height:48px!important;border:1px solid #1764ae!important;background:#020b22!important;color:#fff!important}
+#c1 .btn{min-width:110px!important;background:linear-gradient(180deg,#1598ff,#0054dc)!important;border:1px solid #50d5ff!important}
+#acct{margin-top:13px!important;padding:12px!important;border:1px solid #11b7ff!important;border-radius:14px!important;background:rgba(0,115,255,.13)!important}
+#acct .acct{margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+/* Force a single vertical sequence: packages, payment, summary */
+body:has(main .nx-store-head) .store-layout{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;gap:16px!important;direction:rtl!important;
+}
+body:has(main .nx-store-head) .package-panel,
+body:has(main .nx-store-head) .payment-panel{
+  display:block!important;position:relative!important;inset:auto!important;
+  width:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:20px!important;
+  border:1px solid #087fff!important;border-radius:20px!important;
+  background:linear-gradient(145deg,#041b43,#020a20)!important;
+  box-shadow:0 0 22px rgba(0,112,255,.20),inset 0 0 22px rgba(0,100,255,.08)!important;
+}
+.package-panel .step,.payment-panel .step{
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  gap:10px!important;margin:0 0 18px!important;color:#f5faff!important;
+  font-size:1.28rem!important;font-weight:950!important;text-shadow:0 0 13px rgba(0,132,255,.5);
+}
+.package-panel .step i,.payment-panel .step i{display:none!important}
+.package-panel .step-gem,.payment-panel .step-gem{margin-inline-start:0!important;color:#43d7ff!important;filter:drop-shadow(0 0 8px #008dff)}
+.package-panel .pk{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:15px!important;width:100%!important;
+}
+.package-panel .pkg{
+  position:relative!important;isolation:isolate;overflow:visible!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:190px!important;padding:15px 10px!important;gap:4px!important;
+  border:2px solid #087fff!important;border-radius:19px!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,111,255,.32),transparent 65%),linear-gradient(180deg,#071d4a,#020b24)!important;
+  box-shadow:inset 0 0 16px rgba(0,112,255,.14),0 0 12px rgba(0,112,255,.12)!important;
+  color:#fff!important;transition:transform .18s,border-color .18s,box-shadow .18s!important;
+}
+.package-panel .pkg:hover{transform:translateY(-2px)!important;border-color:#55d9ff!important}
+.package-panel .pkg .gem{display:grid!important;place-items:center!important;width:58px!important;height:55px!important;margin:0!important;background:transparent!important;font-size:3rem!important;filter:drop-shadow(0 0 12px #00baff)!important}
+.package-panel .pkg .n{display:block!important;color:#fff!important;font-size:2rem!important;font-weight:950!important;line-height:1.2!important}
+.package-panel .pkg .t{display:block!important;margin:0!important;color:#dcecff!important;font-size:1rem!important;font-weight:850!important}
+.package-panel .pkg .b{color:#ffe78a!important}
+.package-panel .pkg .p{
+  display:block!important;width:90%!important;margin-top:10px!important;padding:8px 5px!important;
+  border:1px solid #fff3a0!important;border-radius:13px!important;
+  background:linear-gradient(180deg,#ffe85b,#e8a900)!important;color:#090d1a!important;
+  font-size:1.15rem!important;font-weight:1000!important;box-shadow:0 0 14px rgba(255,205,30,.35)!important;
+}
+.package-panel .pkg .p span{color:#20202a!important}
+.package-panel .pkg[aria-checked=true]{
+  border:3px solid #ffd52c!important;
+  background:radial-gradient(ellipse at 50% 20%,rgba(255,194,0,.22),transparent 65%),linear-gradient(180deg,#392b09,#10142b)!important;
+  box-shadow:0 0 0 2px rgba(255,212,45,.2),0 0 27px rgba(255,190,0,.65)!important;
+}
+.package-panel .pkg[aria-checked=true]:after{
+  content:"الأكثر طلباً ★";position:absolute;z-index:3;top:-14px;left:50%;transform:translateX(-50%);
+  white-space:nowrap;padding:3px 18px;border-radius:20px;background:linear-gradient(#fff36a,#e8a900);
+  color:#171000;font-weight:950;border:1px solid #fff;
+}
+/* Payment choices */
+.payment-panel .methods{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px!important;width:100%!important;
+}
+.payment-panel .method{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:86px!important;padding:12px!important;
+  border:2px solid #087fff!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#061c48,#020b22)!important;
+  color:#fff!important;text-align:center!important;box-shadow:inset 0 0 16px rgba(0,115,255,.12)!important;
+}
+.payment-panel .method[aria-checked=true]{border-color:#19d9ff!important;box-shadow:0 0 20px rgba(0,185,255,.55)!important}
+.payment-panel .method .ic{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;color:#1bbcff!important;font-size:2.1rem!important}
+.payment-panel .method b{color:#fff!important;font-size:1.05rem!important}
+.payment-panel .method small{display:block!important;color:#b9d9ff!important;font-size:.76rem!important}
+.order-summary{
+  margin-top:16px!important;padding:18px!important;border:1px solid #087fff!important;border-radius:20px!important;
+  background:linear-gradient(120deg,#031638,#020a20)!important;box-shadow:0 0 18px rgba(0,114,255,.2)!important;
+}
+.summary-title{display:flex!important;justify-content:center!important;color:#fff!important;font-size:1.3rem!important;font-weight:950!important}
+.summary-line{padding:10px 0!important;color:#d9eaff!important;border-bottom:1px solid rgba(48,146,255,.2)!important}
+.summary-line b{color:#fff!important}
+.summary-line.total b{color:#ffe052!important}
+.summary-safe{border-radius:10px!important}
+/* Put the real create-order button directly under the order summary */
+.payment-panel #bar{
+  display:block!important;position:static!important;inset:auto!important;z-index:2!important;
+  width:100%!important;margin:16px 0 0!important;padding:0!important;
+  border:0!important;background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;
+}
+.payment-panel #bar[hidden]{display:none!important}
+.payment-panel #bar .wrap{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+.payment-panel #bar .sum{display:none!important}
+.payment-panel #bar #go{
+  display:block!important;width:100%!important;min-height:62px!important;margin:0!important;
+  border:2px solid #fff5a5!important;border-radius:15px!important;
+  background:linear-gradient(180deg,#fff078,#ffc400 55%,#df9700)!important;
+  color:#161000!important;font-size:1.25rem!important;font-weight:1000!important;
+  box-shadow:0 0 23px rgba(255,197,0,.45)!important;
+}
+body:has(main .nx-store-head) main.wrap>section.card:not(#c1){
+  width:100%!important;margin:0!important;padding:18px!important;
+  border:1px solid #087fff!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#04173a,#020a20)!important;
+  box-shadow:0 0 18px rgba(0,112,255,.16)!important;
+}
+body:has(main .nx-store-head) footer{max-width:1360px;margin:0 auto!important;color:#91aaca!important;text-align:center!important;font-size:.82rem!important;line-height:2!important}
+/* Compact viewports and phones */
+@media(max-width:900px){
+  body:has(main .nx-store-head) main.wrap{width:calc(100% - 22px)!important;gap:12px!important}
+  body:has(main .nx-store-head) .nx-store-head{height:66px!important;min-height:66px!important;padding:6px 12px!important}
+  .nx-store-head .nx-menu,.nx-store-head .nx-user-icon{width:40px!important;height:40px!important}
+  .nx-store-head .nx-logo{font-size:clamp(1.1rem,4vw,1.7rem)!important;gap:6px!important}
+  .nx-store-head .nx-logo-gem{font-size:2rem!important}
+  body:has(main .nx-store-head) .hero-premium{grid-template-columns:1fr!important;min-height:0!important;padding:12px!important;gap:0!important}
+  .hero-art{min-height:155px!important}.hero-gem{width:145px!important;height:125px!important;font-size:6rem!important}
+  .hero-orbit{width:205px!important;height:52px!important;bottom:8px!important}.orbit-two{width:240px!important;height:65px!important;bottom:0!important}
+  .hero-copy{padding:0 0 8px!important}.nx-crown{font-size:2rem!important}
+  .hero-copy h1{font-size:2.25rem!important}.hero-copy h2{font-size:1.12rem!important}
+  body:has(main .nx-store-head) #c1{padding:14px!important}
+  body:has(main .nx-store-head) .package-panel,body:has(main .nx-store-head) .payment-panel{padding:14px!important}
+  .package-panel .pk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+  .package-panel .pkg{min-height:164px!important;padding:10px 7px!important}
+  .package-panel .pkg .gem{width:46px!important;height:44px!important;font-size:2.35rem!important}
+  .package-panel .pkg .n{font-size:1.55rem!important}
+  .package-panel .pkg .p{font-size:1rem!important}
+  .payment-panel .methods{grid-template-columns:1fr!important;gap:9px!important}
+  .payment-panel .method{justify-content:flex-start!important;text-align:right!important;min-height:68px!important}
+  .payment-panel .method small{display:block!important}
+  .order-summary{padding:13px!important}
+  .payment-panel #bar #go{min-height:54px!important;font-size:1.08rem!important}
+}
+@media(prefers-reduced-motion:reduce){.hero-gem{animation:none!important}}
