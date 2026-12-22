@@ -155,7 +155,31 @@ function buildEliteSystems(){
   const send=document.createElement("button");send.className="btn ghost";send.type="button";send.textContent="إرسال تقرير هذا النظام إلى بوت تيليجرام ↗";
   const result=document.createElement("p");result.className="status";result.id="elite_"+d[0]+"_send_status";
   send.addEventListener("click",async()=>{send.disabled=true;result.textContent="جارٍ إرسال التقرير…";try{const r=await admin({action:"elite_system_report",system:d[1],description:d[3],summary:status.textContent+" · "+[...metric.querySelectorAll("strong")].map(x=>x.textContent).join(" | ")});result.textContent=r.sent?"تم إرسال التقرير إلى بوت تيليجرام.":"تعذر تأكيد الإرسال."}catch(e){result.textContent=e.message||"فشل الإرسال"}finally{send.disabled=false}});
-  card.append(head,p,metric,details,send,result);box.append(card);
+  card.append(head,p,metric,details);
+  const revenue=document.createElement("section");revenue.className="panel glass";revenue.style.marginTop="14px";revenue.style.display="grid";revenue.style.gap="13px";
+  revenue.innerHTML=`
+   <div class="panel-head"><div><h3>💎 مركز الإيرادات والاشتراكات</h3><small class="muted">حوّل خدمات NEXORA إلى منتجات مدفوعة قابلة للبيع.</small></div><span class="pill off">الدفع غير مربوط بعد</span></div>
+   <div class="stats">
+    <article class="stat glass"><label>إيرادات مؤكدة</label><strong>—</strong><small>بانتظار ربط بوابة الدفع</small></article>
+    <article class="stat glass"><label>اشتراكات فعّالة</label><strong>—</strong><small>لا توجد قراءة مالية بعد</small></article>
+    <article class="stat glass"><label>عمليات شراء</label><strong>—</strong><small>لن تُعرض أرقام تقديرية كأرباح</small></article>
+    <article class="stat glass"><label>صافي الأرباح</label><strong>—</strong><small>بعد احتساب الرسوم والمبالغ المستردة</small></article>
+   </div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
+    <article class="user-card"><div class="user-info"><strong>👑 NEXORA VIP</strong><small>اشتراك شهري وسنوي، شارة مميزة ومزايا إضافية حقيقية داخل التطبيق.</small></div><span class="pill off">تجهيز المنتج</span></article>
+    <article class="user-card"><div class="user-info"><strong>🎁 الهدايا الرقمية</strong><small>شراء رصيد وإرسال هدايا أثناء البث المباشر مع سجل للعمليات.</small></div><span class="pill off">تجهيز المنتج</span></article>
+    <article class="user-card"><div class="user-info"><strong>📢 الإعلانات والرعاية</strong><small>مساحات إعلانية واضحة وباقات للشركات والمعلنين.</small></div><span class="pill off">تجهيز المنتج</span></article>
+   </div>
+   <div class="panel glass" style="display:grid;gap:8px">
+    <strong>خطة إطلاق الإيرادات</strong>
+    <div class="page-row"><span>1. تحديد مزايا VIP والأسعار</span><span class="pill">الخطوة الأولى</span></div>
+    <div class="page-row"><span>2. اختيار بوابة دفع متاحة قانونياً في بلد النشاط</span><span class="pill off">مطلوب</span></div>
+    <div class="page-row"><span>3. إنشاء سجل طلبات ومدفوعات موثّق في الخادم</span><span class="pill off">مطلوب</span></div>
+    <div class="page-row"><span>4. التحقق من الدفع وإضافة الرصيد/تفعيل الاشتراك تلقائياً</span><span class="pill off">مطلوب</span></div>
+    <div class="page-row"><span>5. لوحة تسويات ورسوم واسترداد وصافي أرباح</span><span class="pill off">مطلوب</span></div>
+   </div>
+   <p class="muted">تنبيه: لا يوجد تحصيل أموال حالياً من هذه اللوحة. لن نفعّل البيع قبل ربط مزوّد دفع موثوق والتحقق من إشعارات الدفع من جهة الخادم، مع منع تكرار تنفيذ العملية.</p>`;
+  card.append(revenue,send,result);box.append(card);
  });
  host.replaceChildren(box);
 }
