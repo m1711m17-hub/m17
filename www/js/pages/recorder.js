@@ -82,7 +82,11 @@ export function openRecorder({ onLive, onClose } = {}) {
   } }, icon('bolt', 30));
   const tool = (cls, ic, label, fn) => h('button', { class: 'rc-tool lbl ' + cls, type: 'button', onclick: fn }, ic, h('span', null, label), h('i', { class: 'rc-badge', hidden: true }));
   const tTimer = tool('t-timer', ico(P.timer), 'المؤقت', () => { timerIdx = (timerIdx + 1) % TIMERS.length; paintTools(); toast(TIMERS[timerIdx] ? `سيبدأ التسجيل بعد ${TIMERS[timerIdx]} ثوانٍ` : 'المؤقت متوقف'); });
-  const tBeauty = tool('t-beauty', ico(P.beauty), 'تجميل الوجه', async () => {\n    if (effectMode === 'skin') { effectMode = 'none'; }\n    else if (await initFaceTracker()) { effectMode = 'skin'; }\n    beauty = false; facePoints = null; paintTools();\n  });
+  const tBeauty = tool('t-beauty', ico(P.beauty), 'تجميل الوجه', async () => {
+    if (effectMode === 'skin') { effectMode = 'none'; }
+    else if (await initFaceTracker()) { effectMode = 'skin'; }
+    beauty = false; facePoints = null; paintTools();
+  });
   const tEffects = tool('t-effects', ico(P.beauty), 'مؤثرات الوجه', () => openEffects());
   const tTele = tool('t-tele', ico(P.tele), 'الملقّن', () => openTele());
   const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tBeauty, tEffects, tTele);
