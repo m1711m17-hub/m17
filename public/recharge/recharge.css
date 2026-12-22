@@ -149,3 +149,129 @@ footer{color:var(--muted);text-align:center;font-size:.82rem;padding:24px 16px}
 /* header compact on phones */
 .top .wrap{flex-wrap:nowrap}.brand{min-width:0;white-space:nowrap}.nav{flex-wrap:nowrap}.nav a{white-space:nowrap}
 @media (max-width:480px){.brand small{display:none}.brand img{width:30px;height:30px}.nav a{padding:5px 10px;font-size:.84rem}.nav a.opt{display:none}.top .wrap{padding:8px 0}}
+
+
+/* ===== NEXORA Recharge 2026 — premium visual refresh ===== */
+:root{
+  --bg:#050817;--bg2:#080f20;--panel:#0b1730;--panel2:#102344;
+  --line:rgba(118,166,235,.19);--line2:rgba(118,166,235,.12);
+  --blue:#397dff;--cyan:#57d8ff;--glow:0 16px 48px -24px rgba(42,133,255,.65);
+  --r:22px;
+}
+body{
+  background:
+    radial-gradient(760px 420px at 90% -5%,rgba(40,115,255,.20),transparent 68%),
+    radial-gradient(640px 360px at -8% 28%,rgba(38,208,255,.10),transparent 68%),
+    linear-gradient(180deg,#050817 0%,#071126 55%,#050817 100%);
+  letter-spacing:.05px;
+}
+.top{background:rgba(5,9,22,.84);border-bottom-color:rgba(114,164,240,.16);box-shadow:0 10px 35px -28px #000}
+.top .wrap{min-height:64px}
+.brand img{border-radius:13px;box-shadow:0 0 26px rgba(57,141,255,.28)}
+.nav a{padding:8px 14px}
+.nav a.on{background:linear-gradient(135deg,rgba(57,125,255,.2),rgba(87,216,255,.07));border-color:rgba(87,216,255,.28)}
+.hero{
+  position:relative;overflow:hidden;margin:24px 0 18px;padding:28px 26px 25px;
+  border:1px solid rgba(107,168,255,.22);border-radius:26px;
+  background:linear-gradient(125deg,rgba(15,38,78,.96),rgba(8,20,43,.92) 62%,rgba(11,33,59,.88));
+  box-shadow:0 24px 70px -44px rgba(46,137,255,.8),inset 0 1px rgba(255,255,255,.05);
+}
+.hero:after{content:"";position:absolute;width:260px;height:260px;left:-75px;top:-120px;border-radius:50%;border:1px solid rgba(87,216,255,.16);box-shadow:0 0 0 24px rgba(87,216,255,.025),0 0 0 52px rgba(87,216,255,.018);pointer-events:none}
+.hero:before{content:"NEXORA • OFFICIAL DIAMOND STORE";display:inline-flex;margin-bottom:12px;padding:5px 11px;border:1px solid rgba(87,216,255,.25);border-radius:999px;background:rgba(87,216,255,.07);color:#9ceaff;font:700 .68rem/1.4 system-ui;letter-spacing:1.3px;direction:ltr}
+.hero h1{font-size:clamp(1.55rem,5.5vw,2.35rem);max-width:620px;letter-spacing:-.5px}
+.hero h1 em{color:#72e3ff;text-shadow:0 0 25px rgba(87,216,255,.3)}
+.hero p{max-width:560px;line-height:1.9;font-size:.96rem;color:#c2d2ec}
+.card{
+  position:relative;margin:14px 0;padding:21px;
+  border-color:rgba(118,166,235,.17);
+  background:linear-gradient(155deg,rgba(14,29,57,.96),rgba(7,16,34,.96));
+  border-radius:20px;box-shadow:0 18px 48px -36px #000,inset 0 1px rgba(255,255,255,.025);
+}
+.step{font-size:1.02rem;margin-bottom:16px}
+.step i{width:31px;height:31px;background:linear-gradient(145deg,#67ddff,#397dff);color:#03132b;box-shadow:0 5px 18px rgba(57,141,255,.32)}
+.field{background:rgba(3,11,26,.72);border-color:rgba(118,166,235,.22);border-radius:13px;min-height:48px}
+.field:focus{border-color:#57d8ff;box-shadow:0 0 0 3px rgba(87,216,255,.10)}
+.btn{border-radius:13px;background:linear-gradient(120deg,#3985ff,#2860e8);box-shadow:0 9px 24px -13px rgba(57,125,255,.9);min-height:44px}
+.btn.ghost{background:rgba(255,255,255,.025);border-color:rgba(118,166,235,.23)}
+.pkg{
+  min-height:164px;padding:17px 12px 15px;border-radius:19px;
+  border-color:rgba(118,166,235,.19);
+  background:linear-gradient(160deg,rgba(20,43,79,.78),rgba(9,22,45,.95));
+  box-shadow:inset 0 1px rgba(255,255,255,.035);text-align:center;
+}
+.pkg:hover{transform:translateY(-2px);border-color:rgba(87,216,255,.55)}
+.pkg[aria-checked=true]{border-color:#57d8ff;background:linear-gradient(155deg,rgba(27,76,132,.72),rgba(11,30,62,.98));box-shadow:0 0 0 1px rgba(87,216,255,.2),0 12px 32px -20px rgba(87,216,255,.75)}
+.pkg .gem{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 9px;border-radius:14px;background:rgba(87,216,255,.09);font-size:1.55rem}
+.pkg .n{font-size:1.62rem;letter-spacing:-.4px}
+.pkg .t{font-size:.82rem}
+.pkg .p{color:#82e7ff}
+.method{min-height:76px;border-radius:17px;padding:15px;background:linear-gradient(110deg,rgba(16,37,70,.9),rgba(9,22,44,.95));border-color:rgba(118,166,235,.18)}
+.method[aria-checked=true]{border-color:#57d8ff;background:linear-gradient(110deg,rgba(26,69,119,.8),rgba(10,29,58,.98))}
+.method .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(87,216,255,.08)}
+.acct{border-radius:18px;background:linear-gradient(110deg,rgba(29,91,150,.17),rgba(10,27,54,.5));border-color:rgba(87,216,255,.32)}
+.bar{background:rgba(5,10,24,.94);border-top-color:rgba(87,216,255,.2);box-shadow:0 -15px 45px -35px rgba(50,140,255,.8)}
+.bar .sum .amt{color:#7ce4ff}
+footer{line-height:2.1;color:#8294b4}
+footer a{color:#a8dfff}
+.msg{border-radius:14px}
+.list a.item{border-radius:14px;background:rgba(15,32,60,.72)}
+/* Admin console */
+#app{padding-top:22px!important;padding-bottom:50px}
+#app>.wrap{max-width:520px}
+#app>.wrap>section.card{margin-top:28px;padding:24px}
+#app>.wrap>section.card .step{font-size:1.2rem}
+#app>.wrap>section.card:before{content:"NEXORA SECURE CONSOLE";display:block;margin-bottom:12px;color:#7edfff;font:700 .68rem system-ui;letter-spacing:1.5px;direction:ltr}
+#app>.brand{margin-inline-start:4px}
+#app>div:first-child:not(.wrap){
+  padding:13px 16px;margin:0 0 18px;border:1px solid rgba(118,166,235,.17);
+  border-radius:20px;background:linear-gradient(110deg,rgba(15,35,69,.92),rgba(8,19,39,.94));
+  box-shadow:0 18px 45px -35px #000,inset 0 1px rgba(255,255,255,.04);
+}
+#app>div:first-child .brand{gap:12px}
+#app>div:first-child .brand img{width:42px!important;height:42px!important;border-radius:14px}
+#app>div:first-child .brand small{font-size:.72rem}
+#app>div:first-child .btn{min-height:36px}
+#app>.tabs{position:sticky;top:8px;z-index:10;margin:0 0 18px;padding:7px;border:1px solid rgba(118,166,235,.15);border-radius:17px;background:rgba(5,12,27,.92);backdrop-filter:blur(16px)}
+.tabs button{padding:10px 15px;border-radius:12px;background:transparent;border-color:transparent}
+.tabs button[aria-selected=true]{background:linear-gradient(125deg,#347fff,#2461db);box-shadow:0 8px 22px -14px #398dff}
+.stats{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.stat{min-height:105px;display:flex;flex-direction:column;justify-content:center;border-radius:18px;padding:17px;background:linear-gradient(145deg,rgba(18,41,77,.92),rgba(8,20,42,.96));border-color:rgba(118,166,235,.17)}
+.stat b{font-size:1.85rem;letter-spacing:-.5px}
+.stat span{line-height:1.5}
+#pane>.card{margin-top:17px}
+.oc{border-radius:18px;padding:16px;background:linear-gradient(145deg,rgba(17,37,69,.92),rgba(8,19,39,.98));border-color:rgba(118,166,235,.17)}
+.oc header{padding-bottom:10px;border-bottom:1px solid rgba(118,166,235,.12)}
+.oc .kv{gap:8px 16px;margin:14px 0}
+.oc .act .btn{min-height:38px}
+.scroll{border-color:rgba(118,166,235,.18)}
+.tbl th,.tbl td{padding:12px 10px}
+.pgrid{gap:12px}
+#pane .msg.info{line-height:1.85}
+#pane>form.pgrid{padding:16px;border:1px solid rgba(118,166,235,.17);border-radius:18px;background:rgba(10,24,48,.82);margin-bottom:15px}
+#pane input.field,#pane select.field{border-radius:12px}
+#pane .moreb{margin-top:14px}
+@media(max-width:560px){
+  .wrap{width:min(100% - 24px,720px)}
+  .wide{width:min(100% - 24px,1100px)}
+  .hero{padding:23px 19px;margin:16px 0 14px;border-radius:22px}
+  .card{padding:17px;margin:12px 0}
+  .pk{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .pkg{min-height:154px;padding:14px 8px}
+  .bar .wrap{align-items:center}
+  .bar .sum{font-size:.78rem}
+  #app>div:first-child:not(.wrap){align-items:flex-start!important}
+  #app>div:first-child .brand small{display:block}
+  #app>div:first-child .muted{font-size:.72rem}
+  #app>.tabs{top:4px;overflow-x:auto}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{min-height:92px;padding:13px}
+  .stat b{font-size:1.55rem}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .oc{padding:13px}
+}
+@media(max-width:370px){
+  .row{gap:7px}
+  .row .btn{padding-inline:12px}
+  .bar .btn{padding:10px 12px;font-size:.88rem}
+  .hero h1{font-size:1.48rem}
+}
