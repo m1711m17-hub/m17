@@ -26,7 +26,7 @@ export async function notificationsPage(root) {
     try {
       const result = await sb.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url,role,is_verified)').eq('user_id', state.me.id).neq('type', 'message').order('created_at', { ascending: false }).limit(100);
       if (disposed || seq !== request) return;
-      rows = result || [];
+      rows = (result || []).filter((n) => n.type !== 'system');
       paint();
       if (rows.some((n) => !n.is_read)) {
         await sb.from('notifications').update({ is_read: true }).eq('user_id', state.me.id).neq('type', 'message').eq('is_read', false);
@@ -199,7 +199,7 @@ export async function systemNotificationsPage(root) {
   root.append(headerBar('إشعارات النظام',{back:true}),h('div',{class:'page social-notify-page'},chips,list));
   async function load(){
     try{
-      rows=await sb.from('notifications').select('*').eq('user_id',state.me.id).in('type',['system','broadcast','live']).order('created_at',{ascending:false}).limit(100)||[];
+      rows=await sb.from('notifications').select('*').eq('user_id',state.me.id).in('type',['broadcast','live']).order('created_at',{ascending:false}).limit(100)||[];
       paint();
     }catch(e){clear(list).append(h('div',{class:'empty'},e.message));}
   }
