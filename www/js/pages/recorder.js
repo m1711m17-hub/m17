@@ -82,7 +82,7 @@ export function openRecorder({ onLive, onClose } = {}) {
   } }, icon('bolt', 30));
   const tool = (cls, ic, label, fn) => h('button', { class: 'rc-tool lbl ' + cls, type: 'button', onclick: fn }, ic, h('span', null, label), h('i', { class: 'rc-badge', hidden: true }));
   const tTimer = tool('t-timer', ico(P.timer), 'المؤقت', () => { timerIdx = (timerIdx + 1) % TIMERS.length; paintTools(); toast(TIMERS[timerIdx] ? `سيبدأ التسجيل بعد ${TIMERS[timerIdx]} ثوانٍ` : 'المؤقت متوقف'); });
-  const tBeauty = tool('t-beauty', ico(P.beauty), 'تنميق سريع', () => { beauty = !beauty; paintTools(); });
+  const tBeauty = tool('t-beauty', ico(P.beauty), 'تجميل الوجه', async () => {\n    if (effectMode === 'skin') { effectMode = 'none'; }\n    else if (await initFaceTracker()) { effectMode = 'skin'; }\n    beauty = false; facePoints = null; paintTools();\n  });
   const tEffects = tool('t-effects', ico(P.beauty), 'مؤثرات الوجه', () => openEffects());
   const tTele = tool('t-tele', ico(P.tele), 'الملقّن', () => openTele());
   const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tBeauty, tEffects, tTele);
@@ -135,7 +135,7 @@ export function openRecorder({ onLive, onClose } = {}) {
     flipBtn.classList.toggle('mirror', facing === 'user');
     tTimer.classList.toggle('on', TIMERS[timerIdx] > 0);
     const b = tTimer.querySelector('.rc-badge'); b.hidden = !TIMERS[timerIdx]; b.textContent = TIMERS[timerIdx] || '';
-    tBeauty.classList.toggle('on', beauty);
+    tBeauty.classList.toggle('on', effectMode === 'skin');
     tTele.classList.toggle('on', !!script && !tele.hidden);
     canvas.classList.remove('mirror');
     modeEls.forEach((b2) => b2.classList.toggle('on', b2.dataset.m === mode));
@@ -384,7 +384,7 @@ export function openRecorder({ onLive, onClose } = {}) {
       if (effectMode === 'skin') {
         path(oval); ctx.clip();
         if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }
-        ctx.filter = 'blur(1.35px) saturate(1.035)';
+        ctx.filter = 'blur(1.15px) saturate(1.045) brightness(1.008)';
         ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
         ctx.filter = 'none';
       } else {
