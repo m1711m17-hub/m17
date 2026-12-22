@@ -51,10 +51,11 @@ async function boot() {
 const TABS = () => [['ov', 'نظرة عامة'], ['or', 'الطلبات'], ['tx', 'دفعات USDT'], ['pk', 'الباقات والأسعار'],
   ...(me.is_owner ? [['st', 'الإعدادات'], ['fr', 'شحن المالك المجاني']] : [])];
 function shell() {
-  app.innerHTML = head(`<div style="display:flex;align-items:center;gap:8px"><span class="muted small"><bdi dir="ltr">@${esc(me.username)}</bdi> · ${esc(ROLE[me.role] || me.role)}</span><button class="btn ghost sm" id="lo">خروج</button></div>`) +
-    `<div class="admin-shell"><aside class="admin-side"><div class="admin-eyebrow">NEXORA CONTROL</div><div class="tabs" role="tablist">${TABS().map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div></aside><section class="admin-main"><section class="admin-welcome"><div><span class="admin-eyebrow">CONTROL CENTER · LIVE OPERATIONS</span><h1>مرحباً بك في لوحة الإدارة</h1><p>إدارة شحنات NEXORA PRO بكل سهولة وأمان.</p></div><span class="admin-live"><i></i> متصل</span></section><div id="pane"></div></section></div>`;
+  app.innerHTML = `<div class="nx-admin-head"><a class="nx-logo" href="index.html"><span class="nx-logo-gem">💎</span><span>NEXORA <b>PRO</b></span></a><div class="nx-admin-user"><span>● متصل</span><b>👑 ${esc(ROLE[me.role] || me.role)}</b><button id="lo" type="button" aria-label="خروج">⇥</button></div></div>
+    <div class="admin-shell"><section class="admin-main"><section class="admin-welcome"><div><h1>مرحباً بك في لوحة الإدارة 👑</h1><p>إدارة شحنات NEXORA PRO بكل سهولة</p></div></section><div id="pane"></div></section><aside class="admin-side"><div class="tabs" role="tablist">${TABS().map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}"><span>${({ov:'⌂',or:'🛒',tx:'💳',pk:'💎',st:'⚙',fr:'👑'})[k]}</span>${({ov:'لوحة التحكم',or:'طلبات الشحن',tx:'دفعات USDT',pk:'الباقات والأسعار',st:'الإعدادات',fr:'شحن المالك'})[k]}</button>`).join('')}<button id="sideLogout" type="button"><span>⇥</span>تسجيل الخروج</button></div></aside></div>`;
   $('#lo').onclick = logout;
-  $('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
+  $('#sideLogout').onclick = logout;
+  $('.tabs button[data-t]').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $('.tabs button[data-t]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
   load();
 }
 async function guard(fn) {
@@ -69,14 +70,27 @@ function load() {
 
 /* ---------- نظرة عامة ---------- */
 async function tOverview() {
-  const o = await admRpc('recharge_admin_overview'); const s = o.by_status || {}; const pane = $('#pane');
-  const st = (k, t) => `<div class="stat"><b>${fmtInt(s[k] || 0)}</b><span>${t}</span></div>`;
-  pane.innerHTML = `<div class="stats">${st('awaiting_review', 'بانتظار مراجعتك')}${st('awaiting_payment', 'بانتظار الدفع')}${st('paid', 'مكتملة')}${st('expired', 'منتهية')}${st('rejected', 'مرفوضة')}
-    <div class="stat"><b>${fmtInt(o.unmatched_transfers || 0)}</b><span>دفعات USDT غير مربوطة</span></div></div>
-    <section class="card"><h2 class="step" style="font-size:1rem">آخر 30 يوماً (طلبات مدفوعة)</h2>
-    ${(o.paid_30d || []).length ? `<div class="stats">${o.paid_30d.map((r) => `<div class="stat"><b>${esc(fmtMoney(r.currency, r.amount_minor))}</b><span>${fmtInt(r.orders)} طلب · 💎 ${fmtInt(r.diamonds)}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">لا توجد مدفوعات بعد.</p>'}</section>
-    ${(s.awaiting_review || 0) > 0 ? '<div class="msg warn">لديك طلبات تنتظر المراجعة — افتح تبويب «الطلبات».</div>' : ''}
-    ${(o.unmatched_transfers || 0) > 0 ? '<div class="msg warn">هناك دفعات USDT وصلت ولم تُربط بطلب — افتح تبويب «دفعات USDT».</div>' : ''}`;
+  const [o, recent] = await Promise.all([
+    admRpc('recharge_admin_overview'),
+    admRpc('recharge_admin_list_orders', { p_status: null, p_q: null, p_limit: 6, p_offset: 0 })
+  ]);
+  const s = o.by_status || {}, pane = $('#pane');
+  const total = Object.values(s).reduce((a, b) => a + Number(b || 0), 0);
+  const sales = (o.paid_30d || []).reduce((a, r) => a + Number(r.amount_minor || 0), 0);
+  const st = (icon, value, label, tone) => `<div class="nx-stat ${tone}"><span class="nx-stat-icon">${icon}</span><b>${fmtInt(value)}</b><small>${label}</small></div>`;
+  const rows = recent.map(x => `<tr><td class="mono">${esc(x.order_no)}</td><td>${esc(x.username)}</td><td>${esc(x.package_title)}</td><td>${esc(x.method === 'usdt_trc20' ? fmtUsdt(x.pay_amount_micro) + ' USDT' : fmtMoney(x.currency, x.amount_minor))}</td><td>${badge(x.status)}</td><td>${esc(fmtDate(x.created_at))}</td></tr>`).join('');
+  const revenue = (o.paid_30d || []).map(r => `<div class="nx-revenue-row"><span>${esc(r.currency)}</span><div><i style="width:${Math.max(4,Math.min(100,Number(r.orders || 0)*8))}%"></i></div><b>${fmtInt(r.orders)} طلب</b><strong>${esc(fmtMoney(r.currency,r.amount_minor))}</strong></div>`).join('');
+  pane.innerHTML = `<div class="nx-stats">
+    ${st('👥', total, 'إجمالي الطلبات', 'users')}${st('🛒', s.awaiting_review || 0, 'طلبات بانتظار المراجعة', 'orders')}${st('💎', fmtInt(s.paid || 0), 'طلبات مكتملة', 'diamonds')}${st('✓', fmtInt(o.unmatched_transfers || 0), 'دفعات غير مربوطة', 'today')}
+  </div>
+  <section class="nx-panel"><header><h2>إحصائيات المبيعات</h2><span class="nx-period">آخر 30 يوماً</span></header>
+    ${revenue || '<p class="muted small">لا توجد مبيعات مسجلة بعد.</p>'}
+  </section>
+  <section class="nx-panel nx-recent"><header><h2>أحدث طلبات الشحن</h2><button class="btn ghost sm" id="allorders" type="button">عرض الكل</button></header>
+    ${rows ? `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>المستخدم</th><th>الباقة</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted small">لا توجد طلبات حتى الآن.</p>'}
+  </section>
+  ${(s.awaiting_review || 0) > 0 ? '<div class="msg warn">لديك طلبات تنتظر المراجعة — افتح «طلبات الشحن».</div>' : ''}`;
+  $('#allorders')?.addEventListener('click', () => { tab = 'or'; load(); });
 }
 
 /* ---------- الطلبات ---------- */
