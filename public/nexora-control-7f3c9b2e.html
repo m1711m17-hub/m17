@@ -292,12 +292,19 @@ function renderExtraSystems(o){
  ["NEXORA RECOVERY READINESS","جاهزية الاستعادة","النسخ الاحتياطي الآلي واختبار الاستعادة غير مربوطين من هذه اللوحة.","يتطلب إعداداً واختباراً","غير مربوط"]
  ];
  const box=$("advancedModulesGrid");box.replaceChildren();
+ const toolsBar=document.createElement("div");toolsBar.className="toolbar";toolsBar.style.gridColumn="1/-1";
+ const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الخمسين");
+ const expandAll=document.createElement("button");expandAll.type="button";expandAll.className="btn ghost";expandAll.textContent="فتح كل التفاصيل";
+ const collapseAll=document.createElement("button");collapseAll.type="button";collapseAll.className="btn ghost";collapseAll.textContent="إغلاق كل التفاصيل";
+ const countLabel=document.createElement("small");countLabel.className="muted";countLabel.textContent="50 نظاماً";
+ toolsBar.append(filter,expandAll,collapseAll,countLabel);box.append(toolsBar);
  const detailSets=[
   [],posts,stories,reports,[],[],lives,[],[],flags,configs,activity,security,errors,[],reviews,
   [],[],[],[],posts,stories,lives,lives,reports,reports,reviews,reviews,reviews,reviews,
   activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,[],[],[],[],[]
  ];
  const detailText=x=>[x.username&&("@"+x.username),x.display_name,x.title,x.action,x.event_type,x.reason,x.status,x.media_type,x.kind,x.page_path,x.error_type,x.message,x.outcome,x.created_at&&new Date(x.created_at).toLocaleString("ar")].filter(Boolean).join(" · ");
+ const cards=[];
  specs.forEach((s,i)=>{
   const card=document.createElement("article");card.className="panel glass";card.style.margin="0";card.style.display="grid";card.style.gap="10px";
   const head=document.createElement("div");head.className="panel-head";
@@ -307,18 +314,24 @@ function renderExtraSystems(o){
   const desc=document.createElement("p");desc.className="muted";desc.textContent=s[2];
   const value=document.createElement("div");value.className="stat glass";value.style.marginTop="2px";
   const valueLabel=document.createElement("label");valueLabel.textContent="المؤشر الحالي";const v=document.createElement("strong");v.textContent=s[3];value.append(valueLabel,v);
-  const details=document.createElement("div");details.className="panel glass";details.style.display="none";details.style.gap="9px";details.style.padding="13px";
+  const details=document.createElement("div");details.className="panel glass";details.style.display="none";details.style.gap="9px";details.style.padding="13px";card.dataset.search=(s.join(" ")+" "+(detailSets[i]||[]).map(detailText).join(" ")).toLowerCase();cards.push({card,details,show:null});
   const source=document.createElement("div");source.className="muted";source.textContent="مصدر البيانات: operations_overview · حالة القراءة: "+s[4];
   const meaning=document.createElement("div");meaning.textContent="ما الذي يراقبه هذا القسم؟ "+s[2];
   const evidence=document.createElement("div");evidence.className="list";
   const samples=detailSets[i]||[];
   if(samples.length){samples.slice(0,8).forEach(x=>{const row=systemRow(detailText(x)||"سجل متاح دون تفاصيل نصية");evidence.append(row)})}
-  else {evidence.append(systemRow(i===48?"النسخ الاحتياطي واختبار الاستعادة غير مربوطين حالياً؛ لا يوجد سجل يمكن عرضه.":"لا تتوفر عينة تفصيلية لهذا المصدر ضمن استجابة الخادم الحالية. المؤشر أعلاه هو المتاح فقط."))}
+  else {evidence.append(systemRow(i===49?"النسخ الاحتياطي واختبار الاستعادة غير مربوطين حالياً؛ لا يوجد سجل يمكن عرضه.":"لا تتوفر عينة تفصيلية لهذا المصدر ضمن استجابة الخادم الحالية. المؤشر أعلاه هو المتاح فقط."))}
   const detailFoot=document.createElement("small");detailFoot.className="muted";detailFoot.textContent="العينات المعروضة محدودة بآخر السجلات التي أعادها الخادم، وليست كل سجلات قاعدة البيانات.";
   details.append(source,meaning,evidence,detailFoot);
+  if(i===9&&flags.length){
+   const controlTitle=document.createElement("strong");controlTitle.textContent="التحكم الفعلي بمفاتيح الميزات";
+   const controlList=document.createElement("div");controlList.className="list";
+   flags.forEach(f=>{const row=document.createElement("div");row.className="user-card";const info=document.createElement("div");info.className="user-info";const key=document.createElement("strong");key.textContent=f.key;const meta=document.createElement("small");meta.textContent=(f.description||"ميزة تطبيق")+" · "+(f.enabled?"مفعّلة":"متوقفة");info.append(key,meta);const toggle=document.createElement("button");toggle.type="button";toggle.className="btn ghost";toggle.textContent=f.enabled?"إيقاف":"تشغيل";toggle.addEventListener("click",async()=>{if(!confirm("تأكيد "+(f.enabled?"إيقاف":"تشغيل")+" الميزة "+f.key+"؟"))return;toggle.disabled=true;try{await admin({action:"feature_flag_update",key:f.key,enabled:!f.enabled});f.enabled=!f.enabled;meta.textContent=(f.description||"ميزة تطبيق")+" · "+(f.enabled?"مفعّلة":"متوقفة");toggle.textContent=f.enabled?"إيقاف":"تشغيل";badge.textContent="تم تحديث المفاتيح";badge.className="pill";}catch(e){result.textContent=e.message||"تعذر تحديث الميزة"}finally{toggle.disabled=false}});row.append(info,toggle);controlList.append(row)});
+   details.append(controlTitle,controlList);
+  }
   const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";actions.style.gap="8px";
   const show=document.createElement("button");show.type="button";show.className="btn ghost";show.textContent="عرض التفاصيل والسجلات";
-  show.addEventListener("click",()=>{const opening=details.style.display==="none";details.style.display=opening?"grid":"none";show.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل والسجلات"});
+  show.addEventListener("click",()=>{const opening=details.style.display==="none";details.style.display=opening?"grid":"none";show.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل والسجلات"});cards[cards.length-1].show=show;
   const refresh=document.createElement("button");refresh.type="button";refresh.className="btn ghost";refresh.textContent="↻ تحديث البيانات";
   const report=document.createElement("button");report.type="button";report.className="btn";report.textContent="إرسال تقرير إلى تيليجرام";
   const result=document.createElement("p");result.className="status muted";result.style.margin="0";result.setAttribute("aria-live","polite");
@@ -326,6 +339,11 @@ function renderExtraSystems(o){
   report.addEventListener("click",async()=>{report.disabled=true;result.textContent="جارٍ إرسال التقرير…";try{const d=await admin({action:"elite_system_report",system:s[0],description:s[2],summary:"المؤشر: "+s[3]+" | الحالة: "+s[4]});result.textContent=d.sent?"تم قبول إرسال التقرير إلى تيليجرام":"تعذر تأكيد الإرسال"}catch(e){result.textContent=e.message||"تعذر إرسال التقرير"}finally{report.disabled=false}});
   actions.append(show,refresh,report);card.append(head,name,desc,value,actions,details,result);box.append(card);
  });
+ const applyFilter=()=>{const q=filter.value.trim().toLowerCase();let visible=0;cards.forEach(({card})=>{const match=!q||card.dataset.search.includes(q);card.style.display=match?"grid":"none";if(match)visible++});countLabel.textContent="المعروض: "+visible+" من "+specs.length};
+ filter.addEventListener("input",applyFilter);
+ expandAll.addEventListener("click",()=>cards.forEach(({details,show})=>{details.style.display="grid";if(show)show.textContent="إخفاء التفاصيل"}));
+ collapseAll.addEventListener("click",()=>cards.forEach(({details,show})=>{details.style.display="none";if(show)show.textContent="عرض التفاصيل والسجلات"}));
+ applyFilter();
 }
 async function loadAdvancedSystems(){
  if(advancedSystemsBusy)return;advancedSystemsBusy=true;const status=$("advancedSystemsStatus"),refresh=$("advancedSystemsRefresh");refresh.disabled=true;status.textContent="جارٍ تحميل مؤشرات الأنظمة المتقدمة…";
