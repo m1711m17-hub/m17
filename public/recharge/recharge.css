@@ -604,7 +604,7 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(0,107,255,.25),transpar
 .hero-kicker,.hero-points,.hero-foot,.store-assurance{display:none!important}
 #c1{margin:0 0 14px;padding:14px 20px;background:linear-gradient(100deg,#04142f,#020a1c);border-color:#087cff;box-shadow:0 0 18px rgba(0,120,255,.24)}
 #c1 .step{display:none}#c1 label,#c1 p{display:none}
-#c1 .row{display:none}
+#c1 .row{display:flex}
 #acct .acct{margin:0;padding:10px 16px;border:0;box-shadow:none;background:transparent}
 #acct .msg,#acct .row{display:none!important}
 .store-layout{display:flex!important;flex-direction:column;gap:14px}
