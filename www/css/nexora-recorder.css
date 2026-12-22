@@ -111,3 +111,25 @@
 .rc-capture-tool.on{color:#8eb7ff;border-color:#8eb7ff!important;background:rgba(45,95,170,.72)!important}
 .rc-live.recording .rc-capture-tool{opacity:0;visibility:hidden;pointer-events:none}
 @media(max-width:360px){.rc-capture-tool{width:40px;height:40px;margin-top:-20px}.rc-capture-beauty{left:12px}.rc-capture-effects{right:12px}}
+
+
+/* NEXORA camera layout — match the approved reference composition */
+.rc-fxwrap{height:112px!important;margin-bottom:8px!important}
+.rc-fx{left:auto!important;right:6px!important;top:2px!important;bottom:auto!important;width:22%!important;height:58px!important;padding:0!important;gap:5px!important;justify-content:flex-start!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory}
+.rc-fxi{width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:50%!important}
+.rc-filter-label{position:absolute;right:14px;bottom:0;z-index:3;display:block;font-size:12px;font-weight:700;direction:rtl;color:#fff;background:rgba(10,10,16,.48);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:5px 14px}
+.rc-capture-tool{top:50%!important;width:92px!important;height:94px!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;border-radius:0!important}
+.rc-capture-icon{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(13,17,34,.82);border:1.5px solid rgba(180,195,235,.45);box-shadow:0 4px 18px rgba(0,0,0,.28);color:#fff}
+.rc-capture-icon svg{width:29px;height:29px}
+.rc-capture-label{display:block;white-space:nowrap;font-size:12px;font-weight:800;line-height:18px;color:#fff;text-shadow:0 2px 5px #000;direction:rtl}
+.rc-capture-effects{left:27.5%!important;right:auto!important;transform:translateX(-50%)!important}
+.rc-capture-beauty{right:27.5%!important;left:auto!important;transform:translateX(50%)!important}
+.rc-capture-tool.on .rc-capture-icon{border-color:#62a6ff;background:rgba(36,72,139,.9);color:#9ccaff}
+.rc-live.recording .rc-capture-tool{opacity:0!important;visibility:hidden!important}
+@media(max-width:380px){
+ .rc-fx{width:21%!important}
+ .rc-fxi{width:42px!important;height:42px!important;flex-basis:42px!important}
+ .rc-capture-tool{width:82px!important;height:88px!important}
+ .rc-capture-icon{width:56px;height:56px}
+ .rc-capture-label{font-size:11px}
+}
