@@ -38,6 +38,7 @@
 <section class="view" id="advancedSystemsView">
  <div class="panel glass" style="display:grid;gap:14px">
   <div class="panel-head"><div><h3>مركز الأنظمة المتقدمة · 6 أنظمة أساسية</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
+  <article class="panel glass"><div class="panel-head"><h3>حالة خدمات المنصة المباشرة</h3><span class="pill" id="serviceHealthSummary">جارٍ التحميل</span></div><p class="muted">حالة القراءة الفعلية من قاعدة البيانات لكل خدمة. هذه الفحوص تثبت إمكانية الوصول ولا تعني تدقيق كل سجل.</p><div class="stats" id="serviceHealthGrid"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>01 · NEXORA CORE</h3><div class="toolbar"><span class="pill" id="coreStatus">جارٍ الفحص</span><button class="btn ghost" id="coreRunCheck" type="button">فحص الآن وإرسال النتيجة ↗</button></div></div><p class="muted">سلامة المنصة واتصال واجهة الإدارة وقاعدة البيانات.</p><div class="stats" id="coreMetrics"></div><div class="list" id="coreErrors"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>02 · NEXORA SENTINEL</h3><span class="pill" id="sentinelCount">—</span></div><p class="muted">سجل الأحداث الأمنية الإدارية ومحاولات النشاط المشبوه.</p><div class="list" id="sentinelEvents"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>03 · NEXORA DATA GUARD</h3><span class="pill" id="dataGuardStatus">—</span></div><p class="muted">مؤشرات فحوص قاعدة البيانات؛ لا تُجرى تغييرات على بيانات المستخدمين.</p><div class="list" id="dataGuardInfo"></div></article>
@@ -350,6 +351,10 @@ async function loadAdvancedSystems(){
  try{
   const d=await admin({action:"operations_overview"}),o=d.overview||{};
   renderExtraSystems(o);
+  const health=o.serviceHealth||[],healthBox=$("serviceHealthGrid");healthBox.replaceChildren();
+  let healthyCount=0;
+  health.forEach(item=>{if(item.ok)healthyCount++;const el=document.createElement("article");el.className="stat glass";const label=document.createElement("label");label.textContent=item.name;const value=document.createElement("strong");value.textContent=item.ok?"متاح":"تعذر القراءة";const small=document.createElement("small");small.textContent="السجلات: "+(item.count==null?"غير معروف":fmt(item.count));el.append(label,value,small);healthBox.append(el)});
+  $("serviceHealthSummary").textContent=healthyCount+" / "+health.length+" خدمة متاحة";$("serviceHealthSummary").className="pill"+(healthyCount===health.length?"":" off");
   $("coreStatus").textContent=o.core?.ok?"سليم":"بحاجة لفحص";
   $("coreStatus").className=o.core?.ok?"pill":"pill off";
   $("coreMetrics").replaceChildren();
