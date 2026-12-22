@@ -316,9 +316,9 @@ export function openRecorder({ onLive, onClose } = {}) {
     faceInitPromise = (async () => {
       try {
         const mp = await import('../vendor/face-landmarker.bundle.mjs');
-        const fileset = await mp.FilesetResolver.forVisionTasks('/mediapipe/wasm');
+        const wasmPath = new URL('../../mediapipe/wasm', import.meta.url).href;\n        const modelPath = new URL('../../models/face_landmarker.task', import.meta.url).href;\n        const fileset = await mp.FilesetResolver.forVisionTasks(wasmPath);
         faceLandmarker = await mp.FaceLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: '/models/face_landmarker.task', delegate: 'GPU' },
+          baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
           runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: false
         });
         return true;
