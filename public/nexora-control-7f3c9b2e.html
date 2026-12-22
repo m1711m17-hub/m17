@@ -158,27 +158,26 @@ function buildEliteSystems(){
   card.append(head,p,metric,details);
   const revenue=document.createElement("section");revenue.className="panel glass";revenue.style.marginTop="14px";revenue.style.display="grid";revenue.style.gap="13px";
   revenue.innerHTML=`
-   <div class="panel-head"><div><h3>💎 مركز الإيرادات والاشتراكات</h3><small class="muted">حوّل خدمات NEXORA إلى منتجات مدفوعة قابلة للبيع.</small></div><span class="pill off">الدفع غير مربوط بعد</span></div>
+   <div class="panel-head"><div><h3>💎 مركز الإيرادات والاشتراكات</h3><small class="muted">قراءة مباشرة من نظام الشحن الحالي وقاعدة بيانات NEXORA.</small></div><span class="pill" id="revenueConnection">جارٍ الاتصال بنظام الشحن…</span></div>
    <div class="stats">
-    <article class="stat glass"><label>إيرادات مؤكدة</label><strong>—</strong><small>بانتظار ربط بوابة الدفع</small></article>
-    <article class="stat glass"><label>اشتراكات فعّالة</label><strong>—</strong><small>لا توجد قراءة مالية بعد</small></article>
-    <article class="stat glass"><label>عمليات شراء</label><strong>—</strong><small>لن تُعرض أرقام تقديرية كأرباح</small></article>
-    <article class="stat glass"><label>صافي الأرباح</label><strong>—</strong><small>بعد احتساب الرسوم والمبالغ المستردة</small></article>
+    <article class="stat glass"><label>التحصيل المؤكد</label><strong id="revenueTotals">—</strong><small>حسب العملة المسجلة في الطلبات المدفوعة</small></article>
+    <article class="stat glass"><label>اشتراكات VIP الفعّالة</label><strong id="revenueVip">—</strong><small>اشتراكات نشطة وغير منتهية</small></article>
+    <article class="stat glass"><label>طلبات شحن مدفوعة</label><strong id="revenuePaid">—</strong><small>لا تشمل الشحن المجاني للمالك</small></article>
+    <article class="stat glass"><label>طلبات بانتظار الدفع/المراجعة</label><strong id="revenuePending">—</strong><small>تحتاج متابعة من لوحة الشحن</small></article>
+   </div>
+   <div class="user-card"><div class="user-info"><strong>🎁 نشاط الهدايا الرقمية</strong><small>عمليات إرسال الهدايا المسجلة: <b id="revenueGifts">—</b></small></div><a class="btn ghost sm" href="https://m1711m17-hub.github.io/m17/recharge/" target="_blank" rel="noopener noreferrer">فتح موقع الشحن ↗</a></div>
+   <div class="panel glass" style="display:grid;gap:8px">
+    <strong>حالة المحاسبة</strong>
+    <div class="page-row"><span>مصدر التحصيل</span><b>طلبات الشحن المدفوعة فقط</b></div>
+    <div class="page-row"><span>صافي الأرباح</span><b id="revenueNet">غير محسوب — الرسوم والاستردادات غير مسجلة هنا</b></div>
+    <div class="page-row"><span>اكتمال قراءة السجل</span><b id="revenueCoverage">بانتظار القراءة</b></div>
    </div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
-    <article class="user-card"><div class="user-info"><strong>👑 NEXORA VIP</strong><small>اشتراك شهري وسنوي، شارة مميزة ومزايا إضافية حقيقية داخل التطبيق.</small></div><span class="pill off">تجهيز المنتج</span></article>
-    <article class="user-card"><div class="user-info"><strong>🎁 الهدايا الرقمية</strong><small>شراء رصيد وإرسال هدايا أثناء البث المباشر مع سجل للعمليات.</small></div><span class="pill off">تجهيز المنتج</span></article>
-    <article class="user-card"><div class="user-info"><strong>📢 الإعلانات والرعاية</strong><small>مساحات إعلانية واضحة وباقات للشركات والمعلنين.</small></div><span class="pill off">تجهيز المنتج</span></article>
+    <article class="user-card"><div class="user-info"><strong>👑 NEXORA VIP</strong><small>يوجد جدول اشتراكات داخل قاعدة البيانات؛ ربط البيع والتفعيل الآلي خطوة منفصلة.</small></div><span class="pill off">يحتاج ربط دورة البيع</span></article>
+    <article class="user-card"><div class="user-info"><strong>🎁 الهدايا الرقمية</strong><small>عمليات الهدايا مسجلة في قاعدة البيانات ويمكن قياس نشاطها.</small></div><span class="pill">سجل موجود</span></article>
+    <article class="user-card"><div class="user-info"><strong>📢 الإعلانات والرعاية</strong><small>تحتاج عقوداً وباقات وفوترة منفصلة قبل احتساب دخلها.</small></div><span class="pill off">غير مفعّلة</span></article>
    </div>
-   <div class="panel glass" style="display:grid;gap:8px">
-    <strong>خطة إطلاق الإيرادات</strong>
-    <div class="page-row"><span>1. تحديد مزايا VIP والأسعار</span><span class="pill">الخطوة الأولى</span></div>
-    <div class="page-row"><span>2. اختيار بوابة دفع متاحة قانونياً في بلد النشاط</span><span class="pill off">مطلوب</span></div>
-    <div class="page-row"><span>3. إنشاء سجل طلبات ومدفوعات موثّق في الخادم</span><span class="pill off">مطلوب</span></div>
-    <div class="page-row"><span>4. التحقق من الدفع وإضافة الرصيد/تفعيل الاشتراك تلقائياً</span><span class="pill off">مطلوب</span></div>
-    <div class="page-row"><span>5. لوحة تسويات ورسوم واسترداد وصافي أرباح</span><span class="pill off">مطلوب</span></div>
-   </div>
-   <p class="muted">تنبيه: لا يوجد تحصيل أموال حالياً من هذه اللوحة. لن نفعّل البيع قبل ربط مزوّد دفع موثوق والتحقق من إشعارات الدفع من جهة الخادم، مع منع تكرار تنفيذ العملية.</p>`;
+   <p class="muted" id="revenueStatus">الأرقام ستظهر بعد قراءة الخادم. لن نعرض أرباحاً أو إيرادات تقديرية.</p>`;
   card.append(revenue,send,result);box.append(card);
  });
  host.replaceChildren(box);
@@ -215,7 +214,31 @@ function renderEliteSystems(o){
   status.textContent="تم تحميل المؤشرات المتاحة";status.className="pill";
  });
 }
-async function loadEliteSystems(){try{const d=await admin({action:"operations_overview"});renderEliteSystems(d.overview||{});}catch(e){eliteDefs.forEach(d=>{const s=$("elite_"+d[0]+"_status");if(s){s.textContent="تعذر تحميل البيانات";s.className="pill off"}})}}
+async function loadRevenueOverview(){
+ const status=$("revenueStatus"),connection=$("revenueConnection");
+ try{
+  const d=await admin({action:"revenue_overview"}),r=d.revenue||{},totals=r.totals_minor||{};
+  const money=(cur,n)=>cur==="USD"?"$"+(Number(n||0)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(n)+" ل.س";
+  const pieces=[];
+  if(totals.USD!==undefined)pieces.push(money("USD",totals.USD));
+  if(totals.SYP!==undefined)pieces.push(money("SYP",totals.SYP));
+  $("revenueTotals").textContent=pieces.length?pieces.join(" · "):"0";
+  $("revenueVip").textContent=fmt(r.active_vip);
+  $("revenuePaid").textContent=fmt(r.paid_orders);
+  $("revenuePending").textContent=fmt(r.open_orders);
+  $("revenueGifts").textContent=fmt(r.gift_transactions);
+  $("revenueCoverage").textContent=r.totals_complete?"قراءة كاملة للسجلات المتاحة":"قراءة جزئية؛ تجاوز عدد الطلبات حد الصفحة";
+  $("revenueNet").textContent="غير محسوب — لا توجد بيانات رسوم واستردادات كافية";
+  connection.textContent="متصل بنظام الشحن";
+  connection.className="pill";
+  status.textContent="تم تحديث المؤشرات من Supabase: "+fmt(r.total_orders)+" طلب إجمالي. التحصيل يعرض الطلبات المدفوعة فقط.";
+ }catch(e){
+  connection.textContent="تعذر الاتصال";
+  connection.className="pill off";
+  status.textContent=e.message||"تعذر تحميل بيانات الإيرادات.";
+ }
+}
+async function loadEliteSystems(){try{const d=await admin({action:"operations_overview"});renderEliteSystems(d.overview||{});loadRevenueOverview();}catch(e){eliteDefs.forEach(d=>{const s=$("elite_"+d[0]+"_status");if(s){s.textContent="تعذر تحميل البيانات";s.className="pill off"}})}}
 function selectView(v){current=v;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v+"View"||(v.startsWith("elite_")&&x.id==="eliteSystemsHost")));document.querySelectorAll("#eliteSystemsHost article").forEach(x=>x.style.display=x.id==="elite_"+v.slice(6)+"_panel"?"grid":"none");const names={aiOwner:["NEXORA AI OWNER","مساعد الإدارة الذكي للمالك الأساسي"],visits:["الزيارات","إحصائيات الزيارات المسجلة على موقع NEXORA PRO"],users:["مستخدمو التطبيق","الحسابات المسجلة في تطبيق NEXORA PRO"],complaints:["الشكاوى والدعم","طلبات المستخدمين والشكاوى المرسلة من داخل التطبيق"],team:["إدارة الفريق","إنشاء وإدارة حسابات المديرين والموظفين"],notices:["التنبيهات والتحذيرات","إرسال تحذيرات وإشعارات نظام لمستخدمي التطبيق"],activity:["سجل العمليات","متابعة التغييرات التي ينفذها المديرون والموظفون"],globalSearch:["البحث الشامل","ابحث ضمن المستخدمين والشكاوى وحسابات الفريق بحسب صلاحياتك"],reports:["تقارير الإدارة","ملخصات الزيارات والمستخدمين والشكاوى ضمن فترة زمنية محددة"],security:["سجل الأمان","متابعة محاولات الدخول والأحداث الأمنية الإدارية"],system:["فحص النظام","اختبار مباشر لاتصال واجهة الإدارة وقاعدة البيانات"],advancedSystems:["الأنظمة المتقدمة","الأنظمة الستة المتقدمة ضمن مركز إدارة NEXORA PRO"]};const elite=eliteDefs.find(d=>"elite_"+d[0]===v);if(elite)names[v]=[elite[1],elite[3]];$("viewTitle").textContent=names[v][0];$("viewSubtitle").textContent=names[v][1];$("sidebar").classList.remove("open");$("backdrop").classList.remove("show");if(v==="users"&&!users.length)loadUsers();if(v==="complaints")loadComplaints();if(v==="team")loadTeam();if(v==="notices"){fillNoticeUsers();loadNoticeHistory()}if(v==="activity")loadActivity();if(v==="globalSearch")loadGlobalSearchData();if(v==="reports")loadReports();if(v==="security")loadSecurityEvents();if(v==="system")runSystemCheck();if(v==="advancedSystems")loadAdvancedSystems();if(elite)loadEliteSystems()}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>selectView(b.dataset.view)));
 $("aiOwnerForm").addEventListener("submit",sendAiOwnerMessage);$("aiOwnerClear").addEventListener("click",()=>{aiOwnerHistory=[];$("aiOwnerMessages").innerHTML="<div class=\"empty\">بدأت محادثة جديدة. كيف أساعدك؟</div>";$("aiOwnerStatus").textContent="";});
