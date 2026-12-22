@@ -90,7 +90,6 @@ export function openRecorder({ onLive, onClose } = {}) {
   const fx = h('div', { class: 'rc-fx', dir: 'ltr' }, ...items);
   const ring = h('button', { class: 'rc-ring', type: 'button', 'aria-label': 'تسجيل', onclick: () => onRing() }, h('i'));
   const fxName = h('div', { class: 'rc-fxname' });
-  const pill = h('div', { class: 'rc-pill' });
   const galImg = h('img', { alt: '', draggable: 'false' });
   const galBtn = h('button', { class: 'rc-gal', type: 'button', 'aria-label': 'فتح الاستديو', onclick: () => openGallery() }, galImg, h('span', null, ico(P.gallery, 22)));
   const strip = h('div', { class: 'rc-strip' },
@@ -108,7 +107,7 @@ export function openRecorder({ onLive, onClose } = {}) {
 
   const live = h('div', { class: 'rc-live' },
     h('div', { class: 'rc-top' }, closeBtn, soundPill), rail, recTop,
-    h('div', { class: 'rc-bottom' }, fxName, modes, h('div', { class: 'rc-fxwrap' }, fx, ring), h('div', { class: 'rc-row' }, pill, galBtn), strip));
+    h('div', { class: 'rc-bottom' }, fxName, modes, h('div', { class: 'rc-fxwrap' }, fx, ring), h('div', { class: 'rc-row' }, galBtn), strip));
 
   // result (preview) screen
   const pvMedia = h('div', { class: 'rc-pv-media' });
@@ -136,7 +135,6 @@ export function openRecorder({ onLive, onClose } = {}) {
     modeEls.forEach((b2) => b2.classList.toggle('on', b2.dataset.m === mode));
     soundPill.classList.toggle('off', !isVideo());
     fxName.textContent = '';
-    pill.textContent = 'الفلتر: ' + FILTERS[fi].name;
     items.forEach((it, i) => it.classList.toggle('on', i === fi));
   }
   function setRecUi(on) {
@@ -207,6 +205,8 @@ export function openRecorder({ onLive, onClose } = {}) {
     const r = srcRect(); if (!r) return;
     if (canvas.width !== r.cw || canvas.height !== r.ch) { canvas.width = r.cw; canvas.height = r.ch; }
     const f = FILTERS[fi];
+    const thumbNow = Date.now();
+    if (thumbNow - lastThumbPaint > 180) { lastThumbPaint = thumbNow; paintThumbs(r); }
     ctx.save();
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, r.cw, r.ch);
     if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }
@@ -215,10 +215,24 @@ export function openRecorder({ onLive, onClose } = {}) {
     ctx.restore(); ctx.filter = 'none';
     if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }
   }
-  function paintThumbs() {
-    const r = srcRect(); if (!r || recState !== 'idle') return;
+  let lastThumbPaint = 0;
+  function paintThumbs(r) {
+    if (!r || recState !== 'idle' || video.readyState < 2) return;
     const side = Math.min(r.sw, r.sh), sx = r.sx + (r.sw - side) / 2, sy = r.sy + (r.sh - side) / 2;
-    thumbs.forEach((c, i) => { const g = c.getContext('2d'); g.filter = FILTERS[i].css; g.drawImage(video, sx, sy, side, side, 0, 0, 92, 92); g.filter = 'none'; });
+    thumbs.forEach((c, i) => {
+      const g = c.getContext('2d');
+      g.save(); g.clearRect(0, 0, 92, 92);
+      if (facing === 'user') { g.translate(92, 0); g.scale(-1, 1); }
+      g.filter = FILTERS[i].css || 'none';
+      g.drawImage(video, sx, sy, side, side, 0, 0, 92, 92);
+      g.filter = 'none';
+      if (FILTERS[i].vig) {
+        const v = g.createRadialGradient(46, 46, 24, 46, 46, 62);
+        v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${FILTERS[i].vig})`);
+        g.fillStyle = v; g.fillRect(0, 0, 92, 92);
+      }
+      g.restore();
+    });
   }
 
   // ---------- filter carousel ----------
