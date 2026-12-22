@@ -19,6 +19,10 @@ const FILTERS = [
   { id: 'fade', name: 'باهت', css: 'contrast(.88) brightness(1.1) saturate(.78)', vig: 0.1 },
   { id: 'rose', name: 'وردي', css: 'sepia(.18) hue-rotate(-32deg) saturate(1.45) brightness(1.03)', vig: 0.12 },
   { id: 'night', name: 'ليلي', css: 'brightness(.9) contrast(1.22) hue-rotate(190deg) saturate(1.25)', vig: 0.45 },
+  { id: 'clean', name: 'نقي', css: 'brightness(1.055) contrast(.97) saturate(1.12)', vig: 0 },
+  { id: 'porcelain', name: 'صفاء', css: 'brightness(1.075) contrast(.94) saturate(1.04)', vig: 0 },
+  { id: 'sunset', name: 'غروب', css: 'sepia(.22) saturate(1.32) hue-rotate(-18deg) brightness(1.04)', vig: 0.08 },
+  { id: 'film', name: 'فيلم', css: 'contrast(1.12) saturate(.88) sepia(.12) brightness(1.01)', vig: 0.18 },
 ];
 const MODES = [
   { id: 'v3m', label: '3 د', ms: 180000 }, { id: 'v60', label: '60 ث', ms: 60000 }, { id: 'v15', label: '15 ث', ms: 15000 },
@@ -77,9 +81,10 @@ export function openRecorder({ onLive, onClose } = {}) {
   } }, icon('bolt', 30));
   const tool = (cls, ic, label, fn) => h('button', { class: 'rc-tool lbl ' + cls, type: 'button', onclick: fn }, ic, h('span', null, label), h('i', { class: 'rc-badge', hidden: true }));
   const tTimer = tool('t-timer', ico(P.timer), 'المؤقت', () => { timerIdx = (timerIdx + 1) % TIMERS.length; paintTools(); toast(TIMERS[timerIdx] ? `سيبدأ التسجيل بعد ${TIMERS[timerIdx]} ثوانٍ` : 'المؤقت متوقف'); });
-  const tBeauty = tool('t-beauty', ico(P.beauty), 'التنميق', () => { beauty = !beauty; paintTools(); });
+  const tBeauty = tool('t-beauty', ico(P.beauty), 'تنميق سريع', () => { beauty = !beauty; paintTools(); });
+  const tEffects = tool('t-effects', ico(P.beauty), 'مؤثرات الوجه', () => openEffects());
   const tTele = tool('t-tele', ico(P.tele), 'الملقّن', () => openTele());
-  const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tBeauty, tTele);
+  const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tBeauty, tEffects, tTele);
 
   const modeEls = MODES.map((m) => h('button', { class: 'rc-mode', type: 'button', 'data-m': m.id, onclick: () => setMode(m.id) }, m.label));
   const modes = h('div', { class: 'rc-modes' }, ...modeEls);
@@ -213,8 +218,7 @@ export function openRecorder({ onLive, onClose } = {}) {
     ctx.filter = f.css; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
     if (beauty) { ctx.globalAlpha = 0.5; ctx.filter = (f.css === 'none' ? '' : f.css + ' ') + 'blur(4px) brightness(1.08) saturate(1.06)'; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); ctx.globalAlpha = 1; }
     ctx.restore(); ctx.filter = 'none';
-    if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }
-  }
+    if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }\n    updateFaceTracking();\n    drawFaceEffect(r);\n  }
   let lastThumbPaint = 0;
   function paintThumbs(r) {
     if (!r || recState !== 'idle' || video.readyState < 2) return;
@@ -292,8 +296,8 @@ export function openRecorder({ onLive, onClose } = {}) {
   function stopTele() { cancelAnimationFrame(teleRaf); teleRaf = 0; teleText.style.transform = 'translateY(0)'; }
   function openEffects() {
     const choices = [
-      ['none', 'بدون مؤثر'], ['skin', 'بشرة طبيعية'], ['glow', 'إضاءة ناعمة'],
-      ['glasses', 'نظارات واقعية'], ['hearts', 'قلوب خفيفة']
+      ['none', 'بدون مؤثر'], ['skin', 'تنعيم البشرة'], ['glow', 'إضاءة ناعمة'],
+      ['makeup', 'مكياج ناعم'], ['glasses', 'نظارات واقعية'], ['hearts', 'قلوب خفيفة']
     ];
     sheet('مؤثرات الوجه', (body, done) => {
       body.append(h('p', { class: 'muted small' }, 'تتبع مباشر لمعالم الوجه. المؤثرات تظهر في المعاينة وتُحفظ داخل الصورة والفيديو.'),
@@ -360,12 +364,10 @@ export function openRecorder({ onLive, onClose } = {}) {
     const oval = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
     const leftA=p(33), leftB=p(133), rightA=p(362), rightB=p(263), bridge=p(168);
     ctx.save();
-    if (effectMode === 'skin' || effectMode === 'glow') {
-      path(oval); ctx.fillStyle = effectMode === 'skin' ? 'rgba(255,224,205,.105)' : 'rgba(255,236,218,.13)'; ctx.fill();
+    if (effectMode === 'skin' || effectMode === 'glow' || effectMode === 'makeup') {\n      if (effectMode === 'skin') {\n        path(oval); ctx.clip();\n        if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }\n        ctx.filter = 'blur(1.35px) saturate(1.035)';\n        ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);\n        ctx.filter = 'none';\n      } else {\n        path(oval); ctx.fillStyle = effectMode === 'glow' ? 'rgba(255,236,218,.13)' : 'rgba(255,224,205,.055)'; ctx.fill();\n      }
       const cheekL=p(205), cheekR=p(425);
       [cheekL,cheekR].forEach((q) => { if(!q) return; const g=ctx.createRadialGradient(q.x,q.y,2,q.x,q.y,Math.max(18,r.dw*.055)); g.addColorStop(0,'rgba(255,155,145,.17)');g.addColorStop(1,'rgba(255,155,145,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(18,r.dw*.055),0,Math.PI*2);ctx.fill(); });
-      if (effectMode === 'glow') { path(oval); ctx.strokeStyle='rgba(255,236,215,.32)';ctx.lineWidth=Math.max(2,r.dw*.003);ctx.stroke(); }
-    } else if (effectMode === 'glasses' && leftA && leftB && rightA && rightB && bridge) {
+      if (effectMode === 'glow') { path(oval); ctx.strokeStyle='rgba(255,236,215,.32)';ctx.lineWidth=Math.max(2,r.dw*.003);ctx.stroke(); }\n      if (effectMode === 'makeup') {\n        const mouth = [61,146,91,181,84,17,314,405,321,375,291,308,324,318,402,317,14,87,178,88,95,78];\n        path(mouth); ctx.fillStyle = 'rgba(210,72,105,.22)'; ctx.fill();\n        const blushL=p(205), blushR=p(425);\n        [blushL,blushR].forEach((q) => { if(!q) return; const g=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,Math.max(15,r.dw*.035)); g.addColorStop(0,'rgba(239,105,132,.24)');g.addColorStop(1,'rgba(239,105,132,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(15,r.dw*.035),0,Math.PI*2);ctx.fill(); });\n      }\n    } else if (effectMode === 'glasses' && leftA && leftB && rightA && rightB && bridge) {
       const lens = (a,b) => { const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2, rx=Math.max(12,Math.abs(b.x-a.x)*.66), ry=Math.max(9,Math.abs(b.y-a.y)*2.1);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); };
       ctx.lineWidth=Math.max(2.5,r.dw*.004);ctx.strokeStyle='rgba(22,28,40,.94)';lens(leftA,leftB);ctx.stroke();lens(rightA,rightB);ctx.stroke();
       ctx.beginPath();ctx.moveTo((leftA.x+leftB.x)/2 + Math.abs(leftB.x-leftA.x)*.55,(leftA.y+leftB.y)/2);ctx.quadraticCurveTo(bridge.x,bridge.y-3,(rightA.x+rightB.x)/2-Math.abs(rightB.x-rightA.x)*.55,(rightA.y+rightB.y)/2);ctx.stroke();
