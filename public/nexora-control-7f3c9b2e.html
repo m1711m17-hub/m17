@@ -315,10 +315,11 @@ function renderExtraSystems(o){
  ["NEXORA ERROR FRESHNESS","حداثة أخطاء الواجهة","وقت أحدث خطأ ضمن العينة إذا توفر طابع زمني.",errors[0]?.created_at?new Date(errors[0].created_at).toLocaleString("ar"):"لا يوجد وقت متاح",ok(o.core?.ok!==undefined)],
  ["NEXORA CONFIG KEY COVERAGE","تغطية مفاتيح الإعدادات","عدد مفاتيح الإعدادات المختلفة ضمن العينة.",new Set(configs.map(x=>x.key).filter(Boolean)).size+" مفتاحاً",ok(o.announcements?.ok)],
  ["NEXORA SERVICE READ COVERAGE","تغطية قراءة الخدمات","عدد الخدمات التي نجح مصدرها في القراءة من قائمة صحة الخدمات.",(o.serviceHealth||[]).filter(x=>x.ok).length+" من "+(o.serviceHealth||[]).length+" خدمة",(o.serviceHealth||[]).length?"تم فحص القراءة":"لا توجد نتيجة فحص"]
+ ["NEXORA SUPREME COMMAND","القيادة العليا","مركز إشراف المالك يجمع حالة الخدمات والأمان والإدارة والدعم والإشعارات والمحتوى والبث والأخطاء من أحدث استجابة متاحة، ويعرض نطاق التغطية دون تنفيذ تغييرات حساسة تلقائياً.",[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].filter(a=>a.length).length+" من 12 مصدرًا متاحًا","مراقبة مركزية"],
  ];
  const box=$("advancedModulesGrid");box.replaceChildren();
  const toolsBar=document.createElement("div");toolsBar.className="toolbar";toolsBar.style.gridColumn="1/-1";
- const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الـ74");
+ const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الـ75");
  const expandAll=document.createElement("button");expandAll.type="button";expandAll.className="btn ghost";expandAll.textContent="فتح كل التفاصيل";
  const collapseAll=document.createElement("button");collapseAll.type="button";collapseAll.className="btn ghost";collapseAll.textContent="إغلاق كل التفاصيل";
  const countLabel=document.createElement("small");countLabel.className="muted";countLabel.textContent=specs.length+" نظاماً";
@@ -326,7 +327,7 @@ function renderExtraSystems(o){
  const detailSets=[
   [],posts,stories,reports,[],[],lives,[],[],flags,configs,activity,security,errors,[],reviews,
   [],[],[],[],posts,stories,lives,lives,reports,reports,reviews,reviews,reviews,reviews,
-  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[],supportItems,supportItems,notifications,notifications,lives,stories,flags,security,activity,errors,[],[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].flat(),supportItems,supportItems,notifications,notifications,lives,stories,reviews,security,activity,errors,configs,[]
+  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[],supportItems,supportItems,notifications,notifications,lives,stories,flags,security,activity,errors,[],[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].flat(),supportItems,supportItems,notifications,notifications,lives,stories,reviews,security,activity,errors,configs,[],[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].flat()
  ];
  const detailText=x=>[x.username&&("@"+x.username),x.display_name,x.title,x.action,x.event_type,x.reason,x.status,x.media_type,x.kind,x.page_path,x.error_type,x.message,x.outcome,x.created_at&&new Date(x.created_at).toLocaleString("ar")].filter(Boolean).join(" · ");
  const cards=[];
