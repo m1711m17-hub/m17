@@ -40,10 +40,8 @@ export function storyBar(groups, onChange, { createLabel = 'حالتي' } = {}) 
   const bar = h('div', { class: 'stories-bar' });
   const mine = groups.find((g) => g.author.id === state.me.id);
   bar.append(h('div', { class: 'story-item' },
-    h('button', { class: 'story-ring-btn', 'aria-label': mine ? 'حالتي' : createLabel, onclick: () => (mine ? openViewer(groups, groups.indexOf(mine), onChange) : (location.hash = '#/compose?story=1')) },
+    h('button', { class: 'story-ring-btn', 'aria-label': mine ? 'حالتي' : createLabel, onclick: () => (mine ? openViewer(groups, groups.indexOf(mine), onChange) : null) },
       h('div', { class: 'story-ring' + (mine ? '' : ' none') }, avatar(state.me, 58))),
-    mine && h('button', { class: 'story-plus', 'aria-label': 'إضافة حالة', onclick: () => (location.hash = '#/compose?story=1') }, icon('plus', 14)),
-    !mine && h('span', { class: 'story-plus', style: { pointerEvents: 'none' } }, icon('plus', 14)),
     h('span', null, mine ? 'حالتي' : createLabel)));
   groups.forEach((g, i) => {
     if (g.author.id === state.me.id) return;
