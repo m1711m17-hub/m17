@@ -177,7 +177,31 @@ function buildEliteSystems(){
     <article class="user-card"><div class="user-info"><strong>🎁 الهدايا الرقمية</strong><small>عمليات الهدايا مسجلة في قاعدة البيانات ويمكن قياس نشاطها.</small></div><span class="pill">سجل موجود</span></article>
     <article class="user-card"><div class="user-info"><strong>📢 الإعلانات والرعاية</strong><small>تحتاج عقوداً وباقات وفوترة منفصلة قبل احتساب دخلها.</small></div><span class="pill off">غير مفعّلة</span></article>
    </div>
+   <section class="panel glass" style="display:grid;gap:10px">
+    <div class="panel-head"><div><h3>🧾 مراجعة طلبات الشحن</h3><small class="muted">اعتماد أو رفض التحويلات اليدوية من نفس لوحة المالك.</small></div><button class="btn ghost sm" type="button" id="refreshRechargeReviews">تحديث الطلبات</button></div>
+    <p class="muted" id="rechargeReviewStatus">جارٍ تحميل الطلبات المعلّقة…</p>
+    <div class="list" id="rechargeReviewList"><div class="empty">جارٍ التحميل…</div></div>
+   </section>
    <p class="muted" id="revenueStatus">الأرقام ستظهر بعد قراءة الخادم. لن نعرض أرباحاً أو إيرادات تقديرية.</p>`;
+  revenue.querySelector("#refreshRechargeReviews").addEventListener("click",loadRechargeReviews);
+  revenue.querySelector("#rechargeReviewList").addEventListener("click",async ev=>{
+   const button=ev.target.closest("button[data-order-id]");
+   if(!button||button.disabled)return;
+   const approve=button.dataset.decision==="approve";
+   const orderId=button.dataset.orderId;
+   const orderNo=button.dataset.orderNo||"";
+   if(!window.confirm((approve?"الموافقة على الطلب ":"رفض الطلب ")+orderNo+"؟"))return;
+   const note=window.prompt(approve?"ملاحظة إدارية اختيارية:":"سبب الرفض:","");
+   if(note===null)return;
+   button.disabled=true;
+   const status=revenue.querySelector("#rechargeReviewStatus");
+   status.textContent="جارٍ تنفيذ القرار…";
+   try{
+    await admin({action:"recharge_review_decide",order_id:orderId,approve,note});
+    status.textContent=approve?"تم اعتماد الطلب وإضافة الماس للحساب.":"تم رفض الطلب.";
+    await Promise.all([loadRechargeReviews(),loadRevenueOverview()]);
+   }catch(err){status.textContent=err.message||"تعذرت معالجة الطلب.";button.disabled=false;}
+  });
   card.append(revenue,send,result);box.append(card);
  });
  host.replaceChildren(box);
@@ -214,6 +238,35 @@ function renderEliteSystems(o){
   status.textContent="تم تحميل المؤشرات المتاحة";status.className="pill";
  });
 }
+async function loadRechargeReviews(){
+ const host=$("rechargeReviewList"),status=$("rechargeReviewStatus");
+ if(!host||!status)return;
+ status.textContent="جارٍ جلب الطلبات المعلّقة…";
+ try{
+  const d=await admin({action:"recharge_review_list"}),orders=Array.isArray(d.orders)?d.orders:[];
+  host.replaceChildren();
+  if(!orders.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="لا توجد طلبات تحويل يدوي بانتظار المراجعة.";host.append(empty);status.textContent="0 طلب معلّق";return;}
+  const money=o=>o.currency==="USD"?"$"+(Number(o.amount_minor||0)/100).toFixed(2):fmt(o.amount_minor)+" ل.س";
+  for(const o of orders){
+   const card=document.createElement("article");card.className="user-card";card.style.display="grid";card.style.gap="9px";
+   const head=document.createElement("div");head.className="panel-head";
+   const title=document.createElement("strong");title.textContent=o.order_no+" · "+(o.username||"مستخدم");
+   const amount=document.createElement("span");amount.className="pill";amount.textContent=money(o);
+   head.append(title,amount);
+   const info=document.createElement("div");info.className="user-info";
+   const details=document.createElement("small");
+   details.textContent=(o.package_title||"باقة شحن")+" · "+fmt(Number(o.diamonds||0)+Number(o.bonus_diamonds||0))+" ماسة · "+(o.pay_channel||"تحويل يدوي")+" · رقم العملية: "+(o.reference||"غير مرفق");
+   const note=document.createElement("small");note.textContent="ملاحظة المستخدم: "+(o.customer_note||"—");
+   info.append(details,note);
+   const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="8px";actions.style.flexWrap="wrap";
+   for(const [label,decision,cls] of [["موافقة وإضافة الماس","approve","btn"],["رفض الطلب","reject","btn ghost"]]){
+    const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.dataset.orderId=o.id;b.dataset.orderNo=o.order_no;b.dataset.decision=decision;actions.append(b);
+   }
+   card.append(head,info,actions);host.append(card);
+  }
+  status.textContent=fmt(orders.length)+" طلب بانتظار مراجعة المالك.";
+ }catch(e){host.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=e.message||"تعذر تحميل الطلبات.";host.append(empty);status.textContent="فشل تحميل الطلبات.";}
+}
 async function loadRevenueOverview(){
  const status=$("revenueStatus"),connection=$("revenueConnection");
  try{
@@ -238,7 +291,7 @@ async function loadRevenueOverview(){
   status.textContent=e.message||"تعذر تحميل بيانات الإيرادات.";
  }
 }
-async function loadEliteSystems(){try{const d=await admin({action:"operations_overview"});renderEliteSystems(d.overview||{});loadRevenueOverview();}catch(e){eliteDefs.forEach(d=>{const s=$("elite_"+d[0]+"_status");if(s){s.textContent="تعذر تحميل البيانات";s.className="pill off"}})}}
+async function loadEliteSystems(){try{const d=await admin({action:"operations_overview"});renderEliteSystems(d.overview||{});loadRevenueOverview();loadRechargeReviews();}catch(e){eliteDefs.forEach(d=>{const s=$("elite_"+d[0]+"_status");if(s){s.textContent="تعذر تحميل البيانات";s.className="pill off"}})}}
 function selectView(v){current=v;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v+"View"||(v.startsWith("elite_")&&x.id==="eliteSystemsHost")));document.querySelectorAll("#eliteSystemsHost article").forEach(x=>x.style.display=x.id==="elite_"+v.slice(6)+"_panel"?"grid":"none");const names={aiOwner:["NEXORA AI OWNER","مساعد الإدارة الذكي للمالك الأساسي"],visits:["الزيارات","إحصائيات الزيارات المسجلة على موقع NEXORA PRO"],users:["مستخدمو التطبيق","الحسابات المسجلة في تطبيق NEXORA PRO"],complaints:["الشكاوى والدعم","طلبات المستخدمين والشكاوى المرسلة من داخل التطبيق"],team:["إدارة الفريق","إنشاء وإدارة حسابات المديرين والموظفين"],notices:["التنبيهات والتحذيرات","إرسال تحذيرات وإشعارات نظام لمستخدمي التطبيق"],activity:["سجل العمليات","متابعة التغييرات التي ينفذها المديرون والموظفون"],globalSearch:["البحث الشامل","ابحث ضمن المستخدمين والشكاوى وحسابات الفريق بحسب صلاحياتك"],reports:["تقارير الإدارة","ملخصات الزيارات والمستخدمين والشكاوى ضمن فترة زمنية محددة"],security:["سجل الأمان","متابعة محاولات الدخول والأحداث الأمنية الإدارية"],system:["فحص النظام","اختبار مباشر لاتصال واجهة الإدارة وقاعدة البيانات"],advancedSystems:["الأنظمة المتقدمة","الأنظمة الستة المتقدمة ضمن مركز إدارة NEXORA PRO"]};const elite=eliteDefs.find(d=>"elite_"+d[0]===v);if(elite)names[v]=[elite[1],elite[3]];$("viewTitle").textContent=names[v][0];$("viewSubtitle").textContent=names[v][1];$("sidebar").classList.remove("open");$("backdrop").classList.remove("show");if(v==="users"&&!users.length)loadUsers();if(v==="complaints")loadComplaints();if(v==="team")loadTeam();if(v==="notices"){fillNoticeUsers();loadNoticeHistory()}if(v==="activity")loadActivity();if(v==="globalSearch")loadGlobalSearchData();if(v==="reports")loadReports();if(v==="security")loadSecurityEvents();if(v==="system")runSystemCheck();if(v==="advancedSystems")loadAdvancedSystems();if(elite)loadEliteSystems()}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>selectView(b.dataset.view)));
 $("aiOwnerForm").addEventListener("submit",sendAiOwnerMessage);$("aiOwnerClear").addEventListener("click",()=>{aiOwnerHistory=[];$("aiOwnerMessages").innerHTML="<div class=\"empty\">بدأت محادثة جديدة. كيف أساعدك؟</div>";$("aiOwnerStatus").textContent="";});
