@@ -38,7 +38,7 @@
 <section class="view" id="advancedSystemsView">
  <div class="panel glass" style="display:grid;gap:14px">
   <div class="panel-head"><div><h3>الأنظمة المتقدمة الستة</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
-  <article class="panel glass"><div class="panel-head"><h3>01 · NEXORA CORE</h3><span class="pill" id="coreStatus">جارٍ الفحص</span></div><p class="muted">سلامة المنصة واتصال واجهة الإدارة وقاعدة البيانات.</p><div class="stats" id="coreMetrics"></div><div class="list" id="coreErrors"></div></article>
+  <article class="panel glass"><div class="panel-head"><h3>01 · NEXORA CORE</h3><div class="toolbar"><span class="pill" id="coreStatus">جارٍ الفحص</span><button class="btn ghost" id="coreRunCheck" type="button">فحص الآن وإرسال النتيجة ↗</button></div></div><p class="muted">سلامة المنصة واتصال واجهة الإدارة وقاعدة البيانات.</p><div class="stats" id="coreMetrics"></div><div class="list" id="coreErrors"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>02 · NEXORA SENTINEL</h3><span class="pill" id="sentinelCount">—</span></div><p class="muted">سجل الأحداث الأمنية الإدارية ومحاولات النشاط المشبوه.</p><div class="list" id="sentinelEvents"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>03 · NEXORA DATA GUARD</h3><span class="pill" id="dataGuardStatus">—</span></div><p class="muted">مؤشرات فحوص قاعدة البيانات؛ لا تُجرى تغييرات على بيانات المستخدمين.</p><div class="list" id="dataGuardInfo"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>04 · NEXORA EVENT ENGINE</h3><span class="pill" id="eventEngineCount">—</span></div><p class="muted">سجل العمليات الإدارية والأحداث المسجلة.</p><div class="list" id="eventEngineEvents"></div></article>
@@ -203,7 +203,7 @@ async function loadAdvancedSystems(){
  }catch(e){status.textContent=e.message||"تعذر تحميل الأنظمة. تأكد من صلاحية المالك."}
  finally{advancedSystemsBusy=false;refresh.disabled=false}
 }
-$("advancedSystemsRefresh").addEventListener("click",loadAdvancedSystems);
+$("coreRunCheck").addEventListener("click",async()=>{const b=$("coreRunCheck");b.disabled=true;try{selectView("system");await runSystemCheck();selectView("advancedSystems");await loadAdvancedSystems()}finally{b.disabled=false}});$("advancedSystemsRefresh").addEventListener("click",loadAdvancedSystems);
 
 $("reportsRefresh").addEventListener("click",loadReports);
 $("reportDays").addEventListener("change",loadReports);
