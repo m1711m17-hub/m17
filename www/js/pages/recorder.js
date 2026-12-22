@@ -51,7 +51,8 @@ const P = {
  * يفتح شاشة التصوير. onLive: العودة لشاشة البث؛ onClose: عند الإغلاق. يرجع دالة close().
  */
 export function openRecorder({ onLive, onClose } = {}) {
-  let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, beauty = false, torch = false, timerIdx = 0;\n  let effectMode = 'none', faceLandmarker = null, faceInitPromise = null, facePoints = null, lastFaceTime = -1, lastFaceDetectAt = 0, faceErrorShown = false;
+  let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, beauty = false, torch = false, timerIdx = 0;
+  let effectMode = 'none', faceLandmarker = null, faceInitPromise = null, facePoints = null, lastFaceTime = -1, lastFaceDetectAt = 0, faceErrorShown = false;
   let mode = 'v15', rec = null, chunks = [], recState = 'idle', activeMs = 0, tickAt = 0, tickT = 0, discard = false, countT = null;
   let result = null, resultMeta = { durationMs: 0, fromGallery: false }, publishClose = null, resultUrl = null, music = null, script = '', speedIdx = 1, teleRaf = 0, thumbT = 0;
   let audioCtx = null;
@@ -218,7 +219,10 @@ export function openRecorder({ onLive, onClose } = {}) {
     ctx.filter = f.css; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
     if (beauty) { ctx.globalAlpha = 0.5; ctx.filter = (f.css === 'none' ? '' : f.css + ' ') + 'blur(4px) brightness(1.08) saturate(1.06)'; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); ctx.globalAlpha = 1; }
     ctx.restore(); ctx.filter = 'none';
-    if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }\n    updateFaceTracking();\n    drawFaceEffect(r);\n  }
+    if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }
+    updateFaceTracking();
+    drawFaceEffect(r);
+  }
   let lastThumbPaint = 0;
   function paintThumbs(r) {
     if (!r || recState !== 'idle' || video.readyState < 2) return;
@@ -320,16 +324,28 @@ export function openRecorder({ onLive, onClose } = {}) {
     faceInitPromise = (async () => {
       try {
         const mp = await import('../vendor/face-landmarker.bundle.mjs');
-        const wasmPath = new URL('../../mediapipe/wasm', import.meta.url).href;\n        const modelPath = new URL('../../models/face_landmarker.task', import.meta.url).href;\n        const fileset = await mp.FilesetResolver.forVisionTasks(wasmPath);
-        faceLandmarker = await mp.FaceLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
-          runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: false
-        });
+        const wasmPath = new URL('../../mediapipe/wasm/', import.meta.url).href;
+        const modelPath = new URL('../../models/face_landmarker.task', import.meta.url).href;
+        const fileset = await mp.FilesetResolver.forVisionTasks(wasmPath);
+        const options = { runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: false };
+        try {
+          faceLandmarker = await mp.FaceLandmarker.createFromOptions(fileset, {
+            ...options, baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' }
+          });
+        } catch (gpuError) {
+          console.warn('[NEXORA face effects] GPU unavailable; trying CPU', gpuError);
+          faceLandmarker = await mp.FaceLandmarker.createFromOptions(fileset, {
+            ...options, baseOptions: { modelAssetPath: modelPath, delegate: 'CPU' }
+          });
+        }
         return true;
       } catch (err) {
         console.warn('[NEXORA face effects]', err);
         faceLandmarker = null;
-        if (!faceErrorShown) { faceErrorShown = true; toast('محرك المؤثرات لم يكتمل تحميله على هذا الجهاز', 'err'); }
+        if (!faceErrorShown) {
+          faceErrorShown = true;
+          toast('محرك المؤثرات لم يكتمل تحميله على هذا الجهاز', 'err');
+        }
         return false;
       } finally { faceInitPromise = null; }
     })();
@@ -364,10 +380,26 @@ export function openRecorder({ onLive, onClose } = {}) {
     const oval = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
     const leftA=p(33), leftB=p(133), rightA=p(362), rightB=p(263), bridge=p(168);
     ctx.save();
-    if (effectMode === 'skin' || effectMode === 'glow' || effectMode === 'makeup') {\n      if (effectMode === 'skin') {\n        path(oval); ctx.clip();\n        if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }\n        ctx.filter = 'blur(1.35px) saturate(1.035)';\n        ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);\n        ctx.filter = 'none';\n      } else {\n        path(oval); ctx.fillStyle = effectMode === 'glow' ? 'rgba(255,236,218,.13)' : 'rgba(255,224,205,.055)'; ctx.fill();\n      }
+    if (effectMode === 'skin' || effectMode === 'glow' || effectMode === 'makeup') {
+      if (effectMode === 'skin') {
+        path(oval); ctx.clip();
+        if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }
+        ctx.filter = 'blur(1.35px) saturate(1.035)';
+        ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
+        ctx.filter = 'none';
+      } else {
+        path(oval); ctx.fillStyle = effectMode === 'glow' ? 'rgba(255,236,218,.13)' : 'rgba(255,224,205,.055)'; ctx.fill();
+      }
       const cheekL=p(205), cheekR=p(425);
       [cheekL,cheekR].forEach((q) => { if(!q) return; const g=ctx.createRadialGradient(q.x,q.y,2,q.x,q.y,Math.max(18,r.dw*.055)); g.addColorStop(0,'rgba(255,155,145,.17)');g.addColorStop(1,'rgba(255,155,145,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(18,r.dw*.055),0,Math.PI*2);ctx.fill(); });
-      if (effectMode === 'glow') { path(oval); ctx.strokeStyle='rgba(255,236,215,.32)';ctx.lineWidth=Math.max(2,r.dw*.003);ctx.stroke(); }\n      if (effectMode === 'makeup') {\n        const mouth = [61,146,91,181,84,17,314,405,321,375,291,308,324,318,402,317,14,87,178,88,95,78];\n        path(mouth); ctx.fillStyle = 'rgba(210,72,105,.22)'; ctx.fill();\n        const blushL=p(205), blushR=p(425);\n        [blushL,blushR].forEach((q) => { if(!q) return; const g=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,Math.max(15,r.dw*.035)); g.addColorStop(0,'rgba(239,105,132,.24)');g.addColorStop(1,'rgba(239,105,132,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(15,r.dw*.035),0,Math.PI*2);ctx.fill(); });\n      }\n    } else if (effectMode === 'glasses' && leftA && leftB && rightA && rightB && bridge) {
+      if (effectMode === 'glow') { path(oval); ctx.strokeStyle='rgba(255,236,215,.32)';ctx.lineWidth=Math.max(2,r.dw*.003);ctx.stroke(); }
+      if (effectMode === 'makeup') {
+        const mouth = [61,146,91,181,84,17,314,405,321,375,291,308,324,318,402,317,14,87,178,88,95,78];
+        path(mouth); ctx.fillStyle = 'rgba(210,72,105,.22)'; ctx.fill();
+        const blushL=p(205), blushR=p(425);
+        [blushL,blushR].forEach((q) => { if(!q) return; const g=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,Math.max(15,r.dw*.035)); g.addColorStop(0,'rgba(239,105,132,.24)');g.addColorStop(1,'rgba(239,105,132,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(15,r.dw*.035),0,Math.PI*2);ctx.fill(); });
+      }
+    } else if (effectMode === 'glasses' && leftA && leftB && rightA && rightB && bridge) {
       const lens = (a,b) => { const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2, rx=Math.max(12,Math.abs(b.x-a.x)*.66), ry=Math.max(9,Math.abs(b.y-a.y)*2.1);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); };
       ctx.lineWidth=Math.max(2.5,r.dw*.004);ctx.strokeStyle='rgba(22,28,40,.94)';lens(leftA,leftB);ctx.stroke();lens(rightA,rightB);ctx.stroke();
       ctx.beginPath();ctx.moveTo((leftA.x+leftB.x)/2 + Math.abs(leftB.x-leftA.x)*.55,(leftA.y+leftB.y)/2);ctx.quadraticCurveTo(bridge.x,bridge.y-3,(rightA.x+rightB.x)/2-Math.abs(rightB.x-rightA.x)*.55,(rightA.y+rightB.y)/2);ctx.stroke();
