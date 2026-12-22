@@ -171,8 +171,9 @@ export function composePage(root, params) {
     finally { publish.disabled = false; publish.classList.remove('loading'); }
   }
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
-  root.append(headerBar('نشر', { right: [publish] }),
-    h('div', { class: 'page' }, h('div', { class: 'seg' }, tabP, tabS), storyBox,
+  if (mode === 'story') { tabP.hidden = true; tabS.hidden = true; publish.textContent = 'إضافة القصة'; }
+  root.append(headerBar(mode === 'story' ? 'إضافة قصة' : 'نشر', { right: [publish] }),
+    h('div', { class: 'page' }, h('div', { class: 'seg', hidden: mode === 'story' }, tabP, tabS), storyBox,
       h('div', { class: 'row gap top' }, text), overlay, prev, capcutStatus, bar, mediaBtns,
       h('p', { class: 'muted small' }, 'الصور حتى 15 ميغابايت، والفيديو حتى 50 ميغابايت.')));
   paintMusic(); paintVis(); paintBg(); set(mode);
