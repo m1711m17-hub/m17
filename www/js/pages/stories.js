@@ -1,5 +1,7 @@
 import { h, icon, avatar, timeAgo, confirmBox, toast, clear, verifiedBadge } from '../lib/dom.js';
 import { sb, state, PROFILE_MINI, rt } from '../api.js';
+import { pickFromGallery } from './gallery.js';
+import { pending } from './quickcompose.js';
 
 export const STORY_BGS = {
   g1: 'linear-gradient(135deg,#22e0ff,#2f6bff 50%,#8b5cf6)', g2: 'linear-gradient(135deg,#ff4fa3,#ffb340)', g3: 'linear-gradient(135deg,#8b5cf6,#ff4fa3)',
@@ -39,10 +41,17 @@ export async function loadStoryGroups(followIds) {
 export function storyBar(groups, onChange, { createLabel = 'حالتي' } = {}) {
   const bar = h('div', { class: 'stories-bar' });
   const mine = groups.find((g) => g.author.id === state.me.id);
-  bar.append(h('div', { class: 'story-item' },
+  const own = h('div', { class: 'story-item' },
     h('button', { class: 'story-ring-btn', 'aria-label': mine ? 'حالتي' : createLabel, onclick: () => (mine ? openViewer(groups, groups.indexOf(mine), onChange) : null) },
       h('div', { class: 'story-ring' + (mine ? '' : ' none') }, avatar(state.me, 58))),
-    h('span', null, mine ? 'حالتي' : createLabel)));
+    !mine ? h('button', { class: 'story-plus', type: 'button', 'aria-label': 'إضافة قصة', onclick: async (e) => {
+      e.stopPropagation();
+      const files = await pickFromGallery({ image: true, video: true, multiple: false, label: 'التالي' });
+      if (!files?.length) return;
+      pending.file = files[0]; pending.story = true; location.hash = '#/story-create';
+    } }, icon('plus', 14)) : null,
+    h('span', null, mine ? 'حالتي' : createLabel));
+  bar.append(own);
   groups.forEach((g, i) => {
     if (g.author.id === state.me.id) return;
     bar.append(h('button', { class: 'story-item', onclick: () => openViewer(groups, i, onChange) },
