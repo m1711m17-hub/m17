@@ -90,8 +90,8 @@ export function openRecorder({ onLive, onClose } = {}) {
   const galImg = h('img', { alt: '', draggable: 'false' });
   const galBtn = h('button', { class: 'rc-gal', type: 'button', 'aria-label': 'فتح الاستديو', onclick: () => openGallery() }, galImg, h('span', null, ico(P.gallery, 22)));
   const strip = h('div', { class: 'rc-strip' },
-    h('button', { class: 'on', type: 'button' }, 'الكاميرا'),
-    h('button', { type: 'button', onclick: () => { close(); onLive?.(); } }, 'LIVE'));
+    h('button', { class: 'on', type: 'button', 'aria-current': 'page' }, 'الكاميرا'),
+    h('button', { type: 'button', onclick: () => { if (recState !== 'idle') abortRec(); close(); onLive?.(); } }, 'LIVE'));
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' } });
   const audioIn = h('input', { type: 'file', accept: 'audio/*', style: { display: 'none' } });
 
@@ -128,7 +128,7 @@ export function openRecorder({ onLive, onClose } = {}) {
     const b = tTimer.querySelector('.rc-badge'); b.hidden = !TIMERS[timerIdx]; b.textContent = TIMERS[timerIdx] || '';
     tBeauty.classList.toggle('on', beauty);
     tTele.classList.toggle('on', !!script && !tele.hidden);
-    canvas.classList.toggle('mirror', facing === 'user');
+    canvas.classList.remove('mirror');
     modeEls.forEach((b2) => b2.classList.toggle('on', b2.dataset.m === mode));
     soundPill.classList.toggle('off', !isVideo());
     fxName.textContent = '';
@@ -155,10 +155,14 @@ export function openRecorder({ onLive, onClose } = {}) {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('الكاميرا غير مدعومة في إصدار WebView الحالي.');
       const vid = { facingMode: { ideal: facing }, width: { ideal: 720 }, height: { ideal: 1280 } };
       try { stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: { echoCancellation: true, noiseSuppression: true } }); }
-      catch (e) {
-        if (e?.name === 'NotAllowedError' && /Camera|video/i.test(e.message || '') === false) throw e;
-        stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: false });
-        toast('لا يوجد إذن للميكروفون: سيكون الفيديو بدون صوت', 'err');
+      catch (audioError) {
+        // A denied microphone must not block photo capture or silent video recording.
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: false });
+          toast('إذن الميكروفون غير متاح: سيُسجَّل الفيديو بدون صوت', 'err');
+        } catch (cameraError) {
+          throw cameraError || audioError;
+        }
       }
     } catch (e) {
       msg.hidden = false;
@@ -187,9 +191,11 @@ export function openRecorder({ onLive, onClose } = {}) {
     const r = srcRect(); if (!r) return;
     if (canvas.width !== r.cw || canvas.height !== r.ch) { canvas.width = r.cw; canvas.height = r.ch; }
     const f = FILTERS[fi];
+    ctx.save();
+    if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }
     ctx.filter = f.css; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.cw, r.ch);
     if (beauty) { ctx.globalAlpha = 0.5; ctx.filter = (f.css === 'none' ? '' : f.css + ' ') + 'blur(4px) brightness(1.08) saturate(1.06)'; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.cw, r.ch); ctx.globalAlpha = 1; }
-    ctx.filter = 'none';
+    ctx.restore(); ctx.filter = 'none';
     if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }
   }
   function paintThumbs() {
