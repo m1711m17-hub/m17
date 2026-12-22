@@ -1,6 +1,6 @@
 // NEXORA recorder — شاشة تصوير بأسلوب تيك توك: معاينة كاملة الشاشة، أدوات على اليسار، مدد 15ث/60ث/3د/صورة/نص،
 // فلاتر حول زر التسجيل، إضافة صوت (ملف من الجهاز)، ملقّن، مؤقت، تنميق، ثم «قصتك» / «التالي».
-// كل زر هنا يعمل فعلاً. غير مدعوم عمداً: مؤثرات الوجه الذكية (AR) ومكتبة أصوات جاهزة والتخطيط المقسّم والسرعة.
+// مؤثرات الوجه الواقعية تعمل عبر MediaPipe Face Landmarker؛ عند تعذر تحميل المحرك تبقى الكاميرا والفلاتر الأساسية متاحة.
 import { h, icon, avatar, toast, sheet } from '../lib/dom.js';
 import { state } from '../api.js';
 import { galleryPlugin } from '../lib/gallery.js';
@@ -47,7 +47,7 @@ const P = {
  * يفتح شاشة التصوير. onLive: العودة لشاشة البث؛ onClose: عند الإغلاق. يرجع دالة close().
  */
 export function openRecorder({ onLive, onClose } = {}) {
-  let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, beauty = false, torch = false, timerIdx = 0;
+  let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, beauty = false, torch = false, timerIdx = 0;\n  let effectMode = 'none', faceLandmarker = null, faceInitPromise = null, facePoints = null, lastFaceTime = -1, lastFaceDetectAt = 0, faceErrorShown = false;
   let mode = 'v15', rec = null, chunks = [], recState = 'idle', activeMs = 0, tickAt = 0, tickT = 0, discard = false, countT = null;
   let result = null, resultMeta = { durationMs: 0, fromGallery: false }, publishClose = null, resultUrl = null, music = null, script = '', speedIdx = 1, teleRaf = 0, thumbT = 0;
   let audioCtx = null;
@@ -290,6 +290,92 @@ export function openRecorder({ onLive, onClose } = {}) {
     teleRaf = requestAnimationFrame(tick);
   }
   function stopTele() { cancelAnimationFrame(teleRaf); teleRaf = 0; teleText.style.transform = 'translateY(0)'; }
+  function openEffects() {
+    const choices = [
+      ['none', 'بدون مؤثر'], ['skin', 'بشرة طبيعية'], ['glow', 'إضاءة ناعمة'],
+      ['glasses', 'نظارات واقعية'], ['hearts', 'قلوب خفيفة']
+    ];
+    sheet('مؤثرات الوجه', (body, done) => {
+      body.append(h('p', { class: 'muted small' }, 'تتبع مباشر لمعالم الوجه. المؤثرات تظهر في المعاينة وتُحفظ داخل الصورة والفيديو.'),
+        h('div', { class: 'rc-effect-grid' }, ...choices.map(([id, label]) => h('button', {
+          class: 'rc-effect-choice' + (effectMode === id ? ' on' : ''), type: 'button',
+          onclick: async () => {
+            if (id !== 'none') {
+              const ok = await initFaceTracker();
+              if (!ok) return toast('تعذّر تشغيل تتبّع الوجه. تحقق من اتصال الإنترنت ثم أعد المحاولة.', 'err');
+            }
+            effectMode = id; facePoints = null; paintTools(); done();
+          }
+        }, h('span', { class: 'rc-effect-preview' }, id === 'glasses' ? '👓' : id === 'hearts' ? '♡' : id === 'glow' ? '✧' : id === 'skin' ? '◉' : '○'), h('b', null, label)))));
+    });
+  }
+
+  async function initFaceTracker() {
+    if (faceLandmarker) return true;
+    if (faceInitPromise) return faceInitPromise;
+    faceInitPromise = (async () => {
+      try {
+        const mp = await import('../vendor/face-landmarker.bundle.mjs');
+        const fileset = await mp.FilesetResolver.forVisionTasks('/mediapipe/wasm');
+        faceLandmarker = await mp.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: '/models/face_landmarker.task', delegate: 'GPU' },
+          runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: false
+        });
+        return true;
+      } catch (err) {
+        console.warn('[NEXORA face effects]', err);
+        faceLandmarker = null;
+        if (!faceErrorShown) { faceErrorShown = true; toast('محرك المؤثرات لم يكتمل تحميله على هذا الجهاز', 'err'); }
+        return false;
+      } finally { faceInitPromise = null; }
+    })();
+    return faceInitPromise;
+  }
+
+  function updateFaceTracking() {
+    if (effectMode === 'none' || !faceLandmarker || video.readyState < 2) { facePoints = null; return; }
+    const now = performance.now();
+    if (now - lastFaceDetectAt < 75 || video.currentTime === lastFaceTime) return;
+    lastFaceDetectAt = now; lastFaceTime = video.currentTime;
+    try {
+      const result = faceLandmarker.detectForVideo(video, now);
+      facePoints = result.faceLandmarks && result.faceLandmarks[0] ? result.faceLandmarks[0] : null;
+    } catch (err) { console.warn('[NEXORA face tracking frame]', err); facePoints = null; }
+  }
+
+  function drawFaceEffect(r) {
+    if (!facePoints || effectMode === 'none') return;
+    const p = (i) => {
+      const q = facePoints[i]; if (!q) return null;
+      let x = r.dx + q.x * r.dw;
+      if (facing === 'user') x = r.cw - x;
+      return { x, y: r.dy + q.y * r.dh };
+    };
+    const path = (ids, close = true) => {
+      const pts = ids.map(p).filter(Boolean); if (pts.length < 3) return;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      if (close) ctx.closePath();
+    };
+    const oval = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+    const leftA=p(33), leftB=p(133), rightA=p(362), rightB=p(263), bridge=p(168);
+    ctx.save();
+    if (effectMode === 'skin' || effectMode === 'glow') {
+      path(oval); ctx.fillStyle = effectMode === 'skin' ? 'rgba(255,224,205,.105)' : 'rgba(255,236,218,.13)'; ctx.fill();
+      const cheekL=p(205), cheekR=p(425);
+      [cheekL,cheekR].forEach((q) => { if(!q) return; const g=ctx.createRadialGradient(q.x,q.y,2,q.x,q.y,Math.max(18,r.dw*.055)); g.addColorStop(0,'rgba(255,155,145,.17)');g.addColorStop(1,'rgba(255,155,145,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(18,r.dw*.055),0,Math.PI*2);ctx.fill(); });
+      if (effectMode === 'glow') { path(oval); ctx.strokeStyle='rgba(255,236,215,.32)';ctx.lineWidth=Math.max(2,r.dw*.003);ctx.stroke(); }
+    } else if (effectMode === 'glasses' && leftA && leftB && rightA && rightB && bridge) {
+      const lens = (a,b) => { const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2, rx=Math.max(12,Math.abs(b.x-a.x)*.66), ry=Math.max(9,Math.abs(b.y-a.y)*2.1);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); };
+      ctx.lineWidth=Math.max(2.5,r.dw*.004);ctx.strokeStyle='rgba(22,28,40,.94)';lens(leftA,leftB);ctx.stroke();lens(rightA,rightB);ctx.stroke();
+      ctx.beginPath();ctx.moveTo((leftA.x+leftB.x)/2 + Math.abs(leftB.x-leftA.x)*.55,(leftA.y+leftB.y)/2);ctx.quadraticCurveTo(bridge.x,bridge.y-3,(rightA.x+rightB.x)/2-Math.abs(rightB.x-rightA.x)*.55,(rightA.y+rightB.y)/2);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=1.2;lens(leftA,leftB);ctx.stroke();lens(rightA,rightB);ctx.stroke();
+    } else if (effectMode === 'hearts') {
+      const top=p(10); if(top){const size=Math.max(12,r.dw*.035);ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillStyle='#ff557d';ctx.shadowColor='rgba(255,70,120,.45)';ctx.shadowBlur=9;ctx.fillText('♥',top.x-size*1.35,top.y-size*.55);ctx.fillText('♥',top.x+size*1.35,top.y-size*.55);}
+    }
+    ctx.restore();
+  }
+
   function openTele() {
     sheet('الملقّن', (body, done) => {
       const ta = h('textarea', { class: 'input', rows: 6, maxlength: 1500, placeholder: 'اكتب النص الذي تريد قراءته أثناء التصوير…', dir: 'auto' }); ta.value = script;
