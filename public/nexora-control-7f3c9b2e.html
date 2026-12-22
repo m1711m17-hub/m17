@@ -290,19 +290,31 @@ function renderExtraSystems(o){
  ["NEXORA SUPPORT RADAR","رادار الدعم الفني","يراقب طلبات الدعم وحالاتها وأولوياتها من جدول طلبات الدعم.",n(o.support?.count)+" طلب",ok(o.support?.ok)],
  ["NEXORA MESSAGING DATA","بيانات المراسلة","التحقق من توفر جدول الرسائل للقراءة.",n(o.messages?.count)+" سجل",ok(o.messages?.ok)],
  ["NEXORA NOTIFICATION WATCH","مراقبة إشعارات النظام","يراقب إشعارات النظام الأخيرة وحالات قراءتها.",n(o.notifications?.count)+" إشعار",ok(o.notifications?.ok)],
- ["NEXORA RECOVERY READINESS","جاهزية الاستعادة","النسخ الاحتياطي الآلي واختبار الاستعادة غير مربوطين من هذه اللوحة.","يتطلب إعداداً واختباراً","غير مربوط"]
+ ["NEXORA RECOVERY READINESS","جاهزية الاستعادة","النسخ الاحتياطي الآلي واختبار الاستعادة غير مربوطين من هذه اللوحة.","يتطلب إعداداً واختباراً","غير مربوط"],
+ ["NEXORA SUPPORT WORKFLOW","مسار معالجة الدعم","توزيع طلبات الدعم حسب الحالات الظاهرة في أحدث عينة.",n(supportItems.length)+" طلب بالعينة",ok(o.support?.ok)],
+ ["NEXORA SUPPORT BACKLOG","تراكم طلبات الدعم","عدد طلبات الدعم التي لم تُحل بعد ضمن العينة.",n(supportItems.filter(x=>!["resolved","closed","done"].includes(String(x.status||"").toLowerCase())).length)+" طلب غير مغلق",ok(o.support?.ok)],
+ ["NEXORA NOTIFICATION DELIVERY","متابعة الإشعارات","مؤشر الإشعارات التي تحتوي على حالة قراءة أو تسليم.",n(notifications.filter(x=>x.read_at||x.is_read||x.delivered_at).length)+" إشعار له حالة",ok(o.notifications?.ok)],
+ ["NEXORA UNREAD NOTIFICATIONS","الإشعارات غير المقروءة","عدد الإشعارات غير المقروءة ضمن أحدث عينة.",n(notifications.filter(x=>!x.read_at&&!x.is_read).length)+" إشعار",ok(o.notifications?.ok)],
+ ["NEXORA LIVE ACTIVITY","نشاط البث المباشر","عدد جلسات البث ذات الحالة النشطة ضمن العينة.",n(lives.filter(x=>["live","active","running"].includes(String(x.status||"").toLowerCase())).length)+" جلسة نشطة",ok(o.lives?.ok)],
+ ["NEXORA STORY EXPIRY WATCH","مراقبة انتهاء القصص","عدد القصص التي تحتوي على وقت انتهاء مسجل.",n(stories.filter(x=>x.expires_at).length)+" قصة بموعد انتهاء",ok(o.content?.ok)],
+ ["NEXORA FEATURE COVERAGE","تغطية مفاتيح الميزات","نسبة المفاتيح المفعلة من إجمالي المفاتيح التي أعادها الخادم.",flags.length?Math.round(enabled/flags.length*100)+"% مفعّل":"لا توجد مفاتيح",ok(o.controlEngine?.ok)],
+ ["NEXORA SECURITY CLASSIFIER","تصنيف الأحداث الأمنية","عدد أنواع الأحداث الأمنية المختلفة في العينة.",n(new Set(security.map(x=>x.event_type||x.action||x.type).filter(Boolean)).size)+" نوع",ok(o.sentinel?.ok)],
+ ["NEXORA ADMIN ACTIVITY TYPES","أنواع نشاط الإدارة","عدد أنواع العمليات الإدارية المختلفة في العينة.",n(new Set(activity.map(x=>x.action||x.event_type).filter(Boolean)).size)+" نوع",ok(o.activity?.ok)],
+ ["NEXORA ERROR RECURRENCE","تكرار أخطاء الواجهة","عدد أنواع الأخطاء المختلفة في العينة الحالية.",n(new Set(errors.map(x=>x.error_type||x.message).filter(Boolean)).size)+" نوع خطأ",ok(o.core?.ok!==undefined)],
+ ["NEXORA HEALTH CHECK AGE","حداثة فحص الصحة","الوقت المنقضي منذ آخر فحص محفوظ عند تحميل البيانات.",latest.created_at?Math.max(0,Math.round((Date.now()-new Date(latest.created_at).getTime())/60000))+" دقيقة":"لا يوجد فحص",latest.created_at?"مؤشر زمني":"لا يوجد قياس"],
+ ["NEXORA DATA SAMPLE COVERAGE","تغطية عينات البيانات","عدد مجموعات السجلات التي أعادت عينات قابلة للعرض من المصادر المتاحة.",[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].filter(a=>a.length).length+" من 12 مجموعة","قراءة عينات"]
  ];
  const box=$("advancedModulesGrid");box.replaceChildren();
  const toolsBar=document.createElement("div");toolsBar.className="toolbar";toolsBar.style.gridColumn="1/-1";
- const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الخمسين");
+ const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الـ62");
  const expandAll=document.createElement("button");expandAll.type="button";expandAll.className="btn ghost";expandAll.textContent="فتح كل التفاصيل";
  const collapseAll=document.createElement("button");collapseAll.type="button";collapseAll.className="btn ghost";collapseAll.textContent="إغلاق كل التفاصيل";
- const countLabel=document.createElement("small");countLabel.className="muted";countLabel.textContent="50 نظاماً";
+ const countLabel=document.createElement("small");countLabel.className="muted";countLabel.textContent=specs.length+" نظاماً";
  toolsBar.append(filter,expandAll,collapseAll,countLabel);box.append(toolsBar);
  const detailSets=[
   [],posts,stories,reports,[],[],lives,[],[],flags,configs,activity,security,errors,[],reviews,
   [],[],[],[],posts,stories,lives,lives,reports,reports,reviews,reviews,reviews,reviews,
-  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[]
+  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[],supportItems,supportItems,notifications,notifications,lives,stories,flags,security,activity,errors,[],[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].flat()
  ];
  const detailText=x=>[x.username&&("@"+x.username),x.display_name,x.title,x.action,x.event_type,x.reason,x.status,x.media_type,x.kind,x.page_path,x.error_type,x.message,x.outcome,x.created_at&&new Date(x.created_at).toLocaleString("ar")].filter(Boolean).join(" · ");
  const cards=[];
@@ -321,7 +333,7 @@ function renderExtraSystems(o){
   const evidence=document.createElement("div");evidence.className="list";
   const samples=detailSets[i]||[];
   if(samples.length){samples.slice(0,8).forEach(x=>{const row=systemRow(detailText(x)||"سجل متاح دون تفاصيل نصية");evidence.append(row)})}
-  else {evidence.append(systemRow(i===49?"النسخ الاحتياطي واختبار الاستعادة غير مربوطين حالياً؛ لا يوجد سجل يمكن عرضه.":"لا تتوفر عينة تفصيلية لهذا المصدر ضمن استجابة الخادم الحالية. المؤشر أعلاه هو المتاح فقط."))}
+  else {evidence.append(systemRow(i===49?"النسخ الاحتياطي واختبار الاستعادة غير مربوطين حالياً؛ لا يوجد سجل يمكن عرضه.":i===61?"تغطية العينات محسوبة من مجموعات البيانات التي أعادها الخادم، وليست تدقيقاً شاملاً لكل صف.":"لا تتوفر عينة تفصيلية لهذا المصدر ضمن استجابة الخادم الحالية. المؤشر أعلاه هو المتاح فقط."))}
   const detailFoot=document.createElement("small");detailFoot.className="muted";detailFoot.textContent="العينات المعروضة محدودة بآخر السجلات التي أعادها الخادم، وليست كل سجلات قاعدة البيانات.";
   details.append(source,meaning,evidence,detailFoot);
   if(i===9&&flags.length){
@@ -336,7 +348,7 @@ function renderExtraSystems(o){
   const refresh=document.createElement("button");refresh.type="button";refresh.className="btn ghost";refresh.textContent="↻ تحديث البيانات";
   const report=document.createElement("button");report.type="button";report.className="btn";report.textContent="إرسال تقرير إلى تيليجرام";
   const result=document.createElement("p");result.className="status muted";result.style.margin="0";result.setAttribute("aria-live","polite");
-  refresh.addEventListener("click",async()=>{refresh.disabled=true;result.textContent="جارٍ تحديث بيانات الأنظمة الخمسين…";try{await loadAdvancedSystems();result.textContent="اكتمل طلب التحديث؛ تم تحميل أحدث البيانات المتاحة."}catch(e){result.textContent="تعذر التحديث: "+(e.message||"خطأ غير معروف")}finally{refresh.disabled=false}});
+  refresh.addEventListener("click",async()=>{refresh.disabled=true;result.textContent="جارٍ تحديث بيانات الأنظمة الـ62…";try{await loadAdvancedSystems();result.textContent="اكتمل طلب التحديث؛ تم تحميل أحدث البيانات المتاحة."}catch(e){result.textContent="تعذر التحديث: "+(e.message||"خطأ غير معروف")}finally{refresh.disabled=false}});
   report.addEventListener("click",async()=>{report.disabled=true;result.textContent="جارٍ إرسال التقرير…";try{const d=await admin({action:"elite_system_report",system:s[0],description:s[2],summary:"المؤشر: "+s[3]+" | الحالة: "+s[4]});result.textContent=d.sent?"تم قبول إرسال التقرير إلى تيليجرام":"تعذر تأكيد الإرسال"}catch(e){result.textContent=e.message||"تعذر إرسال التقرير"}finally{report.disabled=false}});
   actions.append(show,refresh,report);card.append(head,name,desc,value,actions,details,result);box.append(card);
  });
