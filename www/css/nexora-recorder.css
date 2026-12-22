@@ -106,8 +106,7 @@
 
 /* Face tools sit directly beside the capture shutter, not in the side rail */
 .rc-capture-tool{position:absolute;top:50%;z-index:4;width:46px;height:46px;margin-top:-23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(28,28,32,.78)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto!important;box-shadow:0 2px 12px rgba(0,0,0,.28)}
-.rc-capture-beauty{left:calc(50% - 112px)}
-.rc-capture-effects{right:calc(50% - 112px)}
+.rc-capture-beauty{left:14px}\n.rc-capture-effects{right:14px}
 .rc-capture-tool.on{color:#8eb7ff;border-color:#8eb7ff!important;background:rgba(45,95,170,.72)!important}
 .rc-live.recording .rc-capture-tool{opacity:0;visibility:hidden;pointer-events:none}
-@media(max-width:360px){.rc-capture-tool{width:42px;height:42px;margin-top:-21px}.rc-capture-beauty{left:calc(50% - 106px)}.rc-capture-effects{right:calc(50% - 106px)}}
+@media(max-width:360px){.rc-capture-tool{width:40px;height:40px;margin-top:-20px}.rc-capture-beauty{left:12px}.rc-capture-effects{right:12px}}
