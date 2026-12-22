@@ -60,6 +60,17 @@ jobs:
           test -s www/js/vendor/livekit-client.esm.mjs
           grep -q 'Room' www/js/vendor/livekit-client.esm.mjs
           ls -lh www/js/vendor/livekit-client.esm.mjs
+
+      - name: Bundle MediaPipe face tracking and package its local model
+        run: |
+          npm i --no-save --no-package-lock @mediapipe/tasks-vision@0.10.32 esbuild
+          mkdir -p www/js/vendor www/mediapipe/wasm www/models
+          npx esbuild node_modules/@mediapipe/tasks-vision/vision_bundle.mjs --bundle --format=esm --minify --outfile=www/js/vendor/face-landmarker.bundle.mjs
+          cp -R node_modules/@mediapipe/tasks-vision/wasm/. www/mediapipe/wasm/
+          curl -fL --retry 3 --retry-delay 2 "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" -o www/models/face_landmarker.task
+          test -s www/js/vendor/face-landmarker.bundle.mjs
+          test -s www/models/face_landmarker.task
+          ls -lh www/js/vendor/face-landmarker.bundle.mjs www/models/face_landmarker.task
       - name: Transpile app JavaScript for older Android WebView
         run: |
           node native/transpile-webview.mjs
