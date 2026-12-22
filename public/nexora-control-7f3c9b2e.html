@@ -292,6 +292,12 @@ function renderExtraSystems(o){
  ["NEXORA RECOVERY READINESS","جاهزية الاستعادة","النسخ الاحتياطي الآلي واختبار الاستعادة غير مربوطين من هذه اللوحة.","يتطلب إعداداً واختباراً","غير مربوط"]
  ];
  const box=$("advancedModulesGrid");box.replaceChildren();
+ const detailSets=[
+  [],posts,stories,reports,[],[],lives,[],[],flags,configs,activity,security,errors,[],reviews,
+  [],[],[],[],posts,stories,lives,lives,reports,reports,reviews,reviews,reviews,reviews,
+  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,[],[],[],[],[]
+ ];
+ const detailText=x=>[x.username&&("@"+x.username),x.display_name,x.title,x.action,x.event_type,x.reason,x.status,x.media_type,x.kind,x.page_path,x.error_type,x.message,x.outcome,x.created_at&&new Date(x.created_at).toLocaleString("ar")].filter(Boolean).join(" · ");
  specs.forEach((s,i)=>{
   const card=document.createElement("article");card.className="panel glass";card.style.margin="0";card.style.display="grid";card.style.gap="10px";
   const head=document.createElement("div");head.className="panel-head";
@@ -300,15 +306,25 @@ function renderExtraSystems(o){
   const name=document.createElement("strong");name.textContent=s[1];
   const desc=document.createElement("p");desc.className="muted";desc.textContent=s[2];
   const value=document.createElement("div");value.className="stat glass";value.style.marginTop="2px";
-  const valueLabel=document.createElement("label");valueLabel.textContent="آخر مؤشر متاح";
-  const v=document.createElement("strong");v.textContent=s[3];value.append(valueLabel,v);
+  const valueLabel=document.createElement("label");valueLabel.textContent="المؤشر الحالي";const v=document.createElement("strong");v.textContent=s[3];value.append(valueLabel,v);
+  const details=document.createElement("div");details.className="panel glass";details.style.display="none";details.style.gap="9px";details.style.padding="13px";
+  const source=document.createElement("div");source.className="muted";source.textContent="مصدر البيانات: operations_overview · حالة القراءة: "+s[4];
+  const meaning=document.createElement("div");meaning.textContent="ما الذي يراقبه هذا القسم؟ "+s[2];
+  const evidence=document.createElement("div");evidence.className="list";
+  const samples=detailSets[i]||[];
+  if(samples.length){samples.slice(0,8).forEach(x=>{const row=systemRow(detailText(x)||"سجل متاح دون تفاصيل نصية");evidence.append(row)})}
+  else {evidence.append(systemRow(i===48?"النسخ الاحتياطي واختبار الاستعادة غير مربوطين حالياً؛ لا يوجد سجل يمكن عرضه.":"لا تتوفر عينة تفصيلية لهذا المصدر ضمن استجابة الخادم الحالية. المؤشر أعلاه هو المتاح فقط."))}
+  const detailFoot=document.createElement("small");detailFoot.className="muted";detailFoot.textContent="العينات المعروضة محدودة بآخر السجلات التي أعادها الخادم، وليست كل سجلات قاعدة البيانات.";
+  details.append(source,meaning,evidence,detailFoot);
   const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";actions.style.gap="8px";
-  const refresh=document.createElement("button");refresh.type="button";refresh.className="btn ghost";refresh.textContent="↻ تحديث المؤشر";
+  const show=document.createElement("button");show.type="button";show.className="btn ghost";show.textContent="عرض التفاصيل والسجلات";
+  show.addEventListener("click",()=>{const opening=details.style.display==="none";details.style.display=opening?"grid":"none";show.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل والسجلات"});
+  const refresh=document.createElement("button");refresh.type="button";refresh.className="btn ghost";refresh.textContent="↻ تحديث البيانات";
   const report=document.createElement("button");report.type="button";report.className="btn";report.textContent="إرسال تقرير إلى تيليجرام";
   const result=document.createElement("p");result.className="status muted";result.style.margin="0";result.setAttribute("aria-live","polite");
-  refresh.addEventListener("click",async()=>{refresh.disabled=true;result.textContent="جارٍ تحديث بيانات الأنظمة الخمسين…";try{await loadAdvancedSystems();result.textContent="اكتمل طلب التحديث؛ راجع المؤشر أعلاه."}catch(e){result.textContent="تعذر التحديث: "+(e.message||"خطأ غير معروف")}finally{refresh.disabled=false}});
-  report.addEventListener("click",async()=>{report.disabled=true;result.textContent="جارٍ إرسال التقرير…";try{const d=await admin({action:"elite_system_report",system:s[0],description:s[2],summary:"المؤشر: "+s[3]+" | الحالة: "+s[4]});result.textContent=d.sent?"تم إرسال التقرير إلى تيليجرام":"تعذر تأكيد الإرسال"}catch(e){result.textContent=e.message||"تعذر إرسال التقرير"}finally{report.disabled=false}});
-  actions.append(refresh,report);card.append(head,name,desc,value,actions,result);box.append(card);
+  refresh.addEventListener("click",async()=>{refresh.disabled=true;result.textContent="جارٍ تحديث بيانات الأنظمة الخمسين…";try{await loadAdvancedSystems();result.textContent="اكتمل طلب التحديث؛ تم تحميل أحدث البيانات المتاحة."}catch(e){result.textContent="تعذر التحديث: "+(e.message||"خطأ غير معروف")}finally{refresh.disabled=false}});
+  report.addEventListener("click",async()=>{report.disabled=true;result.textContent="جارٍ إرسال التقرير…";try{const d=await admin({action:"elite_system_report",system:s[0],description:s[2],summary:"المؤشر: "+s[3]+" | الحالة: "+s[4]});result.textContent=d.sent?"تم قبول إرسال التقرير إلى تيليجرام":"تعذر تأكيد الإرسال"}catch(e){result.textContent=e.message||"تعذر إرسال التقرير"}finally{report.disabled=false}});
+  actions.append(show,refresh,report);card.append(head,name,desc,value,actions,details,result);box.append(card);
  });
 }
 async function loadAdvancedSystems(){
