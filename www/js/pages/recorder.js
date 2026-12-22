@@ -187,10 +187,16 @@ export function openRecorder({ onLive, onClose } = {}) {
   function srcRect() {
     const vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) return null;
-    if (vh < vw) return { sx: 0, sy: 0, sw: vw, sh: vh, cw: vw, ch: vh }; // مصدر أفقي: نتركه كما هو
-    const target = OUT_W / OUT_H; let sx = 0, sy = 0, sw = vw, sh = vh;
-    if (vw / vh > target) { sw = Math.round(vh * target); sx = Math.round((vw - sw) / 2); } else { sh = Math.round(vw / target); sy = Math.round((vh - sh) / 2); }
-    return { sx, sy, sw, sh, cw: OUT_W, ch: OUT_H };
+    // Preserve the complete sensor frame; center-cropping made both cameras look zoomed.
+    const scale = Math.min(OUT_W / vw, OUT_H / vh);
+    const dw = Math.round(vw * scale), dh = Math.round(vh * scale);
+    return {
+      sx: 0, sy: 0, sw: vw, sh: vh,
+      cw: OUT_W, ch: OUT_H,
+      dx: Math.round((OUT_W - dw) / 2),
+      dy: Math.round((OUT_H - dh) / 2),
+      dw, dh
+    };
   }
   function draw() {
     raf = requestAnimationFrame(draw);
@@ -198,9 +204,10 @@ export function openRecorder({ onLive, onClose } = {}) {
     if (canvas.width !== r.cw || canvas.height !== r.ch) { canvas.width = r.cw; canvas.height = r.ch; }
     const f = FILTERS[fi];
     ctx.save();
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, r.cw, r.ch);
     if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }
-    ctx.filter = f.css; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.cw, r.ch);
-    if (beauty) { ctx.globalAlpha = 0.5; ctx.filter = (f.css === 'none' ? '' : f.css + ' ') + 'blur(4px) brightness(1.08) saturate(1.06)'; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, r.cw, r.ch); ctx.globalAlpha = 1; }
+    ctx.filter = f.css; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
+    if (beauty) { ctx.globalAlpha = 0.5; ctx.filter = (f.css === 'none' ? '' : f.css + ' ') + 'blur(4px) brightness(1.08) saturate(1.06)'; ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); ctx.globalAlpha = 1; }
     ctx.restore(); ctx.filter = 'none';
     if (f.vig) { const g = ctx.createRadialGradient(r.cw / 2, r.ch / 2, Math.min(r.cw, r.ch) * 0.35, r.cw / 2, r.ch / 2, Math.max(r.cw, r.ch) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig})`); ctx.fillStyle = g; ctx.fillRect(0, 0, r.cw, r.ch); }
   }
