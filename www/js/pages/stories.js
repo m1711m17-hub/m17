@@ -44,12 +44,12 @@ export function storyBar(groups, onChange, { createLabel = 'حالتي' } = {}) 
   const own = h('div', { class: 'story-item' },
     h('button', { class: 'story-ring-btn', 'aria-label': mine ? 'حالتي' : createLabel, onclick: () => (mine ? openViewer(groups, groups.indexOf(mine), onChange) : null) },
       h('div', { class: 'story-ring' + (mine ? '' : ' none') }, avatar(state.me, 58))),
-    !mine ? h('button', { class: 'story-plus', type: 'button', 'aria-label': 'إضافة قصة', onclick: async (e) => {
+    h('button', { class: 'story-plus', type: 'button', 'aria-label': 'إضافة قصة', onclick: async (e) => {
       e.stopPropagation();
       const files = await pickFromGallery({ image: true, video: true, multiple: false, label: 'التالي' });
       if (!files?.length) return;
       pending.file = files[0]; pending.story = true; location.hash = '#/story-create';
-    } }, icon('plus', 14)) : null,
+    } }, icon('plus', 14)),
     h('span', null, mine ? 'حالتي' : createLabel));
   bar.append(own);
   groups.forEach((g, i) => {
