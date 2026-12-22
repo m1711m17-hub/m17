@@ -38,19 +38,28 @@
     <div id="acct" hidden></div>
   </section>
 
-  <!-- 2) الباقة -->
-  <section class="card lock" id="c2" aria-labelledby="h2">
-    <h2 class="step" id="h2"><i>2</i> اختر الباقة</h2>
-    <div id="pk" class="pk" role="radiogroup" aria-label="الباقات"></div>
-    <div id="msg2" class="msg" hidden></div>
-  </section>
+  <div class="store-layout">
+    <!-- 2) الباقة -->
+    <section class="card lock package-panel" id="c2" aria-labelledby="h2">
+      <h2 class="step" id="h2"><i>2</i> اختر باقتك المفضلة <span class="step-gem">💎</span></h2>
+      <div id="pk" class="pk" role="radiogroup" aria-label="الباقات"></div>
+      <div id="msg2" class="msg" hidden></div>
+    </section>
 
-  <!-- 3) الدفع -->
-  <section class="card lock" id="c3" aria-labelledby="h3">
-    <h2 class="step" id="h3"><i>3</i> وسيلة الدفع</h2>
-    <div id="methods" class="methods" role="radiogroup" aria-label="وسائل الدفع"></div>
-    <div id="msg3" class="msg" hidden role="alert"></div>
-  </section>
+    <!-- 3) الدفع وتفاصيل الطلب -->
+    <section class="card lock payment-panel" id="c3" aria-labelledby="h3">
+      <h2 class="step" id="h3"><i>3</i> اختر طريقة الدفع <span class="step-gem">💳</span></h2>
+      <div id="methods" class="methods" role="radiogroup" aria-label="وسائل الدفع"></div>
+      <div class="order-summary" id="orderSummary">
+        <div class="summary-title">تفاصيل الطلب</div>
+        <div class="summary-line"><span>الباقة المختارة</span><b id="summaryPackage">لم يتم اختيار باقة</b></div>
+        <div class="summary-line"><span>الرصيد</span><b id="summaryDiamonds">—</b></div>
+        <div class="summary-line total"><span>السعر</span><b id="summaryPrice">اختر وسيلة الدفع</b></div>
+        <div class="summary-safe">🔒 لا نطلب كلمة مرور حسابك أبداً</div>
+      </div>
+      <div id="msg3" class="msg" hidden role="alert"></div>
+    </section>
+  </div>
 
   <section class="card">
     <h2 class="step" style="margin-bottom:6px">لديك طلب سابق؟</h2>
@@ -153,6 +162,10 @@ function updateBar() {
   const total = st.pkg.diamonds + (st.pkg.bonus || 0);
   $('#sum').innerHTML = `إلى <b dir="ltr">@${esc(st.user.username)}</b> · 💎 <b>${fmtInt(total)}</b>` +
     `<span class="amt">${st.method ? esc(fmtMoney(st.method.cur, st.method.price)) : 'اختر وسيلة الدفع'}</span>`;
+  const sp = $('#summaryPackage'), sd = $('#summaryDiamonds'), sx = $('#summaryPrice');
+  if (sp) sp.textContent = st.pkg.title || 'الباقة المختارة';
+  if (sd) sd.textContent = fmtInt(total) + ' 💎';
+  if (sx) sx.textContent = st.method ? fmtMoney(st.method.cur, st.method.price) : 'اختر وسيلة الدفع';
   $('#go').disabled = !ready;
 }
 
