@@ -302,11 +302,23 @@ function renderExtraSystems(o){
  ["NEXORA ADMIN ACTIVITY TYPES","أنواع نشاط الإدارة","عدد أنواع العمليات الإدارية المختلفة في العينة.",n(new Set(activity.map(x=>x.action||x.event_type).filter(Boolean)).size)+" نوع",ok(o.activity?.ok)],
  ["NEXORA ERROR RECURRENCE","تكرار أخطاء الواجهة","عدد أنواع الأخطاء المختلفة في العينة الحالية.",n(new Set(errors.map(x=>x.error_type||x.message).filter(Boolean)).size)+" نوع خطأ",ok(o.core?.ok!==undefined)],
  ["NEXORA HEALTH CHECK AGE","حداثة فحص الصحة","الوقت المنقضي منذ آخر فحص محفوظ عند تحميل البيانات.",latest.created_at?Math.max(0,Math.round((Date.now()-new Date(latest.created_at).getTime())/60000))+" دقيقة":"لا يوجد فحص",latest.created_at?"مؤشر زمني":"لا يوجد قياس"],
- ["NEXORA DATA SAMPLE COVERAGE","تغطية عينات البيانات","عدد مجموعات السجلات التي أعادت عينات قابلة للعرض من المصادر المتاحة.",[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].filter(a=>a.length).length+" من 12 مجموعة","قراءة عينات"]
+ ["NEXORA DATA SAMPLE COVERAGE","تغطية عينات البيانات","عدد مجموعات السجلات التي أعادت عينات قابلة للعرض من المصادر المتاحة.",[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].filter(a=>a.length).length+" من 12 مجموعة","قراءة عينات"],
+ ["NEXORA SUPPORT STATUS MAP","خريطة حالات الدعم","توزيع حالات طلبات الدعم ضمن العينة المتاحة.",[...new Set(supportItems.map(x=>x.status).filter(Boolean))].join(" · ")||"لا توجد حالات ظاهرة",ok(o.support?.ok)],
+ ["NEXORA SUPPORT PRIORITY RADAR","رادار أولوية الدعم","أنواع الأولوية المسجلة في طلبات الدعم.",[...new Set(supportItems.map(x=>x.priority).filter(Boolean))].join(" · ")||"لا توجد أولويات ظاهرة",ok(o.support?.ok)],
+ ["NEXORA NOTIFICATION READ RATE","معدل قراءة الإشعارات","نسبة الإشعارات المقروءة ضمن العينة التي أعادها الخادم.",notifications.length?Math.round(notifications.filter(x=>x.read_at||x.is_read).length/notifications.length*100)+"%":"لا توجد عينة",ok(o.notifications?.ok)],
+ ["NEXORA NOTIFICATION TYPES","تصنيفات الإشعارات","أنواع الإشعارات المختلفة في أحدث عينة.",[...new Set(notifications.map(x=>x.type||x.kind||x.category).filter(Boolean))].join(" · ")||"لا توجد أنواع ظاهرة",ok(o.notifications?.ok)],
+ ["NEXORA LIVE STATUS MAP","خريطة حالات البث","الحالات المختلفة لجلسات البث المعادة.",[...new Set(lives.map(x=>x.status).filter(Boolean))].join(" · ")||"لا توجد حالات ظاهرة",ok(o.lives?.ok)],
+ ["NEXORA STORY EXPIRY COVERAGE","تغطية انتهاء القصص","نسبة القصص التي تحتوي على وقت انتهاء ضمن العينة.",stories.length?Math.round(stories.filter(x=>x.expires_at).length/stories.length*100)+"%":"لا توجد عينة",ok(o.content?.ok)],
+ ["NEXORA REVIEW OUTCOME MAP","خريطة نتائج المراجعة","نتائج قرارات المراجعة المختلفة ضمن السجلات المتاحة.",[...new Set(reviews.map(x=>x.outcome).filter(Boolean))].join(" · ")||"لا توجد نتائج ظاهرة",ok(o.reportReviews?.ok)],
+ ["NEXORA SECURITY ACTOR COVERAGE","تغطية منفذي الأحداث الأمنية","عدد سجلات الأمن التي تحتوي على معرّف منفذ ظاهر.",security.filter(x=>x.actor_id||x.user_id||x.admin_id).length+" من "+security.length+" سجل",ok(o.sentinel?.ok)],
+ ["NEXORA ADMIN ACTOR COVERAGE","تغطية منفذي عمليات الإدارة","عدد أحداث الإدارة التي تحتوي على معرّف منفذ ظاهر.",activity.filter(x=>x.actor_id||x.user_id||x.admin_id).length+" من "+activity.length+" حدث",ok(o.activity?.ok)],
+ ["NEXORA ERROR FRESHNESS","حداثة أخطاء الواجهة","وقت أحدث خطأ ضمن العينة إذا توفر طابع زمني.",errors[0]?.created_at?new Date(errors[0].created_at).toLocaleString("ar"):"لا يوجد وقت متاح",ok(o.core?.ok!==undefined)],
+ ["NEXORA CONFIG KEY COVERAGE","تغطية مفاتيح الإعدادات","عدد مفاتيح الإعدادات المختلفة ضمن العينة.",new Set(configs.map(x=>x.key).filter(Boolean)).size+" مفتاحاً",ok(o.announcements?.ok)],
+ ["NEXORA SERVICE READ COVERAGE","تغطية قراءة الخدمات","عدد الخدمات التي نجح مصدرها في القراءة من قائمة صحة الخدمات.",(o.serviceHealth||[]).filter(x=>x.ok).length+" من "+(o.serviceHealth||[]).length+" خدمة",(o.serviceHealth||[]).length?"تم فحص القراءة":"لا توجد نتيجة فحص"]
  ];
  const box=$("advancedModulesGrid");box.replaceChildren();
  const toolsBar=document.createElement("div");toolsBar.className="toolbar";toolsBar.style.gridColumn="1/-1";
- const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الـ62");
+ const filter=document.createElement("input");filter.className="search";filter.placeholder="ابحث باسم النظام أو الوصف أو الحالة…";filter.setAttribute("aria-label","البحث في الأنظمة الـ74");
  const expandAll=document.createElement("button");expandAll.type="button";expandAll.className="btn ghost";expandAll.textContent="فتح كل التفاصيل";
  const collapseAll=document.createElement("button");collapseAll.type="button";collapseAll.className="btn ghost";collapseAll.textContent="إغلاق كل التفاصيل";
  const countLabel=document.createElement("small");countLabel.className="muted";countLabel.textContent=specs.length+" نظاماً";
@@ -314,7 +326,7 @@ function renderExtraSystems(o){
  const detailSets=[
   [],posts,stories,reports,[],[],lives,[],[],flags,configs,activity,security,errors,[],reviews,
   [],[],[],[],posts,stories,lives,lives,reports,reports,reviews,reviews,reviews,reviews,
-  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[],supportItems,supportItems,notifications,notifications,lives,stories,flags,security,activity,errors,[],[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].flat()
+  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[],supportItems,supportItems,notifications,notifications,lives,stories,flags,security,activity,errors,[],[posts,stories,reports,lives,flags,configs,activity,security,errors,reviews,notifications,supportItems].flat(),supportItems,supportItems,notifications,notifications,lives,stories,reviews,security,activity,errors,configs,[]
  ];
  const detailText=x=>[x.username&&("@"+x.username),x.display_name,x.title,x.action,x.event_type,x.reason,x.status,x.media_type,x.kind,x.page_path,x.error_type,x.message,x.outcome,x.created_at&&new Date(x.created_at).toLocaleString("ar")].filter(Boolean).join(" · ");
  const cards=[];
