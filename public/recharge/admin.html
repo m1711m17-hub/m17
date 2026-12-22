@@ -52,9 +52,9 @@ const TABS = () => [['ov', 'نظرة عامة'], ['or', 'الطلبات'], ['tx'
   ...(me.is_owner ? [['st', 'الإعدادات'], ['fr', 'شحن المالك المجاني']] : [])];
 function shell() {
   app.innerHTML = head(`<div style="display:flex;align-items:center;gap:8px"><span class="muted small"><bdi dir="ltr">@${esc(me.username)}</bdi> · ${esc(ROLE[me.role] || me.role)}</span><button class="btn ghost sm" id="lo">خروج</button></div>`) +
-    `<section class="admin-welcome"><div><span class="admin-eyebrow">CONTROL CENTER · LIVE OPERATIONS</span><h1>مركز إدارة الشحن</h1><p>إدارة الطلبات والمدفوعات والباقات من مكان واحد، مع صلاحيات محمية وسجل تدقيق.</p></div><span class="admin-live"><i></i> اتصال آمن</span></section><div class="tabs" role="tablist">${TABS().map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    `<div class="admin-shell"><aside class="admin-side"><div class="admin-eyebrow">NEXORA CONTROL</div><div class="tabs" role="tablist">${TABS().map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div></aside><section class="admin-main"><section class="admin-welcome"><div><span class="admin-eyebrow">CONTROL CENTER · LIVE OPERATIONS</span><h1>مرحباً بك في لوحة الإدارة</h1><p>إدارة شحنات NEXORA PRO بكل سهولة وأمان.</p></div><span class="admin-live"><i></i> متصل</span></section><div id="pane"></div></section></div>`;
   $('#lo').onclick = logout;
-  $$('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $$('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
+  $('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
   load();
 }
 async function guard(fn) {
