@@ -142,7 +142,7 @@ export function openRecorder({ onLive, onClose } = {}) {
 
   function setMode(m) {
     if (recState !== 'idle' || countT) return;
-    if (m === 'text') { close(); location.hash = '#/compose?story=1&kind=text'; return; }
+    if (m === 'text') { close(); location.hash = '#/story-create&kind=text'; return; }
     mode = m; paintTools();
     ring.classList.toggle('photo', m === 'photo');
   }
@@ -327,7 +327,7 @@ export function openRecorder({ onLive, onClose } = {}) {
   }
   function next(story) {
     if (!result) return;
-    if (story) { pending.file = result; pending.story = true; close(); location.hash = '#/compose?story=1'; return; }
+    if (story) { pending.file = result; pending.story = true; close(); location.hash = '#/story-create'; return; }
     // «التالي»: شاشة النشر بأسلوب تيك توك فوق المعاينة؛ الرجوع منها يعيدك للمعاينة، والنشر الناجح يغلق كل شيء.
     pvMedia.querySelector('video')?.pause();
     publishClose = openPublish({
