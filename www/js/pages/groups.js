@@ -63,99 +63,65 @@ export function initGroupAlerts() {
   }).subscribe();
 }
 
-// ---------------- list ----------------
-export async function groupsPage(root) {
-  const list = h('div', { class: 'card-list' });
-  const search = h('input', { class: 'input search', placeholder: 'بحث في المجموعات...' });
-  const createBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إنشاء مجموعة', onclick: createGroup }, icon('plus', 23));
-  const joinBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'الانضمام برمز دعوة', onclick: joinSheet }, icon('link', 22));
-  root.append(headerBar('المجموعات', { back: true, right: [joinBtn, createBtn, bellButton()] }), h('div', { class: 'page' }, search, list));
-  let stopped = false, loading = false, rows = [];
-
-  function paint() {
-    clear(list);
-    const q = search.value.trim().toLowerCase();
-    const items = rows.filter((r) => !q || r.group.name.toLowerCase().includes(q));
-    if (!rows.length) return list.append(h('div', { class: 'empty' }, icon('users', 46), h('h3', null, 'لا توجد مجموعات بعد'),
-      h('p', null, 'أنشئ مجموعة أو انضم برمز دعوة من صديق.'),
-      h('div', { class: 'row gap' }, h('button', { class: 'btn primary', type: 'button', onclick: createGroup }, icon('plus', 18), 'إنشاء مجموعة'), h('button', { class: 'btn ghost', type: 'button', onclick: joinSheet }, icon('link', 18), 'لدي رمز دعوة'))));
-    if (!items.length) return list.append(h('div', { class: 'empty small' }, 'لا نتائج'));
-    items.forEach(({ group, last, count, me }) => {
-      const preview = last ? previewOf(last) : (group.description || 'ابدأ أول رسالة في المجموعة');
-      list.append(h('a', { class: 'user-row conv group-row', href: '#/group/' + group.id },
-        groupAvatar(group, 52),
-        h('div', { class: 'grow' },
-          h('div', { class: 'row between' }, h('b', { class: 'ellipsis' }, (me.pinned ? '📌 ' : '') + group.name), h('span', { class: 'muted small' }, timeAgo(last?.created_at || group.updated_at || group.created_at))),
-          h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, preview), h('span', { class: 'muted small' }, (me.muted ? '🔕 ' : '') + count + ' أعضاء' + (group.owner_id === state.me.id ? ' · مالك' : me.role === 'admin' ? ' · مشرف' : ''))))));
-    });
-  }
-
-  async function load() {
-    if (loading || stopped) return; loading = true;
-    try {
-      const mine = await sb.from('group_members').select('group_id,role,muted,pinned').eq('user_id', state.me.id).limit(200);
-      const ids = mine.map((r) => r.group_id);
-      if (!ids.length) { rows = []; paint(); return; }
-      const [groups, messages, members] = await Promise.all([
-        sb.from('groups').select('*').in('id', ids).limit(100),
-        sb.from('group_messages').select('group_id,body,media_url,media_type,audio_url,sticker,created_at').in('group_id', ids).order('created_at', { ascending: false }).limit(300),
-        sb.from('group_members').select('group_id,user_id').in('group_id', ids).limit(3000),
-      ]);
-      const last = new Map(); messages.forEach((m) => { if (!last.has(m.group_id)) last.set(m.group_id, m); });
-      const cnt = new Map(); members.forEach((m) => cnt.set(m.group_id, (cnt.get(m.group_id) || 0) + 1));
-      const meBy = new Map(mine.map((r) => [r.group_id, r]));
-      rows = groups.map((g) => ({ group: g, last: last.get(g.id), count: cnt.get(g.id) || 1, me: meBy.get(g.id) || {} }))
-        .sort((a, b) => (b.me.pinned ? 1 : 0) - (a.me.pinned ? 1 : 0) || new Date(b.last?.created_at || b.group.updated_at) - new Date(a.last?.created_at || a.group.updated_at));
-      paint();
-    } catch (error) { clear(list).append(h('div', { class: 'empty' }, icon('users', 42), h('h3', null, 'تعذّر فتح المجموعات'), h('p', null, groupError(error)))); }
-    finally { loading = false; }
-  }
-  search.addEventListener('input', paint);
-
-  function joinSheet() {
-    sheet('الانضمام برمز دعوة', (body, close) => {
-      const code = h('input', { class: 'input', dir: 'ltr', placeholder: 'رمز الدعوة', autocapitalize: 'off' });
-      body.append(h('p', { class: 'muted' }, 'اطلب رمز الدعوة من مشرف المجموعة (من معلومات المجموعة ← رابط الدعوة).'), code,
-        h('button', { class: 'btn primary block lg', type: 'button', onclick: async (e) => {
-          const v = code.value.trim().replace(/^.*[/#]join[/]/i, ''); if (!v) return toast('اكتب الرمز', 'err');
-          e.target.disabled = true;
-          try {
-            const r = await joinByCode(v); close();
-            if (r.status === 'pending') toast('أُرسل طلب الانضمام وبانتظار موافقة المشرف', 'ok');
-            else { toast(r.status === 'already' ? 'أنت عضو بالفعل' : 'تم الانضمام', 'ok'); location.hash = '#/group/' + r.group_id; }
-          } catch (er) { toast(groupError(er), 'err'); e.target.disabled = false; }
-        } }, 'انضمام'));
-    });
-  }
-
-  function createGroup() {
-    sheet('إنشاء مجموعة', (body, close) => {
-      const name = h('input', { class: 'input', maxlength: 60, placeholder: 'اسم المجموعة', autocomplete: 'off' });
-      const description = h('textarea', { class: 'input', rows: 3, maxlength: 160, placeholder: 'وصف المجموعة (اختياري)' });
-      const chosen = new Set();
-      const label = h('div', { class: 'muted small' }, 'لم يتم اختيار أعضاء إضافيين');
-      const pick = h('button', { class: 'btn ghost block', type: 'button', onclick: async () => {
-        const ids = await pickPeople('اختيار أعضاء المجموعة', chosen); if (!ids) return;
-        chosen.clear(); ids.forEach((id) => chosen.add(id));
-        label.textContent = chosen.size ? 'تم اختيار ' + chosen.size + ' عضو' : 'سيتم إنشاء المجموعة بك فقط';
-      } }, icon('users', 18), 'اختيار الأعضاء');
-      const save = h('button', { class: 'btn primary block lg', type: 'button', onclick: async () => {
-        if (!name.value.trim()) { toast('اكتب اسم المجموعة أولاً', 'err'); name.focus(); return; }
-        save.disabled = true;
-        try {
-          const r = await sb.rpc('create_group', { p_name: name.value.trim(), p_description: description.value.trim(), p_member_ids: [...chosen] });
-          close(); toast('تم إنشاء المجموعة', 'ok'); location.hash = '#/group/' + (typeof r === 'string' ? r : r?.id);
-        } catch (error) { toast(groupError(error), 'err'); save.disabled = false; }
-      } }, 'إنشاء المجموعة');
-      body.append(h('label', { class: 'lbl' }, 'اسم المجموعة'), name, h('label', { class: 'lbl' }, 'الوصف'), description, pick, label, save);
-      name.focus();
-    }, { full: true });
-  }
-
-  await load();
-  const timer = setInterval(() => { if (!document.hidden) load(); }, 12000);
-  return () => { stopped = true; clearInterval(timer); };
+// ---------------- groups live inside the inbox now ----------------
+// Rows for every group I belong to: { group, last, count, me }, pinned first then newest activity.
+export async function loadMyGroups() {
+  const mine = await sb.from('group_members').select('group_id,role,muted,pinned').eq('user_id', state.me.id).limit(200);
+  const ids = mine.map((r) => r.group_id);
+  if (!ids.length) return [];
+  const [groups, messages, members] = await Promise.all([
+    sb.from('groups').select('*').in('id', ids).limit(100),
+    sb.from('group_messages').select('group_id,sender_id,body,media_url,media_type,audio_url,sticker,created_at').in('group_id', ids).order('created_at', { ascending: false }).limit(300),
+    sb.from('group_members').select('group_id,user_id').in('group_id', ids).limit(3000),
+  ]);
+  const last = new Map(); messages.forEach((m) => { if (!last.has(m.group_id)) last.set(m.group_id, m); });
+  const cnt = new Map(); members.forEach((m) => cnt.set(m.group_id, (cnt.get(m.group_id) || 0) + 1));
+  const meBy = new Map(mine.map((r) => [r.group_id, r]));
+  return groups.map((g) => ({ group: g, last: last.get(g.id), count: cnt.get(g.id) || 1, me: meBy.get(g.id) || {} }));
 }
+
+export function openJoinGroup() {
+  sheet('الانضمام برمز دعوة', (body, close) => {
+    const code = h('input', { class: 'input', dir: 'ltr', placeholder: 'رمز الدعوة', autocapitalize: 'off' });
+    body.append(h('p', { class: 'muted' }, 'اطلب رمز الدعوة من مشرف المجموعة (من معلومات المجموعة ← رابط الدعوة).'), code,
+      h('button', { class: 'btn primary block lg', type: 'button', onclick: async (e) => {
+        const v = code.value.trim().replace(/^.*[/#]join[/]/i, ''); if (!v) return toast('اكتب الرمز', 'err');
+        e.target.disabled = true;
+        try {
+          const r = await joinByCode(v); close();
+          if (r.status === 'pending') toast('أُرسل طلب الانضمام وبانتظار موافقة المشرف', 'ok');
+          else { toast(r.status === 'already' ? 'أنت عضو بالفعل' : 'تم الانضمام', 'ok'); location.hash = '#/group/' + r.group_id; }
+        } catch (er) { toast(groupError(er), 'err'); e.target.disabled = false; }
+      } }, 'انضمام'));
+  });
+}
+
+export function openCreateGroup() {
+  sheet('إنشاء مجموعة', (body, close) => {
+    const name = h('input', { class: 'input', maxlength: 60, placeholder: 'اسم المجموعة', autocomplete: 'off' });
+    const description = h('textarea', { class: 'input', rows: 3, maxlength: 160, placeholder: 'وصف المجموعة (اختياري)' });
+    const chosen = new Set();
+    const label = h('div', { class: 'muted small' }, 'لم يتم اختيار أعضاء إضافيين');
+    const pick = h('button', { class: 'btn ghost block', type: 'button', onclick: async () => {
+      const ids = await pickPeople('اختيار أعضاء المجموعة', chosen); if (!ids) return;
+      chosen.clear(); ids.forEach((id) => chosen.add(id));
+      label.textContent = chosen.size ? 'تم اختيار ' + chosen.size + ' عضو' : 'سيتم إنشاء المجموعة بك فقط';
+    } }, icon('users', 18), 'اختيار الأعضاء');
+    const save = h('button', { class: 'btn primary block lg', type: 'button', onclick: async () => {
+      if (!name.value.trim()) { toast('اكتب اسم المجموعة أولاً', 'err'); name.focus(); return; }
+      save.disabled = true;
+      try {
+        const r = await sb.rpc('create_group', { p_name: name.value.trim(), p_description: description.value.trim(), p_member_ids: [...chosen] });
+        close(); toast('تم إنشاء المجموعة', 'ok'); location.hash = '#/group/' + (typeof r === 'string' ? r : r?.id);
+      } catch (error) { toast(groupError(error), 'err'); save.disabled = false; }
+    } }, 'إنشاء المجموعة');
+    body.append(h('label', { class: 'lbl' }, 'اسم المجموعة'), name, h('label', { class: 'lbl' }, 'الوصف'), description, pick, label, save);
+    name.focus();
+  }, { full: true });
+}
+
+// The old standalone list is gone: groups are listed in صندوق الوارد. Old links (#/groups) land there.
+export async function groupsPage() { location.replace('#/messages'); }
 
 // ---------------- search inside a group ----------------
 export function openGroupSearch(groupId, people) {

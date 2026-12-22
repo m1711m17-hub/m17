@@ -7,6 +7,7 @@ import { blockUser, reportDialog, viewImage } from './postcard.js';
 import { createRecorder, recorderSupported, voiceBubble, fmtDur, decodeWave } from '../lib/voice.js';
 import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
 import { openCamera, cameraSupported } from './camera.js';
+import { groupAvatar, loadMyGroups, previewOf, openCreateGroup, openJoinGroup } from './groups.js';
 import { placeCall } from './calls.js';
 import { openWatch } from './live.js';
 import { postLinkRe, postIdOfMatch, rawMediaRe, isVideoUrl, friendlyBody } from '../lib/postlink.js';
@@ -89,8 +90,9 @@ export async function messagesPage(root) {
   let inboxRows = [];
   let requestRows = [];
   let starredIds = new Set();
+  let groupRows = [];
   let searchQ = '';
-  let extraFilter = 'all'; // all | online | verified
+  let extraFilter = 'all'; // all | online | verified | groups | dms
   const unreadTotal = () => inboxRows.reduce((n, c) => n + Number(c.unread_count || 0), 0);
   function paintInboxTabs() {
     tabsBox.querySelectorAll('.inbox-tab').forEach((b, i) => {
@@ -152,6 +154,55 @@ export async function messagesPage(root) {
     longPress(item, () => rowMenu(c));
     return item;
   }
+  // ---- groups live in the inbox, mixed with private chats by latest activity ----
+  const groupAt = (r) => new Date(r.last?.created_at || r.group.updated_at || r.group.created_at).getTime();
+  async function setGroupFlag(r, field, value) {
+    try {
+      await sb.from('group_members').update({ [field]: value }).eq('group_id', r.group.id).eq('user_id', state.me.id);
+      // the list is refreshed every few seconds, so update the live entry (not the one captured by the menu)
+      const cur = groupRows.find((x) => x.group.id === r.group.id) || r; cur.me[field] = value; r.me[field] = value; paintConversations();
+      toast(field === 'pinned' ? (value ? 'تم تثبيت المجموعة في الأعلى' : 'تم إلغاء التثبيت') : (value ? 'تم كتم إشعارات المجموعة' : 'تم تفعيل إشعارات المجموعة'));
+    } catch (e) { toast(e.message, 'err'); }
+  }
+  function groupMenu(r) {
+    const cur = groupRows.find((x) => x.group.id === r.group.id) || r; r = cur;
+    actionSheet(r.group.name, [
+      { icon: 'chat', label: 'فتح المجموعة', run: () => (location.hash = '#/group/' + r.group.id) },
+      { icon: 'pin', label: r.me.pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى', run: () => setGroupFlag(r, 'pinned', !r.me.pinned) },
+      { icon: 'bell', label: r.me.muted ? 'تفعيل الإشعارات' : 'كتم الإشعارات', run: () => setGroupFlag(r, 'muted', !r.me.muted) },
+      { icon: 'users', label: 'معلومات المجموعة', run: () => (location.hash = '#/group/' + r.group.id + '/info') },
+    ]);
+  }
+  function groupCamera(r) {
+    openCamera({ onSend: async (f) => {
+      try {
+        toast('جارٍ الرفع...');
+        const m = await uploadMedia('chat', f);
+        await sb.from('group_messages').insert({ group_id: r.group.id, sender_id: state.me.id, body: '', media_url: m.url, media_type: m.type });
+        toast('تم الإرسال'); loadGroups();
+      } catch (e) { toast(e.message, 'err'); }
+    } });
+  }
+  function groupRowEl(r) {
+    const g = r.group, last = r.last;
+    const preview = last ? (last.sender_id === state.me.id ? 'أنت: ' : '') + previewOf(last) : (g.description || 'ابدأ أول رسالة في المجموعة');
+    const link = h('a', { class: 'inb-link', href: '#/group/' + g.id },
+      h('span', { class: 'av-wrap' }, groupAvatar(g, 50)),
+      h('div', { class: 'inb-text' },
+        h('div', { class: 'inb-name' }, h('b', null, g.name),
+          h('span', { class: 'inb-grp', 'aria-label': 'مجموعة' }, icon('users', 15)),
+          r.me.pinned ? h('span', { class: 'inb-pin', 'aria-label': 'مثبتة' }, icon('pin', 14)) : null,
+          r.me.muted ? h('span', { class: 'inb-mute', 'aria-label': 'مكتومة' }, '🔕') : null),
+        h('div', { class: 'inb-sub' }, h('span', { class: 'ellipsis' }, preview), h('span', { class: 'inb-time' }, '· ' + shortAgo(last?.created_at || g.updated_at || g.created_at)))));
+    const item = h('div', { class: 'inb-item group' }, link,
+      h('button', { class: 'inb-cam', type: 'button', 'aria-label': 'إرسال صورة أو فيديو إلى ' + g.name, onclick: () => groupCamera(r) }, icon('camera', 27)));
+    longPress(item, () => groupMenu(r));
+    return item;
+  }
+  async function loadGroups() {
+    try { groupRows = await loadMyGroups(); } catch { groupRows = []; }
+    paintConversations();
+  }
   function paintConversations() {
     clear(list);
     if (activeInboxTab === 1) {
@@ -172,13 +223,21 @@ export async function messagesPage(root) {
     if (activeInboxTab === 3) visible = inboxRows.filter((c) => starredIds.has(c.partner_id));
     if (extraFilter === 'online') visible = visible.filter((c) => inboxPresence.get(c.partner_id)?.online);
     if (extraFilter === 'verified') visible = visible.filter((c) => inboxVerified.has(c.partner_id));
-    if (searchQ) { const q = searchQ.toLowerCase(); visible = visible.filter((c) => ((c.display_name || '') + ' ' + (c.username || '')).toLowerCase().includes(q)); }
-    if (!visible.length) {
+    if (extraFilter === 'groups') visible = [];
+    const q = searchQ.toLowerCase();
+    if (searchQ) visible = visible.filter((c) => ((c.display_name || '') + ' ' + (c.username || '')).toLowerCase().includes(q));
+    // Groups appear only on the main tab (groups have no unread/star state), mixed with chats by newest activity.
+    let gv = activeInboxTab === 0 && ['all', 'groups'].includes(extraFilter) ? groupRows : [];
+    if (searchQ) gv = gv.filter((r) => (r.group.name || '').toLowerCase().includes(q));
+    if (extraFilter === 'dms') gv = [];
+    const entries = [...visible.map((c) => ({ k: 'dm', c, at: new Date(c.last_at).getTime() })), ...gv.map((r) => ({ k: 'group', r, at: groupAt(r) }))]
+      .sort((a, b) => ((b.r?.me.pinned ? 1 : 0) - (a.r?.me.pinned ? 1 : 0)) || b.at - a.at);
+    if (!entries.length) {
       const filtered = !!searchQ || extraFilter !== 'all';
-      const title = searchQ ? 'لا توجد نتائج' : extraFilter === 'online' ? 'لا أحد متصل الآن' : extraFilter === 'verified' ? 'لا توجد محادثات مع حسابات موثّقة' : activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
-      list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, title),
-        h('p', null, filtered ? 'جرّب تغيير البحث أو التصفية.' : activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط مطولاً على أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة مع أي مستخدم من زر «المزيد».')));
-    } else visible.forEach((c) => list.append(convRow(c)));
+      const title = searchQ ? 'لا توجد نتائج' : extraFilter === 'online' ? 'لا أحد متصل الآن' : extraFilter === 'verified' ? 'لا توجد محادثات مع حسابات موثّقة' : extraFilter === 'groups' ? 'لا توجد مجموعات بعد' : activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
+      list.append(h('div', { class: 'empty' }, icon(extraFilter === 'groups' ? 'users' : 'chat', 44), h('h3', null, title),
+        h('p', null, extraFilter === 'groups' && !searchQ ? 'أنشئ مجموعة أو انضم برمز دعوة من أيقونة المجموعات أعلى الصفحة.' : filtered ? 'جرّب تغيير البحث أو التصفية.' : activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط مطولاً على أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة أو أنشئ مجموعة من أيقونات أعلى الصفحة.')));
+    } else entries.forEach((e) => list.append(e.k === 'dm' ? convRow(e.c) : groupRowEl(e.r)));
     if (activeInboxTab === 0 && !searchQ && extraFilter === 'all') list.append(aiRow);
   }
   tabNames.forEach((name, i) => tabsBox.append(h('button', {
@@ -190,7 +249,7 @@ export async function messagesPage(root) {
   tabsBox.append(filterBtn);
   function openFilter() {
     sheet('تصفية المحادثات', (body, close) => {
-      [['all', 'كل المحادثات', 'chat'], ['online', 'المتصلون الآن', 'bolt'], ['verified', 'الحسابات الموثّقة', 'shield']].forEach(([k, label, ic]) => body.append(
+      [['all', 'كل المحادثات', 'chat'], ['groups', 'المجموعات فقط', 'users'], ['dms', 'المحادثات الفردية', 'user'], ['online', 'المتصلون الآن', 'bolt'], ['verified', 'الحسابات الموثّقة', 'shield']].forEach(([k, label, ic]) => body.append(
         h('button', { class: 'menu-item' + (extraFilter === k ? ' sel' : ''), type: 'button', onclick: () => { extraFilter = k; close(); paintInboxTabs(); paintConversations(); } }, icon(ic, 20), label, extraFilter === k ? h('span', { class: 'menu-check' }, icon('check', 18)) : null)));
     });
   }
@@ -225,10 +284,14 @@ export async function messagesPage(root) {
   } }, icon('search', 26));
   const moreBtn = h('button', { class: 'inbox-hd-btn', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('صندوق الوارد', [
     { icon: 'edit', label: 'محادثة جديدة', run: newChat },
-    { icon: 'users', label: 'المجموعات', run: () => (location.hash = '#/groups') },
+    { icon: 'users', label: 'إنشاء مجموعة', run: openCreateGroup },
+    { icon: 'link', label: 'الانضمام لمجموعة برمز دعوة', run: openJoinGroup },
     { icon: 'phone', label: 'سجل المكالمات', run: () => (location.hash = '#/calls') },
   ]) }, icon('more', 26));
-  const groupsBtn = h('button', { class: 'inbox-hd-btn group', type: 'button', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, glyph(GLYPH.groupAdd, 30));
+  const groupsBtn = h('button', { class: 'inbox-hd-btn group', type: 'button', 'aria-label': 'مجموعة جديدة', onclick: () => actionSheet('المجموعات', [
+    { icon: 'plus', label: 'إنشاء مجموعة', run: openCreateGroup },
+    { icon: 'link', label: 'الانضمام برمز دعوة', run: openJoinGroup },
+  ]) }, glyph(GLYPH.groupAdd, 30));
   const header = h('header', { class: 'inbox-hd' }, groupsBtn,
     h('div', { class: 'inbox-hd-mid' }, hdDot, h('b', { class: 'inbox-hd-title' }, 'صندوق الوارد'), presSwitch),
     h('div', { class: 'inbox-hd-acts' }, searchBtn, moreBtn));
@@ -324,15 +387,16 @@ export async function messagesPage(root) {
       paintConversations();
     } catch (e) { clear(list).append(h('div', { class: 'empty' }, e.message)); }
   }
-  await Promise.all([loadStories(), loadInboxAlerts(), load()]);
+  await Promise.all([loadStories(), loadInboxAlerts(), load(), loadGroups()]);
   let t = null; const soon = () => { clearTimeout(t); t = setTimeout(load, 350); };
   let alertTimer = null;
   const refreshAlerts = () => { clearTimeout(alertTimer); alertTimer = setTimeout(loadInboxAlerts, 250); };
   ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.addEventListener(e, soon));
   ['rt:notification', 'm17:resume'].forEach((e) => bus.addEventListener(e, refreshAlerts));
   const iv = setInterval(() => { if (!document.hidden && !rtLive()) { load(); loadInboxAlerts(); } }, 12000);
+  const ivGroups = setInterval(() => { if (!document.hidden) loadGroups(); }, 12000);
   return () => {
-    unwatchList(); clearInterval(iv); clearTimeout(t); clearTimeout(alertTimer);
+    unwatchList(); clearInterval(iv); clearInterval(ivGroups); clearTimeout(t); clearTimeout(alertTimer);
     ['rt:message', 'rt:message-update', 'rt:ready', 'm17:resume'].forEach((e) => bus.removeEventListener(e, soon));
     ['rt:notification', 'm17:resume'].forEach((e) => bus.removeEventListener(e, refreshAlerts));
     root.classList.remove('messages-page');

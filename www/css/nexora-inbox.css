@@ -156,3 +156,11 @@
 .inbox-sub .suggestion-card .follow-action{min-width:84px}
 .inbox-sub .suggestion-info .muted{font-size:.7rem}
 .inbox-sub .suggestion-card{padding-inline:12px}
+
+/* groups mixed into the inbox */
+.inb-grp{display:inline-grid;place-items:center;flex:none;color:var(--nx-cyan,#38dcff)}
+.inb-grp svg{filter:drop-shadow(0 0 5px rgba(56,220,255,.7))}
+.inb-pin{display:inline-grid;place-items:center;flex:none;color:#ffd86b}
+.inb-pin svg{fill:currentColor}
+.inb-mute{flex:none;font-size:.78rem}
+.inb-item.group .inb-link .av-wrap .avatar{border-radius:50%}
