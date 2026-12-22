@@ -235,7 +235,7 @@ let advancedSystemsBusy=false;
 function systemRow(text){const el=document.createElement("div");el.className="user-card";const info=document.createElement("div");info.className="user-info";info.textContent=text;el.append(info);return el}
 function fillRows(id,items,empty){const box=$(id);box.replaceChildren();if(!items||!items.length){box.append(systemRow(empty));return}items.forEach(x=>box.append(systemRow(x)))}
 function renderExtraSystems(o){
- const posts=o.content?.posts||[],stories=o.content?.storyItems||[],reports=o.moderation?.items||[],lives=o.lives?.items||[],flags=o.controlEngine?.items||[],configs=o.announcements?.items||[],activity=o.activity?.items||[],security=o.sentinel?.items||[],errors=o.core?.errorItems||[],latest=o.core?.latest||{},reviews=o.reportReviews?.items||[];
+ const posts=o.content?.posts||[],stories=o.content?.storyItems||[],reports=o.moderation?.items||[],lives=o.lives?.items||[],flags=o.controlEngine?.items||[],configs=o.announcements?.items||[],activity=o.activity?.items||[],security=o.sentinel?.items||[],errors=o.core?.errorItems||[],latest=o.core?.latest||{},reviews=o.reportReviews?.items||[],notifications=o.notifications?.items||[],supportItems=o.support?.items||[];
  const n=v=>fmt(Number(v||0)),ok=v=>v?"متاح":"تعذر القراءة";
  const avg=reviews.length?Math.round(reviews.reduce((a,x)=>a+Number(x.confidence||0),0)/reviews.length*100)+"%":"لا توجد بيانات";
  const enabled=flags.filter(x=>x.enabled).length,disabled=flags.length-enabled;
@@ -286,9 +286,9 @@ function renderExtraSystems(o){
  ["NEXORA CONFIG FRESHNESS","حداثة الإعدادات","آخر وقت تحديث لإعدادات الموقع ضمن العينة.",configs[0]?.updated_at?new Date(configs[0].updated_at).toLocaleString("ar"):"لا يوجد وقت متاح",ok(o.announcements?.ok)],
  ["NEXORA ENGAGEMENT PULSE","نبض التفاعل","مؤشرا الزيارات والحضور الحالي المتاحان.",n(o.engagement?.visits)+" زيارة · "+n(o.engagement?.online)+" متصل",ok(o.engagement?.ok)],
  ["NEXORA PRESENCE SNAPSHOT","لقطة الحضور","عدد المتصلين الذي أرجعه مصدر الحضور.",n(o.engagement?.online)+" متصل",ok(o.engagement?.ok)],
- ["NEXORA BLOCK DATA","بيانات الحظر","التحقق من توفر جدول الحظر للقراءة.",n(o.blocks?.count)+" سجل",ok(o.blocks?.ok)],
+ ["NEXORA SUPPORT RADAR","رادار الدعم الفني","يراقب طلبات الدعم وحالاتها وأولوياتها من جدول طلبات الدعم.",n(o.support?.count)+" طلب",ok(o.support?.ok)],
  ["NEXORA MESSAGING DATA","بيانات المراسلة","التحقق من توفر جدول الرسائل للقراءة.",n(o.messages?.count)+" سجل",ok(o.messages?.ok)],
- ["NEXORA ADMIN TELEMETRY","قياس الإدارة","حالة قراءة سجل أخطاء لوحة الإدارة.",n(errors.length)+" خطأ في العينة",ok(o.core?.ok!==undefined)],
+ ["NEXORA NOTIFICATION WATCH","مراقبة إشعارات النظام","يراقب إشعارات النظام الأخيرة وحالات قراءتها.",n(o.notifications?.count)+" إشعار",ok(o.notifications?.ok)],
  ["NEXORA RECOVERY READINESS","جاهزية الاستعادة","النسخ الاحتياطي الآلي واختبار الاستعادة غير مربوطين من هذه اللوحة.","يتطلب إعداداً واختباراً","غير مربوط"]
  ];
  const box=$("advancedModulesGrid");box.replaceChildren();
@@ -301,7 +301,7 @@ function renderExtraSystems(o){
  const detailSets=[
   [],posts,stories,reports,[],[],lives,[],[],flags,configs,activity,security,errors,[],reviews,
   [],[],[],[],posts,stories,lives,lives,reports,reports,reviews,reviews,reviews,reviews,
-  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,[],[],[],[],[]
+  activity,security,errors,errors,errors,[],[],[],[],posts,stories,flags,flags,configs,configs,supportItems,[],notifications,[],[]
  ];
  const detailText=x=>[x.username&&("@"+x.username),x.display_name,x.title,x.action,x.event_type,x.reason,x.status,x.media_type,x.kind,x.page_path,x.error_type,x.message,x.outcome,x.created_at&&new Date(x.created_at).toLocaleString("ar")].filter(Boolean).join(" · ");
  const cards=[];
