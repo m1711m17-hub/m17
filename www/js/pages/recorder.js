@@ -315,7 +315,7 @@ export function openRecorder({ onLive, onClose } = {}) {
           onclick: async () => {
             if (id !== 'none') {
               const ok = await initFaceTracker();
-              if (!ok) return toast('تعذّر تشغيل تتبّع الوجه. تحقق من اتصال الإنترنت ثم أعد المحاولة.', 'err');
+              if (!ok) return;
             }
             effectMode = id; facePoints = null; paintTools(); done();
           }
@@ -349,7 +349,7 @@ export function openRecorder({ onLive, onClose } = {}) {
         faceLandmarker = null;
         if (!faceErrorShown) {
           faceErrorShown = true;
-          toast('محرك المؤثرات لم يكتمل تحميله على هذا الجهاز', 'err');
+          const detail = String(err?.message || err || 'سبب غير معروف').slice(0, 150);\n          toast('تعذّر تشغيل محرك الوجه محلياً: ' + detail, 'err');
         }
         return false;
       } finally { faceInitPromise = null; }
