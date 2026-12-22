@@ -172,6 +172,12 @@ export function openRecorder({ onLive, onClose } = {}) {
     if (closed) { stopStream(); return; }
     video.srcObject = stream; try { await video.play(); } catch { /* يبدأ تلقائياً */ }
     const tr = stream.getVideoTracks()[0]; const caps = tr?.getCapabilities ? tr.getCapabilities() : {};
+    // Some Android WebViews retain a digital zoom level on the camera track.
+    // Reset it to the camera's minimum supported zoom (normally 1x) on every open/flip.
+    if (tr?.applyConstraints && caps.zoom) {
+      const minZoom = Number.isFinite(caps.zoom.min) ? caps.zoom.min : 1;
+      try { await tr.applyConstraints({ advanced: [{ zoom: minZoom }] }); } catch { /* device does not expose controllable zoom */ }
+    }
     hasTorch = !!caps.torch; torch = false; flashBtn.classList.remove('on'); screenLight.hidden = true;
     const used = tr?.getSettings?.().facingMode; if (used) facing = used === 'user' ? 'user' : 'environment';
     paintTools(); cancelAnimationFrame(raf); draw();
