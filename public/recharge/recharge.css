@@ -795,3 +795,18 @@ body:has(.nx-store-head) main.wrap>section.card:not(#c1){box-shadow:0 12px 30px 
  .package-panel .pkg .n{font-size:1.45rem}
  .payment-panel .method{gap:10px!important}
 }
+
+
+/* Mobile/tablet layout correction: prioritize readable stacked checkout */
+@media(max-width:1100px){
+ body:has(.nx-store-head) main.wrap{width:calc(100% - 24px)!important;max-width:760px!important}
+ body:has(.nx-store-head) .store-layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ body:has(.nx-store-head) .package-panel .pk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ body:has(.nx-store-head) .payment-panel .methods{grid-template-columns:1fr!important}
+ body:has(.nx-store-head) .package-panel,.payment-panel{min-height:0!important}
+ body:has(.nx-store-head) .package-panel .pkg{min-height:150px!important}
+}
+@media(min-width:1101px){
+ body:has(.nx-store-head) .store-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ body:has(.nx-store-head) .package-panel .pk{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
