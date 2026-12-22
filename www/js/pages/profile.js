@@ -214,15 +214,6 @@ export async function profilePage(root, params) {
   const box = h('div', { class: 'page pf-page' }, h('div', { class: 'skeleton post-sk' }));
   const refresh = () => { clear(root); profilePage(root, params); };
 
-  const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', style: { display: 'none' } });
-  let asStory = false;
-  fileIn.onchange = () => {
-    const f = fileIn.files[0]; fileIn.value = ''; if (!f) return;
-    if (!/^(image|video)\//.test(f.type)) return toast('اختر صورة أو فيديو', 'err');
-    pending.file = f; pending.story = asStory; location.hash = '#/compose' + (asStory ? '?story=1' : '');
-  };
-  const pick = (accept, story) => { asStory = story; fileIn.accept = accept; fileIn.click(); };
-
   const p = await sb.from('profiles').select('*').eq('username', uname).one();
   const accountMenu = (() => {
     if (!isMe) return null;
@@ -321,7 +312,7 @@ export async function profilePage(root, params) {
     return b;
   })() : null;
   if (!isMe) recordVisit(p.id);
-  root.append(isMe ? topbar([visitsBtn, plus], menu) : topbar(more, back), box, fileIn);
+  root.append(isMe ? topbar([visitsBtn], menu) : topbar(more, back), box);
   clear(box);
 
   const [nPosts, nFollowers, nFollowing, dash] = await Promise.all([
