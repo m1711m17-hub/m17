@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>لوحة إدارة الشحن — NEXORA PRO</title>
 <link rel="icon" href="../favicon.ico">
-<link rel="stylesheet" href="recharge.css?v=20261222-command3">
+<link rel="stylesheet" href="recharge.css?v=20261222-luxury2">
 </head>
 <body>
 <main class="wrap wide" id="app" style="padding-top:20px"></main>
@@ -51,23 +51,10 @@ async function boot() {
 const TABS = () => [['ov', 'نظرة عامة'], ['or', 'الطلبات'], ['tx', 'دفعات USDT'], ['pk', 'الباقات والأسعار'],
   ...(me.is_owner ? [['st', 'الإعدادات'], ['fr', 'شحن المالك المجاني']] : [])];
 function shell() {
-  app.innerHTML = `<div class="admin-shell">
-    <aside class="admin-sidebar">
-      <a class="admin-side-brand" href="index.html"><img src="../icon-192.png" alt=""><span><b>NEXORA PRO</b><small>DIAMOND CONTROL</small></span></a>
-      <div class="admin-side-label">مساحة الإدارة</div>
-      <nav class="admin-nav" role="tablist">${TABS().map(([k, t], i) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}"><span class="nav-icon">${['◈','▤','⇄','◇','⚙','✦'][i] || '•'}</span><span>${t}</span><span class="nav-arrow">‹</span></button>`).join('')}</nav>
-      <div class="admin-side-bottom"><span class="admin-secure-dot"></span><span>اتصال آمن ومشفّر</span></div>
-    </aside>
-    <section class="admin-main">
-      <header class="admin-topbar"><div><span class="admin-eyebrow">NEXORA / RECHARGE</span><h1>لوحة التحكم</h1></div>
-        <div class="admin-profile"><span class="admin-avatar">${esc((me.username || 'N').charAt(0).toUpperCase())}</span><span><b dir="ltr">@${esc(me.username)}</b><small>${esc(ROLE[me.role] || me.role)}</small></span><button class="btn ghost sm" id="lo">خروج</button></div>
-      </header>
-      <section class="admin-welcome"><div><span class="admin-eyebrow">CONTROL CENTER · LIVE OPERATIONS</span><h2>أهلاً بك في مركز إدارة الشحن</h2><p>تابع الطلبات والمدفوعات والباقات من مساحة تشغيل موحّدة.</p></div><span class="admin-live"><i></i> اتصال آمن</span></section>
-      <div id="pane"></div>
-    </section>
-  </div>`;
+  app.innerHTML = head(`<div style="display:flex;align-items:center;gap:8px"><span class="muted small"><bdi dir="ltr">@${esc(me.username)}</bdi> · ${esc(ROLE[me.role] || me.role)}</span><button class="btn ghost sm" id="lo">خروج</button></div>`) +
+    `<section class="admin-welcome"><div><span class="admin-eyebrow">CONTROL CENTER · LIVE OPERATIONS</span><h1>مركز إدارة الشحن</h1><p>إدارة الطلبات والمدفوعات والباقات من مكان واحد، مع صلاحيات محمية وسجل تدقيق.</p></div><span class="admin-live"><i></i> اتصال آمن</span></section><div class="tabs" role="tablist">${TABS().map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div><div id="pane"></div>`;
   $('#lo').onclick = logout;
-  $('.admin-nav button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $('.admin-nav button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
+  $$('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; $$('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }; });
   load();
 }
 async function guard(fn) {
