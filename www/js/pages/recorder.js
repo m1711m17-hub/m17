@@ -349,7 +349,8 @@ export function openRecorder({ onLive, onClose } = {}) {
         faceLandmarker = null;
         if (!faceErrorShown) {
           faceErrorShown = true;
-          const detail = String(err?.message || err || 'سبب غير معروف').slice(0, 150);\n          toast('تعذّر تشغيل محرك الوجه محلياً: ' + detail, 'err');
+          const detail = String(err?.message || err || 'سبب غير معروف').slice(0, 150);
+          toast('تعذّر تشغيل محرك الوجه محلياً: ' + detail, 'err');
         }
         return false;
       } finally { faceInitPromise = null; }
