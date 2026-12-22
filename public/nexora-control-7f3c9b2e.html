@@ -53,6 +53,7 @@
 <form id="aiOwnerForm" style="display:grid;gap:10px"><textarea id="aiOwnerInput" class="search" rows="3" maxlength="2000" placeholder="اكتب سؤالك للمدير الذكي..." required style="width:100%;resize:vertical"></textarea><div class="panel-head"><small class="muted">لا ترسل كلمات مرور أو مفاتيح أو بيانات شخصية للمستخدمين.</small><button class="btn" id="aiOwnerSend" type="submit">إرسال إلى AI ✦</button></div></form>
 <p class="status" id="aiOwnerStatus"></p></div></section>
 <section class="view" id="systemView"><div class="panel glass"><div class="panel-head"><h3>فحص اتصال النظام</h3><button class="btn" id="systemCheckButton">بدء الفحص الآن</button></div><p class="muted">يفحص وصول طلبات الإدارة واستجابة استعلام قاعدة البيانات. هذا فحص مباشر وليس سجل مراقبة تاريخياً.</p><div class="stats" id="systemCheckCards"><article class="stat glass"><label>واجهة API</label><strong>لم يتم الفحص</strong><small>بانتظار بدء الفحص</small></article><article class="stat glass"><label>قاعدة البيانات</label><strong>لم يتم الفحص</strong><small>بانتظار بدء الفحص</small></article></div><p class="status" id="systemCheckStatus">اضغط بدء الفحص للتحقق من الاتصال.</p><div class="panel-head" style="margin-top:22px"><h3>سجل الفحوصات السابقة</h3><button class="btn ghost" id="systemHistoryExport">تصدير السجل CSV</button></div><p class="muted">يُحفظ سجل الفحوصات مركزياً ليظهر للمالك والمدير، مع الاحتفاظ بنسخة محلية احتياطية على هذا المتصفح.</p><div class="list" id="systemCheckHistory"><div class="empty">لا توجد فحوصات محفوظة بعد.</div></div><div id="clientErrorPanel" style="margin-top:24px"><div class="panel-head"><h3>سجل أخطاء الموقع</h3><button class="btn ghost" id="clientErrorsRefresh">تحديث الأخطاء</button></div><p class="muted">يسجل أخطاء JavaScript التي تظهر أثناء استخدام لوحة الإدارة بعد تسجيل الدخول. عرض السجل للمالك فقط.</p><div class="list" id="clientErrorsList"><div class="empty">جارٍ التحميل…</div></div><p class="status" id="clientErrorsStatus"></p></div></div>
+</div></section>
 <section class="view" id="advancedSystemsView">
  <div class="panel glass" style="display:grid;gap:14px">
   <div class="panel-head"><div><h3>الأنظمة المتقدمة الستة</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
@@ -65,7 +66,7 @@
   <p class="status" id="advancedSystemsStatus"></p>
  </div>
 </section>
-</section></main></div>
+</main></div>
 </section>
 <script>
 (()=>{const endpoint="https://zjxpsjgqtfoianxafsue.supabase.co/functions/v1/nexora-admin-auth";const publicKey="sb_publishable_gc1eKYFLfgbPBSeSYrBKQw_kJhsfywp";const tokenKey="nexora_site_admin_token";const $=id=>document.getElementById(id);let users=[],tickets=[],supportAssignees=[],teamRows=[],selectedUserIds=new Set(),current="visits";
