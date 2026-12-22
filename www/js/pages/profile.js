@@ -4,7 +4,6 @@ import { sb, state, loadMe, enrichPosts, uploadMedia, POST_SELECT, PROFILE_MINI 
 import { dropPushToken } from '../push.js';
 import { postCard, blockUser, reportDialog, viewImage } from './postcard.js';
 import { headerBar } from './home.js';
-import { pending } from './quickcompose.js';
 import { loadStoryGroups, openViewer } from './stories.js';
 import { openExternal } from '../update.js';
 import { SITE } from '../lib/postlink.js';
@@ -310,12 +309,6 @@ export async function profilePage(root, params) {
     state.perms.length ? { label: 'الإدارة', icon: 'shield', run: () => (location.hash = '#/admin') } : null,
     !p.is_verified ? { label: 'طلب توثيق الحساب', icon: 'check', run: verificationSheet } : null,
   ]) }, icon('menu', 24));
-  const plus = h('button', { class: 'icon-btn', 'aria-label': 'إنشاء', onclick: () => actionSheet('إنشاء', [
-    { label: 'منشور نصي', icon: 'edit', run: () => (location.hash = '#/compose') },
-    { label: 'صورة', icon: 'image', run: () => pick('image/*', false) },
-    { label: 'فيديو', icon: 'video', run: () => pick('video/*', false) },
-    { label: 'حالة', icon: 'plus', run: () => pick('image/*,video/*', true) },
-  ]) }, icon('plus', 24));
   const more = h('button', { class: 'icon-btn', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + p.username, [
     { label: 'إبلاغ عن الحساب', icon: 'flag', run: () => reportDialog('user', p.id) },
     { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(p)) location.hash = '#/home'; } },
@@ -351,7 +344,7 @@ export async function profilePage(root, params) {
     h('button', { class: 'pf-av-btn' + (hasStory ? (groups[gi].allViewed ? ' seen' : ' story') : ''), type: 'button', 'aria-label': 'الصورة الشخصية',
       onclick: () => (hasStory ? openStory() : (p.avatar_url ? viewImage(p.avatar_url) : null)) }, avatar(p, 108)),
     p.is_verified ? h('span', { class: 'pf-av-ver', title: 'حساب موثّق بموافقة المالك', 'aria-label': 'حساب موثّق' }, '✓')
-      : (isMe ? h('button', { class: 'pf-av-plus', type: 'button', 'aria-label': 'إضافة حالة', onclick: () => pick('image/*,video/*', true) }, icon('plus', 14)) : null));
+      : null);
   const roleChip = p.role && p.role !== 'USER' ? h('span', { class: 'pf-role' }, IMG('crown', 'pf-role-ic'), roleLabel[p.role]) : null;
   const memberRank = memberRankBadge(p.member_rank);
   const ls = safeLinks(p.links);
