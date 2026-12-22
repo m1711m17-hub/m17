@@ -48,9 +48,9 @@ function parseHash() {
 function buildTabbar() {
   const tab = (key, ic, label, href) => h('a', { class: 'tab', 'data-tab': key, href }, h('span', { class: 'tab-ico' }, icon(ic, 24), h('span', { class: 'dot', 'data-badge': key })), h('span', null, label));
   return h('nav', { class: 'tabbar' },
-    tab('home', 'home', 'الرئيسية', '#/home'), tab('reels', 'video', 'ريلز', '#/reels'),
+    tab('home', 'home', 'الصفحة الرئيسية', '#/home'), tab('reels', 'video', 'ريلز', '#/reels'),
     h('a', { class: 'tab-fab tab-live', href: '#/home', 'aria-label': 'بث مباشر', onclick: (e) => { e.preventDefault(); openLive(); } }, h('i', { class: 'fab-dot' }), h('span', null, 'LIVE')),
-    tab('messages', 'chat', 'الرسائل', '#/messages'), tab('profile', 'user', 'حسابي', '#/profile'));
+    tab('messages', 'chat', 'صندوق الوارد', '#/messages'), tab('profile', 'user', 'الملف الشخصي', '#/profile'));
 }
 function paintBadges() {
   const set = (k, n) => { const d = tabbar?.querySelector(`[data-badge="${k}"]`); if (d) { d.style.display = n ? 'flex' : 'none'; d.textContent = n > 9 ? '9+' : n; } };

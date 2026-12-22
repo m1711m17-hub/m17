@@ -88,6 +88,7 @@ export async function notificationsPage(root) {
 
 // Dedicated "new followers" screen, matching the reference layout.
 export async function followersPage(root) {
+  root.classList.add('inbox-sub');
   const page = h('div', { class: 'page social-notify-page followers-screen' });
   const recent = h('div', { class: 'followers-recent' });
   const suggestions = h('div', { class: 'followers-suggestions' });
@@ -141,11 +142,12 @@ export async function followersPage(root) {
   await load();
   const refresh = () => load();
   bus.addEventListener('rt:notification', refresh); bus.addEventListener('m17:resume', refresh);
-  return () => { bus.removeEventListener('rt:notification', refresh); bus.removeEventListener('m17:resume', refresh); };
+  return () => { root.classList.remove('inbox-sub'); bus.removeEventListener('rt:notification', refresh); bus.removeEventListener('m17:resume', refresh); };
 }
 
 // Activity page: likes, comments, follows and other social interactions.
 export async function activityPage(root) {
+  root.classList.add('inbox-sub');
   let filter = 'all', rows = [];
   const chips = h('div', { class: 'chips scroll activity-filters' });
   const list = h('div', { class: 'activity-list' });
@@ -184,11 +186,12 @@ export async function activityPage(root) {
   }
   await load();
   const refresh=()=>load(); bus.addEventListener('rt:notification',refresh); bus.addEventListener('m17:resume',refresh);
-  return()=>{bus.removeEventListener('rt:notification',refresh);bus.removeEventListener('m17:resume',refresh);};
+  return()=>{root.classList.remove('inbox-sub');bus.removeEventListener('rt:notification',refresh);bus.removeEventListener('m17:resume',refresh);};
 }
 
 // System notifications are rendered as standalone announcement cards, not chat rows.
 export async function systemNotificationsPage(root) {
+  root.classList.add('inbox-sub');
   let filter='all', rows=[], expanded=new Set();
   const chips=h('div',{class:'chips scroll system-filters'});
   const list=h('div',{class:'system-notice-list'});
@@ -225,5 +228,5 @@ export async function systemNotificationsPage(root) {
   }
   await load();
   const refresh=()=>load();bus.addEventListener('rt:notification',refresh);bus.addEventListener('m17:resume',refresh);
-  return()=>{bus.removeEventListener('rt:notification',refresh);bus.removeEventListener('m17:resume',refresh);};
+  return()=>{root.classList.remove('inbox-sub');bus.removeEventListener('rt:notification',refresh);bus.removeEventListener('m17:resume',refresh);};
 }

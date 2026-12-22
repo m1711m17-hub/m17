@@ -1,0 +1,158 @@
+/* NEXORA inbox — neon blue glass, matches the approved inbox reference.
+   Loaded last so it wins over the older inbox rules in app.css / m17-*.css. */
+.messages-page{--nx-blue:#1f8fff;--nx-cyan:#38dcff;--nx-line:rgba(34,146,255,.92);--nx-glow:0 0 12px rgba(20,130,255,.6),0 0 26px rgba(10,100,255,.28),inset 0 0 14px rgba(20,120,255,.22);--nx-pill:linear-gradient(180deg,rgba(7,28,70,.92),rgba(3,12,34,.96))}
+
+/* ---- header pill ---- */
+.messages-page .inbox-hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:50px;margin:calc(10px + var(--safe-t,0px)) 12px 0;padding:0 12px;border-radius:28px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:var(--nx-glow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);direction:rtl}
+.inbox-hd-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;border:0;background:transparent;color:#eaf4ff;border-radius:50%;padding:0}
+.inbox-hd-btn.group{color:#dff1ff;filter:drop-shadow(0 0 6px rgba(60,170,255,.7))}
+.inbox-hd-btn.active{color:var(--nx-cyan);background:rgba(40,160,255,.16)}
+.inbox-hd-btn:active{transform:scale(.92)}
+.inbox-hd-mid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.inbox-hd-title{font-size:1.18rem;font-weight:800;color:#fff;white-space:nowrap;text-shadow:0 0 10px rgba(60,170,255,.45)}
+.inbox-hd-dot{width:9px;height:9px;border-radius:50%;background:#33516f;flex:none;transition:.2s}
+.inbox-hd-dot.on{background:#2aa8ff;box-shadow:0 0 9px #2aa8ff,0 0 18px rgba(42,168,255,.7)}
+.inbox-switch{position:relative;width:60px;height:30px;flex:none;border-radius:15px;border:1.5px solid #3aa7ff;background:rgba(8,40,96,.8);padding:0;box-shadow:0 0 10px rgba(30,150,255,.5),inset 0 0 8px rgba(30,150,255,.3);transition:.2s}
+.inbox-switch i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#9ec6e8;transition:.2s}
+.inbox-switch.on{background:linear-gradient(90deg,#1a7dff,#38dcff)}
+.inbox-switch.on i{background:#fff;inset-inline-start:33px;box-shadow:0 0 8px rgba(255,255,255,.8)}
+.inbox-hd-acts{display:flex;align-items:center;gap:0;flex:none}
+
+.inbox-search{display:flex;align-items:center;gap:8px;margin:10px 12px 0;padding:0 14px;height:44px;border-radius:22px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:var(--nx-glow);color:var(--nx-cyan)}
+.inbox-search[hidden]{display:none}
+.inbox-search-input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:.95rem}
+.inbox-search-input::placeholder{color:#7d98c4}
+
+/* ---- stories ---- */
+.messages-page .inbox-page{padding:10px 12px 0}
+.messages-page .inbox-stories-wrap{margin:0 -2px}
+.messages-page .inbox-stories-wrap .stories-bar{gap:12px;padding:14px 14px 16px;margin:-8px -12px -8px}
+.messages-page .inbox-stories-wrap .story-item{width:78px;color:#fff;font-size:.78rem;font-weight:600;gap:7px}
+.messages-page .inbox-stories-wrap .story-ring{padding:3.5px;background:linear-gradient(145deg,#38e4ff,#1f7dff 55%,#1456d8);box-shadow:0 0 12px rgba(34,180,255,.75),0 0 20px rgba(20,110,255,.3);filter:none}
+.messages-page .inbox-stories-wrap .story-ring.none{background:linear-gradient(145deg,#1d6fe0,#0e3f98);opacity:1}
+.messages-page .inbox-stories-wrap .story-ring.seen{background:linear-gradient(145deg,#2b5a9e,#16335f);box-shadow:0 0 8px rgba(40,110,220,.4);opacity:.9}
+.messages-page .inbox-stories-wrap .story-ring .avatar{width:62px!important;height:62px!important;border:3px solid #030a22}
+.messages-page .inbox-stories-wrap .story-plus{width:26px;height:26px;background:linear-gradient(145deg,#38dcff,#1a7dff);border:2.5px solid #030a22;box-shadow:0 0 10px rgba(56,220,255,.8)}
+.messages-page .inbox-stories-wrap .story-item>.story-plus{top:45px;inset-inline-end:9px}
+
+/* ---- chips ---- */
+.messages-page .inbox-tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;direction:rtl;padding:12px 12px 16px;margin:-8px -12px -4px;scrollbar-width:none}
+.messages-page .inbox-tabs::-webkit-scrollbar{display:none}
+.messages-page .inbox-tabs .inbox-tab{flex:0 1 auto;min-height:38px;padding:0 9px;border-radius:19px;border:1.5px solid rgba(30,130,255,.85);background:var(--nx-pill);color:#fff;font-weight:700;font-size:.74rem;display:inline-flex;align-items:center;gap:4px;box-shadow:0 0 9px rgba(20,120,255,.4),inset 0 0 9px rgba(20,110,255,.2);white-space:nowrap}
+.messages-page .inbox-tabs .inbox-tab.on{color:var(--nx-cyan);border-color:#33cfff;background:linear-gradient(180deg,rgba(14,60,130,.92),rgba(5,28,72,.96));box-shadow:0 0 14px rgba(40,200,255,.65),inset 0 0 12px rgba(40,180,255,.3)}
+.messages-page .inbox-tabs .inbox-tab .inbox-tab-count{position:static!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:inherit!important;font-size:.74rem;font-weight:800;display:inline;inset:auto!important}
+.messages-page .inbox-filter-btn{flex:none;width:42px;height:38px;display:grid;place-items:center;border-radius:20px;border:1.5px solid rgba(30,130,255,.85);background:var(--nx-pill);color:#eaf4ff;padding:0;box-shadow:0 0 9px rgba(20,120,255,.4),inset 0 0 9px rgba(20,110,255,.2)}
+.messages-page .inbox-filter-btn.active{color:var(--nx-cyan);border-color:#33cfff;box-shadow:0 0 14px rgba(40,200,255,.65),inset 0 0 12px rgba(40,180,255,.3)}
+
+/* ---- glowing pill rows ---- */
+.messages-page .inbox-alerts{display:flex;flex-direction:column;gap:7px;margin:0 0 7px}
+.messages-page .inbox-alerts[hidden]{display:none}
+.messages-page .inbox-conversations{display:flex;flex-direction:column;gap:7px;margin:0 0 16px;background:none;border:0;border-radius:0;overflow:visible}
+.messages-page .inbox-conversations>*+*{border-top:0}
+.inb-item{position:relative;display:flex;align-items:center;gap:6px;min-height:58px;padding:3px 4px 3px 12px;border-radius:32px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:0 0 12px rgba(20,140,255,.7),0 0 26px rgba(10,100,255,.3),inset 0 0 14px rgba(20,120,255,.28);direction:rtl;color:#fff}
+.inb-item:active{filter:brightness(1.2)}
+.inb-link{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;align-self:stretch}
+.inb-link .av-wrap{flex:none;position:relative;display:block;line-height:0}
+.inb-link .av-wrap .avatar{width:50px!important;height:50px!important;border:2px solid rgba(70,170,255,.75);box-shadow:0 0 10px rgba(30,140,255,.55)}
+.inb-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.inb-name{display:flex;align-items:center;gap:6px;min-width:0;font-size:.95rem;font-weight:800;line-height:1.25}
+.inb-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.inb-star{display:inline-grid;place-items:center;color:#7b8cff;flex:none}.inb-star svg{fill:currentColor;stroke:currentColor;filter:drop-shadow(0 0 5px rgba(120,130,255,.8))}
+.inb-sub{display:flex;gap:4px;align-items:center;min-width:0;font-size:.8rem;color:#d5e1fb;line-height:1.3}
+.inb-sub .ellipsis{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inb-time{flex:none;white-space:nowrap;color:#d5e1fb}
+.inb-item.unread .inb-name b,.inb-item.unread .inb-sub{color:#fff;font-weight:800}
+.inb-cam{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:#fff;padding:0;border-radius:50%}
+.inb-cam svg{stroke-width:2.1;filter:drop-shadow(0 0 5px rgba(120,190,255,.55))}
+.inb-cam:active{transform:scale(.9);background:rgba(40,150,255,.2)}
+.inb-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#ff2d62;box-shadow:0 0 10px #ff2d62,0 0 20px rgba(255,45,98,.6);margin-inline:6px}
+.inb-item.conv .inb-dot{background:var(--nx-cyan);box-shadow:0 0 10px var(--nx-cyan),0 0 18px rgba(56,220,255,.6)}
+.inb-item .online-dot{position:absolute;bottom:2px;inset-inline-end:2px}
+
+/* card icons */
+.inb-ico{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.inb-ico.followers{background:linear-gradient(150deg,#3be0ff,#1a9bff);box-shadow:0 0 16px rgba(56,220,255,.7)}
+.inb-ico.activity{background:linear-gradient(150deg,#ff5a8f,#ff1f5f);box-shadow:0 0 16px rgba(255,50,110,.65)}
+.inb-ico.system{background:rgba(4,14,38,.95);border:2.5px solid #2a9bff;box-shadow:0 0 14px rgba(40,150,255,.7),inset 0 0 10px rgba(40,150,255,.4)}
+.inb-card.system.unread{border-width:2.5px;border-color:#3aa7ff;box-shadow:0 0 14px rgba(40,150,255,.9),0 0 34px rgba(20,120,255,.45),inset 0 0 16px rgba(30,140,255,.3)}
+.inb-card.system.unread .inb-name b{color:#fff}
+
+/* AI row */
+.inb-ai .ai-chat-avatar{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#38dcff,#6a4dff);color:#fff;box-shadow:0 0 14px rgba(80,160,255,.7)}
+.inb-ai .ai-chat-tag{padding:1px 8px;border-radius:9px;background:rgba(56,220,255,.18);color:var(--nx-cyan);font-size:.72rem;font-weight:800}
+
+/* requests tab keeps its own buttons but gets the same pill */
+.messages-page .inbox-request-row{border-radius:30px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:0 0 10px rgba(20,130,255,.55),inset 0 0 12px rgba(20,120,255,.2);padding:10px 14px}
+.messages-page .empty{color:#d5e1fb}
+
+/* sheet check mark */
+.menu-item.sel{color:var(--nx-cyan,#38dcff)}.menu-item .menu-check{margin-inline-start:auto}
+
+/* ---- bottom tab bar (matches the reference) ---- */
+.tabbar{border:1.5px solid rgba(34,146,255,.92)!important;background:linear-gradient(180deg,rgba(7,28,70,.9),rgba(3,12,34,.96))!important;box-shadow:0 0 14px rgba(20,130,255,.6),0 0 30px rgba(10,100,255,.3),inset 0 0 14px rgba(20,120,255,.2)!important}
+.tabbar .tab{font-size:.62rem;font-weight:700;min-width:50px}
+.tabbar .tab.on{color:#38dcff!important}
+.tabbar .tab .dot{background:#ff2d62!important;color:#fff!important;box-shadow:0 0 8px rgba(255,45,98,.7)}
+
+/* =====================================================================
+   Inbox sub-screens: متابعون جدد · النشاط · إشعارات النظام
+   ===================================================================== */
+.inbox-sub{--nx-line:rgba(34,146,255,.92);--nx-cyan:#38dcff;--nx-pill:linear-gradient(180deg,rgba(7,28,70,.92),rgba(3,12,34,.96));--nx-glow:0 0 12px rgba(20,130,255,.6),0 0 26px rgba(10,100,255,.28),inset 0 0 14px rgba(20,120,255,.22)}
+.inbox-sub>.topbar{position:sticky;top:0;z-index:20;margin:calc(10px + var(--safe-t,0px)) 12px 0;padding:0 8px 0 14px;height:50px;border-radius:28px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:var(--nx-glow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);gap:8px}
+.inbox-sub>.topbar .topbar-title{font-size:1.15rem;font-weight:800;color:#fff;text-shadow:0 0 10px rgba(60,170,255,.45)}
+.inbox-sub>.topbar .icon-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(60,170,255,.7);background:rgba(10,50,120,.45);color:#fff;box-shadow:0 0 8px rgba(30,150,255,.5)}
+.inbox-sub .social-notify-page{padding:14px 12px calc(var(--tab) + 30px)}
+.inbox-sub .social-notify-page .chips{display:flex;gap:6px;margin:0 -12px 12px;padding:12px 12px 14px;overflow-x:auto;scrollbar-width:none;direction:rtl}
+.inbox-sub .social-notify-page .chips::-webkit-scrollbar{display:none}
+.inbox-sub .social-notify-page .chip{flex:none;min-height:38px;padding:0 15px;border-radius:19px;border:1.5px solid rgba(30,130,255,.85);background:var(--nx-pill);color:#fff;font-weight:700;font-size:.82rem;box-shadow:0 0 9px rgba(20,120,255,.4),inset 0 0 9px rgba(20,110,255,.2)}
+.inbox-sub .social-notify-page .chip.on{color:var(--nx-cyan);border-color:#33cfff;background:linear-gradient(180deg,rgba(14,60,130,.92),rgba(5,28,72,.96));box-shadow:0 0 14px rgba(40,200,255,.65),inset 0 0 12px rgba(40,180,255,.3)}
+
+/* followers */
+.inbox-sub .followers-recent{display:flex;flex-direction:column;gap:7px}
+.inbox-sub .follower-line{min-height:64px;padding:3px 4px 3px 10px;gap:6px;border-radius:34px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:0 0 12px rgba(20,140,255,.65),0 0 24px rgba(10,100,255,.25),inset 0 0 14px rgba(20,120,255,.26)}
+.inbox-sub .follower-person{gap:10px}
+.inbox-sub .follower-person .avatar{width:52px!important;height:52px!important;border:2px solid rgba(70,170,255,.75);box-shadow:0 0 10px rgba(30,140,255,.55)}
+.inbox-sub .follower-person b{font-size:.95rem;color:#fff}
+.inbox-sub .follower-person .muted{font-size:.8rem;color:#d5e1fb}
+.inbox-sub .follower-message{min-width:84px;height:38px;border-radius:19px;border:1.5px solid #33cfff;background:linear-gradient(180deg,rgba(14,60,130,.92),rgba(5,28,72,.96));color:var(--nx-cyan);font-weight:800;box-shadow:0 0 10px rgba(40,200,255,.5)}
+.inbox-sub .followers-more-btn{color:var(--nx-cyan);font-weight:800;padding:10px 16px}
+.inbox-sub .followers-show-more{text-align:center}
+.inbox-sub .followers-screen .sec,.inbox-sub.followers-screen .sec{margin:18px 4px 12px;font-size:1.02rem;color:#fff}
+.inbox-sub .followers-suggestions{display:flex;flex-direction:column;gap:7px}
+.inbox-sub .suggestion-card{padding:6px 10px;border:1.5px solid rgba(34,146,255,.7);border-radius:34px;background:var(--nx-pill);box-shadow:0 0 10px rgba(20,130,255,.45),inset 0 0 12px rgba(20,120,255,.2);align-items:center}
+.inbox-sub .suggestion-card .follow-action{background:linear-gradient(135deg,#2ad3ff,#1a7dff);color:#031433;font-weight:800;box-shadow:0 0 12px rgba(56,220,255,.6);min-width:96px;height:38px}
+.inbox-sub .suggestion-card .follow-action.following{background:rgba(255,255,255,.08);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.2)}
+.inbox-sub .suggestion-info .avatar{width:52px!important;height:52px!important;border:2px solid rgba(70,170,255,.75)}
+.inbox-sub .suggestion-dismiss{color:#7d98c4}
+.inbox-sub .empty.small{color:#9fb4dc;padding:14px;text-align:center}
+
+/* activity */
+.inbox-sub .activity-list{display:flex;flex-direction:column;gap:7px}
+.inbox-sub .activity-item{min-height:66px;padding:4px 6px 4px 12px;gap:10px;border:1.5px solid var(--nx-line);border-radius:34px;background:var(--nx-pill);box-shadow:0 0 12px rgba(20,140,255,.65),0 0 24px rgba(10,100,255,.25),inset 0 0 14px rgba(20,120,255,.26)}
+.inbox-sub .activity-avatar,.inbox-sub .activity-avatar .avatar{width:52px!important;height:52px!important}
+.inbox-sub .activity-avatar .avatar{border:2px solid rgba(70,170,255,.75);box-shadow:0 0 10px rgba(30,140,255,.55)}
+.inbox-sub .activity-avatar .n-ico{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(150deg,#3be0ff,#1a9bff);color:#fff}
+.inbox-sub .activity-copy b{font-size:.95rem;color:#fff}
+.inbox-sub .activity-copy>span{color:#d5e1fb;font-size:.82rem;line-height:1.35}
+.inbox-sub .activity-copy small{color:#8fa8d4;font-size:.72rem}
+.inbox-sub .activity-preview{width:50px;height:50px;border-radius:14px;background:rgba(10,40,100,.6);border:1.5px solid rgba(60,160,255,.6);color:#8fcaff}
+.inbox-sub .activity-item .inbox-alert-dot{width:10px;height:10px;background:#ff2d62;box-shadow:0 0 10px #ff2d62;border-radius:50%;flex:none;margin-inline:2px 4px}
+
+/* system notices */
+.inbox-sub .system-notice-list{gap:12px;padding:0 0 30px}
+.inbox-sub .system-notice-card{padding:16px 18px 14px;border-radius:28px;border:1.5px solid var(--nx-line);background:var(--nx-pill);box-shadow:0 0 12px rgba(20,140,255,.65),0 0 24px rgba(10,100,255,.25),inset 0 0 14px rgba(20,120,255,.26);color:#fff}
+.inbox-sub .system-notice-meta{margin-bottom:8px;color:var(--nx-cyan);font-size:.8rem}
+.inbox-sub .system-notice-meta small{color:#8fa8d4}
+.inbox-sub .system-notice-dot{background:#ff2d62;box-shadow:0 0 10px #ff2d62}
+.inbox-sub .system-notice-card h3{font-size:1.05rem;margin:2px 0 6px;color:#fff}
+.inbox-sub .system-notice-card p{font-size:.9rem;line-height:1.6;color:#d5e1fb}
+.inbox-sub .system-notice-more{margin:12px 0 0 auto;color:var(--nx-cyan);font-weight:800;font-size:.86rem}
+.inbox-sub .system-notice-expanded{border-top-color:rgba(60,150,255,.35)}
+.inbox-sub .followers-show-more:empty{display:none}
+.inbox-sub .suggestion-card{border-radius:28px;padding:8px 10px}
+.inbox-sub .suggestion-info .grow{min-width:0}
+.inbox-sub .suggestion-info .muted{font-size:.74rem;white-space:nowrap}
+.inbox-sub .suggestion-info b{white-space:nowrap}
+.inbox-sub .suggestion-card .follow-action{min-width:84px}
+.inbox-sub .suggestion-info .muted{font-size:.7rem}
+.inbox-sub .suggestion-card{padding-inline:12px}

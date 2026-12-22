@@ -1,5 +1,5 @@
 import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox, verifiedBadge } from '../lib/dom.js';
-import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verifiedSet, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence, followingIds } from '../api.js';
+import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verifiedSet, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence, followingIds, touchPresence, goOffline } from '../api.js';
 import { POLL_CHAT_MS } from '../config.js';
 import { headerBar, bellButton } from './home.js';
 import { userRow } from './explore.js';
@@ -55,30 +55,102 @@ function bodyParts(text) {
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
+// Compact Arabic "time ago" used inside inbox rows: الآن / 4 د / 3 س / أمس / 5 ي / date.
+function shortAgo(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return 'الآن';
+  if (s < 3600) return Math.floor(s / 60) + ' د';
+  if (s < 86400) return Math.floor(s / 3600) + ' س';
+  if (s < 86400 * 2) return 'أمس';
+  if (s < 86400 * 7) return Math.floor(s / 86400) + ' ي';
+  return new Date(iso).toLocaleDateString('ar', { day: 'numeric', month: 'short' });
+}
+// Small inline SVG glyphs that the shared icon set does not have.
+function glyph(markup, size = 24, { fill = 'none', sw = 1.9 } = {}) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size);
+  s.setAttribute('fill', fill); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', sw);
+  s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('class', 'ico'); s.innerHTML = markup;
+  return s;
+}
+const GLYPH = {
+  groupAdd: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.4"/><path d="M2 19a6 6 0 0 1 12 0"/><path d="M17 15.5v5M14.5 18h5"/>',
+  usersPlus: '<circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0z" fill="currentColor"/><path d="M19 7.5v6M16 10.5h6"/>',
+  heart: '<path d="M12 21s-7.6-4.7-9.7-9.4C.8 8.2 2.9 5 6.2 5c1.9 0 3.5 1 4.4 2.5h.8C12.3 6 13.9 5 15.8 5c3.3 0 5.4 3.2 3.9 6.6C19.6 16.3 12 21 12 21z" fill="currentColor"/>',
+  tray: '<path d="M3.5 13.5 6 5.5h12l2.5 8"/><path d="M3.5 13.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5h-5.2a3.8 3.8 0 0 1-7.6 0z"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+};
 export async function messagesPage(root) {
   root.classList.add('messages-page');
   const storiesBox = h('section', { class: 'inbox-stories-wrap' });
   const tabsBox = h('nav', { class: 'inbox-tabs', 'aria-label': 'فلاتر صندوق الوارد' });
-  const tabNames = ['غير مقروءة', 'الطلبات', 'المتابعون', 'تم وضعها بنجمة', 'النشاط', 'الرئيسية'];
-  let activeInboxTab = 5;
+  const tabNames = ['الرئيسية', 'الطلبات', 'غير مقروءة', 'تم وضع نجمة'];
+  let activeInboxTab = 0;
   let inboxRows = [];
   let requestRows = [];
   let starredIds = new Set();
+  let searchQ = '';
+  let extraFilter = 'all'; // all | online | verified
+  const unreadTotal = () => inboxRows.reduce((n, c) => n + Number(c.unread_count || 0), 0);
   function paintInboxTabs() {
     tabsBox.querySelectorAll('.inbox-tab').forEach((b, i) => {
       b.classList.toggle('on', i === activeInboxTab);
       b.setAttribute('aria-pressed', i === activeInboxTab ? 'true' : 'false');
-      const count = i === 0 ? inboxRows.reduce((n, c) => n + Number(c.unread_count || 0), 0)
-        : i === 1 ? requestRows.length
-        : i === 2 ? (alertRows || []).filter((n) => n.type === 'follow').length
-        : i === 3 ? starredIds.size
-        : i === 4 ? (alertRows || []).filter((n) => ['like', 'comment', 'live'].includes(n.type)).length : 0;
+      const count = i === 0 || i === 2 ? unreadTotal() : i === 1 ? requestRows.length : 0;
       let badge = b.querySelector('.inbox-tab-count');
       if (count > 0) {
         if (!badge) { badge = h('span', { class: 'inbox-tab-count' }); b.append(badge); }
         badge.textContent = count > 99 ? '99+' : String(count);
       } else if (badge) badge.remove();
     });
+    filterBtn.classList.toggle('active', extraFilter !== 'all');
+    alertsBox.hidden = activeInboxTab !== 0 || !!searchQ || !alertsBox.childElementCount;
+  }
+  const toggleStar = async (c) => {
+    const next = !starredIds.has(c.partner_id);
+    try { await sb.rpc('set_conversation_star', { p_partner_id: c.partner_id, p_starred: next }); if (next) starredIds.add(c.partner_id); else starredIds.delete(c.partner_id); paintInboxTabs(); paintConversations(); toast(next ? 'تم تمييز المحادثة بنجمة' : 'تمت إزالة النجمة'); } catch (e) { toast(e.message, 'err'); }
+  };
+  // Long-press on a row opens its menu (star / open) without also following the link on release.
+  function longPress(el, fn) {
+    let t = null, x0 = 0, y0 = 0, fired = false;
+    const stop = () => { clearTimeout(t); t = null; };
+    el.addEventListener('pointerdown', (e) => { fired = false; x0 = e.clientX; y0 = e.clientY; stop(); t = setTimeout(() => { fired = true; fn(); }, 480); });
+    el.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) stop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, stop));
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!fired) { fired = true; fn(); } });
+    el.addEventListener('click', (e) => { if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+  }
+  function rowMenu(c) {
+    const starred = starredIds.has(c.partner_id);
+    actionSheet(c.display_name || c.username, [
+      { icon: 'chat', label: 'فتح المحادثة', run: () => (location.hash = `#/chat/${c.username}`) },
+      { icon: 'star', label: starred ? 'إزالة النجمة' : 'تمييز بنجمة', run: () => toggleStar(c) },
+    ]);
+  }
+  // The little camera on a row: take a photo/video and send it straight to that person.
+  function replyCamera(c) {
+    openCamera({ onSend: async (f) => {
+      try {
+        toast('جارٍ الرفع...');
+        const m = await uploadMedia('chat', f);
+        await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: c.partner_id, body: '', media_url: m.url, media_type: m.type });
+        toast('تم الإرسال'); load();
+      } catch (e) { toast(e.message, 'err'); }
+    } });
+  }
+  function convRow(c) {
+    const unread = Number(c.unread_count) > 0, starred = starredIds.has(c.partner_id);
+    const preview = (c.last_from_me ? 'أنت: ' : '') + lastText(c);
+    const link = h('a', { class: 'inb-link', href: `#/chat/${c.username}` },
+      h('span', { class: 'av-wrap' }, avatar(c, 60), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !inboxPresence.get(c.partner_id)?.online })),
+      h('div', { class: 'inb-text' },
+        h('div', { class: 'inb-name' }, h('b', null, c.display_name || c.username), verifiedBadge(inboxVerified.has(c.partner_id)), starred ? h('span', { class: 'inb-star', 'aria-label': 'محادثة مميزة' }, icon('star', 15)) : null),
+        h('div', { class: 'inb-sub' }, h('span', { class: 'ellipsis' }, preview), h('span', { class: 'inb-time' }, '· ' + shortAgo(c.last_at)))));
+    const item = h('div', { class: 'inb-item conv' + (unread ? ' unread' : '') }, link,
+      unread ? h('i', { class: 'inb-dot', 'aria-label': 'رسائل غير مقروءة' }) : null,
+      h('button', { class: 'inb-cam', type: 'button', 'aria-label': 'إرسال صورة أو فيديو إلى ' + (c.display_name || c.username), onclick: () => replyCamera(c) }, icon('camera', 27)));
+    longPress(item, () => rowMenu(c));
+    return item;
   }
   function paintConversations() {
     clear(list);
@@ -96,47 +168,71 @@ export async function messagesPage(root) {
       });
       return;
     }
-    let visible = activeInboxTab === 0 ? inboxRows.filter((c) => Number(c.unread_count) > 0) : inboxRows;
+    let visible = activeInboxTab === 2 ? inboxRows.filter((c) => Number(c.unread_count) > 0) : inboxRows;
     if (activeInboxTab === 3) visible = inboxRows.filter((c) => starredIds.has(c.partner_id));
+    if (extraFilter === 'online') visible = visible.filter((c) => inboxPresence.get(c.partner_id)?.online);
+    if (extraFilter === 'verified') visible = visible.filter((c) => inboxVerified.has(c.partner_id));
+    if (searchQ) { const q = searchQ.toLowerCase(); visible = visible.filter((c) => ((c.display_name || '') + ' ' + (c.username || '')).toLowerCase().includes(q)); }
     if (!visible.length) {
-      const title = activeInboxTab === 0 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
+      const filtered = !!searchQ || extraFilter !== 'all';
+      const title = searchQ ? 'لا توجد نتائج' : extraFilter === 'online' ? 'لا أحد متصل الآن' : extraFilter === 'verified' ? 'لا توجد محادثات مع حسابات موثّقة' : activeInboxTab === 2 ? 'لا توجد رسائل غير مقروءة' : activeInboxTab === 3 ? 'لا توجد محادثات مميزة' : 'لا توجد محادثات';
       list.append(h('div', { class: 'empty' }, icon('chat', 44), h('h3', null, title),
-        h('p', null, activeInboxTab === 0 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط النجمة بجانب أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة مع أي مستخدم بالضغط على زر القلم.')));
-    } else {
-      visible.forEach((c) => {
-        const row = h('div', { class: 'inbox-conv-wrap' },
-          h('a', { class: 'user-row conv', href: `#/chat/${c.username}` }, h('span', { class: 'av-wrap' }, avatar(c, 52), h('i', { class: 'online-dot', 'data-uid': c.partner_id, hidden: !inboxPresence.get(c.partner_id)?.online })),
-            h('div', { class: 'grow' }, h('div', { class: 'row between' }, h('b', null, c.display_name || c.username, verifiedBadge(inboxVerified.has(c.partner_id))), h('span', { class: 'muted small' }, timeAgo(c.last_at))),
-              h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, (c.last_from_me ? 'أنت: ' : '') + lastText(c)), Number(c.unread_count) ? h('span', { class: 'pill' }, c.unread_count) : null))),
-          h('button', { class: 'inbox-star-btn' + (starredIds.has(c.partner_id) ? ' on' : ''), type: 'button', 'aria-label': starredIds.has(c.partner_id) ? 'إزالة النجمة' : 'تمييز المحادثة', onclick: async () => { const next = !starredIds.has(c.partner_id); try { await sb.rpc('set_conversation_star', { p_partner_id: c.partner_id, p_starred: next }); if (next) starredIds.add(c.partner_id); else starredIds.delete(c.partner_id); paintConversations(); } catch (e) { toast(e.message, 'err'); } } }, icon('star', 19)));
-        list.append(row);
-      });
-    }
-    if (activeInboxTab === 5) list.append(aiRow);
+        h('p', null, filtered ? 'جرّب تغيير البحث أو التصفية.' : activeInboxTab === 2 ? 'كل محادثاتك مقروءة حالياً.' : activeInboxTab === 3 ? 'اضغط مطولاً على أي محادثة لإضافتها هنا.' : 'ابدأ محادثة جديدة مع أي مستخدم من زر «المزيد».')));
+    } else visible.forEach((c) => list.append(convRow(c)));
+    if (activeInboxTab === 0 && !searchQ && extraFilter === 'all') list.append(aiRow);
   }
   tabNames.forEach((name, i) => tabsBox.append(h('button', {
     type: 'button', class: 'inbox-tab' + (i === activeInboxTab ? ' on' : ''),
     'aria-pressed': i === activeInboxTab ? 'true' : 'false',
-    onclick: () => {
-      if (i === 2) { location.hash = '#/followers'; return; }
-      if (i === 4) { location.hash = '#/activity'; return; }
-      activeInboxTab = i;
-      paintInboxTabs();
-      paintConversations();
-    }
+    onclick: () => { activeInboxTab = i; paintInboxTabs(); paintConversations(); }
   }, name)));
-  const alertsBox = h('section', { class: 'inbox-alerts' });
-  const list = h('div', { class: 'card-list inbox-conversations' });
-  const newBtn = h('button', { class: 'icon-btn', 'aria-label': 'محادثة جديدة', onclick: newChat }, icon('edit', 22));
-  const logBtn = h('button', { class: 'icon-btn', 'aria-label': 'سجل المكالمات', onclick: () => (location.hash = '#/calls') }, icon('phone', 22));
-  const groupsBtn = h('button', { class: 'icon-btn', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, icon('users', 22));
-  const aiRow = h('a', { class: 'user-row conv ai-conv', href: '#/ai' },
-    h('span', { class: 'ai-chat-avatar' }, icon('bolt', 25)),
-    h('div', { class: 'grow' },
-      h('div', { class: 'row between' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
-      h('div', { class: 'row between' }, h('span', { class: 'muted ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟'), h('span', { class: 'muted small' }, ''))));
-  root.append(headerBar('صندوق الوارد', { right: [groupsBtn, logBtn, newBtn] }),
-    h('div', { class: 'page inbox-page' }, storiesBox, tabsBox, list));
+  const filterBtn = h('button', { type: 'button', class: 'inbox-filter-btn', 'aria-label': 'تصفية المحادثات', onclick: () => openFilter() }, glyph(GLYPH.sliders, 24));
+  tabsBox.append(filterBtn);
+  function openFilter() {
+    sheet('تصفية المحادثات', (body, close) => {
+      [['all', 'كل المحادثات', 'chat'], ['online', 'المتصلون الآن', 'bolt'], ['verified', 'الحسابات الموثّقة', 'shield']].forEach(([k, label, ic]) => body.append(
+        h('button', { class: 'menu-item' + (extraFilter === k ? ' sel' : ''), type: 'button', onclick: () => { extraFilter = k; close(); paintInboxTabs(); paintConversations(); } }, icon(ic, 20), label, extraFilter === k ? h('span', { class: 'menu-check' }, icon('check', 18)) : null)));
+    });
+  }
+  const alertsBox = h('section', { class: 'inbox-alerts', hidden: true });
+  const list = h('div', { class: 'inbox-conversations' });
+  const aiRow = h('div', { class: 'inb-item inb-ai' },
+    h('a', { class: 'inb-link', href: '#/ai' },
+      h('span', { class: 'ai-chat-avatar' }, icon('bolt', 27)),
+      h('div', { class: 'inb-text' },
+        h('div', { class: 'inb-name' }, h('b', null, 'NEXORA'), h('span', { class: 'ai-chat-tag' }, 'AI')),
+        h('div', { class: 'inb-sub' }, h('span', { class: 'ellipsis' }, 'أهلاً! أنا مساعدك الذكي، كيف أساعدك؟')))));
+
+  // ---- header pill: groups · (presence switch + title) · search · more ----
+  const presOn = () => state.me.show_presence !== false;
+  const hdDot = h('i', { class: 'inbox-hd-dot' + (presOn() ? ' on' : '') });
+  const presSwitch = h('button', { type: 'button', class: 'inbox-switch' + (presOn() ? ' on' : ''), role: 'switch', 'aria-checked': String(presOn()), 'aria-label': 'إظهار حالة الاتصال (متصل الآن)',
+    onclick: async () => {
+      const v = !presOn();
+      try {
+        await sb.from('profiles').update({ show_presence: v }).eq('id', state.me.id);
+        state.me.show_presence = v; if (v) touchPresence(); else goOffline();
+        presSwitch.classList.toggle('on', v); presSwitch.setAttribute('aria-checked', String(v)); hdDot.classList.toggle('on', v);
+        toast(v ? 'حالة الاتصال ظاهرة للآخرين' : 'تم إخفاء حالة الاتصال');
+      } catch (e) { toast(e.message, 'err'); }
+    } }, h('i'));
+  const searchInput = h('input', { class: 'inbox-search-input', type: 'search', placeholder: 'ابحث في المحادثات...', 'aria-label': 'بحث في المحادثات', dir: 'rtl',
+    oninput: () => { searchQ = searchInput.value.trim(); paintInboxTabs(); paintConversations(); } });
+  const searchRow = h('div', { class: 'inbox-search', hidden: true }, glyph('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', 20), searchInput);
+  const searchBtn = h('button', { class: 'inbox-hd-btn', type: 'button', 'aria-label': 'بحث', onclick: () => {
+    searchRow.hidden = !searchRow.hidden; searchBtn.classList.toggle('active', !searchRow.hidden);
+    if (searchRow.hidden) { searchInput.value = ''; searchQ = ''; paintInboxTabs(); paintConversations(); } else searchInput.focus();
+  } }, icon('search', 26));
+  const moreBtn = h('button', { class: 'inbox-hd-btn', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('صندوق الوارد', [
+    { icon: 'edit', label: 'محادثة جديدة', run: newChat },
+    { icon: 'users', label: 'المجموعات', run: () => (location.hash = '#/groups') },
+    { icon: 'phone', label: 'سجل المكالمات', run: () => (location.hash = '#/calls') },
+  ]) }, icon('more', 26));
+  const groupsBtn = h('button', { class: 'inbox-hd-btn group', type: 'button', 'aria-label': 'المجموعات', onclick: () => (location.hash = '#/groups') }, glyph(GLYPH.groupAdd, 30));
+  const header = h('header', { class: 'inbox-hd' }, groupsBtn,
+    h('div', { class: 'inbox-hd-mid' }, hdDot, h('b', { class: 'inbox-hd-title' }, 'صندوق الوارد'), presSwitch),
+    h('div', { class: 'inbox-hd-acts' }, searchBtn, moreBtn));
+  root.append(header, searchRow, h('div', { class: 'page inbox-page' }, storiesBox, tabsBox, alertsBox, list));
 
   function newChat() {
     sheet('محادثة جديدة', (body, close) => {
@@ -164,7 +260,7 @@ export async function messagesPage(root) {
     try {
       const ids = await followingIds();
       const groups = await loadStoryGroups(ids);
-      clear(storiesBox).append(storyBar(groups, loadStories));
+      clear(storiesBox).append(storyBar(groups, loadStories, { createLabel: 'إنشاء' }));
     } catch (e) { clear(storiesBox); }
   }
 
@@ -184,38 +280,27 @@ export async function messagesPage(root) {
     const follows = alertRows.filter((n) => n.type === 'follow');
     const activity = alertRows.filter((n) => ['like', 'comment', 'live'].includes(n.type));
     const system = alertRows.filter((n) => ['system', 'broadcast'].includes(n.type));
-    const latest = (items) => items[0];
-    const makeCard = (kind, title, detail, count, item) => {
-      const iconName = kind === 'followers' ? 'users' : kind === 'activity' ? 'heart' : 'inbox';
-      const tone = kind === 'followers' ? 'followers' : kind === 'activity' ? 'activity' : 'system';
-      const unread = itemsUnread(kind);
-      const card = h('button', { class: 'inbox-alert-card ' + tone, onclick: () => { location.hash = kind === 'followers' ? '#/followers' : kind === 'activity' ? '#/activity' : '#/system-notifications'; } },
-        h('span', { class: 'inbox-alert-icon' }, icon(iconName, 23)),
-        h('span', { class: 'inbox-alert-copy' },
-          h('b', null, title),
-          h('span', { class: 'inbox-alert-detail' }, detail || 'لا توجد إشعارات جديدة'),
-          item ? h('span', { class: 'inbox-alert-time' }, timeAgo(item.created_at)) : null),
-        count ? h('span', { class: 'inbox-alert-count' }, count > 99 ? '99+' : count) : null,
-        unread ? h('i', { class: 'inbox-alert-dot' }) : null);
-      return card;
+    const nameOf = (n) => n.actor?.display_name || n.actor?.username || 'مستخدم';
+    const make = (kind, title, detail, items) => {
+      const unread = items.some((n) => !n.is_read);
+      const href = kind === 'followers' ? '#/followers' : kind === 'activity' ? '#/activity' : '#/system-notifications';
+      const g = kind === 'followers' ? glyph(GLYPH.usersPlus, 31) : kind === 'activity' ? glyph(GLYPH.heart, 31) : glyph(GLYPH.tray, 30, { sw: 2 });
+      const tail = kind === 'system'
+        ? (unread ? h('i', { class: 'inb-dot', 'aria-label': 'غير مقروء' }) : null)
+        : [h('button', { class: 'inb-cam', type: 'button', 'aria-label': 'كاميرا القصص', onclick: () => (location.hash = '#/compose?story=1') }, icon('camera', 27))];
+      return h('div', { class: 'inb-item inb-card ' + kind + (unread ? ' unread' : '') },
+        h('a', { class: 'inb-link', href },
+          h('span', { class: 'inb-ico ' + kind }, g),
+          h('div', { class: 'inb-text' }, h('div', { class: 'inb-name' }, h('b', null, title)), h('div', { class: 'inb-sub' }, h('span', { class: 'ellipsis' }, detail)))),
+        tail);
     };
-    function itemsUnread(kind) {
-      const items = kind === 'followers' ? follows : kind === 'activity' ? activity : system;
-      return items.some((n) => !n.is_read);
-    }
-    const f = latest(follows), a = latest(activity), s = latest(system);
-    const fText = f ? (f.actor?.display_name || f.actor?.username || 'مستخدم') + ' بدأ بمتابعتك' : 'ستظهر هنا المتابعات الجديدة';
-    const aText = a ? (a.actor?.display_name || a.actor?.username || 'مستخدم') + ' ' + ({ like: 'أعجب بمنشورك', comment: 'علّق على منشورك', live: 'بدأ بثاً مباشراً' }[a.type] || 'تفاعل معك') : 'الإعجابات والتعليقات والبث المباشر';
-    const sText = s ? (s.title || s.body || 'لديك إشعار من إدارة NEXORA') : 'تنبيهات الإدارة وتذكيرات LIVE';
-    // Keep the reference layout and dimensions unchanged. The system card is
-    // inserted directly below Activity only while there is at least one real
-    // system/broadcast notification; it disappears again when none remain.
-    alertsBox.append(
-      makeCard('followers', 'متابعون جدد', fText, follows.length, f),
-      makeCard('activity', 'النشاط', aText, activity.length, a));
-    if (system.length) {
-      alertsBox.append(makeCard('system', 'إشعارات النظام', sText, system.length, s));
-    }
+    const f = follows[0], a = activity[0], s = system[0];
+    const fText = !f ? 'ستظهر هنا المتابعات الجديدة' : follows.length === 1 ? nameOf(f) + ' بدأ بمتابعتك.' : 'لقد بدأوا في متابعتك.';
+    const aText = a ? nameOf(a) + ' ' + ({ like: 'أعجب بمنشورك', comment: 'علّق على منشورك', live: 'بدأ بثاً مباشراً' }[a.type] || 'تفاعل معك') + ' · ' + shortAgo(a.created_at) : 'الإعجابات والتعليقات والبث المباشر';
+    alertsBox.append(make('followers', 'متابعون جدد', fText, follows), make('activity', 'النشاط', aText, activity));
+    // The system row appears only while there is at least one real system/broadcast notification.
+    if (s) alertsBox.append(make('system', 'إشعارات النظام', (s.title || s.body || 'لديك إشعار من إدارة NEXORA') + ' · ' + shortAgo(s.created_at), system));
+    paintInboxTabs();
   }
 
   let inboxPresence = new Map(), inboxVerified = new Set();
