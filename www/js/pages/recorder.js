@@ -142,7 +142,7 @@ export function openRecorder({ onLive, onClose } = {}) {
 
   function setMode(m) {
     if (recState !== 'idle' || countT) return;
-    if (m === 'text') { close(); location.hash = '#/story-create&kind=text'; return; }
+    if (m === 'text') { close(); location.hash = '#/story-create?kind=text'; return; }
     mode = m; paintTools();
     ring.classList.toggle('photo', m === 'photo');
   }
