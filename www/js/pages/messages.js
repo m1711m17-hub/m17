@@ -350,7 +350,7 @@ export async function messagesPage(root) {
       const g = kind === 'followers' ? glyph(GLYPH.usersPlus, 31) : kind === 'activity' ? glyph(GLYPH.heart, 31) : glyph(GLYPH.tray, 30, { sw: 2 });
       const tail = kind === 'system'
         ? (unread ? h('i', { class: 'inb-dot', 'aria-label': 'غير مقروء' }) : null)
-        : [h('button', { class: 'inb-cam', type: 'button', 'aria-label': 'كاميرا القصص', onclick: () => (location.hash = '#/compose?story=1') }, icon('camera', 27))];
+        : null;
       return h('div', { class: 'inb-item inb-card ' + kind + (unread ? ' unread' : '') },
         h('a', { class: 'inb-link', href },
           h('span', { class: 'inb-ico ' + kind }, g),
