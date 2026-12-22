@@ -754,3 +754,44 @@ body:has(.nx-store-head) main.wrap>section.card:not(#c1) .item{border-color:rgba
  #bar{bottom:7px!important}
  #bar .btn{min-height:52px!important}
 }
+
+
+/* NEXORA PRO — approved luxury diamond-store composition */
+body:has(.nx-store-head) main.wrap{padding-bottom:18px}
+.nx-store-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.nx-store-head .nx-logo{display:flex;align-items:center;gap:10px;color:#f6f9ff;text-decoration:none;font-weight:950}
+.nx-store-head .nx-logo b{color:#62d8ff}
+.hero-premium{display:grid!important}
+.hero-copy .nx-promise{font-size:.9rem}
+#c1 .step{font-weight:850}
+#c1 .field{font-size:1rem}
+.package-panel .pkg{isolation:isolate}
+.package-panel .pkg:after{content:"";position:absolute;inset:auto 12% 0;height:2px;background:linear-gradient(90deg,transparent,#57d8ff,transparent);opacity:.7}
+.package-panel .pkg .gem{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:radial-gradient(circle,rgba(65,188,255,.22),rgba(0,100,220,.04));font-size:2.45rem}
+.package-panel .pkg .n{font-size:1.7rem;line-height:1.25}
+.package-panel .pkg .p{font-size:1.05rem;letter-spacing:.15px}
+.package-panel .pkg .p span{color:#40300c!important;font-weight:750}
+.package-panel .pkg[aria-checked=true] .gem{filter:drop-shadow(0 0 13px rgba(255,210,91,.65))}
+.payment-panel .method{box-shadow:inset 0 1px rgba(255,255,255,.045)}
+.payment-panel .method[aria-checked=true]{border-color:#ffe08a!important;box-shadow:0 0 0 2px rgba(255,216,119,.1),0 0 22px rgba(0,157,255,.18)!important}
+.order-summary{box-shadow:inset 0 1px rgba(255,255,255,.05),0 12px 28px rgba(0,0,0,.18)}
+.summary-title{display:flex;align-items:center;justify-content:center;gap:8px}
+.summary-title:before{content:"✦";color:#f4d36f}
+#bar .btn{letter-spacing:.2px}
+#bar .btn:disabled{opacity:.48;filter:saturate(.55)}
+body:has(.nx-store-head) main.wrap>section.card:not(#c1){box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.04)}
+@media(min-width:900px){
+ body:has(.nx-store-head) main.wrap{max-width:1180px}
+ .hero-premium{min-height:330px!important;padding:24px 42px!important}
+ .hero-art{min-height:255px!important}
+ .hero-gem{font-size:9rem!important}
+ .package-panel,.payment-panel{padding:22px!important}
+}
+@media(max-width:680px){
+ .nx-store-head{margin-bottom:12px!important}
+ .hero-premium{margin-bottom:13px!important}
+ .package-panel .pkg{min-height:164px!important}
+ .package-panel .pkg .gem{width:46px;height:46px;font-size:2.05rem}
+ .package-panel .pkg .n{font-size:1.45rem}
+ .payment-panel .method{gap:10px!important}
+}
