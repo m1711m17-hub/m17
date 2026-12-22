@@ -37,13 +37,14 @@
 <div class="page-head"><div><h1 id="viewTitle">الزيارات</h1><p id="viewSubtitle">إحصائيات الزيارات المسجلة على موقع NEXORA PRO</p></div><button class="btn ghost" id="reloadButton">تحديث البيانات ↻</button></div>
 <section class="view" id="advancedSystemsView">
  <div class="panel glass" style="display:grid;gap:14px">
-  <div class="panel-head"><div><h3>الأنظمة المتقدمة الستة</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
+  <div class="panel-head"><div><h3>مركز الأنظمة المتقدمة · 56 قسماً</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
   <article class="panel glass"><div class="panel-head"><h3>01 · NEXORA CORE</h3><div class="toolbar"><span class="pill" id="coreStatus">جارٍ الفحص</span><button class="btn ghost" id="coreRunCheck" type="button">فحص الآن وإرسال النتيجة ↗</button></div></div><p class="muted">سلامة المنصة واتصال واجهة الإدارة وقاعدة البيانات.</p><div class="stats" id="coreMetrics"></div><div class="list" id="coreErrors"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>02 · NEXORA SENTINEL</h3><span class="pill" id="sentinelCount">—</span></div><p class="muted">سجل الأحداث الأمنية الإدارية ومحاولات النشاط المشبوه.</p><div class="list" id="sentinelEvents"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>03 · NEXORA DATA GUARD</h3><span class="pill" id="dataGuardStatus">—</span></div><p class="muted">مؤشرات فحوص قاعدة البيانات؛ لا تُجرى تغييرات على بيانات المستخدمين.</p><div class="list" id="dataGuardInfo"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>04 · NEXORA EVENT ENGINE</h3><span class="pill" id="eventEngineCount">—</span></div><p class="muted">سجل العمليات الإدارية والأحداث المسجلة.</p><div class="list" id="eventEngineEvents"></div></article>
   <article class="panel glass"><div class="panel-head"><h3>05 · NEXORA RECOVERY</h3><span class="pill off">يتطلب إعداد النسخ الاحتياطي</span></div><p class="muted">قسم خطة الاستعادة والطوارئ. لا ندّعي وجود نسخ احتياطية آلية قبل ربطها واختبار استعادتها.</p><div class="list"><div class="user-card"><div class="user-info"><strong>حالة الاستعادة</strong><small>تحقق من النسخ الاحتياطية من إعدادات مشروع Supabase، ثم اختبر الاستعادة قبل الاعتماد عليها.</small></div></div></div></article>
   <article class="panel glass"><div class="panel-head"><h3>06 · NEXORA CONTROL ENGINE</h3><span class="pill" id="controlFlagsCount">—</span></div><p class="muted">تشغيل وإيقاف مفاتيح الميزات الموجودة دون تحديث APK. لا يتم إنشاء مفاتيح عشوائية.</p><div class="list" id="controlFlags"></div><p class="status" id="controlEngineStatus"></p></article>
+  <div id="advancedModulesGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px"></div>
   <p class="status" id="advancedSystemsStatus"></p>
  </div>
 </section>
@@ -177,10 +178,71 @@ loadSystemHistory();loadClientErrors();
 let advancedSystemsBusy=false;
 function systemRow(text){const el=document.createElement("div");el.className="user-card";const info=document.createElement("div");info.className="user-info";info.textContent=text;el.append(info);return el}
 function fillRows(id,items,empty){const box=$(id);box.replaceChildren();if(!items||!items.length){box.append(systemRow(empty));return}items.forEach(x=>box.append(systemRow(x)))}
+function renderExtraSystems(o){
+ const posts=o.content?.posts||[],stories=o.content?.storyItems||[],reports=o.moderation?.items||[],lives=o.lives?.items||[],flags=o.controlEngine?.items||[],configs=o.announcements?.items||[],activity=o.activity?.items||[],security=o.sentinel?.items||[],errors=o.core?.errorItems||[],latest=o.core?.latest||{},reviews=o.reportReviews?.items||[];
+ const n=v=>fmt(Number(v||0)),ok=v=>v?"متاح":"تعذر القراءة";
+ const avg=reviews.length?Math.round(reviews.reduce((a,x)=>a+Number(x.confidence||0),0)/reviews.length*100)+"%":"لا توجد بيانات";
+ const enabled=flags.filter(x=>x.enabled).length,disabled=flags.length-enabled;
+ const specs=[
+ ["NEXORA ACCOUNT OBSERVER","مرصد الحسابات","عدد الحسابات المسجل في جدول الملفات الشخصية.",n(o.users?.count)+" حساب",ok(o.users?.ok)],
+ ["NEXORA CONTENT PULSE","نبض المنشورات","مراقبة حجم المنشورات الحديثة وتوفر قراءة المحتوى.",n(o.content?.count)+" منشور",ok(o.content?.ok)],
+ ["NEXORA STORY RADAR","رادار القصص","مؤشر القصص المسجلة وعينات القصص الأحدث.",n(o.content?.stories)+" قصة",ok(o.content?.ok)],
+ ["NEXORA REPORT RADAR","رادار البلاغات","إجمالي البلاغات المسجلة وآخر البلاغات المعروضة.",n(o.moderation?.count)+" بلاغ",ok(o.moderation?.ok)],
+ ["NEXORA BLOCK WATCH","مراقبة الحظر بين المستخدمين","مؤشر سجلات الحظر المسجلة.",n(o.blocks?.count)+" سجل حظر",ok(o.blocks?.ok)],
+ ["NEXORA MESSAGE WATCH","مراقبة خدمة الرسائل","التحقق من إمكانية قراءة جدول الرسائل.",n(o.messages?.count)+" سجل رسالة",ok(o.messages?.ok)],
+ ["NEXORA LIVE WATCH","مراقبة البث المباشر","عدد جلسات البث المسجلة والعينات الأخيرة.",n(o.lives?.count)+" جلسة",ok(o.lives?.ok)],
+ ["NEXORA PRESENCE RADAR","رادار الحضور","عدد المستخدمين الذين تظهر لهم حالة متصل حالياً.",n(o.engagement?.online)+" متصل",ok(o.engagement?.ok)],
+ ["NEXORA VISIT ANALYTICS","تحليلات الزيارات","عدد سجلات زيارات الملفات الشخصية المتاحة.",n(o.engagement?.visits)+" زيارة",ok(o.engagement?.ok)],
+ ["NEXORA FEATURE REGISTRY","سجل الميزات","عدد مفاتيح الميزات الموجودة في قاعدة البيانات.",n(o.controlEngine?.count)+" مفتاح",ok(o.controlEngine?.ok)],
+ ["NEXORA SITE CONFIG","إعدادات الموقع","عدد إعدادات محتوى الموقع المخزنة.",n(o.announcements?.count)+" إعداد",ok(o.announcements?.ok)],
+ ["NEXORA ADMIN AUDIT","تدقيق الإدارة","عدد سجلات عمليات الإدارة المتاحة.",n(o.activity?.count)+" سجل",ok(o.activity?.ok)],
+ ["NEXORA SECURITY WATCH","مراقبة الأحداث الأمنية","عدد الأحداث الأمنية الإدارية المسجلة.",n(o.sentinel?.count)+" حدث",ok(o.sentinel?.ok)],
+ ["NEXORA CLIENT ERROR DESK","مكتب أخطاء الواجهة","عدد أخطاء واجهة الإدارة في العينة الأخيرة.",n(o.core?.errors)+" خطأ",ok(o.core?.ok!==undefined)],
+ ["NEXORA CHECK HISTORY","سجل الفحوص","عدد نتائج فحوص النظام المسجلة.",n(o.dataGuard?.tablesChecked)+" فحص",ok(o.dataGuard?.ok)],
+ ["NEXORA MODERATION LOG","سجل قرارات المراجعة","عدد قرارات مراجعة البلاغات المسجلة.",n(o.reportReviews?.count)+" مراجعة",ok(o.reportReviews?.ok)],
+ ["NEXORA API LATENCY","سرعة API","زمن آخر فحص لاتصال API.",latest.api_ms!=null?latest.api_ms+" ms":"لا يوجد قياس",latest.api_ok?"سليم":"تحقق من الاتصال"],
+ ["NEXORA DATABASE LATENCY","سرعة قاعدة البيانات","زمن آخر فحص لقاعدة البيانات.",latest.db_ms!=null?latest.db_ms+" ms":"لا يوجد قياس",latest.db_ok?"سليم":"تحقق من الاتصال"],
+ ["NEXORA PLATFORM STATUS","حالة المنصة","ملخص نتيجة آخر فحص شامل محفوظ.",latest.created_at?new Date(latest.created_at).toLocaleString("ar"):"لا يوجد فحص",latest.api_ok&&latest.db_ok?"سليم":"بحاجة لفحص"],
+ ["NEXORA PROFILE DATA","سلامة بيانات الملفات الشخصية","يتحقق من إمكانية قراءة مصدر بيانات الحسابات.",ok(o.users?.ok),o.users?.ok?"متاح":"تعذر القراءة"],
+ ["NEXORA POST PIPELINE","مسار المنشورات","مؤشر وصول لوحة الإدارة إلى بيانات المنشورات.",n(o.content?.count)+" منشور",ok(o.content?.ok)],
+ ["NEXORA STORY LIFECYCLE","دورة حياة القصص","يعرض القصص التي تتوفر لها بيانات انتهاء الصلاحية.",n(stories.filter(x=>x.expires_at).length)+" بقيمة انتهاء",ok(o.content?.ok)],
+ ["NEXORA LIVE SESSION STATUS","حالة جلسات البث","ملخص حالات جلسات البث ضمن أحدث العينة.",n(lives.length)+" جلسة في العينة",ok(o.lives?.ok)],
+ ["NEXORA LIVE HEARTBEAT","نبض البث","عدد جلسات البث التي تحتوي على آخر إشارة اتصال.",n(lives.filter(x=>x.last_ping).length)+" إشارة",ok(o.lives?.ok)],
+ ["NEXORA OPEN REPORTS","طابور البلاغات","عدد البلاغات المفتوحة ضمن أحدث البلاغات المعروضة.",n(reports.filter(x=>x.status==="open"||x.status==="new").length)+" بلاغ مفتوح بالعينة",ok(o.moderation?.ok)],
+ ["NEXORA REPORT CATEGORIES","تصنيفات البلاغات","أسباب البلاغات الظاهرة في العينة الحالية.",[...new Set(reports.map(x=>x.reason).filter(Boolean))].slice(0,4).join("، ")||"لا توجد تصنيفات ظاهرة",ok(o.moderation?.ok)],
+ ["NEXORA AI REVIEW CONFIDENCE","ثقة المراجعة الذكية","متوسط ثقة قرارات المراجعة المتاحة.",avg,ok(o.reportReviews?.ok)],
+ ["NEXORA CONFIRMED REVIEWS","المخالفات المؤكدة","عدد نتائج المراجعة المؤكدة ضمن أحدث السجلات.",n(reviews.filter(x=>x.outcome==="confirmed").length)+" نتيجة",ok(o.reportReviews?.ok)],
+ ["NEXORA HUMAN REVIEW QUEUE","المراجعة التي تحتاج تدخلاً","عدد البلاغات التي تحتاج مراجعة إضافية ضمن السجلات.",n(reviews.filter(x=>x.outcome==="needs_review"||x.outcome==="pending").length)+" حالة",ok(o.reportReviews?.ok)],
+ ["NEXORA CLEARED REPORTS","البلاغات غير المثبتة","عدد النتائج التي لم تثبت مخالفة ضمن أحدث السجلات.",n(reviews.filter(x=>x.outcome==="no_violation").length)+" نتيجة",ok(o.reportReviews?.ok)],
+ ["NEXORA ADMIN ACTIVITY FEED","تغذية نشاط الإدارة","عدد أحداث الإدارة المتوفرة في أحدث عينة.",n(activity.length)+" حدث",ok(o.activity?.ok)],
+ ["NEXORA SECURITY TIMELINE","الخط الزمني الأمني","عدد الأحداث الأمنية ضمن أحدث عينة.",n(security.length)+" حدث",ok(o.sentinel?.ok)],
+ ["NEXORA ERROR TYPES","أنواع الأخطاء","أنواع أخطاء الواجهة التي ظهرت في العينة.",[...new Set(errors.map(x=>x.error_type).filter(Boolean))].join("، ")||"لا توجد أخطاء في العينة",ok(o.core?.ok!==undefined)],
+ ["NEXORA ERROR ROUTES","مسارات الأخطاء","الصفحات التي سجلت أخطاء في أحدث عينة.",[...new Set(errors.map(x=>x.page_path).filter(Boolean))].slice(0,4).join("، ")||"لا توجد مسارات متأثرة",ok(o.core?.ok!==undefined)],
+ ["NEXORA ERROR SAMPLE","عينة الأخطاء","عدد الأخطاء التي ظهرت في عينة لوحة الإدارة.",n(errors.length)+" خطأ",errors.length?"توجد سجلات":"لا توجد أخطاء في العينة"],
+ ["NEXORA HEALTH TREND","اتجاه الفحوص","عدد نتائج الفحص المسجلة في سجل النظام.",n(o.dataGuard?.tablesChecked)+" نتيجة",ok(o.dataGuard?.ok)],
+ ["NEXORA API AVAILABILITY","توفر API","حالة آخر فحص محفوظ لـ API.",latest.api_ok?"متصل":"غير متصل",latest.api_ok?"سليم":"تحقق من الخدمة"],
+ ["NEXORA DATABASE AVAILABILITY","توفر قاعدة البيانات","حالة آخر فحص محفوظ لقاعدة البيانات.",latest.db_ok?"متصلة":"غير متصلة",latest.db_ok?"سليم":"تحقق من الخدمة"],
+ ["NEXORA MEDIA MIX","توزيع أنواع المنشورات","أنواع الوسائط ضمن أحدث المنشورات المعروضة.",[...new Set(posts.map(x=>x.media_type).filter(Boolean))].join("، ")||"لا توجد بيانات",ok(o.content?.ok)],
+ ["NEXORA STORY TYPES","أنواع القصص","أنواع القصص المسجلة ضمن أحدث عينة.",[...new Set(stories.map(x=>x.kind||x.media_type).filter(Boolean))].join("، ")||"لا توجد بيانات",ok(o.content?.ok)],
+ ["NEXORA ENABLED FEATURES","الميزات المفعلة","عدد مفاتيح الميزات التي حالتها مفعلة.",n(enabled)+" ميزة",ok(o.controlEngine?.ok)],
+ ["NEXORA DISABLED FEATURES","الميزات المتوقفة","عدد مفاتيح الميزات التي حالتها متوقفة.",n(disabled)+" ميزة",ok(o.controlEngine?.ok)],
+ ["NEXORA CONFIG INVENTORY","جرد إعدادات الموقع","مفاتيح الإعدادات التي تظهر في أحدث عينة.",n(configs.length)+" إعداد",ok(o.announcements?.ok)],
+ ["NEXORA CONFIG FRESHNESS","حداثة الإعدادات","آخر وقت تحديث لإعدادات الموقع ضمن العينة.",configs[0]?.updated_at?new Date(configs[0].updated_at).toLocaleString("ar"):"لا يوجد وقت متاح",ok(o.announcements?.ok)],
+ ["NEXORA ENGAGEMENT PULSE","نبض التفاعل","مؤشرا الزيارات والحضور الحالي المتاحان.",n(o.engagement?.visits)+" زيارة · "+n(o.engagement?.online)+" متصل",ok(o.engagement?.ok)],
+ ["NEXORA PRESENCE SNAPSHOT","لقطة الحضور","عدد المتصلين الذي أرجعه مصدر الحضور.",n(o.engagement?.online)+" متصل",ok(o.engagement?.ok)],
+ ["NEXORA BLOCK DATA","بيانات الحظر","التحقق من توفر جدول الحظر للقراءة.",n(o.blocks?.count)+" سجل",ok(o.blocks?.ok)],
+ ["NEXORA MESSAGING DATA","بيانات المراسلة","التحقق من توفر جدول الرسائل للقراءة.",n(o.messages?.count)+" سجل",ok(o.messages?.ok)],
+ ["NEXORA ADMIN TELEMETRY","قياس الإدارة","حالة قراءة سجل أخطاء لوحة الإدارة.",n(errors.length)+" خطأ في العينة",ok(o.core?.ok!==undefined)],
+ ["NEXORA RECOVERY READINESS","جاهزية الاستعادة","النسخ الاحتياطي الآلي واختبار الاستعادة غير مربوطين من هذه اللوحة.","يتطلب إعداداً واختباراً","غير مربوط"]
+ ];
+ const box=$("advancedModulesGrid");box.replaceChildren();
+ specs.forEach((s,i)=>{const card=document.createElement("article");card.className="panel glass";card.style.margin="0";const head=document.createElement("div");head.className="panel-head";const title=document.createElement("h3");title.textContent=String(i+7).padStart(2,"0")+" · "+s[0];const badge=document.createElement("span");badge.className="pill"+(s[4]==="غير مربوط"||String(s[4]).includes("غير")||String(s[4]).includes("تعذر")?" off":"");badge.textContent=s[4];head.append(title,badge);const name=document.createElement("strong");name.textContent=s[1];const desc=document.createElement("p");desc.className="muted";desc.textContent=s[2];const value=document.createElement("div");value.className="stat glass";value.style.marginTop="10px";const v=document.createElement("strong");v.textContent=s[3];value.append(v);card.append(head,name,desc,value);box.append(card)});
+}
 async function loadAdvancedSystems(){
- if(advancedSystemsBusy)return;advancedSystemsBusy=true;const status=$("advancedSystemsStatus"),refresh=$("advancedSystemsRefresh");refresh.disabled=true;status.textContent="جارٍ تحميل بيانات الأنظمة الستة…";
+ if(advancedSystemsBusy)return;advancedSystemsBusy=true;const status=$("advancedSystemsStatus"),refresh=$("advancedSystemsRefresh");refresh.disabled=true;status.textContent="جارٍ تحميل مؤشرات الأنظمة المتقدمة…";
  try{
   const d=await admin({action:"operations_overview"}),o=d.overview||{};
+  renderExtraSystems(o);
   $("coreStatus").textContent=o.core?.ok?"سليم":"بحاجة لفحص";
   $("coreStatus").className=o.core?.ok?"pill":"pill off";
   $("coreMetrics").replaceChildren();
