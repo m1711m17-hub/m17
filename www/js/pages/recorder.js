@@ -82,14 +82,14 @@ export function openRecorder({ onLive, onClose } = {}) {
   } }, icon('bolt', 30));
   const tool = (cls, ic, label, fn) => h('button', { class: 'rc-tool lbl ' + cls, type: 'button', onclick: fn }, ic, h('span', null, label), h('i', { class: 'rc-badge', hidden: true }));
   const tTimer = tool('t-timer', ico(P.timer), 'المؤقت', () => { timerIdx = (timerIdx + 1) % TIMERS.length; paintTools(); toast(TIMERS[timerIdx] ? `سيبدأ التسجيل بعد ${TIMERS[timerIdx]} ثوانٍ` : 'المؤقت متوقف'); });
-  const tBeauty = tool('t-beauty', ico(P.beauty), 'تجميل الوجه', async () => {
+  const tBeauty = h('button', { class: 'rc-capture-tool rc-capture-beauty', type: 'button', 'aria-label': 'تجميل الوجه', title: 'تجميل الوجه', onclick: async () => {
     if (effectMode === 'skin') { effectMode = 'none'; }
     else if (await initFaceTracker()) { effectMode = 'skin'; }
     beauty = false; facePoints = null; paintTools();
-  });
-  const tEffects = tool('t-effects', ico(P.beauty), 'مؤثرات الوجه', () => openEffects());
+  } }, ico(P.beauty, 25));
+  const tEffects = h('button', { class: 'rc-capture-tool rc-capture-effects', type: 'button', 'aria-label': 'مؤثرات الوجه', title: 'مؤثرات الوجه', onclick: () => openEffects() }, ico(P.beauty, 25));
   const tTele = tool('t-tele', ico(P.tele), 'الملقّن', () => openTele());
-  const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tBeauty, tEffects, tTele);
+  const rail = h('div', { class: 'rc-rail' }, flipBtn, flashBtn, h('hr'), tTimer, tTele);
 
   const modeEls = MODES.map((m) => h('button', { class: 'rc-mode', type: 'button', 'data-m': m.id, onclick: () => setMode(m.id) }, m.label));
   const modes = h('div', { class: 'rc-modes' }, ...modeEls);
@@ -117,7 +117,7 @@ export function openRecorder({ onLive, onClose } = {}) {
 
   const live = h('div', { class: 'rc-live' },
     h('div', { class: 'rc-top' }, closeBtn, soundPill), rail, recTop,
-    h('div', { class: 'rc-bottom' }, fxName, modes, h('div', { class: 'rc-fxwrap' }, fx, ring), h('div', { class: 'rc-row' }, galBtn), strip));
+    h('div', { class: 'rc-bottom' }, fxName, modes, h('div', { class: 'rc-fxwrap' }, fx, ring, tBeauty, tEffects), h('div', { class: 'rc-row' }, galBtn), strip));
 
   // result (preview) screen
   const pvMedia = h('div', { class: 'rc-pv-media' });
@@ -140,6 +140,7 @@ export function openRecorder({ onLive, onClose } = {}) {
     tTimer.classList.toggle('on', TIMERS[timerIdx] > 0);
     const b = tTimer.querySelector('.rc-badge'); b.hidden = !TIMERS[timerIdx]; b.textContent = TIMERS[timerIdx] || '';
     tBeauty.classList.toggle('on', effectMode === 'skin');
+    tEffects.classList.toggle('on', effectMode !== 'none');
     tTele.classList.toggle('on', !!script && !tele.hidden);
     canvas.classList.remove('mirror');
     modeEls.forEach((b2) => b2.classList.toggle('on', b2.dataset.m === mode));
