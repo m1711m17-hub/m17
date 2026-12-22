@@ -11,6 +11,10 @@ import { openPublish } from './publish.js';
 
 const FILTERS = [
   ...BASE_FILTERS,
+  { id: 'red', name: 'أحمر', css: 'sepia(.28) saturate(1.75) hue-rotate(320deg) contrast(1.08) brightness(1.02)', vig: 0.12 },
+  { id: 'gold', name: 'ذهبي', css: 'sepia(.32) saturate(1.28) hue-rotate(-8deg) brightness(1.08) contrast(1.04)', vig: 0.08 },
+  { id: 'soft', name: 'ناعم', css: 'brightness(1.08) contrast(.92) saturate(1.08)', vig: 0 },
+  { id: 'fresh', name: 'منعش', css: 'saturate(1.32) brightness(1.06) contrast(1.04) hue-rotate(-4deg)', vig: 0 },
   { id: 'vivid', name: 'زاهي', css: 'saturate(1.55) contrast(1.1) brightness(1.02)', vig: 0 },
   { id: 'fade', name: 'باهت', css: 'contrast(.88) brightness(1.1) saturate(.78)', vig: 0.1 },
   { id: 'rose', name: 'وردي', css: 'sepia(.18) hue-rotate(-32deg) saturate(1.45) brightness(1.03)', vig: 0.12 },
