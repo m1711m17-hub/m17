@@ -35,6 +35,18 @@
 <div class="side-foot"><div class="avatar">N</div><div><b id="adminName">المدير</b><small>جلسة إدارة آمنة</small></div></div></aside>
 <main class="main"><header class="topbar glass"><div class="topbar-title"><button class="menu-btn" id="menuButton">☰</button><span>NEXORA PRO</span></div><div class="top-actions"><button class="icon-btn" id="refreshButton" title="تحديث">↻</button><button class="icon-btn" id="logoutButton" title="خروج">⇥</button></div></header>
 <div class="page-head"><div><h1 id="viewTitle">الزيارات</h1><p id="viewSubtitle">إحصائيات الزيارات المسجلة على موقع NEXORA PRO</p></div><button class="btn ghost" id="reloadButton">تحديث البيانات ↻</button></div>
+<section class="view" id="advancedSystemsView">
+ <div class="panel glass" style="display:grid;gap:14px">
+  <div class="panel-head"><div><h3>الأنظمة المتقدمة الستة</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
+  <article class="panel glass"><div class="panel-head"><h3>01 · NEXORA CORE</h3><span class="pill" id="coreStatus">جارٍ الفحص</span></div><p class="muted">سلامة المنصة واتصال واجهة الإدارة وقاعدة البيانات.</p><div class="stats" id="coreMetrics"></div><div class="list" id="coreErrors"></div></article>
+  <article class="panel glass"><div class="panel-head"><h3>02 · NEXORA SENTINEL</h3><span class="pill" id="sentinelCount">—</span></div><p class="muted">سجل الأحداث الأمنية الإدارية ومحاولات النشاط المشبوه.</p><div class="list" id="sentinelEvents"></div></article>
+  <article class="panel glass"><div class="panel-head"><h3>03 · NEXORA DATA GUARD</h3><span class="pill" id="dataGuardStatus">—</span></div><p class="muted">مؤشرات فحوص قاعدة البيانات؛ لا تُجرى تغييرات على بيانات المستخدمين.</p><div class="list" id="dataGuardInfo"></div></article>
+  <article class="panel glass"><div class="panel-head"><h3>04 · NEXORA EVENT ENGINE</h3><span class="pill" id="eventEngineCount">—</span></div><p class="muted">سجل العمليات الإدارية والأحداث المسجلة.</p><div class="list" id="eventEngineEvents"></div></article>
+  <article class="panel glass"><div class="panel-head"><h3>05 · NEXORA RECOVERY</h3><span class="pill off">يتطلب إعداد النسخ الاحتياطي</span></div><p class="muted">قسم خطة الاستعادة والطوارئ. لا ندّعي وجود نسخ احتياطية آلية قبل ربطها واختبار استعادتها.</p><div class="list"><div class="user-card"><div class="user-info"><strong>حالة الاستعادة</strong><small>تحقق من النسخ الاحتياطية من إعدادات مشروع Supabase، ثم اختبر الاستعادة قبل الاعتماد عليها.</small></div></div></div></article>
+  <article class="panel glass"><div class="panel-head"><h3>06 · NEXORA CONTROL ENGINE</h3><span class="pill" id="controlFlagsCount">—</span></div><p class="muted">تشغيل وإيقاف مفاتيح الميزات الموجودة دون تحديث APK. لا يتم إنشاء مفاتيح عشوائية.</p><div class="list" id="controlFlags"></div><p class="status" id="controlEngineStatus"></p></article>
+  <p class="status" id="advancedSystemsStatus"></p>
+ </div>
+</section>
 <section class="view active" id="visitsView"><div class="stats">
 <article class="stat glass"><label>إجمالي الزيارات</label><strong id="totalVisits">—</strong><small>كل الزيارات المسجلة للموقع</small></article>
 <article class="stat glass"><label>الزوار الفريدون</label><strong id="uniqueVisitors">—</strong><small>حسب معرّف الزائر</small></article>
@@ -54,18 +66,6 @@
 <p class="status" id="aiOwnerStatus"></p></div></section>
 <section class="view" id="systemView"><div class="panel glass"><div class="panel-head"><h3>فحص اتصال النظام</h3><button class="btn" id="systemCheckButton">بدء الفحص الآن</button></div><p class="muted">يفحص وصول طلبات الإدارة واستجابة استعلام قاعدة البيانات. هذا فحص مباشر وليس سجل مراقبة تاريخياً.</p><div class="stats" id="systemCheckCards"><article class="stat glass"><label>واجهة API</label><strong>لم يتم الفحص</strong><small>بانتظار بدء الفحص</small></article><article class="stat glass"><label>قاعدة البيانات</label><strong>لم يتم الفحص</strong><small>بانتظار بدء الفحص</small></article></div><p class="status" id="systemCheckStatus">اضغط بدء الفحص للتحقق من الاتصال.</p><div class="panel-head" style="margin-top:22px"><h3>سجل الفحوصات السابقة</h3><button class="btn ghost" id="systemHistoryExport">تصدير السجل CSV</button></div><p class="muted">يُحفظ سجل الفحوصات مركزياً ليظهر للمالك والمدير، مع الاحتفاظ بنسخة محلية احتياطية على هذا المتصفح.</p><div class="list" id="systemCheckHistory"><div class="empty">لا توجد فحوصات محفوظة بعد.</div></div><div id="clientErrorPanel" style="margin-top:24px"><div class="panel-head"><h3>سجل أخطاء الموقع</h3><button class="btn ghost" id="clientErrorsRefresh">تحديث الأخطاء</button></div><p class="muted">يسجل أخطاء JavaScript التي تظهر أثناء استخدام لوحة الإدارة بعد تسجيل الدخول. عرض السجل للمالك فقط.</p><div class="list" id="clientErrorsList"><div class="empty">جارٍ التحميل…</div></div><p class="status" id="clientErrorsStatus"></p></div></div>
 </div></section>
-<section class="view" id="advancedSystemsView">
- <div class="panel glass" style="display:grid;gap:14px">
-  <div class="panel-head"><div><h3>الأنظمة المتقدمة الستة</h3><small class="muted">مركز موحد داخل لوحة الإدارة وبنفس تصميمها وألوانها.</small></div><button class="btn ghost" id="advancedSystemsRefresh">تحديث ↻</button></div>
-  <article class="panel glass"><div class="panel-head"><h3>01 · NEXORA CORE</h3><span class="pill" id="coreStatus">جارٍ الفحص</span></div><p class="muted">سلامة المنصة واتصال واجهة الإدارة وقاعدة البيانات.</p><div class="stats" id="coreMetrics"></div><div class="list" id="coreErrors"></div></article>
-  <article class="panel glass"><div class="panel-head"><h3>02 · NEXORA SENTINEL</h3><span class="pill" id="sentinelCount">—</span></div><p class="muted">سجل الأحداث الأمنية الإدارية ومحاولات النشاط المشبوه.</p><div class="list" id="sentinelEvents"></div></article>
-  <article class="panel glass"><div class="panel-head"><h3>03 · NEXORA DATA GUARD</h3><span class="pill" id="dataGuardStatus">—</span></div><p class="muted">مؤشرات فحوص قاعدة البيانات؛ لا تُجرى تغييرات على بيانات المستخدمين.</p><div class="list" id="dataGuardInfo"></div></article>
-  <article class="panel glass"><div class="panel-head"><h3>04 · NEXORA EVENT ENGINE</h3><span class="pill" id="eventEngineCount">—</span></div><p class="muted">سجل العمليات الإدارية والأحداث المسجلة.</p><div class="list" id="eventEngineEvents"></div></article>
-  <article class="panel glass"><div class="panel-head"><h3>05 · NEXORA RECOVERY</h3><span class="pill off">يتطلب إعداد النسخ الاحتياطي</span></div><p class="muted">قسم خطة الاستعادة والطوارئ. لا ندّعي وجود نسخ احتياطية آلية قبل ربطها واختبار استعادتها.</p><div class="list"><div class="user-card"><div class="user-info"><strong>حالة الاستعادة</strong><small>تحقق من النسخ الاحتياطية من إعدادات مشروع Supabase، ثم اختبر الاستعادة قبل الاعتماد عليها.</small></div></div></div></article>
-  <article class="panel glass"><div class="panel-head"><h3>06 · NEXORA CONTROL ENGINE</h3><span class="pill" id="controlFlagsCount">—</span></div><p class="muted">تشغيل وإيقاف مفاتيح الميزات الموجودة دون تحديث APK. لا يتم إنشاء مفاتيح عشوائية.</p><div class="list" id="controlFlags"></div><p class="status" id="controlEngineStatus"></p></article>
-  <p class="status" id="advancedSystemsStatus"></p>
- </div>
-</section>
 </main></div>
 </section>
 <script>
