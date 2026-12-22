@@ -24,6 +24,7 @@ import { friendlyBody } from './lib/postlink.js';
 import { storePage } from './pages/store.js';
 import { visitsPage } from './pages/visits.js';
 import { dashboardPage } from './pages/dashboard.js';
+import { composePage } from './pages/compose.js';
 import { installGallery } from './lib/gallery.js';
 installGallery(); // WhatsApp-style in-app gallery instead of the system file picker (Android app only)
 
@@ -33,7 +34,7 @@ const ROUTES = [
   [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/followers$/, 'none', followersPage], [/^\/activity$/, 'none', activityPage], [/^\/system-notifications$/, 'none', systemNotificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage], [/^\/dashboard$/, 'profile', dashboardPage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
-  [/^\/admin$/, 'profile', adminPage], [/^\/store$/, 'none', storePage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']], [/^\/live\/([0-9a-f-]{36})$/, 'none', liveLinkPage, ['id']],
+  [/^\/admin$/, 'profile', adminPage], [/^\/story-create$/, 'none', (root) => composePage(root, { story: true })], [/^\/store$/, 'none', storePage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']], [/^\/live\/([0-9a-f-]{36})$/, 'none', liveLinkPage, ['id']],
 ];
 let view = null, cleanup = null, nav = 0, tabbar = null, badgeTimer = null;
 const ctx = { rerender: () => boot() };
