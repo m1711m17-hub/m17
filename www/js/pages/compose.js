@@ -158,7 +158,7 @@ export function composePage(root, params) {
       } else {
         const row = { author_id: state.me.id, visibility: vis };
         if (sKind === 'text') Object.assign(row, { kind: 'text', text_content: textStory.value.trim(), bg });
-        else { const media = await uploadMedia('stories', file); Object.assign(row, { kind: 'media', media_url: media.url, media_type: media.type, caption: body || null, overlay_text: overlay.value.trim() || null }); }
+        else { const media = await uploadMedia('stories', file); Object.assign(row, { kind: 'media', media_url: media.url, media_type: media.type, caption: body || '', overlay_text: overlay.value.trim() || null }); }
         if (music) { bar.firstChild.style.width = '60%'; const ext = (music.file.type.split('/')[1] || 'mp3').replace('mpeg', 'mp3').replace('x-m4a', 'm4a').split(';')[0]; row.music_url = await uploadAudio('stories', music.file, ext); row.music_title = music.title || null; }
         bar.firstChild.style.width = '80%';
         const created = await sb.from('stories').insert(row).select('id');
