@@ -441,39 +441,13 @@ export async function chatPage(root, params) {
   let seen = new Map(), lastDay = '', stop = false, busy = false, peerKind = 'idle', peerKindTimer = null, pres = null;
 
   let chatBar;
-  let chatStarred = false, chatStarBusy = false;
-  try {
-    const starRows = await sb.from('conversation_stars').select('partner_id')
-      .eq('user_id', state.me.id).eq('partner_id', peer.id);
-    chatStarred = !!starRows?.length;
-  } catch {}
-  const chatStarBtn = h('button', {
-    class: 'icon-btn chat-head-action chat-head-star' + (chatStarred ? ' on' : ''),
-    type: 'button', title: 'تمييز المحادثة بنجمة', 'aria-label': chatStarred ? 'إزالة نجمة المحادثة' : 'تمييز المحادثة بنجمة',
-    'aria-pressed': chatStarred ? 'true' : 'false',
-    onclick: async () => {
-      if (chatStarBusy) return;
-      chatStarBusy = true;
-      const next = !chatStarred;
-      chatStarBtn.disabled = true;
-      try {
-        await sb.rpc('set_conversation_star', { p_partner_id: peer.id, p_starred: next });
-        chatStarred = next;
-        chatStarBtn.classList.toggle('on', next);
-        chatStarBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
-        chatStarBtn.setAttribute('aria-label', next ? 'إزالة نجمة المحادثة' : 'تمييز المحادثة بنجمة');
-        toast(next ? 'تم تمييز المحادثة ⭐' : 'تمت إزالة النجمة');
-      } catch (e) { toast(e.message || 'تعذّر تحديث النجمة', 'err'); }
-      finally { chatStarBusy = false; chatStarBtn.disabled = false; }
-    }
-  }, icon('star', 19));
+
   root.classList.add('chat-root');
   root.append(selBar, h('header', { class: 'topbar chat-topbar' },
     h('button', { class: 'icon-btn chat-head-back', type: 'button', onclick: () => (location.hash = '#/messages'), 'aria-label': 'رجوع' }, icon('back', 22)),
     h('a', { class: 'row gap grow chat-head-profile', href: `#/u/${peer.username}` }, h('span', { class: 'av-wrap' }, avatar(peer, 46), h('i', { class: 'online-dot', hidden: true })), h('div', { class: 'grow' }, h('b', null, peer.display_name || peer.username, verifiedBadge(peer.is_verified)), statusEl)),
     h('button', { class: 'icon-btn chat-head-action', type: 'button', 'aria-label': 'اتصال صوتي', onclick: () => placeCall(peer, 'audio') }, icon('phone', 22)),
     h('button', { class: 'icon-btn chat-head-action', type: 'button', 'aria-label': 'اتصال فيديو', onclick: () => placeCall(peer, 'video') }, icon('video', 22)),
-    chatStarBtn,
     h('button', { class: 'icon-btn chat-head-more', type: 'button', 'aria-label': 'المزيد', onclick: () => actionSheet('@' + peer.username, [
       { label: 'بحث في المحادثة', icon: 'search', run: openChatSearch },
       { label: 'عرض الملف الشخصي', icon: 'user', run: () => (location.hash = `#/u/${peer.username}`) },
