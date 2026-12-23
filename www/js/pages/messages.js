@@ -1,3 +1,4 @@
+// NEXORA 1.0.5806: remove the duplicate favorite control from the chat header; inbox favorites remain available.
 import { h, icon, avatar, clear, toast, timeAgo, hhmm, dayLabel, sheet, actionSheet, confirmBox, verifiedBadge } from '../lib/dom.js';
 import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verifiedSet, feature, bus, rt, rtLive, pairName, presenceOf, presenceMany, watchPresence, followingIds, touchPresence, goOffline } from '../api.js';
 import { POLL_CHAT_MS } from '../config.js';
