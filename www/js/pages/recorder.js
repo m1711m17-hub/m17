@@ -166,7 +166,7 @@ export function openRecorder({ onLive, onClose } = {}) {
     try {
       await requestCameraAccess();
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('الكاميرا غير مدعومة في إصدار WebView الحالي.');
-      const vid = { facingMode: { ideal: facing }, width: { ideal: 720 }, height: { ideal: 1280 } };
+      const vid = { facingMode: { ideal: facing }, width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30, max: 30 } };
       try { stream = await navigator.mediaDevices.getUserMedia({ video: vid, audio: { echoCancellation: true, noiseSuppression: true } }); }
       catch (audioError) {
         // A denied microphone must not block photo capture or silent video recording.
@@ -217,7 +217,7 @@ export function openRecorder({ onLive, onClose } = {}) {
     if (canvas.width !== r.cw || canvas.height !== r.ch) { canvas.width = r.cw; canvas.height = r.ch; }
     const f = FILTERS[fi];
     const thumbNow = Date.now();
-    if (thumbNow - lastThumbPaint > 180) { lastThumbPaint = thumbNow; paintThumbs(r); }
+    if (thumbNow - lastThumbPaint > 500) { lastThumbPaint = thumbNow; paintThumbs(r); }
     ctx.save();
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, r.cw, r.ch);
     if (facing === 'user') { ctx.translate(r.cw, 0); ctx.scale(-1, 1); }
@@ -232,7 +232,11 @@ export function openRecorder({ onLive, onClose } = {}) {
   function paintThumbs(r) {
     if (!r || recState !== 'idle' || video.readyState < 2) return;
     const side = Math.min(r.sw, r.sh), sx = r.sx + (r.sw - side) / 2, sy = r.sy + (r.sh - side) / 2;
+    const view = fx.getBoundingClientRect();
     thumbs.forEach((c, i) => {
+      const itemRect = items[i].getBoundingClientRect();
+      const visible = itemRect.right > view.left - 24 && itemRect.left < view.right + 24;
+      if (!visible && i !== fi) return;
       const g = c.getContext('2d');
       g.save(); g.clearRect(0, 0, 92, 92);
       if (facing === 'user') { g.translate(92, 0); g.scale(-1, 1); }
