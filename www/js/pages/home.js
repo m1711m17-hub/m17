@@ -28,9 +28,9 @@ export async function homePage(root) {
     h('span', { class: 'home-composer-action' }, icon('edit', 21)));
   const homeTabs = h('nav', { class: 'home-feed-tabs', 'aria-label': 'أقسام الصفحة الرئيسية' },
     h('a', { class: 'home-feed-tab active', href: '#/home' }, icon('home', 18), 'الكل'),
-    h('a', { class: 'home-feed-tab', href: '#/explore' }, icon('users', 18), 'متابعة'),
-    h('a', { class: 'home-feed-tab', href: '#/explore' }, icon('star', 18), 'مقترحة'),
-    h('a', { class: 'home-feed-tab', href: '#/reels' }, icon('play', 18), 'ريلز'));
+    h('a', { class: 'home-feed-tab', href: '#/explore' }, icon('flame', 18), 'شائع'),
+    h('a', { class: 'home-feed-tab', href: '#/reels' }, icon('play', 18), 'ريلز'),
+    h('a', { class: 'home-feed-tab', href: '#/explore' }, icon('star', 18), 'مقترحة'));
   root.append(headerBar(h('span', { class: 'logo-text' }, 'NEXORA ', h('span', { class: 'logo-pro' }, 'PRO')), { right: [bellButton(), searchButton] }),
     h('div', { class: 'page home-page' }, lives, composer, storiesBox, homeTabs, feed, more));
   let ids = [], before = null, loading = false;
