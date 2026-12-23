@@ -54,3 +54,8 @@
 .home-page .story-item>span{max-width:90px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-page .home-composer{margin-bottom:12px}
 @media(max-width:380px){.home-page .story-create-card{width:100px;min-width:100px;height:136px}.home-page .story-item{width:84px;min-width:84px}.home-page .story-item .story-ring{width:80px;height:80px}.home-page .story-item .story-ring .avatar{width:72px;height:72px}}
+
+/* Final shape lock: compact horizontal category pills */
+.home-page .home-feed-tabs{height:auto!important;min-height:0!important;align-items:center!important}
+.home-page .home-feed-tab{box-sizing:border-box!important;height:74px!important;min-height:74px!important;max-height:74px!important;aspect-ratio:auto!important;border-radius:999px!important;flex:1 1 0!important;width:0!important}
+@media(max-width:380px){.home-page .home-feed-tab{height:66px!important;min-height:66px!important;max-height:66px!important}}
