@@ -173,7 +173,7 @@ export function composePage(root, params) {
   }
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
   if (mode === 'story') { tabP.hidden = true; tabS.hidden = true; publish.textContent = 'إضافة القصة'; }
-  directStory = mode === 'story' && !!pending.story && !!pending.file && vis !== 'custom' && feature('stories');
+  directStory = false;
   if (mode === 'story') pending.story = false;
   root.append(headerBar(mode === 'story' ? 'إضافة قصة' : 'نشر', { right: [publish] }),
     h('div', { class: 'page' }, h('div', { class: 'seg', hidden: mode === 'story' }, tabP, tabS), storyBox,
@@ -181,6 +181,6 @@ export function composePage(root, params) {
       h('p', { class: 'muted small' }, 'الصور حتى 15 ميغابايت، والفيديو حتى 50 ميغابايت.')));
   paintMusic(); paintVis(); paintBg(); set(mode);
   if (pending.file) { file = pending.file; pending.file = null; sKind = 'media'; setKind('media'); previewUrl = URL.createObjectURL(file); paintPrev(); }
-  if (directStory) { root.hidden = true; submit(); }
+
   return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
 }
