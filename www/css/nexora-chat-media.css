@@ -1,0 +1,43 @@
+/* ===== Photos & videos inside chats: no bubble, rounded tile, time on the picture (WhatsApp / TikTok style) ===== */
+.chat-media{--cm-w:min(68vw,272px);position:relative;display:block;width:var(--cm-w);max-width:100%;margin:0;padding:0;border:0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.07);color:#fff;line-height:0;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;outline:none;-webkit-tap-highlight-color:transparent}
+.bubble .chat-media img,.bubble .chat-media video,.chat-media img,.chat-media video{display:block;width:100%;height:auto;min-height:calc(var(--cm-w) / 1.6);max-height:calc(var(--cm-w) / .75);object-fit:cover;margin:0;border-radius:0;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;background:#0b1530}
+.bubble .chat-media{margin-bottom:4px}
+.chat-media:active img,.chat-media:active video{filter:brightness(.9)}
+.chat-media.bad{min-height:calc(var(--cm-w) / 1.6)}
+.chat-media.bad img,.chat-media.bad video{visibility:hidden}
+.chat-media.bad::after{content:'تعذّر تحميل الصورة';position:absolute;inset:0;display:grid;place-items:center;line-height:1.4;font-size:.8rem;color:#b7c4e2}
+.chat-media.is-video.bad::after{content:'تعذّر تحميل الفيديو'}
+.chat-media-play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
+.chat-media-play .ico{fill:#fff;stroke:#fff;stroke-width:1.6;margin-inline-start:2px}
+
+/* the bubble itself disappears when the message is only a photo / video */
+.chat-root .chat-msgs>.bubble.media-only,
+.chat-root .chat-msgs>.bubble.media-only.me,
+.chat-root .chat-msgs>.bubble.media-only.them{background:none;border-color:transparent;box-shadow:none;padding:0;max-width:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.bubble.media-only .group-sender{padding-inline:4px;margin-bottom:4px;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.bubble.media-only .chat-media{margin-bottom:0}
+.bubble.media-only .fwd-label{padding-inline:4px;margin-bottom:3px;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.bubble.media-only .chat-media .b-meta{position:absolute;inset-inline-end:7px;bottom:7px;margin:0;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;font-size:.68rem;line-height:1.5;opacity:1;text-shadow:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
+
+/* ===== Full-screen viewer ===== */
+.mv{position:fixed;inset:0;z-index:140;background:#000;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:mv-fade .18s ease-out}
+.mv.mv-closing{pointer-events:none}
+.mv-stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.mv-track{position:absolute;inset:0}
+.mv-slide{position:absolute;inset:0;display:block;will-change:transform}
+.mv-media{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;background:transparent}
+video.mv-media{background:#000}
+.mv-top{position:absolute;inset-inline:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-t,0px)) 10px 24px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0));transition:opacity .2s ease}
+.mv.mv-bars-off .mv-top{opacity:0;pointer-events:none}
+.mv-close{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;border:0;padding:0;background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mv-close:active{background:rgba(255,255,255,.28)}
+.mv-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.mv-name{font-size:1rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-when{font-size:.74rem;opacity:.8}
+.mv-count{flex:none;font-size:.8rem;font-weight:700;padding:3px 11px;border-radius:12px;background:rgba(255,255,255,.14)}
+.mv-name[hidden],.mv-when[hidden],.mv-count[hidden]{display:none}
+.mv-spin{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:mv-rot .8s linear infinite;pointer-events:none}
+.mv-err{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8ea;font-size:.95rem;pointer-events:none}
+@keyframes mv-fade{from{opacity:0}to{opacity:1}}
+@keyframes mv-rot{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.mv{animation:none}}

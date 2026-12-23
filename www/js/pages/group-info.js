@@ -76,7 +76,8 @@ export async function groupInfoPage(root, params, ctx) {
     try {
       const rows = await sb.from('group_messages').select('id,media_url,media_type').eq('group_id', id).in('media_type', ['image', 'video']).order('created_at', { ascending: false }).limit(60);
       if (!rows.length) return body.append(h('div', { class: 'empty small' }, icon('image', 36), h('p', null, 'لا توجد صور أو فيديوهات بعد')));
-      body.append(h('div', { class: 'gi-grid' }, rows.map((r) => r.media_type === 'video' ? h('video', { src: r.media_url, preload: 'metadata', controls: true }) : h('img', { src: r.media_url, alt: '', loading: 'lazy', onclick: () => viewImage(r.media_url) }))));
+      const pics = rows.filter((r) => r.media_type !== 'video').map((r) => ({ src: r.media_url, type: 'image' }));
+      body.append(h('div', { class: 'gi-grid' }, rows.map((r) => r.media_type === 'video' ? h('video', { src: r.media_url, preload: 'metadata', controls: true }) : h('img', { src: r.media_url, alt: '', loading: 'lazy', onclick: () => viewImage(r.media_url, { items: pics, index: pics.findIndex((x) => x.src === r.media_url) }) }))));
     } catch (e) { body.append(h('div', { class: 'empty small' }, groupError(e))); }
   }
 

@@ -2,6 +2,7 @@ import { sharePostSheet } from './share.js';
 import { h, icon, avatar, toast, sheet, actionSheet, confirmBox, timeAgo, compact, badge, verifiedBadge, clear } from '../lib/dom.js';
 import { sb, state, hasPerm, feature, POST_SELECT, PROFILE_MINI } from '../api.js';
 import { arabicError } from '../lib/supabase-lite.js';
+import { openMediaViewer } from '../lib/media-viewer.js';
 
 export function go(hash) { location.hash = hash; }
 
@@ -182,9 +183,10 @@ export function postCard(post, { onDeleted, detail = false } = {}) {
   return card;
 }
 
-export function viewImage(src) {
-  const o = h('div', { class: 'lightbox', onclick: () => o.remove() }, h('img', { src, alt: '' }));
-  document.body.append(o);
+// Full-screen viewer (pinch / double-tap zoom, swipe down to close). `opts.items` + `opts.index` let a gallery swipe between pictures.
+export function viewImage(src, opts = {}) {
+  const items = opts.items?.length ? opts.items : [{ src, type: 'image' }];
+  openMediaViewer({ items, index: opts.index || 0 });
 }
 
 export async function fetchPostById(id) {

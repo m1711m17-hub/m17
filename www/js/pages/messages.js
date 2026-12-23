@@ -3,7 +3,8 @@ import { sb, state, uploadMedia, uploadAudio, refreshBadges, PROFILE_MINI, verif
 import { POLL_CHAT_MS } from '../config.js';
 import { headerBar, bellButton } from './home.js';
 import { userRow } from './explore.js';
-import { blockUser, reportDialog, viewImage } from './postcard.js';
+import { blockUser, reportDialog } from './postcard.js';
+import { openMessageMedia, chatMediaTile } from '../lib/media-viewer.js';
 import { createRecorder, recorderSupported, voiceBubble, fmtDur, decodeWave } from '../lib/voice.js';
 import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
 import { openCamera, cameraSupported } from './camera.js';
@@ -411,6 +412,10 @@ export async function chatPage(root, params) {
   const draftSet = (v) => { try { v ? localStorage.setItem(DRAFT, v) : localStorage.removeItem(DRAFT); } catch {} };
 
   const msgs = h('div', { class: 'chat-msgs' });
+  // photos change height when they finish loading: stay glued to the bottom unless the reader scrolled up
+  let stick = true;
+  msgs.addEventListener('scroll', () => { stick = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 140; }, { passive: true });
+  const onMediaLoad = () => { if (stick) msgs.scrollTop = msgs.scrollHeight; };
   // Apply the wallpaper from the app root so Android WebView resolves it reliably.
   msgs.style.backgroundColor = '#030b20';
   msgs.style.backgroundImage = "linear-gradient(rgba(2,8,24,.16),rgba(2,8,24,.16)),url('assets/nexora-chat-wallpaper.webp')";
@@ -624,6 +629,8 @@ export async function chatPage(root, params) {
     const kids = [];
     const liveShare = readLiveShare(m.body);
     const call = readCallEvent(m.body);
+    const meta = h('div', { class: 'b-meta' }, pending ? '…' : hhmm(m.created_at), mine ? (m.read_at ? ' ✓✓' : m.delivered_at ? ' ✓' : '') : '');
+    let mediaOnly = false;
     if (m.deleted_all) {
       kids.push(h('div', { class: 'b-text deleted-note' }, '🚫 تم حذف هذه الرسالة'));
       kids.push(h('div', { class: 'b-meta' }, hhmm(m.created_at)));
@@ -662,11 +669,15 @@ export async function chatPage(root, params) {
       else if (typeof m.sticker === 'string' && m.sticker.startsWith('u:')) kids.push(h('div', { class: 'muted small unsupported-sticker' }, 'ملصق غير مدعوم'));
       else if (m.sticker) { const st = stickerParts(m.sticker); kids.push(h('div', { class: 'sticker-msg', style: { '--sc': st.color || '#2f6bff' } }, h('span', { class: 'se' }, st.emoji), st.label ? h('span', { class: 'sl' }, st.label) : null)); }
       if (m.audio_url) kids.push(voiceBubble(m, { mine }));
-      if (m.media_url) kids.push(m.media_type === 'video' ? h('video', { src: m.media_url, controls: true, playsinline: true, preload: 'metadata' }) : h('img', { src: m.media_url, alt: '', onclick: () => viewImage(m.media_url) }));
+      if (m.media_url) {
+        // only a photo / video (no text, quote, story reply...) => no bubble: the tile sits on the wallpaper with the time over the picture
+        mediaOnly = !m.body && !m.reply_to && !m.audio_url && !m.sticker && !m.story_id && !m.story_preview;
+        kids.push(chatMediaTile(m, { open: () => openMessageMedia([...seen.values()], m, nameOf), meta: mediaOnly ? meta : null, onLoad: onMediaLoad }));
+      }
       if (m.body) kids.push(h('div', { class: 'b-text' }, ...bodyParts(m.body)));
     }
-    kids.push(h('div', { class: 'b-meta' }, pending ? '…' : hhmm(m.created_at), mine ? (m.read_at ? ' ✓✓' : m.delivered_at ? ' ✓' : '') : ''));
-    return h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (call ? ' call-event' : '') + (m.sticker ? ' bare' : '') + (m.audio_url ? ' has-voice' : '') + (pending ? ' pending' : ''), 'data-id': m.id }, ...kids);
+    if (!mediaOnly) kids.push(meta);
+    return h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (call ? ' call-event' : '') + (m.sticker ? ' bare' : '') + (mediaOnly ? ' media-only' : '') + (m.audio_url ? ' has-voice' : '') + (pending ? ' pending' : ''), 'data-id': m.id }, ...kids);
   }
 
   // ---- message actions: long-press menu, reply, forward, delete, copy, multi-select ----
@@ -677,13 +688,13 @@ export async function chatPage(root, params) {
   };
   function wireBubble(el, m, pending) {
     if (pending || !isReal(m)) return;
-    let timer = null, sx0 = 0, sy0 = 0, fired = false, swiping = false, swipeDx = 0, pointerId = null;
+    let timer = null, sx0 = 0, sy0 = 0, fired = false, swiping = false, swipeDx = 0, pointerId = null, downTarget = null;
     el.style.touchAction = 'pan-y';
     const clearPress = () => { clearTimeout(timer); timer = null; el.classList.remove('pressing'); };
     const resetSwipe = () => { el.style.transition = 'transform .16s ease'; el.style.transform = ''; swiping = false; swipeDx = 0; };
     el.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
-      fired = false; swiping = false; swipeDx = 0; pointerId = e.pointerId;
+      fired = false; swiping = false; swipeDx = 0; pointerId = e.pointerId; downTarget = e.target;
       sx0 = e.clientX; sy0 = e.clientY; el.classList.add('pressing');
       try { el.setPointerCapture(e.pointerId); } catch {}
       timer = setTimeout(() => { fired = true; clearPress(); try { navigator.vibrate?.(15); } catch {} if (selMode) toggleSel(m.id); else openMenu(seen.get(m.id) || m); }, 430);
@@ -717,7 +728,12 @@ export async function chatPage(root, params) {
       clearPress(); resetSwipe(); pointerId = null;
     });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); });
-    el.addEventListener('click', (e) => { if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); return; } if (selMode) { e.preventDefault(); e.stopPropagation(); toggleSel(m.id); } }, true);
+    el.addEventListener('click', (e) => {
+      if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (selMode) { e.preventDefault(); e.stopPropagation(); toggleSel(m.id); return; }
+      // with a mouse, Chrome sends the click to the element that captured the pointer (this bubble): pass it on to the photo / video that was pressed
+      if (e.target === el && downTarget?.closest) { const tile = downTarget.closest('.chat-media'); if (tile && el.contains(tile)) { e.stopPropagation(); tile.__open?.(); } }
+    }, true);
   }
   function openMenu(m) {
     const mine = m.sender_id === state.me.id, call = !!readCallEvent(m.body);

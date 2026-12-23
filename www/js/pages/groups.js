@@ -3,7 +3,7 @@ import { sb, state, PROFILE_MINI, rt, bus, uploadMedia, uploadAudio } from '../a
 import { headerBar, bellButton } from './home.js';
 import { pickPeople } from './people.js';
 import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
-import { viewImage } from './postcard.js';
+import { openMessageMedia, chatMediaTile } from '../lib/media-viewer.js';
 import { createRecorder, recorderSupported, voiceBubble, fmtDur } from '../lib/voice.js';
 
 export function groupAvatar(group, size = 50) {
@@ -171,6 +171,10 @@ export async function groupChatPage(root, params) {
   }
 
   const messages = h('div', { class: 'chat-msgs' });
+  // photos change height when they finish loading: stay glued to the bottom unless the reader scrolled up
+  let stick = true;
+  messages.addEventListener('scroll', () => { stick = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 140; }, { passive: true });
+  const onMediaLoad = () => { if (stick) messages.scrollTop = messages.scrollHeight; };
   const input = h('textarea', { class: 'input chat-input', rows: 1, maxlength: 2000, placeholder: 'اكتب رسالة للمجموعة...' });
   const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال الرسالة', onclick: () => send() }, icon('send', 22));
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
@@ -217,15 +221,28 @@ export async function groupChatPage(root, params) {
       else if (typeof m.sticker === 'string' && m.sticker.startsWith('u:')) kids.push(h('div', { class: 'muted small unsupported-sticker' }, 'ملصق غير مدعوم'));
       else if (m.sticker) { const st = stickerParts(m.sticker); kids.push(h('div', { class: 'sticker-msg', style: { '--sc': st.color || '#2f6bff' } }, h('span', { class: 'se' }, st.emoji), st.label ? h('span', { class: 'sl' }, st.label) : null)); }
     if (m.audio_url) kids.push(voiceBubble(m, { mine }));
-    if (m.media_url) kids.push(m.media_type === 'video' ? h('video', { src: m.media_url, controls: true, playsinline: true, preload: 'metadata' }) : h('img', { src: m.media_url, alt: '', onclick: () => viewImage(m.media_url) }));
+    // a message that is only a photo / video has no bubble: the tile sits on the wallpaper with the time over the picture
+    const mediaOnly = !!m.media_url && !m.body && !m.reply_to && !m.audio_url && !m.sticker;
+    const meta = h('div', { class: 'b-meta' }, hhmm(m.created_at));
+    if (m.media_url) kids.push(chatMediaTile(m, { open: () => openMessageMedia([...seen.values()], m, nameOfRow), meta: mediaOnly ? meta : null, onLoad: onMediaLoad }));
     if (m.body) kids.push(h('div', { class: 'b-text' }, m.body));
-    kids.push(h('div', { class: 'b-meta' }, hhmm(m.created_at)));
-    const el = h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (m.sticker ? ' bare' : '') + (m.audio_url ? ' has-voice' : ''), 'data-id': m.id }, ...kids);
-    el.addEventListener('click', (e) => { if (e.target.closest('button,video,img,.voice-msg,a')) return; openMsgMenu(m); });
-    let pt = null; el.addEventListener('pointerdown', () => { pt = setTimeout(() => openMsgMenu(m), 450); });
-    ['pointerup', 'pointerleave', 'pointermove'].forEach((ev) => el.addEventListener(ev, () => clearTimeout(pt)));
+    if (!mediaOnly) kids.push(meta);
+    const el = h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (m.sticker ? ' bare' : '') + (mediaOnly ? ' media-only' : '') + (m.audio_url ? ' has-voice' : ''), 'data-id': m.id }, ...kids);
+    // long press = message menu; the click that follows the release must not also open the picture
+    let pt = null, fired = false, px = 0, py = 0;
+    const stopPress = () => { clearTimeout(pt); pt = null; };
+    el.addEventListener('pointerdown', (e) => { fired = false; px = e.clientX; py = e.clientY; stopPress(); pt = setTimeout(() => { pt = null; fired = true; openMsgMenu(m); }, 450); });
+    el.addEventListener('pointermove', (e) => { if (pt && Math.hypot(e.clientX - px, e.clientY - py) > 10) stopPress(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, stopPress));
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    el.addEventListener('click', (e) => {
+      if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (e.target.closest('button,video,img,.voice-msg,a')) return;
+      openMsgMenu(m);
+    }, true);
     return el;
   }
+  const nameOfRow = (r) => (r.sender_id === state.me.id ? 'أنت' : (people.get(r.sender_id)?.display_name || people.get(r.sender_id)?.username || 'عضو'));
 
   function openMsgMenu(m) {
     const mine = m.sender_id === state.me.id;
