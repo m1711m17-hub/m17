@@ -173,7 +173,7 @@ export function composePage(root, params) {
   }
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
   if (mode === 'story') { tabP.hidden = true; tabS.hidden = true; publish.textContent = 'إضافة القصة'; }
-  directStory = mode === 'story' && !!pending.story && !!pending.file;
+  directStory = mode === 'story' && !!pending.story && !!pending.file && vis !== 'custom' && feature('stories');
   if (mode === 'story') pending.story = false;
   root.append(headerBar(mode === 'story' ? 'إضافة قصة' : 'نشر', { right: [publish] }),
     h('div', { class: 'page' }, h('div', { class: 'seg', hidden: mode === 'story' }, tabP, tabS), storyBox,
