@@ -14,6 +14,7 @@ export function composePage(root, params) {
   let capcutInspection = null, capcutGeneration = 0, capcutSearchQuery = '', capcutSearchPromise = null;
   let vis = ['everyone', 'followers', 'custom'].includes(state.me.story_default) ? state.me.story_default : 'everyone';
   let allowed = new Set();
+  let directStory = false;
   const text = h('textarea', { class: 'input big', rows: 5, maxlength: 2000, placeholder: 'بماذا تفكر؟' });
   const overlay = h('input', { class: 'input', maxlength: 120, placeholder: 'نص فوق الصورة/الفيديو (اختياري)' });
   const textStory = h('textarea', { class: 'sv-compose-text', rows: 5, maxlength: 280, placeholder: 'اكتب حالتك...' });
@@ -167,16 +168,19 @@ export function composePage(root, params) {
       bar.firstChild.style.width = '100%';
       toast(mode === 'post' ? 'تم نشر المنشور' : 'تمت إضافة الحالة', 'ok');
       location.hash = '#/home';
-    } catch (e) { toast(e.message, 'err'); bar.style.display = 'none'; }
+    } catch (e) { toast(e.message, 'err'); bar.style.display = 'none'; if (directStory) root.hidden = false; }
     finally { publish.disabled = false; publish.classList.remove('loading'); }
   }
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
   if (mode === 'story') { tabP.hidden = true; tabS.hidden = true; publish.textContent = 'إضافة القصة'; }
+  directStory = mode === 'story' && !!pending.story && !!pending.file;
+  if (mode === 'story') pending.story = false;
   root.append(headerBar(mode === 'story' ? 'إضافة قصة' : 'نشر', { right: [publish] }),
     h('div', { class: 'page' }, h('div', { class: 'seg', hidden: mode === 'story' }, tabP, tabS), storyBox,
       h('div', { class: 'row gap top' }, text), overlay, prev, capcutStatus, bar, mediaBtns,
       h('p', { class: 'muted small' }, 'الصور حتى 15 ميغابايت، والفيديو حتى 50 ميغابايت.')));
   paintMusic(); paintVis(); paintBg(); set(mode);
   if (pending.file) { file = pending.file; pending.file = null; sKind = 'media'; setKind('media'); previewUrl = URL.createObjectURL(file); paintPrev(); }
+  if (directStory) { root.hidden = true; submit(); }
   return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
 }
