@@ -40,3 +40,17 @@
  .home-feed-tab{min-height:64px;padding:0 4px;gap:5px;font-size:.82rem}.home-feed-tab .ico{width:22px;height:22px}
  .home-page .act{gap:5px;padding-inline:7px}
 }
+
+/* Horizontal stories with a prominent create-story tile */
+.home-page .stories-bar{direction:rtl;display:flex;flex-direction:row;align-items:flex-start;gap:13px;min-height:0;padding:2px 0 15px;margin:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.home-page .stories-bar::-webkit-scrollbar{display:none}
+.home-page .story-create-card{width:112px;min-width:112px;height:146px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;border:1.5px solid #168cff;border-radius:25px;background:linear-gradient(155deg,#071b40 0%,#10154a 62%,#17103e 100%);color:#fff;box-shadow:inset 0 0 18px rgba(20,119,255,.18),0 0 13px rgba(0,112,255,.32)}
+.home-page .story-create-plus{width:55px;height:55px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#08c7f2,#2368ff 62%,#7939ed);box-shadow:0 0 17px rgba(0,144,255,.55);color:#fff}
+.home-page .story-create-label{font-size:.9rem;font-weight:700;white-space:nowrap;color:#eaf1ff}
+.home-page .story-item{width:94px;min-width:94px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;color:#edf2ff;font-size:.84rem}
+.home-page .story-item .story-ring{width:88px;height:88px;padding:4px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#08c8ff,#246bff 55%,#883cff);box-shadow:0 0 12px rgba(0,118,255,.25)}
+.home-page .story-item .story-ring.seen{background:linear-gradient(135deg,#53617e,#333e5b)}
+.home-page .story-item .story-ring .avatar{width:80px;height:80px;border:3px solid #070d20}
+.home-page .story-item>span{max-width:90px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-page .home-composer{margin-bottom:12px}
+@media(max-width:380px){.home-page .story-create-card{width:100px;min-width:100px;height:136px}.home-page .story-item{width:84px;min-width:84px}.home-page .story-item .story-ring{width:80px;height:80px}.home-page .story-item .story-ring .avatar{width:72px;height:72px}}
