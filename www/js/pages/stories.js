@@ -38,24 +38,29 @@ export async function loadStoryGroups(followIds) {
   return groups;
 }
 
-export function storyBar(groups, onChange, { createLabel = 'حالتي' } = {}) {
+export function storyBar(groups, onChange, { createLabel = 'إنشاء قصة' } = {}) {
   const bar = h('div', { class: 'stories-bar' });
   const mine = groups.find((g) => g.author.id === state.me.id);
-  const own = h('div', { class: 'story-item' },
-    h('button', { class: 'story-ring-btn', 'aria-label': mine ? 'حالتي' : createLabel, onclick: () => (mine ? openViewer(groups, groups.indexOf(mine), onChange) : null) },
-      h('div', { class: 'story-ring' + (mine ? '' : ' none') }, avatar(state.me, 58))),
-    h('button', { class: 'story-plus', type: 'button', 'aria-label': 'إضافة قصة', onclick: async (e) => {
-      e.stopPropagation();
-      const files = await pickFromGallery({ image: true, video: true, multiple: false, label: 'التالي' });
-      if (!files?.length) return;
-      pending.file = files[0]; pending.story = true; location.hash = '#/story-create';
-    } }, icon('plus', 14)),
-    h('span', null, mine ? 'حالتي' : createLabel));
-  bar.append(own);
+  const addStory = async (e) => {
+    e?.stopPropagation?.();
+    const files = await pickFromGallery({ image: true, video: true, multiple: false, label: 'التالي' });
+    if (!files?.length) return;
+    pending.file = files[0]; pending.story = true; location.hash = '#/story-create';
+  };
+  bar.append(h('button', { class: 'story-create-card', type: 'button', 'aria-label': 'إنشاء قصة', onclick: addStory },
+    h('span', { class: 'story-create-plus' }, icon('plus', 30)),
+    h('span', { class: 'story-create-label' }, createLabel)));
+  if (mine) {
+    const mi = groups.indexOf(mine);
+    bar.append(h('button', { class: 'story-item', type: 'button', onclick: () => openViewer(groups, mi, onChange) },
+      h('div', { class: 'story-ring' }, avatar(state.me, 58)),
+      h('span', null, 'حالتي')));
+  }
   groups.forEach((g, i) => {
     if (g.author.id === state.me.id) return;
-    bar.append(h('button', { class: 'story-item', onclick: () => openViewer(groups, i, onChange) },
-      h('div', { class: 'story-ring' + (g.allViewed ? ' seen' : '') }, avatar(g.author, 58)), h('span', null, g.author.display_name || g.author.username)));
+    bar.append(h('button', { class: 'story-item', type: 'button', onclick: () => openViewer(groups, i, onChange) },
+      h('div', { class: 'story-ring' + (g.allViewed ? ' seen' : '') }, avatar(g.author, 58)),
+      h('span', null, g.author.display_name || g.author.username)));
   });
   return bar;
 }
