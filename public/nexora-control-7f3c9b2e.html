@@ -368,13 +368,13 @@ async function loadClientErrors(){
 $("clientErrorsRefresh").addEventListener("click",loadClientErrors);
 async function loadSystemHistory(){try{const d=await admin({action:"list_system_checks"});systemCheckRows=d.checks||[];renderSystemHistory()}catch(e){$("systemCheckHistory").innerHTML='<div class="empty">تعذر تحميل السجل المركزي: '+String(e.message||"خطأ")+'</div>'}}
 async function runSystemCheck(){
- const box=$("systemCheckCards"),status=$("systemCheckStatus"),btn=$("systemCheckButton");btn.disabled=true;btn.textContent="جارٍ الفحص…";status.textContent="يتم اختبار واجهة API وطلب الإحصائيات عبرها…";
+ const box=$("systemCheckCards"),status=$("systemCheckStatus"),btn=$("systemCheckButton");btn.disabled=true;btn.textContent="جارٍ الفحص…";status.textContent="يتم اختبار واجهة API وقراءة خفيفة من قاعدة البيانات…";
  const setCard=(label,ok,detail)=>{const card=document.createElement("article");card.className="stat glass";const title=document.createElement("label");title.textContent=label;const value=document.createElement("strong");value.textContent=ok?"متصل":"تعذّر الاتصال";value.style.color=ok?"#15966f":"#c34461";const small=document.createElement("small");small.textContent=detail;card.append(title,value,small);return card};
  box.replaceChildren();
  let apiOk=false,dbOk=false,apiMs=0,dbMs=0,apiDetail="",dbDetail="";
  try{const start=performance.now();const response=await fetch(endpoint,{method:"OPTIONS",headers:{"apikey":publicKey}});apiMs=Math.round(performance.now()-start);apiOk=response.ok||response.status===204;apiDetail="HTTP "+response.status+" · "+apiMs+" ms"}catch(e){apiDetail="فشل الاتصال بالشبكة"};
- try{const start=performance.now();await admin({action:"stats_range",days:1});dbMs=Math.round(performance.now()-start);dbOk=true;dbDetail="طلب stats_range ناجح عبر API · "+dbMs+" ms (يشمل تنفيذ الوظيفة وقراءة البيانات)"}catch(e){dbDetail=(e.message||"فشل الاستعلام").slice(0,110)}
- box.append(setCard("واجهة API",apiOk,apiDetail),setCard("طلب الإحصائيات (API + DB)",dbOk,dbDetail));
+ try{const started=performance.now();const probe=await admin({action:"health_probe"});const requestMs=Math.round(performance.now()-started);dbMs=Math.max(0,Number(probe.db_ms)||0);dbOk=probe.ok===true;dbDetail=(probe.db_detail||"فحص قاعدة البيانات")+" · زمن قاعدة البيانات: "+dbMs+" ms · زمن الطلب الكامل: "+requestMs+" ms"}catch(e){dbDetail=(e.message||"فشل فحص قاعدة البيانات").slice(0,110)}
+ box.append(setCard("واجهة API",apiOk,apiDetail),setCard("فحص قاعدة البيانات الخفيف",dbOk,dbDetail));
  status.textContent="آخر فحص: "+new Date().toLocaleString("ar")+" · هذه نتيجة لحظية وليست مراقبة مستمرة.";
  try{const rows=JSON.parse(localStorage.getItem("nexora_system_checks")||"[]");rows.unshift({at:new Date().toISOString(),apiOk,dbOk,apiMs,dbMs});localStorage.setItem("nexora_system_checks",JSON.stringify(rows.slice(0,30)))}catch{}
  try{await admin({action:"save_system_check",api_ok:apiOk,db_ok:dbOk,api_ms:apiMs,db_ms:dbMs,api_detail:apiDetail,db_detail:dbDetail});status.textContent+=" · تم حفظ النتيجة مركزياً."}catch(e){status.textContent+=" · تعذر حفظها مركزياً: "+(e.message||"خطأ")}
@@ -382,7 +382,7 @@ async function runSystemCheck(){
  btn.disabled=false;btn.textContent="إعادة الفحص";
 }
 $("systemCheckButton").addEventListener("click",runSystemCheck);
-$("systemHistoryExport").addEventListener("click",()=>{const rows=systemCheckRows;if(!rows.length){$("systemCheckStatus").textContent="لا يوجد سجل مركزي لتصديره.";return}const data=[["التاريخ","الموظف","API","API ms","Stats request (API + DB)","Request ms"],...rows.map(r=>[r.created_at,r.admin_username,r.api_ok?"متصل":"متعذر",r.api_ms,r.db_ok?"متصلة":"متعذرة",r.db_ms])];const csv="\\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="nexora-system-checks.csv";a.click();URL.revokeObjectURL(a.href)});
+$("systemHistoryExport").addEventListener("click",()=>{const rows=systemCheckRows;if(!rows.length){$("systemCheckStatus").textContent="لا يوجد سجل مركزي لتصديره.";return}const data=[["التاريخ","الموظف","API","API ms","Database probe (server)","Database ms"],...rows.map(r=>[r.created_at,r.admin_username,r.api_ok?"متصل":"متعذر",r.api_ms,r.db_ok?"متصلة":"متعذرة",r.db_ms])];const csv="\\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="nexora-system-checks.csv";a.click();URL.revokeObjectURL(a.href)});
 loadSystemHistory();loadClientErrors();
 
 let advancedSystemsBusy=false;
