@@ -10,6 +10,7 @@ on:
       - "native/**"
       - "package.json"
       - "capacitor.config.json"
+      - "docs/ios-port-status.md"
       - ".github/workflows/ios-build.yml"
 
 permissions:
