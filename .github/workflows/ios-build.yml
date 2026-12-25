@@ -11,6 +11,7 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - "docs/ios-port-status.md"
+      - "docs/ios-voip-integration-plan.md"
       - ".github/workflows/ios-build.yml"
 
 permissions:
