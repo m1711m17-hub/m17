@@ -18,7 +18,8 @@ let nativeCameraAccess;
 function cameraAccessPlugin() {
   try {
     const C = window.Capacitor;
-    if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+    // NexoraCameraAccess is registered by the Android MainActivity only.
+    if (!C || !C.isNativePlatform || !C.isNativePlatform() || C.getPlatform?.() !== 'android') return null;
     // Use the plugin proxy installed by Capacitor's native bridge first.
     // The global bridge in a plain ES module does not always expose registerPlugin().
     if (!nativeCameraAccess) nativeCameraAccess = C.Plugins?.NexoraCameraAccess || (C.registerPlugin ? C.registerPlugin('NexoraCameraAccess') : null);
