@@ -5,7 +5,9 @@
   "description": "M17 - Arabic social app (Capacitor + Supabase)",
   "scripts": {
     "serve": "python3 -m http.server 8099 --directory www",
-    "sync": "npx cap sync android"
+    "sync": "npx cap sync",
+    "sync:android": "npx cap sync android",
+    "sync:ios": "npx cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
@@ -13,6 +15,7 @@
     "@capacitor/core": "^6.1.2",
     "@capacitor/push-notifications": "^6.0.3",
     "@capacitor/app": "^6.0.2",
-    "@capacitor/browser": "^6.0.4"
+    "@capacitor/browser": "^6.0.4",
+    "@capacitor/ios": "^6.1.2"
   }
 }
