@@ -304,6 +304,9 @@ function openLiveInner() {
   }
   async function cam() {
     try {
+      // Ask the native Capacitor permission bridge before WebView getUserMedia.
+      // This keeps the Live camera flow consistent with the in-app camera screen.
+      await requestCameraAccess();
       s.stream?.getTracks().forEach((t) => t.stop());
       s.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: s.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
       if (s.ended || s.mode !== 'camera') { s.stream.getTracks().forEach((t) => t.stop()); s.stream = null; return; }
