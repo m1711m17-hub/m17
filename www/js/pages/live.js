@@ -239,6 +239,8 @@ function openLiveInner() {
         try { await sb.rpc('end_live', { p_id: s.id }); } catch {}
       }
       finish();
+      // Let Android release the LIVE camera session before the recorder requests it again.
+      await new Promise((resolve) => setTimeout(resolve, 350));
       openRecorder({ onLive: () => openLive() });
     } }, 'الكاميرا'),
     h('button', { class: 'on', type: 'button' }, 'LIVE'));
