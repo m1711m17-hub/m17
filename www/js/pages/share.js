@@ -89,7 +89,10 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
       post.media_type === 'video' && post.media_url ? act('تنزيل', icon('download', 24), async () => {
         try {
           const cap = window.Capacitor;
-          const plugin = cap?.Plugins?.NexoraVideoDownload || (cap?.registerPlugin ? cap.registerPlugin('NexoraVideoDownload') : null);
+          // The watermark downloader is an Android-only native plugin.
+          const plugin = cap?.getPlatform?.() === 'android'
+            ? (cap.Plugins?.NexoraVideoDownload || (cap.registerPlugin ? cap.registerPlugin('NexoraVideoDownload') : null))
+            : null;
           if (!cap?.isNativePlatform?.() || !plugin?.downloadWithWatermark) {
             toast(cap?.getPlatform?.() === 'ios' ? 'تنزيل الفيديو بعلامة NEXORA غير متاح على iPhone حالياً' : 'تنزيل الفيديو بعلامة NEXORA متاح من تطبيق أندرويد', 'err');
             return;
