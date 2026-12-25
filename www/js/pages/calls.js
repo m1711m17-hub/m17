@@ -120,7 +120,7 @@ function onConnected(s) {
   if (s.connectedAt) { s.weak = false; s.local?.getAudioTracks().forEach((t) => { if (t.enabled === s.muted) t.enabled = !s.muted; }); paint(s); return; }
   s.stopRing?.(); s.stopRing = null; s.status = 'connected'; s.connectedAt = Date.now(); s.weak = false; s.local?.getAudioTracks().forEach((t) => (t.enabled = !s.muted));
   // Force the intended Android route when WebRTC becomes active; WebView may default to speaker.
-  if (window.Capacitor?.isNativePlatform?.()) AudioRoute.setSpeaker({ enabled: !!s.speaker }).catch((e) => console.warn('[NEXORA audio route]', e));
+  if (window.Capacitor?.getPlatform?.() === 'android') AudioRoute.setSpeaker({ enabled: !!s.speaker }).catch((e) => console.warn('[NEXORA audio route]', e));
   s.timers.push(setInterval(() => { s.local?.getAudioTracks().forEach((t) => { if (t.enabled === s.muted) t.enabled = !s.muted; }); const v = s.ui.remote; if (v && v.paused) v.play?.().catch(() => {}); const a = s.ui.remoteAudio; if (a && a.paused && s.remoteAudio.getAudioTracks().some((t) => t.readyState === 'live')) a.play?.().catch(() => {}); paint(s); }, 1000)); sendCtl(s); paint(s); attachRemote(s);
 }
 
@@ -242,7 +242,7 @@ function finish(s, text) {
   if (s.ended) return; s.ended = true; s.status = 'ended'; s.statusText = text;
   if (s.role === 'caller') writeCallMessage(s, text);
   s.timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); clearTimeout(s.lostTimer); s.stopRing?.();
-  try { if (window.Capacitor?.isNativePlatform?.()) AudioRoute.reset?.().catch(() => {}); } catch {}
+  try { if (window.Capacitor?.getPlatform?.() === 'android') AudioRoute.reset?.().catch(() => {}); } catch {}
   try { s.pc?.close(); } catch {} try { s.ui.remote?.pause?.(); s.ui.remoteAudio?.pause?.(); s.ui.remote.srcObject = null; s.ui.remoteAudio.srcObject = null; } catch {} try { s.local?.getTracks().forEach((t) => t.stop()); } catch {}
   paint(s); setTimeout(() => { s.ui.el?.remove(); if (cur === s) cur = null; bus.dispatchEvent(new CustomEvent('m17:call-ended')); }, 900);
   if (cur === s) cur = null; // free immediately so a new call can start; UI fades out
