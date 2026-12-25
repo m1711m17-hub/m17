@@ -46,6 +46,23 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription NEXORA needs camera access for live video, calls, and recording." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string NEXORA needs camera access for live video, calls, and recording." "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription NEXORA needs microphone access for live audio, calls, and recording." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string NEXORA needs microphone access for live audio, calls, and recording." "$PLIST"
 
+          # Register the custom URL scheme used by Supabase OAuth and app deep links.
+          python3 - <<'PY'
+          import plistlib
+          path = "ios/App/App/Info.plist"
+          with open(path, "rb") as file:
+              data = plistlib.load(file)
+          url_types = data.setdefault("CFBundleURLTypes", [])
+          scheme = "com.m17.social"
+          if not any(scheme in item.get("CFBundleURLSchemes", []) for item in url_types):
+              url_types.append({
+                  "CFBundleURLName": scheme,
+                  "CFBundleURLSchemes": [scheme],
+              })
+          with open(path, "wb") as file:
+              plistlib.dump(data, file)
+          PY
+
       - name: Show Xcode schemes
         run: xcodebuild -list -workspace ios/App/App.xcworkspace
 
