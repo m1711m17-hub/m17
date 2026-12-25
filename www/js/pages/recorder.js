@@ -293,7 +293,7 @@ export function openRecorder({ onLive, onClose } = {}) {
       window.addEventListener('unhandledrejection', captureRuntimeFailure, true);
       try {
         const mp = await import('../vendor/face-landmarker.bundle.mjs');
-        const wasmPath = recorderAsset('../../mediapipe/wasm/');
+        const wasmPath = recorderAsset('../../mediapipe/wasm').replace(/\/$/, '');
         const modelPath = recorderAsset('../../models/face_landmarker.task');
         const fileset = await mp.FilesetResolver.forVisionTasks(wasmPath);
         const options = { runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: false };
