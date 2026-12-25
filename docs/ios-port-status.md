@@ -35,3 +35,4 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 ## Important
 This is not yet a buildable or signed iOS app. The generated Xcode project, Swift plugin implementations, Apple signing, APNs backend delivery, and physical-device validation remain outstanding. Do not publish this branch as an iOS release yet.
 - The generated iOS `Info.plist` now includes the `com.m17.social` URL scheme used by Supabase OAuth callbacks and the app's existing deep links.
+- The iOS system file-picker fallback waits for the picker result after the app regains focus, avoiding an early cancellation race before WebKit emits the file-input `change` event.
