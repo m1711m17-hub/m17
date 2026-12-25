@@ -11,6 +11,13 @@ import { pending } from './quickcompose.js';
 import { openPublish } from './publish.js';
 import { EFFECTS, LandmarkSmoother, buildFrame, drawEffect, drawBeauty, drawGlobalBeauty, hasBeauty, renderPreview } from '../lib/face-fx.js';
 
+// Resolve recorder assets safely in both browser and Capacitor WebView contexts.
+const RECORDER_ASSET_BASE = (() => {
+  try { return new URL('./', import.meta.url); }
+  catch { return new URL('js/pages/recorder.js', document.baseURI); }
+})();
+const recorderAsset = (path) => new URL(path, RECORDER_ASSET_BASE).href;
+
 // فلاتر الألوان (تصنيفات مثل تيك توك): البورتريه / المناظر / الأجواء
 const FILTER_CATS = [['all', 'الكل'], ['portrait', 'البورتريه'], ['landscape', 'المناظر'], ['vibe', 'الأجواء']];
 const FILTERS = [
@@ -88,7 +95,7 @@ export function openRecorder({ onLive, onClose } = {}) {
   const engine = { state: 'idle', lm: null, promise: null, error: '' };
   const smoother = new LandmarkSmoother(), Pbuf = new Float32Array(478 * 2);
   let faceF = null, presence = 0, lastSeen = 0, lastDetect = 0, lastVT = -1, lastFrameT = performance.now(), lastThumbPaint = 0;
-  const faceImg = new Image(); faceImg.decoding = 'async'; faceImg.src = new URL('../../assets/cam-face.webp', import.meta.url).href;
+  const faceImg = new Image(); faceImg.decoding = 'async'; faceImg.src = recorderAsset('../../assets/cam-face.webp');
 
   // ---------- DOM ----------
   const video = h('video', { playsinline: true, autoplay: true, muted: true, style: { display: 'none' } }); video.muted = true; video.volume = 0;
@@ -132,7 +139,7 @@ export function openRecorder({ onLive, onClose } = {}) {
   const tBeauty = h('button', { class: 'rc-capture-tool rc-capture-beauty', type: 'button', 'aria-label': 'تجميل الوجه', onclick: () => openPanel('beauty') }, h('span', { class: 'rc-capture-icon' }, ico(P.beauty, 30, 1.7)), h('span', { class: 'rc-capture-label' }, 'تجميل الوجه'));
   // ثلاث دوائر معاينة (طبيعي / نظارة / أذنا قطة) + زر «الفلاتر» — نفس صور التصميم المرجعي
   const quickBtns = QUICK_FX.map((id, i) => h('button', { class: 'rc-qfx', type: 'button', 'data-fx': id, 'aria-label': EFFECTS.find((e) => e.id === id)?.name || id, onclick: () => setEffect(fxId === id ? 'none' : id) },
-    h('img', { alt: '', draggable: 'false', decoding: 'async', src: new URL(`../../assets/cam-q${i + 1}.webp`, import.meta.url).href })));
+    h('img', { alt: '', draggable: 'false', decoding: 'async', src: recorderAsset(`../../assets/cam-q${i + 1}.webp`) })));
   const filterPill = h('button', { class: 'rc-filter-pill', type: 'button', 'aria-label': 'الفلاتر', onclick: () => openPanel('filters') }, h('span', { class: 'rc-filter-ico', html: FILTER_ICON }), h('span', null, 'الفلاتر'));
   const qstack = h('div', { class: 'rc-qstack' }, ...quickBtns);
   const main = h('div', { class: 'rc-main' }, galBtn, tEffects, ring, tBeauty, qstack, filterPill);
@@ -276,8 +283,8 @@ export function openRecorder({ onLive, onClose } = {}) {
     engine.promise = (async () => {
       try {
         const mp = await import('../vendor/face-landmarker.bundle.mjs');
-        const wasmPath = new URL('../../mediapipe/wasm/', import.meta.url).href;
-        const modelPath = new URL('../../models/face_landmarker.task', import.meta.url).href;
+        const wasmPath = recorderAsset('../../mediapipe/wasm/');
+        const modelPath = recorderAsset('../../models/face_landmarker.task');
         const fileset = await mp.FilesetResolver.forVisionTasks(wasmPath);
         const options = { runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: false };
         try {
