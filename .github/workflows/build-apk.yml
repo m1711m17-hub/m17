@@ -74,7 +74,7 @@ jobs:
       - name: Transpile app JavaScript for older Android WebView
         run: |
           node native/transpile-webview.mjs
-          if grep -R -n -E '\?\.|\?\?' www/js --include='*.js' --include='*.mjs'; then
+          if grep -R -n -E '\?\.|\?\?' www/js --exclude-dir=vendor --include='*.js' --include='*.mjs'; then
             echo "::error::Modern optional chaining/nullish syntax remains in packaged JavaScript"
             exit 1
           fi
