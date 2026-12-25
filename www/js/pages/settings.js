@@ -162,9 +162,11 @@ export async function settingsPage(root, params, ctx) {
     }, { full: true });
   }
 
+  const isIOS = window.Capacitor?.getPlatform?.() === 'ios';
   box.append(h('h4', { class: 'sec' }, 'الإشعارات'), h('div', { class: 'card-list' },
-    row('music', 'نغمات التطبيق', 'تخصيص نغمة الرسائل والمكالمات واختيار ملفات من الهاتف', null, soundSettingsSheet),
-    row('bell', 'اختبار الإشعارات', 'يرسل إشعاراً حقيقياً إلى هذا الجهاز', null, async () => {
+    row('music', 'نغمات التطبيق', isIOS ? 'سيستخدم iPhone نغمات وإعدادات الإشعارات الخاصة بالنظام حالياً' : 'تخصيص نغمة الرسائل والمكالمات واختيار ملفات من الهاتف', null, isIOS ? () => toast('تخصيص نغمات إشعارات iPhone غير متاح حالياً', 'err') : soundSettingsSheet),
+    row('bell', 'اختبار الإشعارات', isIOS ? 'إشعارات iPhone بانتظار تفعيل APNs على الخادم' : 'يرسل إشعاراً حقيقياً إلى هذا الجهاز', null, async () => {
+      if (isIOS) return toast('لم يتم تفعيل إرسال إشعارات iPhone بعد؛ نحتاج إعداد APNs وربطه بالخادم', 'err');
       if (!pushSupported()) return toast('إشعارات Push تعمل داخل تطبيق Android فقط', 'err');
       await initPush();
       if (pushStatus.perm !== 'granted') return toast('صلاحية الإشعارات غير ممنوحة. فعّلها من إعدادات الهاتف ← التطبيقات ← M17 ← الإشعارات', 'err');
