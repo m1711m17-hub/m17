@@ -264,9 +264,10 @@ function mountUI(s) {
   paint(s);
 }
 async function toggleSpeaker(s) {
-  // Android WebView has no reliable setSinkId support; route through AudioManager.
-  if (!window.Capacitor?.isNativePlatform?.()) {
-    toast('تبديل مخرج الصوت متاح داخل تطبيق NEXORA على أندرويد فقط', 'err');
+  // The AudioRoute bridge currently exists only on Android. iOS manages
+  // WebRTC audio routing through AVAudioSession and has no custom route UI yet.
+  if (window.Capacitor?.getPlatform?.() !== 'android') {
+    toast('مخرج الصوت يديره النظام على هذا الجهاز حالياً');
     return;
   }
   const previous = !!s.speaker;
@@ -316,7 +317,9 @@ function paint(s) {
   if (!ended) {
     if (s.status === 'ringing') c.push(ctlBtn('reject', 'رفض', 'phoneoff', () => hangup(s, 'تم رفض المكالمة')), ctlBtn('accept', 'رد', s.kind === 'video' ? 'video' : 'phone', () => acceptCall(s)));
     else {
-      c.push(ctlBtn('', s.muted ? 'تشغيل الصوت' : 'كتم', s.muted ? 'micoff' : 'mic', () => toggleMute(s), s.muted), ctlBtn('', 'السماعة', 'speaker', () => toggleSpeaker(s), s.speaker));
+      c.push(ctlBtn('', s.muted ? 'تشغيل الصوت' : 'كتم', s.muted ? 'micoff' : 'mic', () => toggleMute(s), s.muted));
+      // Show the explicit speaker-route switch only where the native plugin exists.
+      if (window.Capacitor?.getPlatform?.() === 'android') c.push(ctlBtn('', 'السماعة', 'speaker', () => toggleSpeaker(s), s.speaker));
       if (s.kind === 'video') c.push(ctlBtn('', s.camOn ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا', s.camOn ? 'video' : 'videooff', () => toggleCam(s), !s.camOn), ctlBtn('', 'قلب', 'flip', () => flipCam(s)));
       c.push(ctlBtn('reject', 'إنهاء', 'phoneoff', () => hangup(s)));
     }
