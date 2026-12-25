@@ -6,8 +6,8 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 - Added platform guards so the iOS app does not invoke the Android-only APK installer, native clipboard bridge, or Android video-watermark plugin. iPhone update delivery is reserved for App Store/TestFlight.
 - Added `@capacitor/ios` at the same Capacitor 6.1.2 line as the existing Android/Core/CLI packages.
 - Added `sync:ios` and explicit `sync:android` scripts.
-- Camera permission helper now lets iOS WebKit request camera/microphone access through `getUserMedia`; Android continues to use `NexoraCameraAccess`.
-- Custom in-app gallery interception is now Android-only. iOS retains the native WebKit photo/file picker.
+- Camera permission helper now lets iOS WebKit request camera/microphone access through `getUserMedia`; the Android-only `NexoraCameraAccess` bridge is not registered or called on iOS. Android continues to use the native permission plugin.
+- Custom in-app gallery interception and the `NexoraGallery` bridge are Android-only. Camera, story, and other `pickFromGallery` flows use the iOS system photo/file picker and return selected `File` objects to the existing upload flow.
 - Android-only `AudioRoute` is no longer registered by the shared JS layer on iOS; iOS uses the system/WebRTC audio route.
 - The explicit speaker-route toggle is shown only on Android because the current `AudioRoute` bridge has no iOS implementation; iPhone audio routing remains system-managed.
 - iOS push registration currently captures the APNs token locally only, skips Android-only notification channels/custom sounds, and deliberately avoids writing APNs tokens into the FCM-only database table.
@@ -15,6 +15,7 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 ## iOS build automation
 - Added `.github/workflows/ios-build.yml`. It runs on pushes to this `ios/**` branch or manually from GitHub Actions, generates the Capacitor iOS project on a macOS runner, adds camera/microphone privacy descriptions, and builds an **unsigned iOS Simulator app**. A successful run uploads `nexora-ios-simulator-app` as a short-lived artifact.
 - This simulator artifact is for compile validation only. It is not an IPA, cannot be installed on a physical iPhone, and is not App Store/TestFlight signed.
+- Latest automatic runs were created for the recent iOS changes but ended as `cancelled` before any job steps were recorded. No successful simulator build or artifact has been verified yet.
 
 ## Required before a physical iPhone release
 1. For local builds, install the matching Node/npm dependencies on macOS and run `npx cap add ios` (the workflow performs this generation automatically).
