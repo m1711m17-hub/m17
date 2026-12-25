@@ -59,7 +59,14 @@ async function openFromPush(data) {
 
 async function saveToken(tok) {
   store.set(tok); pushStatus.token = true;
-  try { await sb.rpc('register_device_token', { tok, plat: window.Capacitor?.getPlatform?.() === 'ios' ? 'ios' : 'android' }); await syncNotificationChannels(); pushStatus.error = ''; }
+  // Capacitor's iOS registration token is an APNs token, while the current
+  // send-push Edge Function sends Firebase FCM tokens only. Do not store it
+  // in the FCM table until the backend has an APNs/FCM iOS delivery path.
+  if (window.Capacitor?.getPlatform?.() === 'ios') {
+    pushStatus.error = 'تم تسجيل الجهاز، لكن إشعارات iPhone تحتاج إعداد APNs وربط الخادم قبل تفعيل التسليم.';
+    return;
+  }
+  try { await sb.rpc('register_device_token', { tok, plat: 'android' }); await syncNotificationChannels(); pushStatus.error = ''; }
   catch (e) { pushStatus.error = 'تعذر حفظ رمز الجهاز: ' + e.message; }
 }
 
