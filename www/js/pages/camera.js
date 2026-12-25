@@ -25,11 +25,24 @@ function cameraAccessPlugin() {
     return nativeCameraAccess;
   } catch { return null; }
 }
-export async function requestCameraAccess() {
+export async function requestCameraAccess({ audio = true } = {}) {
+  const C = window.Capacitor;
+  const native = !!(C && C.isNativePlatform && C.isNativePlatform());
+  if (!native) return { camera: true, audio: true };
+
   const P = cameraAccessPlugin();
-  if (!P || !P.requestAccess) return;
+  if (!P || typeof P.requestAccess !== 'function') {
+    throw new Error('تعذّر الاتصال بخدمة صلاحيات الكاميرا في التطبيق. أغلق التطبيق وافتحه مجدداً، وإذا استمرت المشكلة يلزم تحديث APK.');
+  }
+
   const result = await P.requestAccess();
-  if (result && result.camera === false) throw new Error('لم تسمح باستخدام الكاميرا. فعّل صلاحية الكاميرا من إعدادات التطبيق.');
+  if (!result || result.camera !== true) {
+    throw new Error('لم تُمنح صلاحية الكاميرا. فعّل صلاحية الكاميرا من إعدادات التطبيق ثم أعد المحاولة.');
+  }
+  if (audio && result.audio !== true) {
+    throw new Error('لم تُمنح صلاحية الميكروفون. فعّل صلاحية الميكروفون من إعدادات التطبيق ثم أعد المحاولة.');
+  }
+  return result;
 }
 
 export const cameraSupported = () => !!navigator.mediaDevices?.getUserMedia;
@@ -118,11 +131,17 @@ export function openCamera({ onSend, allowVideo = true, sendLabel = 'إرسال'
   async function start() {
     stopStream(); msg.hidden = true;
     try {
-      await requestCameraAccess();
+      await requestCameraAccess({ audio: allowVideo });
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('الكاميرا غير مدعومة في إصدار WebView الحالي.');
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: allowVideo });
     } catch (e) {
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); } catch (e2) { msg.hidden = false; msg.textContent = e2?.name === 'NotAllowedError' || e?.message?.includes('صلاحية الكاميرا') ? 'لم تُمنح صلاحية الكاميرا. اسمح لـ NEXORA باستخدام الكاميرا من نافذة الصلاحيات، ثم أعد المحاولة.' : (e?.message || 'تعذّر تشغيل الكاميرا على هذا الجهاز. يمكنك الاختيار من المعرض.'); return; }
+      // Never retry getUserMedia after the native permission bridge denied or failed.
+      // A second request can hide the real Android permission/bridge error.
+      msg.hidden = false;
+      msg.textContent = e?.message || (e?.name === 'NotAllowedError'
+        ? 'لم تُمنح صلاحية الكاميرا. اسمح لـ NEXORA باستخدام الكاميرا ثم أعد المحاولة.'
+        : 'تعذّر تشغيل الكاميرا على هذا الجهاز. يمكنك الاختيار من المعرض.');
+      return;
     }
     if (closed) { stopStream(); return; }
     video.srcObject = stream; try { await video.play(); } catch {}
