@@ -69,7 +69,18 @@ jobs:
           cp -R node_modules/@mediapipe/tasks-vision/wasm/. www/mediapipe/wasm/
           # Android WebView may expose a process polyfill without Node's require().
           # Force MediaPipe's WASM loader to select the browser path in that environment.
-          node --input-type=module -e 'import fs from "node:fs"; for (const name of ["vision_wasm_internal.js","vision_wasm_nosimd_internal.js"]) { const p="www/mediapipe/wasm/"+name; let s=fs.readFileSync(p,"utf8"); const before="var ENVIRONMENT_IS_NODE=globalThis.process?.versions?.node&&globalThis.process?.type!=\\"renderer\\";"; const after="var ENVIRONMENT_IS_NODE=typeof require===\\"function\\"&&globalThis.process?.versions?.node&&globalThis.process?.type!=\\"renderer\\";"; if(!s.includes(before)) throw new Error("Unexpected MediaPipe loader in "+name); fs.writeFileSync(p,s.replace(before,after)); console.log("Patched browser runtime:",name); }'
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const name of ['vision_wasm_internal.js', 'vision_wasm_nosimd_internal.js']) {
+            const file = 'www/mediapipe/wasm/' + name;
+            let source = fs.readFileSync(file, 'utf8');
+            const before = 'var ENVIRONMENT_IS_NODE=globalThis.process?.versions?.node&&globalThis.process?.type!="renderer";';
+            const after = 'var ENVIRONMENT_IS_NODE=typeof require==="function"&&globalThis.process?.versions?.node&&globalThis.process?.type!="renderer";';
+            if (!source.includes(before)) throw new Error('Unexpected MediaPipe loader in ' + name);
+            fs.writeFileSync(file, source.replace(before, after));
+            console.log('Patched browser runtime:', name);
+          }
+          NODE
           curl -fL --retry 3 --retry-delay 2 "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" -o www/models/face_landmarker.task
           test -s www/js/vendor/face-landmarker.bundle.mjs
           test -s www/models/face_landmarker.task
