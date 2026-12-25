@@ -1,5 +1,7 @@
 const cap = window.Capacitor;
-const UpdateInstaller = cap?.registerPlugin ? cap.registerPlugin('UpdateInstaller') : { openDownload: async () => { throw new Error('native only'); } };
+const UpdateInstaller = cap?.getPlatform?.() === 'android' && cap?.registerPlugin
+  ? cap.registerPlugin('UpdateInstaller')
+  : { openDownload: async () => { throw new Error('Android installer unavailable on this platform'); } };
 const App = cap?.Plugins?.App || { getInfo: async () => ({ version: '0' }) };
 import { sb } from './api.js';
 const MANIFEST_URL = 'https://raw.githubusercontent.com/m1711m17-hub/m17/update-info/update.json';
@@ -9,6 +11,13 @@ let lastCheck = 0;
 export const updateState = { info: null, current: null, error: null };
 export function openExternal(url) {
   if (!/^https:\/\//i.test(url || '')) return Promise.reject(new Error('bad url'));
+  if (cap?.getPlatform?.() !== 'android') {
+    const browser = cap?.Plugins?.Browser;
+    if (browser?.open) return browser.open({ url });
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!opened) throw new Error('تعذّر فتح الرابط');
+    return;
+  }
   return UpdateInstaller.openDownload({ url }).catch(() => { window.open(url, '_blank'); });
 }
 let waCache;
@@ -71,6 +80,12 @@ function showUpdate(info) {
 }
 
 export async function checkForUpdates({ force = false } = {}) {
+  // The current release manifest points to an Android APK. Never offer that
+  // installer to iOS users; iOS updates must come through TestFlight/App Store.
+  if (cap?.getPlatform?.() === 'ios') {
+    updateState.error = 'تحديثات iPhone ستكون عبر App Store أو TestFlight.';
+    return null;
+  }
   if (!force && Date.now() - lastCheck < CHECK_EVERY) return updateState.info;
   lastCheck = Date.now();
   try {
