@@ -13,6 +13,9 @@ const getChannel = (kind) => { try { return localStorage.getItem(SOUND_CHANNEL_K
 
 export async function applyNotificationSound(kind) {
   if (kind !== 'message' && kind !== 'call') throw new Error('نوع النغمة غير معروف');
+  if (window.Capacitor?.getPlatform?.() === 'ios') {
+    throw new Error('تخصيص نغمة الإشعارات غير متاح حالياً على iPhone؛ سيستخدم النظام النغمة الافتراضية.');
+  }
   const plugin = window.Capacitor?.Plugins?.NotificationSound;
   if (!plugin) throw new Error('حدّث تطبيق M17 لتفعيل نغمة الإشعارات');
   let channelId = kind === 'call' ? 'm17_calls' : 'm17_default';
@@ -34,7 +37,7 @@ export async function applyNotificationSound(kind) {
 
 async function syncNotificationChannels() {
   const token = store.get();
-  if (!token || !sb.session?.access_token) return;
+  if (!token || !sb.session?.access_token || window.Capacitor?.getPlatform?.() === 'ios') return;
   await sb.rpc('set_device_notification_channels', {
     p_token: token,
     p_message_channel: getChannel('message'),
@@ -56,7 +59,7 @@ async function openFromPush(data) {
 
 async function saveToken(tok) {
   store.set(tok); pushStatus.token = true;
-  try { await sb.rpc('register_device_token', { tok, plat: 'android' }); await syncNotificationChannels(); pushStatus.error = ''; }
+  try { await sb.rpc('register_device_token', { tok, plat: window.Capacitor?.getPlatform?.() === 'ios' ? 'ios' : 'android' }); await syncNotificationChannels(); pushStatus.error = ''; }
   catch (e) { pushStatus.error = 'تعذر حفظ رمز الجهاز: ' + e.message; }
 }
 
@@ -88,12 +91,12 @@ export async function initPush() {
       });
       await pn.addListener('pushNotificationActionPerformed', (a) => openFromPush(a?.notification?.data));
       try {
-        await pn.createChannel({ id: 'm17_default', name: 'الإشعارات', description: 'الرسائل والمتابعات والإعجابات والتعليقات', importance: 4, visibility: 1, vibration: true });
-        await pn.createChannel({ id: 'm17_calls', name: 'المكالمات', description: 'المكالمات الواردة', importance: 5, visibility: 1, vibration: true });
+        if (window.Capacitor?.getPlatform?.() !== 'ios') await pn.createChannel({ id: 'm17_default', name: 'الإشعارات', description: 'الرسائل والمتابعات والإعجابات والتعليقات', importance: 4, visibility: 1, vibration: true });
+        if (window.Capacitor?.getPlatform?.() !== 'ios') await pn.createChannel({ id: 'm17_calls', name: 'المكالمات', description: 'المكالمات الواردة', importance: 5, visibility: 1, vibration: true });
       } catch {}
     }
     // Recreate the selected Android channels before registering for remote pushes.
-    for (const kind of ['message', 'call']) {
+    for (const kind of (window.Capacitor?.getPlatform?.() === 'ios' ? [] : ['message', 'call'])) {
       try {
         if (hasCustomSound(kind) || selectedSoundPreset(kind)) await applyNotificationSound(kind);
       } catch (e) { pushStatus.error = e.message || String(e); }
