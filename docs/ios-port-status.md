@@ -9,6 +9,7 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 - Camera permission helper now lets iOS WebKit request camera/microphone access through `getUserMedia`; Android continues to use `NexoraCameraAccess`.
 - Custom in-app gallery interception is now Android-only. iOS retains the native WebKit photo/file picker.
 - Android-only `AudioRoute` is no longer registered by the shared JS layer on iOS; iOS uses the system/WebRTC audio route.
+- The explicit speaker-route toggle is shown only on Android because the current `AudioRoute` bridge has no iOS implementation; iPhone audio routing remains system-managed.
 - iOS push registration currently captures the APNs token locally only, skips Android-only notification channels/custom sounds, and deliberately avoids writing APNs tokens into the FCM-only database table.
 
 ## iOS build automation
@@ -23,7 +24,7 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 5. Implement/test iOS equivalents for the Android-only native features before claiming parity:
    - `NexoraGallery` custom in-app gallery (currently intentionally falls back to iOS system picker).
    - `NotificationSound` custom notification sounds and system-notification helper (currently unavailable on iOS).
-   - `IncomingCallAccess` incoming-call intents/permissions (requires an iOS call-notification design; CallKit may be needed).
+   - Incoming calls currently rely on foreground Realtime/polling in the shared JS layer. Background/terminated-app incoming calls and lock-screen answer/reject are not implemented on iOS; they need APNs/PushKit plus CallKit integration and physical-device testing.
    - `NexoraVideoDownload` watermark/export processing (currently Android native only).
    - `UpdateInstaller` APK installer (must be replaced by App Store/TestFlight distribution; iOS does not sideload APKs).
    - `NativeClipboard` can use the Web Clipboard API where permitted.
