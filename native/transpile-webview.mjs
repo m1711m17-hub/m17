@@ -24,6 +24,9 @@ async function walk(dir) {
         loader: 'js',
         target: ['chrome60'],
         format: 'esm',
+        // Preserve native browser import() for MediaPipe. Rewriting it for older targets
+        // can emit CommonJS require(), which is undefined inside Android WebView.
+        supported: { 'dynamic-import': true },
         legalComments: 'none',
         sourcemap: false
       });
