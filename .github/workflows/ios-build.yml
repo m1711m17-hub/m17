@@ -55,7 +55,7 @@ jobs:
             -sdk iphonesimulator \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/ios \\
+            -derivedDataPath build/ios \
             CODE_SIGNING_ALLOWED=NO \
             build
 
