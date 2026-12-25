@@ -281,6 +281,16 @@ export function openRecorder({ onLive, onClose } = {}) {
     if (engine.promise) return engine.promise;
     engine.state = 'loading'; paintPanelStatus();
     engine.promise = (async () => {
+      let runtimeFailure = '';
+      const captureRuntimeFailure = (event) => {
+        const detail = event?.error || event?.reason;
+        const message = detail?.message || event?.message;
+        const source = event?.filename || event?.target?.src || event?.target?.href || '';
+        const line = event?.lineno ? ':' + event.lineno + (event?.colno ? ':' + event.colno : '') : '';
+        runtimeFailure = [message, source ? source + line : '', !message && !source ? event?.type : ''].filter(Boolean).join(' | ').slice(0, 220);
+      };
+      window.addEventListener('error', captureRuntimeFailure, true);
+      window.addEventListener('unhandledrejection', captureRuntimeFailure, true);
       try {
         const mp = await import('../vendor/face-landmarker.bundle.mjs');
         const wasmPath = recorderAsset('../../mediapipe/wasm/');
@@ -296,12 +306,18 @@ export function openRecorder({ onLive, onClose } = {}) {
         if (closed) { try { engine.lm?.close?.(); } catch { /* */ } engine.lm = null; return false; }
         engine.state = 'ready'; engine.error = ''; return true;
       } catch (err) {
-        console.warn('[NEXORA face effects]', err);
+        const detail = err?.error || err?.reason || err;
+        const message = detail?.message || err?.message || runtimeFailure || (err?.type ? 'حدث ' + err.type : 'سبب غير معروف');
+        console.error('[NEXORA face effects] initialization failed', { error: err, detail, runtimeFailure });
         engine.lm = null; engine.state = 'failed';
-        engine.error = String(err?.message || err || 'سبب غير معروف').slice(0, 150);
+        engine.error = String(message).slice(0, 220);
         if (!closed) toast('تعذّر تشغيل محرك الوجه محلياً: ' + engine.error, 'err');
         return false;
-      } finally { engine.promise = null; paintPanelStatus(); }
+      } finally {
+        window.removeEventListener('error', captureRuntimeFailure, true);
+        window.removeEventListener('unhandledrejection', captureRuntimeFailure, true);
+        engine.promise = null; paintPanelStatus();
+      }
     })();
     return engine.promise;
   }
