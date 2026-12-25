@@ -61,3 +61,7 @@ The VoIP token must be refreshed when PushKit reports updated credentials and re
 - No APNs sender has been deployed.
 - No production Supabase function or schema has been changed.
 - No physical-iPhone call test has been performed.
+
+## Build validation
+
+Changes to this plan are included in the `ios-build.yml` path filters, so updating this document on the `ios/**` branch family should trigger the iOS Simulator build workflow. The workflow currently produces an unsigned Simulator `.app` artifact only; it does not create a signed device IPA or configure APNs/PushKit credentials.
