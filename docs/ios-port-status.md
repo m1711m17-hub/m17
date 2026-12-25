@@ -15,7 +15,8 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 ## iOS build automation
 - Added `.github/workflows/ios-build.yml`. It runs on pushes to this `ios/**` branch or manually from GitHub Actions, generates the Capacitor iOS project on a macOS runner, adds camera/microphone privacy descriptions, and builds an **unsigned iOS Simulator app**. A successful run uploads `nexora-ios-simulator-app` as a short-lived artifact.
 - This simulator artifact is for compile validation only. It is not an IPA, cannot be installed on a physical iPhone, and is not App Store/TestFlight signed.
-- The previous workflow used `macos-14`, which GitHub retired on November 2, 2026. The runner label has been updated to `macos-15`; the next run must complete before a simulator artifact can be claimed.
+- The previous workflow used `macos-14`, which GitHub retired on November 2, 2026. The runner label is now `macos-15`.
+- The first macOS 15 run successfully installed dependencies, generated the iOS project, synced Capacitor, and found the Xcode scheme. Compilation then failed because `xcodebuild` targeted the `.xcodeproj` instead of the CocoaPods `.xcworkspace`; the workflow now builds and lists schemes through `App.xcworkspace`. A fresh run must pass before a simulator artifact can be claimed.
 
 ## Required before a physical iPhone release
 1. For local builds, install the matching Node/npm dependencies on macOS and run `npx cap add ios` (the workflow performs this generation automatically).
