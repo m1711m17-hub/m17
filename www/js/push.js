@@ -1,4 +1,4 @@
-// Push notifications (FCM via @capacitor/push-notifications). Only active inside the Android app.
+// Push notifications via Capacitor. Android currently delivers through FCM; iOS token capture is staged until APNs delivery is configured.
 import { sb, state, refreshBadges } from './api.js';
 import { selectedSoundPreset, hasCustomSound, customSoundData } from './sounds.js';
 
@@ -77,7 +77,7 @@ export async function initPush() {
     if (!wired) {
       wired = true;
       await pn.addListener('registration', (t) => saveToken(t.value));
-      await pn.addListener('registrationError', (e) => { pushStatus.error = 'فشل التسجيل في Firebase: ' + (e?.error || JSON.stringify(e)); });
+      await pn.addListener('registrationError', (e) => { pushStatus.error = 'فشل تسجيل الإشعارات: ' + (e?.error || JSON.stringify(e)); });
       // Show system/moderation alerts in Android's notification shade even while NEXORA is open.
       await pn.addListener('pushNotificationReceived', async (event) => {
         refreshBadges();
@@ -119,5 +119,6 @@ export async function initPush() {
 
 export async function dropPushToken() {
   const t = store.get(); store.set(null);
-  if (t) { try { await sb.from('device_tokens').delete().eq('token', t); } catch {} }
+  // iOS currently stores its APNs token locally only; the database table is FCM-backed.
+  if (t && window.Capacitor?.getPlatform?.() !== 'ios') { try { await sb.from('device_tokens').delete().eq('token', t); } catch {} }
 }
