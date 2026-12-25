@@ -14,6 +14,9 @@ async function walk(dir) {
       continue;
     }
     if (!entry.isFile() || !extensions.has(path.extname(entry.name))) continue;
+    // Keep third-party browser ESM bundles (MediaPipe/LiveKit) byte-for-byte intact.
+    // Transpile only first-party app modules; vendor bundles must retain their published runtime.
+    if (full.split(path.sep).includes('vendor')) continue;
     const source = fs.readFileSync(full, 'utf8');
     let result;
     try {
