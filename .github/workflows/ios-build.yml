@@ -47,12 +47,12 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription NEXORA needs microphone access for live audio, calls, and recording." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string NEXORA needs microphone access for live audio, calls, and recording." "$PLIST"
 
       - name: Show Xcode schemes
-        run: xcodebuild -list -project ios/App/App.xcodeproj
+        run: xcodebuild -list -workspace ios/App/App.xcworkspace
 
       - name: Build for iOS Simulator
         run: |
           xcodebuild \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -sdk iphonesimulator \
             -configuration Debug \
