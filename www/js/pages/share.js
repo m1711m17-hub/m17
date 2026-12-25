@@ -9,7 +9,8 @@ const hiddenKey = 'nexora.reels.hidden';
 export function hiddenReels() { try { return new Set(JSON.parse(localStorage.getItem(hiddenKey) || '[]')); } catch { return new Set(); } }
 function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.setItem(hiddenKey, JSON.stringify([...s].slice(-500))); } catch {} }
 async function copyText(text) {
-  const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
+  const cap = window.Capacitor;
+  const nativeClipboard = cap?.getPlatform?.() === 'android' && cap?.registerPlugin ? cap.registerPlugin('NativeClipboard') : null;
   if (nativeClipboard?.write) { await nativeClipboard.write({ text }); return; }
   if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return; }
   const input = h('textarea', { readonly: true, value: text, style: { position: 'fixed', top: '0', left: '-9999px', opacity: '0' } });
@@ -90,7 +91,7 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
           const cap = window.Capacitor;
           const plugin = cap?.Plugins?.NexoraVideoDownload || (cap?.registerPlugin ? cap.registerPlugin('NexoraVideoDownload') : null);
           if (!cap?.isNativePlatform?.() || !plugin?.downloadWithWatermark) {
-            toast('تنزيل الفيديو بعلامة NEXORA متاح من تطبيق أندرويد', 'err');
+            toast(cap?.getPlatform?.() === 'ios' ? 'تنزيل الفيديو بعلامة NEXORA غير متاح على iPhone حالياً' : 'تنزيل الفيديو بعلامة NEXORA متاح من تطبيق أندرويد', 'err');
             return;
           }
           toast('جاري حفظ الفيديو...');
