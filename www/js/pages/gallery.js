@@ -31,8 +31,9 @@ function pickFromSystem({ image = true, video = true, multiple = false } = {}) {
     const onChange = () => finish(input.files?.length ? Array.from(input.files) : null);
     const onCancel = () => finish(null);
     const onFocus = () => setTimeout(() => {
+      // iOS may deliver the file-input change event shortly after the app regains focus.
       if (!settled && !input.files?.length) finish(null);
-    }, 500);
+    }, 1500);
     input.addEventListener('change', onChange, { once: true });
     input.addEventListener('cancel', onCancel, { once: true });
     window.addEventListener('focus', onFocus, { once: true });
