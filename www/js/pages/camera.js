@@ -31,7 +31,10 @@ export async function requestCameraAccess({ audio = true } = {}) {
   if (!native) return { camera: true, audio: true };
 
   const P = cameraAccessPlugin();
+  // Android uses the custom runtime permission plugin. On iOS, WebKit requests
+  // camera/microphone access through getUserMedia and the app's Info.plist usage strings.
   if (!P || typeof P.requestAccess !== 'function') {
+    if (C?.getPlatform?.() === 'ios') return { camera: true, audio: true };
     throw new Error('تعذّر الاتصال بخدمة صلاحيات الكاميرا في التطبيق. أغلق التطبيق وافتحه مجدداً، وإذا استمرت المشكلة يلزم تحديث APK.');
   }
 
