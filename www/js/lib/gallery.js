@@ -43,8 +43,8 @@ function wanted(input) {
 
 let installed = false;
 export function installGallery() {
-  // Only intercept inside the native Android app. Keep the browser's normal picker on web.
-  if (installed || !cap?.isNativePlatform?.()) return;
+  // The custom gallery plugin is Android-only. iOS uses the native WebKit file/photo picker.
+  if (installed || !cap?.isNativePlatform?.() || cap?.getPlatform?.() !== 'android') return;
   installed = true;
   const nativeClick = HTMLInputElement.prototype.click;
   // Opens the real Android picker for this input (skipping our own interception).
