@@ -8,6 +8,7 @@ import { ICE_SERVERS, refreshIce } from '../config.js';
 import { loadLK, lkToken, enc, dec } from '../lib/livekit.js';
 import { buildLiveOverlay } from '../lib/live-overlay.js';
 import { openRecorder } from './recorder.js';
+import { requestCameraAccess } from './camera.js';
 
 export const MAX_VIEWERS = 100;
 // Direct peer-to-peer streaming is intentionally limited; scaling beyond this requires LiveKit SFU.
@@ -233,15 +234,23 @@ function openLiveInner() {
   const modes = h('div', { class: 'lt-modes' });
   const tabs = h('div', { class: 'lt-tabs' },
     h('button', { type: 'button', onclick: async () => {
+      // Request Android camera/microphone permissions while the LIVE screen is still mounted.
+      // Some Android WebViews can recreate the activity when the native permission dialog opens.
+      try { await requestCameraAccess(); }
+      catch (e) { toast(e?.message || 'تعذّر الحصول على صلاحية الكاميرا', 'err'); return; }
       if (s.id) {
         const ok = await confirmBox('سيتم إيقاف البث الحالي قبل فتح الكاميرا. هل تريد المتابعة؟', 'فتح الكاميرا', true);
         if (!ok) return;
         try { await sb.rpc('end_live', { p_id: s.id }); } catch {}
       }
       finish();
-      // Let Android release the LIVE camera session before the recorder requests it again.
+      // Release the LIVE camera before the recorder requests it again.
       await new Promise((resolve) => setTimeout(resolve, 350));
-      openRecorder({ onLive: () => openLive() });
+      try { openRecorder({ onLive: () => openLive() }); }
+      catch (e) {
+        toast(e?.message || 'تعذّر فتح شاشة التصوير', 'err');
+        openLive();
+      }
     } }, 'الكاميرا'),
     h('button', { class: 'on', type: 'button' }, 'LIVE'));
   const setup = h('div', { class: 'lt-setup' },
