@@ -9,7 +9,7 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 - Camera permission helper now lets iOS WebKit request camera/microphone access through `getUserMedia`; Android continues to use `NexoraCameraAccess`.
 - Custom in-app gallery interception is now Android-only. iOS retains the native WebKit photo/file picker.
 - Android-only `AudioRoute` is no longer registered by the shared JS layer on iOS; iOS uses the system/WebRTC audio route.
-- Push token registration now labels iOS devices as `ios` and skips Android-only notification channels and custom sound APIs.
+- iOS push registration currently captures the APNs token locally only, skips Android-only notification channels/custom sounds, and deliberately avoids writing APNs tokens into the FCM-only database table.
 
 ## iOS build automation
 - Added `.github/workflows/ios-build.yml`. It runs on pushes to this `ios/**` branch or manually from GitHub Actions, generates the Capacitor iOS project on a macOS runner, adds camera/microphone privacy descriptions, and builds an **unsigned iOS Simulator app**. A successful run uploads `nexora-ios-simulator-app` as a short-lived artifact.
