@@ -304,25 +304,45 @@ function openLiveInner() {
   }
   async function cam() {
     try {
-      // Ask the native Capacitor permission bridge before WebView getUserMedia.
-      // This keeps the Live camera flow consistent with the in-app camera screen.
-      await requestCameraAccess();
+      // Validate both Android runtime permissions before requesting camera + microphone.
+      await requestCameraAccess({ audio: true });
       s.stream?.getTracks().forEach((t) => t.stop());
       s.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: s.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
       if (s.ended || s.mode !== 'camera') { s.stream.getTracks().forEach((t) => t.stop()); s.stream = null; return; }
+      if (!s.stream.getVideoTracks().length) throw new Error('لم يتم العثور على مسار فيديو من الكاميرا.');
       s.stream.getAudioTracks().forEach((t) => (t.enabled = !s.muted));
-    } catch (e) { startBtn.disabled = true; toast(e?.name === 'NotAllowedError' ? 'لم تُمنح صلاحية الكاميرا/الميكروفون. فعّلها من إعدادات التطبيق ثم أعد فتح البث.' : 'تعذّر تشغيل الكاميرا على هذا الجهاز.', 'err'); }
+    } catch (e) {
+      s.stream?.getTracks().forEach((t) => t.stop());
+      s.stream = null;
+      startBtn.disabled = true;
+      toast(e?.message || (e?.name === 'NotAllowedError'
+        ? 'لم تُمنح صلاحية الكاميرا أو الميكروفون. فعّل الصلاحيات من إعدادات التطبيق.'
+        : 'تعذّر تشغيل الكاميرا. تحقق من الصلاحيات وأغلق التطبيقات التي تستخدمها.'), 'err');
+    }
   }
   async function flip() {
     if (s.mode !== 'camera' || !s.stream) return;
     const old = s.facing; s.facing = old === 'user' ? 'environment' : 'user';
+    let ns = null;
     try {
-      const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: s.facing }, width: { ideal: 1280 }, height: { ideal: 720 } } }); const nt = ns.getVideoTracks()[0];
-      const ot = s.stream.getVideoTracks()[0]; ot?.stop(); if (ot) s.stream.removeTrack(ot); s.stream.addTrack(nt);
-      for (const p of s.peers.values()) { const snd = p.pc.getSenders().find((x) => x.track?.kind === 'video' || x.__v); if (snd) await snd.replaceTrack(nt); }
+      ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: s.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const nt = ns.getVideoTracks()[0];
+      if (!nt) throw new Error('لم يتم العثور على الكاميرا المطلوبة.');
+      const ot = s.stream.getVideoTracks()[0];
+      for (const p of s.peers.values()) {
+        const snd = p.pc.getSenders().find((x) => x.track?.kind === 'video' || x.__v);
+        if (snd) await snd.replaceTrack(nt);
+      }
+      if (ot) { s.stream.removeTrack(ot); ot.stop(); }
+      s.stream.addTrack(nt);
       lkSwap('video', nt);
-      preview.srcObject = s.stream; preview.classList.toggle('mirror', s.facing === 'user');
-    } catch { s.facing = old; toast('تعذّر تبديل الكاميرا', 'err'); }
+      preview.srcObject = s.stream;
+      preview.classList.toggle('mirror', s.facing === 'user');
+    } catch (e) {
+      ns?.getTracks().forEach((t) => t.stop());
+      s.facing = old;
+      toast(e?.message || 'تعذّر تبديل الكاميرا. تحقق من صلاحية الكاميرا.', 'err');
+    }
   }
   const redraw = () => { if (!s.canvas) return; if (s.mode === 'image' && s.img) renderImage(s.canvas.getContext('2d'), s.img, s.params, OW, OH); else renderVoice(s.canvas.getContext('2d'), OW, OH); };
 
