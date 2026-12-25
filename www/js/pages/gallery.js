@@ -10,8 +10,40 @@ const fmtDur = (ms) => {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
 
+function pickFromSystem({ image = true, video = true, multiple = false } = {}) {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = [image ? 'image/*' : '', video ? 'video/*' : ''].filter(Boolean).join(',');
+    input.multiple = !!multiple;
+    input.hidden = true;
+    document.body.append(input);
+    let settled = false;
+    const finish = (files) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('focus', onFocus);
+      input.removeEventListener('change', onChange);
+      input.removeEventListener('cancel', onCancel);
+      input.remove();
+      resolve(files);
+    };
+    const onChange = () => finish(input.files?.length ? Array.from(input.files) : null);
+    const onCancel = () => finish(null);
+    const onFocus = () => setTimeout(() => {
+      if (!settled && !input.files?.length) finish(null);
+    }, 500);
+    input.addEventListener('change', onChange, { once: true });
+    input.addEventListener('cancel', onCancel, { once: true });
+    window.addEventListener('focus', onFocus, { once: true });
+    input.click();
+  });
+}
+
 export function pickFromGallery({ image = true, video = true, multiple = false, max = 10, label = '' } = {}) {
   return new Promise((resolve) => {
+    const isIOS = window.Capacitor?.getPlatform?.() === 'ios';
+    if (isIOS) { pickFromSystem({ image, video, multiple }).then(resolve); return; }
     const P = galleryPlugin();
     if (!P) { toast('معرض NEXORA الداخلي غير متاح في هذه النسخة. حدّث التطبيق ثم جرّب مجدداً.', 'err'); resolve(null); return; }
     const baseType = image && video ? 'all' : image ? 'image' : 'video';
