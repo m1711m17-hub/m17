@@ -80,7 +80,7 @@ export function stickerPanel({ onPick }) {
   const bottom = h('div', { class: 'sp-bottom-nav', role: 'navigation', 'aria-label': 'التنقل داخل الملصقات' });
   const fileInput = h('input', { type: 'file', accept: 'image/gif,image/webp,image/png', hidden: true });
   const el = h('section', { class: 'sticker-panel neon-sticker-panel', hidden: true, 'aria-label': 'لوحة الملصقات والإيموجي' }, tabs, head, grid, bottom, fileInput);
-  let renderToken = 0;
+  let renderToken = 0, openToken = 0;
   let mode = 'stickers', tab = 'fav', emojiCategory = 'الكل', data = null, loaded = false, query = '';
   let settings = { labels: true };
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem('nexora_sticker_settings') || '{}') }; } catch {}
@@ -230,9 +230,19 @@ export function stickerPanel({ onPick }) {
   }
   search.addEventListener('input', () => { query = search.value.trim(); paint(); });
   return Object.assign(el, {
-    async open() { el.hidden = false; await ensure(); paint(); },
-    close() { el.hidden = true; },
-    toggle() { el.hidden ? this.open() : this.close(); },
+    async open() {
+      const token = ++openToken;
+      el.hidden = false;
+      const ready = await ensure();
+      if (!ready || token !== openToken || el.hidden) return;
+      paint();
+    },
+    close() {
+      ++openToken;
+      ++renderToken;
+      el.hidden = true;
+    },
+    toggle() { if (el.hidden) this.open(); else this.close(); },
     get isOpen() { return !el.hidden; }
   });
 }

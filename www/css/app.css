@@ -3218,3 +3218,6 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 @media(min-width:600px){
   .neon-sticker-panel{height:42dvh!important;max-height:420px!important}
 }
+
+/* Keep the sticker picker genuinely hidden even though its open state uses flex. */
+.neon-sticker-panel[hidden]{display:none!important}
