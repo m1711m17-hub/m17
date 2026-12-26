@@ -3282,3 +3282,28 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 .neon-sticker-panel .sp-keyboard-item{margin-inline-start:auto;color:#b9e5ff;border-color:rgba(37,158,255,.3);background:rgba(0,116,230,.12);}
 .neon-sticker-panel .sp-keyboard-item:active{background:rgba(0,145,255,.25);box-shadow:0 0 10px rgba(0,145,255,.18);}
 @media(max-width:390px){.neon-sticker-panel .sp-keyboard-item{padding-inline:7px;font-size:.68rem}}
+
+
+/* Mode-specific picker grids: sticker cards, compact emoji sheet, and GIF previews */
+.neon-sticker-panel.mode-stickers .sp-grid,
+.neon-sticker-panel.mode-gif .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;padding:8px 9px!important}
+.neon-sticker-panel.mode-stickers .neon-sticker-tile,
+.neon-sticker-panel.mode-gif .neon-sticker-tile{
+  min-height:62px!important;padding:5px!important;border:1px solid rgba(42,151,255,.28)!important;
+  border-radius:13px!important;background:linear-gradient(145deg,rgba(13,37,68,.92),rgba(5,15,29,.98))!important;
+  box-shadow:inset 0 0 10px rgba(0,128,255,.07),0 2px 8px rgba(0,0,0,.2)!important
+}
+.neon-sticker-panel.mode-stickers .neon-sticker-tile:active,
+.neon-sticker-panel.mode-gif .neon-sticker-tile:active{
+  border-color:rgba(40,177,255,.82)!important;box-shadow:0 0 13px rgba(0,137,255,.2)!important
+}
+.neon-sticker-panel.mode-stickers .neon-sticker-tile .sticker-img,
+.neon-sticker-panel.mode-gif .neon-sticker-tile .sticker-img{width:46px!important;height:46px!important}
+.neon-sticker-panel.mode-emoji .sp-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:2px!important}
+.neon-sticker-panel.mode-emoji .emoji-tile{min-height:38px!important;font-size:1.34rem!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.neon-sticker-panel.mode-emoji .emoji-tile:active{background:rgba(26,145,255,.13)!important;border-radius:9px!important}
+@media(max-width:390px){
+ .neon-sticker-panel.mode-stickers .sp-grid,.neon-sticker-panel.mode-gif .sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .neon-sticker-panel.mode-stickers .neon-sticker-tile,.neon-sticker-panel.mode-gif .neon-sticker-tile{min-height:55px!important}
+ .neon-sticker-panel.mode-stickers .neon-sticker-tile .sticker-img,.neon-sticker-panel.mode-gif .neon-sticker-tile .sticker-img{width:42px!important;height:42px!important}
+}
