@@ -231,6 +231,7 @@ export function stickerPanel({ onPick, onKeyboard }) {
     if (!data && mode !== 'settings') return;
     paintTabs(); paintBottom();
     el.classList.toggle('motion-off', settings.motion === false);
+    ['stickers','emoji','gif','settings'].forEach((name) => el.classList.toggle('mode-' + name, mode === name));
     if (mode === 'settings') paintSettings();
     else if (mode === 'emoji') paintEmoji();
     else paintStickers();
