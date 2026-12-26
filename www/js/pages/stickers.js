@@ -81,6 +81,10 @@ export function stickerPanel({ onPick, onKeyboard }) {
   const fileInput = h('input', { type: 'file', accept: 'image/gif,image/webp,image/png', hidden: true });
   const el = h('section', { class: 'sticker-panel neon-sticker-panel', hidden: true, 'aria-label': 'لوحة الملصقات والإيموجي' }, tabs, head, grid, bottom, fileInput);
   let renderToken = 0, openToken = 0;
+  // Keep a stable mount point so a closed picker is physically detached from
+  // the chat layout. This prevents Android WebView/IME from painting it above
+  // the native keyboard even if CSS visibility state is stale.
+  let mountParent = null, mountBefore = null;
   let mode = 'stickers', tab = 'fav', emojiCategory = 'الكل', data = null, loaded = false, query = '';
   let settings = { labels: true, motion: true };
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem('nexora_sticker_settings') || '{}') }; } catch {}
@@ -240,6 +244,10 @@ export function stickerPanel({ onPick, onKeyboard }) {
   return Object.assign(el, {
     async open() {
       const token = ++openToken;
+      if (!el.isConnected && mountParent) {
+        const before = mountBefore && mountBefore.parentNode === mountParent ? mountBefore : null;
+        mountParent.insertBefore(el, before);
+      }
       // Clear the explicit closed state before exposing the picker.
       el.style.removeProperty('display');
       el.style.removeProperty('visibility');
@@ -260,6 +268,11 @@ export function stickerPanel({ onPick, onKeyboard }) {
       el.style.setProperty('display', 'none', 'important');
       el.style.setProperty('visibility', 'hidden', 'important');
       el.style.setProperty('pointer-events', 'none', 'important');
+      if (el.parentNode) {
+        mountParent = el.parentNode;
+        mountBefore = el.nextSibling;
+        el.remove();
+      }
     },
     toggle() { if (el.hidden) this.open(); else this.close(); },
     get isOpen() { return !el.hidden; }
