@@ -183,8 +183,9 @@ export async function groupChatPage(root, params) {
   const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال الرسالة', onclick: () => send() }, icon('send', 22));
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
   const attachBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق صورة أو فيديو', onclick: () => fileIn.click() }, icon('image', 22));
-  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => { input.blur(); panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 22));
-  const panel = stickerPanel({ onPick: (st) => { panel.close(); stickBtn.classList.remove('on'); send({ sticker: st.url ? 'u:' + st.url : `${st.emoji}|${st.label}|${st.color}` }); } });
+  const insertGroupEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
+  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => { panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 22));
+  const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertGroupEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
   const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية', onclick: startRec }, icon('mic', 22));
   const replyBar = h('div', { class: 'reply-bar', hidden: true });
   const memberCount = h('div', { class: 'muted small' }, memberRows.length + ' أعضاء');
