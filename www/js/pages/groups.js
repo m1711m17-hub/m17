@@ -193,7 +193,7 @@ export async function groupChatPage(root, params) {
   };
   const imeViewportBaseline = imeViewportHeight();
   const waitForImeHidden = () => {
-    const height = imeViewportHeight();
+    const height = () => imeViewportHeight();
     if (height() >= imeViewportBaseline - 90) return Promise.resolve(true);
     return new Promise((resolve) => {
       let settled = false;
