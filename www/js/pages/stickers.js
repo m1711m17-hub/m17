@@ -121,7 +121,7 @@ export function stickerPanel({ onPick }) {
   function paintTabs() {
     clear(tabs);
     const defs = [['stickers','الملصقات','sticker'],['emoji','الإيموجي','smile'],['gif','GIF','images'],['settings','الإعدادات','settings']];
-    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; query = ''; search.value = ''; paint(); } }, icon(ico, 17), h('span', null, label))));
+    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; tab = id === 'emoji' ? 'category' : 'fav'; if (id === 'emoji') emojiCategory = 'الكل'; query = ''; search.value = ''; paint(); } }, icon(ico, 17), h('span', null, label))));
     head.classList.toggle('settings-mode', mode === 'settings');
     searchWrap.hidden = mode === 'settings';
   }
