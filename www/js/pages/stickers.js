@@ -134,7 +134,7 @@ export function stickerPanel({ onPick, onKeyboard }) {
       bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',17), h('span', null,'الأخيرة')));
       PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
     } else bottom.hidden = true;
-    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onclick: () => { if (typeof onKeyboard === 'function') onKeyboard(); } }, icon('keyboard', 17), h('span', null, 'لوحة المفاتيح')));
+    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onpointerdown: (e) => { e.preventDefault(); if (typeof onKeyboard === 'function') onKeyboard(); } }, icon('keyboard', 17), h('span', null, 'لوحة المفاتيح')));
     bottom.hidden = mode === 'settings';
   }
   function tile(url, label = '') {
