@@ -1041,3 +1041,5 @@ export async function chatPage(root, params) {
 }
 
 // Inbox refresh trigger for NEXORA glass layout
+
+// Build trigger: chat sticker picker waits for the Android IME to fully dismiss.
