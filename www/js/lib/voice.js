@@ -51,8 +51,12 @@ export function createRecorder() {
       return new Promise((resolve) => {
         if (!mr) return resolve(null);
         if (running) { acc += now() - t0; running = false; }
-        const type = (mr.mimeType || 'audio/webm').split(';')[0];
-        mr.onstop = () => { const blob = new Blob(chunks, { type: mr.mimeType || type }); cleanup(); resolve({ blob, ms: Math.round(acc), wave: encodeWave(levels), type }); };
+        // Safari may expose the actual container type on data chunks even when
+        // MediaRecorder.mimeType is empty. Prefer the recorded data's type over
+        // assuming WebM, otherwise iOS voice notes can be uploaded with a false MIME.
+        const recordedType = mr.mimeType || chunks.find((chunk) => chunk.type)?.type || 'application/octet-stream';
+        const type = recordedType.split(';')[0];
+        mr.onstop = () => { const blob = new Blob(chunks, { type: recordedType }); cleanup(); resolve({ blob, ms: Math.round(acc), wave: encodeWave(levels), type }); };
         try { mr.state !== 'inactive' ? mr.stop() : mr.onstop(); } catch { cleanup(); resolve(null); }
       });
     },
