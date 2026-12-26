@@ -235,7 +235,7 @@ export async function groupChatPage(root, params) {
       }, 0);
     }
   } }, icon('smile', 22));
-  const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
+  const panel = stickerPanel({ onKeyboard: () => closePanelForKeyboard(), onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
   const closePanelForKeyboard = () => {
     ++panelSwitchToken;
     clearTimeout(panelOpenTimer); panelOpenTimer = null;
