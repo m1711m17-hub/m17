@@ -96,7 +96,7 @@ async function reportsTab(box) {
     const rows = await sb.from('reports').select(`*,reporter:profiles!reports_reporter_id_fkey(${PROFILE_MINI})`).eq('status', cur).order('created_at', { ascending: false }).limit(50);
     clear(list); if (!rows.length) list.append(h('div', { class: 'empty small' }, 'لا توجد بلاغات'));
     rows.forEach((r) => {
-      const typeAr = { post: 'منشور', comment: 'تعليق', user: 'حساب' }[r.target_type];
+      const typeAr = { post: 'منشور', comment: 'تعليق', user: 'حساب', message: 'رسالة', group: 'مجموعة' }[r.target_type] || r.target_type;
       const done = (st, msg) => async () => { try { await sb.rpc('admin_resolve_report', { target: r.id, new_status: st }); toast(msg, 'ok'); load(); } catch (e) { toast(e.message, 'err'); } };
       list.append(h('div', { class: 'adm-post' },
         h('div', { class: 'row between' }, h('b', null, 'بلاغ عن ' + typeAr), h('span', { class: 'muted small' }, timeAgo(r.created_at))),
@@ -113,6 +113,7 @@ async function reportsTab(box) {
   async function openTarget(r) {
     if (r.target_type === 'post') location.hash = `#/post/${r.target_id}`;
     else if (r.target_type === 'user') { const p = await sb.from('profiles').select('username').eq('id', r.target_id).one(); p ? (location.hash = `#/u/${p.username}`) : toast('الحساب غير موجود', 'err'); }
+    else if (r.target_type === 'group' || r.target_type === 'message') toast('هذا النوع لا يُعرض مباشرة. التفاصيل مكتوبة في نص البلاغ', 'err');
     else { const c = await sb.from('comments').select('post_id,body').eq('id', r.target_id).one(); c ? (location.hash = `#/post/${c.post_id}`) : toast('التعليق محذوف أو مخفي', 'err'); }
   }
   await load();

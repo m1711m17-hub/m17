@@ -5,6 +5,8 @@ import { pickPeople } from './people.js';
 import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
 import { openMessageMedia, chatMediaTile } from '../lib/media-viewer.js';
 import { createRecorder, recorderSupported, voiceBubble, fmtDur } from '../lib/voice.js';
+import { applyTheme } from '../lib/chat-theme.js';
+import { fetchMembers, nickOf } from '../lib/group-features.js';
 
 export function groupAvatar(group, size = 50) {
   return avatar({ display_name: group.name, username: group.id, avatar_url: group.avatar_url }, size);
@@ -150,9 +152,11 @@ export async function groupChatPage(root, params) {
   root.classList.add('chat-root', 'group-chat-root');
   let group, membership, memberRows = [];
   const people = new Map();
+  const nicks = new Map(); // optional per-group nicknames (only once the extra DB column exists)
 
   async function refreshMembers() {
-    memberRows = await sb.from('group_members').select('user_id,role,joined_at').eq('group_id', params.id).order('joined_at', { ascending: true }).limit(1000);
+    memberRows = await fetchMembers(params.id);
+    nicks.clear(); memberRows.forEach((r) => { const n = nickOf(r); if (n) nicks.set(r.user_id, n); });
     const ids = memberRows.map((r) => r.user_id).slice(0, 200);
     const profiles = ids.length ? await sb.from('profiles').select(PROFILE_MINI).in('id', ids).limit(200) : [];
     profiles.forEach((p) => people.set(p.id, p));
@@ -185,9 +189,10 @@ export async function groupChatPage(root, params) {
   const replyBar = h('div', { class: 'reply-bar', hidden: true });
   const memberCount = h('div', { class: 'muted small' }, memberRows.length + ' أعضاء');
   const title = h('a', { class: 'group-title', href: '#/group/' + params.id + '/info' }, h('b', null, group.name), memberCount);
-  const moreBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'خيارات المجموعة', onclick: openGroupMenu }, icon('more', 22));
+  const moreBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'معلومات المجموعة', onclick: () => { location.hash = '#/group/' + params.id + '/info'; } }, icon('more', 22));
   const chatBar = h('div', { class: 'chat-bar' }, attachBtn, stickBtn, input, sendBtn, micBtn, fileIn);
   root.append(headerBar(h('a', { class: 'row gap', href: '#/group/' + params.id + '/info' }, groupAvatar(group, 38), title), { back: true, right: [moreBtn] }), messages, panel, replyBar, chatBar);
+  applyTheme(root, params.id); // bubble colour + wallpaper chosen in group info (saved on this device)
 
   const seen = new Map(); const els = new Map();
   let lastDay = '', busy = false, sending = false, stopped = false, channel = null, replyTo = null;
@@ -211,7 +216,7 @@ export async function groupChatPage(root, params) {
   function bubbleFor(m) {
     const mine = m.sender_id === state.me.id; const sender = people.get(m.sender_id);
     const kids = [];
-    if (!mine) kids.push(h('b', { class: 'group-sender' }, sender?.display_name || sender?.username || 'عضو', verifiedBadge(sender?.is_verified)));
+    if (!mine) kids.push(h('b', { class: 'group-sender' }, sender?.display_name || sender?.username || 'عضو', verifiedBadge(sender?.is_verified), nicks.has(m.sender_id) ? h('span', { class: 'group-nick' }, nicks.get(m.sender_id)) : null));
     if (m.reply_to) {
       const q = seen.get(m.reply_to); const qp = q && people.get(q.sender_id);
       kids.push(h('button', { class: 'reply-quote', type: 'button', onclick: (e) => { e.stopPropagation(); jumpTo(m.reply_to); } },
@@ -332,13 +337,6 @@ export async function groupChatPage(root, params) {
 
   input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; syncBtns(); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-
-  function openGroupMenu() {
-    actionSheet(group.name, [
-      { label: 'معلومات المجموعة', icon: 'users', run: () => (location.hash = '#/group/' + params.id + '/info') },
-      { label: 'بحث في المحادثة', icon: 'search', run: () => openGroupSearch(params.id, people) },
-    ]);
-  }
 
   function attachRealtime() {
     if (channel || !rt) return;

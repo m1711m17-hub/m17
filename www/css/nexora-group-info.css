@@ -1,0 +1,120 @@
+/* ===== NEXORA group info screen (matches the reference: pure black, #111419 cards, blue accents) ===== */
+.view.gi2-root{background:#000;min-height:100dvh;padding-bottom:calc(28px + var(--safe-b,0px));position:relative}
+.gi2{max-width:520px;margin:0 auto;padding-top:calc(23px + var(--safe-t,0px));color:#fff}
+
+/* top bar: back arrow at the left, ⋮ at the right (like the reference) */
+.gi2-top{position:absolute;top:var(--safe-t,0px);left:0;right:0;height:57px;display:flex;direction:ltr;align-items:center;justify-content:space-between;padding:0 4px 0 8px;z-index:3;pointer-events:none}
+.gi2-top>*{pointer-events:auto}
+.gi2-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:none;transition:background .15s}
+.gi2-ic:active{background:rgba(255,255,255,.1)}
+.gi2-ic.sm{width:38px;height:38px}
+
+/* header */
+.gi2-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px}
+.gi2-ring{width:110px;height:110px;border-radius:50%;border:2px solid #4eb0f9;padding:5px;background:#000;display:block;box-shadow:0 0 9px rgba(56,150,255,.62),inset 0 0 6px rgba(56,150,255,.22);flex:none}
+.gi2-ring .avatar{width:96px!important;height:96px!important}
+.gi2-name{margin:10px 0 0;font-size:25px;line-height:1.5;font-weight:800;letter-spacing:0;max-width:100%;overflow-wrap:anywhere}
+.gi2-edit{margin-top:8px;display:inline-flex;align-items:center;gap:7px;color:#64b5fc;font-size:16px;font-weight:600;line-height:28px;height:28px}
+.gi2-edit .gi2-svg{color:#5aaefc}
+.gi2-count{margin-top:8px;color:#8b95a3;font-size:15px;line-height:28px;height:28px}
+.gi2-desc{margin:6px 0 0;color:#9aa4b2;font-size:14px;line-height:1.6;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* three circles */
+.gi2-acts{display:flex;padding:0 15.5px;margin-top:21px}
+.gi2-act{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;background:none;min-width:0}
+.gi2-act-c{width:56px;height:56px;border-radius:50%;background:#1b222b;display:grid;place-items:center;transition:transform .12s,background .15s}
+.gi2-act:active .gi2-act-c{transform:scale(.94);background:#232c37}
+.gi2-act-l{font-size:14.5px;font-weight:600;line-height:20px;white-space:nowrap}
+.gi2-act.dim{opacity:.5}
+
+/* cards */
+.gi2-card{background:#111419;border-radius:16px;margin:17px 10px 0;overflow:hidden}
+.gi2-acts+.gi2-card{margin-top:28px}
+.gi2-row{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 15px 0 13px;position:relative;cursor:pointer;color:#fff;transition:background .12s;-webkit-user-select:none;user-select:none}
+.gi2-row:active{background:#171c23}
+.gi2-row+.gi2-row::before{content:"";position:absolute;top:0;inset-inline:14px;height:1px;background:#262a33}
+.gi2-ri{width:28px;height:28px;display:grid;place-items:center;flex:none;color:#fff}
+.gi2-rt{flex:1;min-width:0;font-size:17px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi2-rt small{display:block;color:#8b95a3;font-size:12.5px;font-weight:400;white-space:normal;line-height:1.4;margin-top:1px}
+.gi2-rv{flex:none;font-size:16px;font-weight:500;color:#b5cdec;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi2-rv.blue{color:#b5cdec}.gi2-rv.dim{color:#7b8a9e;font-weight:400}
+.gi2-chev{flex:none;width:18px;height:24px;display:grid;place-items:center;color:#b2c9e8;margin-inline-start:-4px}
+.gi2-row.danger .gi2-ri,.gi2-row.danger .gi2-rt{color:#ff6461}
+
+/* iOS-like switch, knob travels to the RIGHT when on (same as the reference), regardless of RTL */
+.gi2-sw{direction:ltr;flex:none;width:50px;height:26px;border-radius:13px;background:#3a424d;position:relative;transition:background .2s;margin-left:3px;margin-right:0}
+.gi2-sw i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.gi2-sw.on{background:#4fa4fc}.gi2-sw.on i{transform:translateX(24px)}
+.gi2-sw:disabled{opacity:.6}
+
+/* members / media */
+.gi2-tabs{display:flex;gap:8px;margin:24px 10px 0}
+.gi2-tab{flex:1;height:40px;border-radius:20px;background:#111419;color:#9aa4b2;font-size:15px;font-weight:600;border:1px solid transparent;transition:.15s}
+.gi2-tab.on{background:rgba(79,164,252,.14);color:#4fa4fc;border-color:rgba(79,164,252,.45)}
+.gi2-members{margin-top:12px}
+.gi2-members.media{padding:4px}
+.gi2-mrow{display:flex;align-items:center;gap:12px;padding:10px 14px;position:relative;width:100%;text-align:start;color:#fff}
+.gi2-mrow+.gi2-mrow::before{content:"";position:absolute;top:0;inset-inline:14px;height:1px;background:#262a33}
+button.gi2-mrow:active{background:#171c23}
+.gi2-mrow b{font-size:16px;font-weight:600;display:flex;align-items:center;gap:4px}
+.gi2-msub{color:#8b95a3;font-size:13px;display:flex;align-items:center;gap:8px;min-width:0}
+.gi2-nick{display:inline-block;padding:1px 8px;border-radius:10px;background:rgba(79,164,252,.16);color:#7fbdfd;font-size:12px;font-weight:600;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi2-mini{height:32px;padding:0 14px;border-radius:16px;background:#1b222b;color:#e7ecf3;font-size:13.5px;font-weight:600;flex:none}
+.gi2-mini.primary{background:#4fa4fc;color:#04101e}
+.gi2-more{display:block;width:100%;padding:13px;color:#4fa4fc;font-weight:600;font-size:15px;border-top:1px solid #262a33}
+.gi2-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 20px;color:#8b95a3;text-align:center}
+.gi2 .gi-grid img,.gi2 .gi-grid video{background:#1b222b}
+.gi2 .role-badge{flex:none}
+
+/* sheets opened from this screen follow the same dark look */
+body.gi2-on .sheet-back{background:rgba(0,0,0,.62)}
+body.gi2-on .sheet{background:#111419;border-color:#262a33;color:#fff}
+body.gi2-on .sheet-grip{background:#2c333d}
+body.gi2-on .menu-item:active{background:#1b222b}
+body.gi2-on .menu-item.danger{color:#ff6461}
+body.gi2-on .sheet .input{background:#1b222b;border-color:#2b333e;color:#fff}
+body.gi2-on .sheet .lbl{color:#9aa4b2}
+body.gi2-on .sheet .muted{color:#8b95a3}
+body.gi2-on .dialog{background:#111419;border:1px solid #262a33}
+.gi2-note{color:#8b95a3;font-size:13.5px;line-height:1.7;margin:2px 0 12px}
+.gi2-opts{display:flex;flex-direction:column;background:#0b0e12;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.gi2-opt{display:flex;align-items:center;gap:13px;padding:13px 14px;cursor:pointer;position:relative}
+.gi2-opt+.gi2-opt::before{content:"";position:absolute;top:0;inset-inline:14px;height:1px;background:#262a33}
+.gi2-opt:active{background:#171c23}
+.gi2-opt b{font-weight:600;font-size:16px}
+.gi2-radio{width:22px;height:22px;border-radius:50%;border:2px solid #4a5360;display:grid;place-items:center;flex:none;color:#04101e}
+.gi2-radio.on{background:#4fa4fc;border-color:#4fa4fc}
+.gi2-play{width:36px;height:32px;border-radius:16px;background:#1b222b;color:#4fa4fc;flex:none}
+.gi2-wide{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-top:10px;border-radius:14px;background:#1b222b;color:#fff;font-weight:600;font-size:15.5px;text-align:start}
+.gi2-wide.danger{color:#ff6461}
+.gi2-done{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin-top:14px;border-radius:14px;background:#4fa4fc;color:#04101e;font-weight:800;font-size:16px}
+.gi2-done.danger{background:#ff6461;color:#1c0605}
+.gi2-done:disabled{opacity:.6}
+.gi2-card.flat{margin:0 0 12px}
+.gi2-card.flat .gi2-rt{white-space:normal;overflow:visible;padding:6px 0}
+.gi2-card.flat .gi2-row{padding-inline:12px}
+body.gi2-on .invite-code{background:#1b222b;color:#fff}
+
+/* bubble / wallpaper pickers */
+.gi2-prev{position:relative;height:150px;border-radius:16px;overflow:hidden;margin-bottom:14px;background-color:#030b20;background-image:linear-gradient(rgba(2,8,24,.46),rgba(2,8,24,.46)),url('../assets/nexora-chat-wallpaper.webp');background-size:cover;background-position:center}
+.gi2-prev[data-gcw]{background-image:var(--gc-wall);background-size:cover;background-position:center}
+.gi2-prev-in{display:flex;flex-direction:column;gap:7px;padding:14px}
+.gi2-prev .bubble{max-width:78%;animation:none}
+.gi2-swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.gi2-sw-item{display:flex;flex-direction:column;align-items:center;gap:7px;color:#cfd6df;font-size:13px;font-weight:600}
+.gi2-dot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;border:2px solid transparent;box-shadow:0 0 0 2px #111419 inset}
+.gi2-sw-item.on .gi2-dot{border-color:#4fa4fc;box-shadow:0 0 0 3px #111419 inset,0 0 12px rgba(79,164,252,.5)}
+.gi2-sw-item.on{color:#fff}
+.gi2-walls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gi2-wp{position:relative;height:96px;border-radius:14px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-size:13px;font-weight:700;border:2px solid transparent;background-size:cover;background-position:center;background-color:#0b0e12}
+.gi2-wp.def{background-image:linear-gradient(rgba(2,8,24,.46),rgba(2,8,24,.46)),url('../assets/nexora-chat-wallpaper.webp')}
+.gi2-wp span{width:100%;padding:12px 4px 6px;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.gi2-wp.on{border-color:#4fa4fc;box-shadow:0 0 12px rgba(79,164,252,.5)}
+.gi2-wp-ck{position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:#4fa4fc;color:#04101e;display:grid;place-items:center}
+.gi2-wp.add{flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#1b222b;color:#4fa4fc}
+.gi2-wp.add span{background:none;padding:0;width:auto}
+
+/* ===== applying the chosen look inside the group chat (chat root or the preview boxes) ===== */
+[data-gcb] .bubble.me:not(.media-only):not(.bare){background:var(--gc-me);border-color:var(--gc-edge);box-shadow:0 5px 18px var(--gc-glow)}
+.group-chat-root[data-gcw] .chat-msgs{background-image:var(--gc-wall);background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
+.group-sender .group-nick{margin-inline-start:6px;color:#9fb4d6;font-weight:600;font-size:.72rem}
