@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'public/**'
+      - 'www/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 permissions:
@@ -22,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Prepare browser app
+        run: mkdir -p public/app && cp -R www/. public/app/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site
