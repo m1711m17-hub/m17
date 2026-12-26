@@ -57,56 +57,167 @@ export function customStickerBubble(url) {
 }
 
 
-// Sticker picker panel that sits above the chat bar. onPick({emoji,label,color}) sends it as a message.
-export function stickerPanel({ onPick }) {
-  const tabs = h('div', { class: 'sp-tabs' });
-  const grid = h('div', { class: 'sp-grid' });
-  const el = h('div', { class: 'sticker-panel', hidden: true }, tabs, grid);
-  let tab = 'fav', data = null, loaded = false;
+// Neon sticker / emoji / GIF picker. Keeps the existing message payload contract.
+const PICKER_EMOJI = [
+  ['الكل','😀 😃 😄 😁 😆 😅 😂 🤣 🥲 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳'],
+  ['الوجوه','😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 🤗 🤔 🫣 🤭 🫢 🤫 🫠'],
+  ['الأيدي','👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 💪 🫶'],
+  ['القلوب','❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟'],
+  ['الطبيعة','🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐧 🐦 🦋 🌸 🌹 🌻 🌈 ⭐ ✨ 🔥 🌙 ☀️'],
+  ['الطعام','🍎 🍓 🍒 🍉 🍇 🍑 🥑 🍕 🍔 🍟 🌮 🍿 🍩 🍪 🎂 🍫 ☕ 🧋'],
+  ['الرموز','🎉 🎊 🎁 🏆 ⚽ 🎮 🚀 💯 ✅ ❌ 💎 👑 💬 📌']
+];
+const RECENT_KEY = () => 'nexora_sticker_recent_' + (state.me?.id || 'guest');
+const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY()) || '[]').slice(0, 36); } catch { return []; } };
+const writeRecent = (v) => { try { localStorage.setItem(RECENT_KEY(), JSON.stringify(v.slice(0, 36))); } catch {} };
 
+export function stickerPanel({ onPick }) {
+  const tabs = h('div', { class: 'sp-main-tabs', role: 'tablist', 'aria-label': 'أنواع الملصقات' });
+  const search = h('input', { class: 'sp-search-input', type: 'search', placeholder: 'ابحث عن ملصق أو إيموجي...', 'aria-label': 'بحث عن ملصق أو إيموجي', dir: 'rtl' });
+  const searchWrap = h('div', { class: 'sp-search' }, icon('search', 18), search);
+  const head = h('div', { class: 'sp-head' }, searchWrap);
+  const grid = h('div', { class: 'sp-grid' });
+  const bottom = h('div', { class: 'sp-bottom-nav', role: 'navigation', 'aria-label': 'التنقل داخل الملصقات' });
+  const fileInput = h('input', { type: 'file', accept: 'image/gif,image/webp,image/png', hidden: true });
+  const el = h('section', { class: 'sticker-panel neon-sticker-panel', hidden: true, 'aria-label': 'لوحة الملصقات والإيموجي' }, tabs, head, grid, bottom, fileInput);
+  let mode = 'stickers', tab = 'fav', emojiCategory = 'الكل', data = null, loaded = false, query = '';
+  let settings = { motion: true, labels: true };
+  try { settings = { ...settings, ...JSON.parse(localStorage.getItem('nexora_sticker_settings') || '{}') }; } catch {}
+  const recent = () => readRecent();
+  const remember = (item) => writeRecent([item, ...recent().filter((x) => !(x.kind === item.kind && x.value === item.value))]);
+  const choose = (item) => {
+    remember(item);
+    if (item.kind === 'url') onPick({ url: item.value });
+    else onPick({ emoji: item.value, label: '', color: '#168cff' });
+  };
   async function ensure() {
     if (loaded) return true;
-    clear(grid).append(h('div', { class: 'empty small' }, 'جارٍ التحميل...'));
+    clear(grid).append(h('div', { class: 'empty small' }, 'جارٍ تحميل الملصقات...'));
     try { data = await loadStickers(true); loaded = true; return true; }
-    catch (e) { clear(grid).append(h('div', { class: 'empty small' }, e.message)); return false; }
+    catch (e) { clear(grid).append(h('div', { class: 'empty small' }, e.message || 'تعذر تحميل الملصقات')); return false; }
   }
   function createSticker() {
-    openStickerMaker({ onSave: async (blob, animated) => { await saveCustomSticker(blob, animated); toast('تمت إضافة الملصق إلى المفضلة', 'ok'); if (!el.hidden) paint(); } });
+    openStickerMaker({ onSave: async (blob, animated) => {
+      try { await saveCustomSticker(blob, animated); toast('تمت إضافة الملصق إلى حزمتك', 'ok'); if (!el.hidden) paint(); }
+      catch (e) { toast(e.message || 'تعذرت إضافة الملصق', 'err'); }
+    } });
   }
+  function importGif() { fileInput.value = ''; fileInput.click(); }
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0]; if (!file) return;
+    if (!['image/gif','image/webp','image/png'].includes(file.type)) return toast('اختر ملف GIF أو WebP أو PNG', 'err');
+    try {
+      toast('جارٍ إضافة الملف...');
+      const url = await saveCustomSticker(file, file.type !== 'image/png');
+      remember({ kind: 'url', value: url });
+      toast('تمت إضافة الملصق المتحرك', 'ok');
+      mode = 'stickers'; tab = 'fav'; paint();
+      choose({ kind: 'url', value: url });
+    } catch (e) { toast(e.message || 'تعذر رفع الملف', 'err'); }
+  });
   function paintTabs() {
-    clear(tabs).append(
-      h('button', { class: 'sp-tab' + (tab === 'fav' ? ' on' : ''), 'aria-label': 'المفضلة', onclick: () => { tab = 'fav'; paint(); } }, icon('star', 20)),
-      ...data.packs.map((p) => h('button', { class: 'sp-tab' + (tab === p.id ? ' on' : ''), title: p.name, onclick: () => { tab = p.id; paint(); } }, h('span', { class: 'sp-ico' }, p.icon || '🙂'))));
+    clear(tabs);
+    const defs = [['stickers','الملصقات','sticker'],['emoji','الإيموجي','smile'],['gif','GIF','images'],['settings','الإعدادات','settings']];
+    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; query = ''; search.value = ''; paint(); } }, icon(ico, 17), h('span', null, label))));
+    head.classList.toggle('settings-mode', mode === 'settings');
+    searchWrap.hidden = mode === 'settings';
+  }
+  function paintBottom() {
+    clear(bottom);
+    if (mode === 'stickers' || mode === 'gif') {
+      [['fav','المفضلة','star'],['recent','الأخيرة','clock'],['packs','الفئات','grid-3x3']].forEach(([id,label,ico]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === id ? ' on' : ''), type: 'button', onclick: () => { tab = id; paint(); } }, icon(ico,17), h('span', null,label))));
+    } else if (mode === 'emoji') {
+      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { emojiCategory = label; paint(); } }, h('span', null,label))));
+    } else bottom.hidden = true;
+    bottom.hidden = mode === 'settings';
+  }
+  function tile(url, label = '') {
+    return h('button', { class: 'sticker-tile neon-sticker-tile', type: 'button', 'aria-label': label || 'إرسال الملصق', onclick: () => choose({ kind: 'url', value: url }) },
+      stickerImg(url), settings.labels && label ? h('span', { class: 'sl' }, label) : null);
+  }
+  function paintStickers() {
+    clear(grid);
+    const packs = data.packs || [], stickers = data.stickers || [], customs = data.customs || [];
+    const packOf = new Map(packs.map((p) => [p.id,p]));
+    const q = query.toLocaleLowerCase();
+    let list = [];
+    if (mode === 'gif') {
+      list = customs.filter((c) => c.animated || isAnimated(c.url)).map((c) => ({ kind:'url', value:c.url, label:'GIF' }));
+      if (tab === 'recent') list = recent().filter((x) => x.kind === 'url' && isAnimated(x.value)).map((x) => ({ ...x, label:'GIF' }));
+    } else if (tab === 'fav') {
+      list = stickers.filter((s) => data.favs.has(s.id) && packOf.has(s.pack_id)).map((s) => ({ kind:'emoji', value:s.emoji, label:s.label || '' }));
+    } else if (tab === 'recent') {
+      list = recent().map((x) => ({ ...x, label:'' }));
+    } else {
+      const selected = tab === 'packs' ? null : tab;
+      list = stickers.filter((s) => !selected || s.pack_id === selected).map((s) => ({ kind:'emoji', value:s.emoji, label:s.label || '', id:s.id, pack_id:s.pack_id }));
+    }
+    if (tab === 'packs' && mode === 'stickers') {
+      grid.append(h('div', { class:'sp-pack-actions' },
+        h('button', { class:'sp-add-pack', type:'button', onclick:createSticker }, icon('plus',18), 'إضافة ملصق إلى حزمتك'),
+        h('button', { class:'sp-add-pack secondary', type:'button', onclick:importGif }, icon('upload',18), 'استيراد GIF')));
+      packs.forEach((p) => grid.append(h('button', { class:'sp-pack-card', type:'button', onclick:() => { tab=p.id; paint(); } },
+        h('span',{class:'sp-pack-icon'},p.icon || '✨'), h('span',{class:'sp-pack-name'},p.name || 'حزمة ملصقات'),
+        h('span',{class:'sp-pack-count'}, stickers.filter(s=>s.pack_id===p.id).length + ' ملصق'))));
+      grid.append(h('button', { class:'sp-pack-card my-pack', type:'button', onclick:() => { tab='fav'; paint(); } }, h('span',{class:'sp-pack-icon'},'💙'),h('span',{class:'sp-pack-name'},'حزمتي'),h('span',{class:'sp-pack-count'},customs.length+' ملصق')));
+      return;
+    }
+    if (mode === 'stickers' && tab === 'fav') {
+      list = [...customs.map(c=>({kind:'url',value:c.url,label:'',custom:true})), ...list];
+      grid.append(h('div',{class:'sp-section-title'},'المفضلة'));
+    }
+    if (mode === 'gif' && tab === 'fav') list = customs.filter(c=>c.animated || isAnimated(c.url)).map(c=>({kind:'url',value:c.url,label:'GIF'}));
+    if (q) list = list.filter(x => (x.label || '').toLocaleLowerCase().includes(q) || (x.value || '').toLocaleLowerCase().includes(q));
+    if (!list.length) {
+      grid.append(h('div',{class:'empty small'}, mode === 'gif' ? 'لا توجد ملفات GIF بعد. استورد ملف GIF من جهازك لإرساله.' : tab === 'recent' ? 'ستظهر هنا الملصقات والإيموجي التي استخدمتها مؤخراً.' : 'لا توجد نتائج. جرّب كلمة بحث أخرى.'));
+      if (mode === 'gif') grid.append(h('button',{class:'sp-add-pack',type:'button',onclick:importGif},icon('upload',18),'استيراد ملف GIF'));
+      return;
+    }
+    list.forEach((item) => {
+      if (item.kind === 'url') grid.append(tile(item.value,item.label));
+      else {
+        const s = stickers.find(x => x.emoji === item.value && (!item.id || x.id === item.id));
+        const pack = s ? packOf.get(s.pack_id) : null;
+        grid.append(h('button',{class:'sticker-tile neon-sticker-tile',type:'button',style:{'--sc':pack?.color || '#168cff'},'aria-label':'إرسال '+(item.label || item.value),onclick:()=>choose({kind:'emoji',value:item.value})},
+          h('span',{class:'se'},item.value), settings.labels && item.label ? h('span',{class:'sl'},item.label) : null));
+      }
+    });
+    if (mode === 'stickers' && tab === 'fav') {
+      customs.forEach(c => grid.append(h('button',{class:'sp-custom-remove',type:'button','aria-label':'إزالة ملصق مخصص',onclick:async()=>{try{await removeCustom(c.url);paint();}catch(e){toast(e.message,'err');}}},icon('x',13))));
+    }
+  }
+  function paintEmoji() {
+    clear(grid);
+    const q = query.toLocaleLowerCase();
+    const cats = PICKER_EMOJI.filter(([name]) => emojiCategory === 'الكل' || name === emojiCategory);
+    const all = cats.flatMap(([name,raw]) => raw.split(/\s+/).filter(Boolean).map(value=>({name,value})));
+    const recentEmoji = recent().filter(x=>x.kind==='emoji').map(x=>x.value);
+    const items = q ? all.filter(x=>x.value.includes(q)||x.name.toLocaleLowerCase().includes(q)) : emojiCategory==='الكل' && tab==='recent' ? recentEmoji.map(value=>({name:'الأخيرة',value})) : all;
+    if (!items.length) return grid.append(h('div',{class:'empty small'},'لا توجد نتائج مطابقة'));
+    items.forEach(({value})=>grid.append(h('button',{class:'emoji-tile',type:'button','aria-label':'إرسال '+value,onclick:()=>choose({kind:'emoji',value})},value)));
+  }
+  function paintSettings() {
+    clear(grid);
+    const toggle = (key,title,desc) => h('button',{class:'sp-setting-row',type:'button',onclick:()=>{settings[key]=!settings[key];try{localStorage.setItem('nexora_sticker_settings',JSON.stringify(settings));}catch{}paint();}},
+      h('span',{class:'sp-setting-copy'},h('b',null,title),h('small',null,desc)),
+      h('span',{class:'sp-switch'+(settings[key]?' on':'')},h('i')));
+    grid.append(h('div',{class:'sp-section-title'},'تفضيلات لوحة الملصقات'),
+      toggle('motion','تشغيل معاينة الملصقات المتحركة','عرض ملفات GIF وWebP المتحركة داخل اللوحة'),
+      toggle('labels','إظهار أسماء الملصقات','إظهار أو إخفاء أسماء الملصقات أسفلها'),
+      h('div',{class:'sp-settings-note'},'يتم حفظ هذه التفضيلات على هذا الجهاز فقط.'));
   }
   function paint() {
-    if (!data) return;
-    paintTabs(); clear(grid);
-    const packOf = new Map(data.packs.map((p) => [p.id, p]));
-    const list = tab === 'fav' ? data.stickers.filter((s) => data.favs.has(s.id) && packOf.has(s.pack_id)) : data.stickers.filter((s) => s.pack_id === tab);
-    const customs = tab === 'fav' ? data.customs : [];
-    if (tab === 'fav') grid.append(h('button', { class: 'sticker-tile create', type: 'button', onclick: createSticker }, icon('plus', 26), h('span', { class: 'sl' }, 'إنشاء ملصق')));
-    customs.forEach((c) => grid.append(h('div', { class: 'sticker-tile custom' },
-      h('button', { class: 'sc-pick', type: 'button', 'aria-label': 'إرسال الملصق', onclick: () => onPick({ url: c.url }) }, stickerImg(c.url)),
-      h('button', { class: 'sc-del', type: 'button', 'aria-label': 'إزالة من المفضلة', onclick: async () => { try { await removeCustom(c.url); paint(); } catch (e) { toast(e.message, 'err'); } } }, icon('close', 12)))));
-    if (!list.length && !customs.length) return grid.append(h('div', { class: 'empty small' }, tab === 'fav' ? 'لا توجد ملصقات مفضلة بعد. أنشئ ملصقاً، أو اضغط على ملصق وصلك في المحادثة لإضافته.' : 'لا توجد ملصقات في هذه الحزمة'));
-    const pname = tab === 'fav' ? 'المفضلة' : packOf.get(tab)?.name;
-    grid.insertBefore(h('div', { class: 'sp-title muted small' }, pname), grid.firstChild);
-    list.forEach((s) => {
-      const pack = packOf.get(s.pack_id); const color = pack?.color || '#2f6bff';
-      const isFav = data.favs.has(s.id);
-      const star = h('button', { class: 'sp-star' + (isFav ? ' on' : ''), type: 'button', 'aria-label': isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة', onclick: async (e) => {
-        e.stopPropagation(); const was = data.favs.has(s.id);
-        was ? data.favs.delete(s.id) : data.favs.add(s.id); star.classList.toggle('on', !was);
-        try { if (was) await sb.from('sticker_favorites').delete().eq('user_id', state.me.id).eq('sticker_id', s.id); else await sb.from('sticker_favorites').insert({ user_id: state.me.id, sticker_id: s.id }); if (tab === 'fav') paint(); }
-        catch (er) { was ? data.favs.add(s.id) : data.favs.delete(s.id); star.classList.toggle('on', was); toast(er.message, 'err'); }
-      } }, icon('star', 14));
-      grid.append(h('button', { class: 'sticker-tile', type: 'button', style: { '--sc': color }, onclick: () => onPick({ emoji: s.emoji, label: s.label || '', color }) }, h('span', { class: 'se' }, s.emoji), h('span', { class: 'sl' }, s.label || ''), star));
-    });
+    if (!data && mode !== 'settings') return;
+    paintTabs(); paintBottom();
+    if (mode === 'settings') paintSettings();
+    else if (mode === 'emoji') paintEmoji();
+    else paintStickers();
   }
+  search.addEventListener('input', () => { query = search.value.trim(); paint(); });
   return Object.assign(el, {
-    async open() { el.hidden = false; if (await ensure()) paint(); },
+    async open() { el.hidden = false; await ensure(); paint(); },
     close() { el.hidden = true; },
     toggle() { el.hidden ? this.open() : this.close(); },
-    get isOpen() { return !el.hidden; },
+    get isOpen() { return !el.hidden; }
   });
 }
