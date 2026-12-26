@@ -3093,3 +3093,33 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .activity-preview{width:76px;height:76px}
  .system-notice-card{padding:17px 14px}
 }
+
+
+/* ===== NEXORA neon sticker / emoji picker ===== */
+.neon-sticker-panel{position:relative;isolation:isolate;max-height:min(54vh,470px);min-height:280px;overflow:hidden;background:radial-gradient(ellipse at 50% -20%,rgba(0,132,255,.2),transparent 58%),linear-gradient(160deg,#070d1b 0%,#030712 100%);border-top:1px solid rgba(28,157,255,.5);box-shadow:0 -10px 34px rgba(0,105,255,.12),inset 0 1px 0 rgba(100,190,255,.12);direction:rtl}
+.neon-sticker-panel:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 12% 80%,rgba(0,119,255,.08),transparent 35%),radial-gradient(circle at 90% 15%,rgba(0,220,255,.07),transparent 30%)}
+.sp-main-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:9px 10px 7px;border-bottom:1px solid rgba(60,151,255,.18);background:rgba(4,10,23,.82)}
+.sp-main-tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 3px;border:1px solid transparent;border-radius:13px;background:transparent;color:#8498ba;font-size:.76rem;font-weight:700;white-space:nowrap}
+.sp-main-tab .ico{flex:none}.sp-main-tab.on{color:#eaf7ff;border-color:rgba(26,157,255,.55);background:linear-gradient(135deg,rgba(0,139,255,.26),rgba(0,221,255,.09));box-shadow:0 0 13px rgba(0,130,255,.2),inset 0 0 12px rgba(0,150,255,.1)}
+.sp-head{padding:9px 12px 5px}.sp-search{height:39px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid rgba(54,145,255,.27);border-radius:13px;background:rgba(10,24,45,.9);color:#52baff;box-shadow:inset 0 0 12px rgba(0,90,200,.08)}
+.sp-search:focus-within{border-color:#168fff;box-shadow:0 0 0 2px rgba(0,140,255,.13),0 0 16px rgba(0,130,255,.14)}
+.sp-search-input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#eaf5ff;font:inherit;font-size:.85rem}.sp-search-input::placeholder{color:#657b9f}.sp-search[hidden]{display:none}
+.neon-sticker-panel .sp-grid{flex:1;min-height:90px;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:9px;padding:9px 11px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#126fd0 transparent}
+.neon-sticker-panel .sp-grid::-webkit-scrollbar{width:4px}.neon-sticker-panel .sp-grid::-webkit-scrollbar-thumb{background:#126fd0;border-radius:8px}
+.neon-sticker-panel .sp-title,.neon-sticker-panel .sp-section-title,.neon-sticker-panel .empty{grid-column:1/-1}
+.sp-section-title{padding:3px 2px 1px;color:#8dbbe8;font-size:.78rem;font-weight:800}
+.neon-sticker-tile{min-height:82px;justify-content:center;gap:4px;padding:7px;border:1px solid rgba(30,145,255,.24);border-radius:17px;background:linear-gradient(145deg,rgba(15,39,72,.9),rgba(5,15,31,.96));box-shadow:inset 0 0 13px rgba(0,121,255,.07),0 3px 10px rgba(0,0,0,.22);transition:transform .15s,border-color .15s,box-shadow .15s}
+.neon-sticker-tile:active,.emoji-tile:active{transform:scale(.94);border-color:#21aaff;box-shadow:0 0 16px rgba(0,140,255,.28)}
+.neon-sticker-tile .sticker-img{width:54px;height:54px;object-fit:contain}.neon-sticker-tile .se{font-size:2rem}.neon-sticker-tile .sl{font-size:.66rem;color:#a9c6e8}
+.sp-bottom-nav{display:flex;gap:7px;min-height:48px;align-items:center;justify-content:space-around;padding:5px 9px calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(53,145,255,.2);background:rgba(4,11,24,.96);overflow-x:auto;scrollbar-width:none}
+.sp-bottom-nav[hidden]{display:none}.sp-bottom-item{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#7187aa;font-size:.72rem;font-weight:700;white-space:nowrap}
+.sp-bottom-item.on{color:#dff5ff;background:rgba(0,133,255,.16);border-color:rgba(25,155,255,.36);text-shadow:0 0 9px rgba(0,150,255,.35)}
+.emoji-tile{min-height:54px;border:1px solid rgba(28,135,255,.16);border-radius:14px;background:rgba(11,29,53,.8);font-size:1.8rem;display:grid;place-items:center}
+.sp-pack-actions{grid-column:1/-1;display:flex;gap:8px;margin-bottom:3px}.sp-add-pack{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;flex:1;padding:8px 10px;border:1px solid rgba(30,151,255,.48);border-radius:12px;background:linear-gradient(130deg,rgba(0,121,255,.25),rgba(0,211,255,.08));color:#d9f3ff;font-size:.76rem;font-weight:800}.sp-add-pack.secondary{background:rgba(12,28,49,.9);border-color:rgba(65,121,180,.3);color:#a9c9ec}
+.sp-pack-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:100px;border:1px solid rgba(28,140,255,.25);border-radius:16px;background:linear-gradient(145deg,rgba(13,37,69,.9),rgba(5,14,29,.95));color:#e4f4ff}.sp-pack-icon{font-size:1.8rem}.sp-pack-name{font-size:.8rem;font-weight:800}.sp-pack-count{font-size:.66rem;color:#7895b8}
+.sp-setting-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(35,134,225,.2);border-radius:15px;background:rgba(10,27,49,.86);color:#e7f4ff;text-align:start}
+.sp-setting-copy{display:flex;flex-direction:column;gap:4px}.sp-setting-copy b{font-size:.84rem}.sp-setting-copy small,.sp-settings-note{font-size:.7rem;color:#8299b9}.sp-settings-note{grid-column:1/-1;padding:7px}
+.sp-switch{width:39px;height:23px;flex:none;padding:3px;border-radius:20px;background:#26364f;border:1px solid #3b5273}.sp-switch i{display:block;width:15px;height:15px;border-radius:50%;background:#a2b5d0;transition:transform .18s}.sp-switch.on{background:#075db5;border-color:#159dff;box-shadow:0 0 12px rgba(0,140,255,.3)}.sp-switch.on i{background:#e7f8ff;transform:translateX(16px)}
+.sp-custom-remove{display:none}
+@media(max-width:390px){.sp-main-tab{font-size:.68rem;gap:3px;padding-inline:1px}.neon-sticker-panel .sp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-inline:8px}.neon-sticker-tile{min-height:72px}.neon-sticker-tile .sticker-img{width:48px;height:48px}.sp-bottom-item{padding-inline:9px}}
+@media(min-width:600px){.neon-sticker-panel{max-height:440px}.neon-sticker-panel .sp-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
