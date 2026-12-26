@@ -431,10 +431,32 @@ export async function chatPage(root, params) {
   const attach = h('button', { class: 'icon-btn chat-attach-btn', type: 'button', 'aria-label': 'اختيار الصور والفيديو من المعرض', title: 'المعرض', onclick: () => fileIn.click() }, icon('image', 24));
   const camBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'الكاميرا', onclick: () => openCamera({ onSend: async (f) => { toast('جارٍ الرفع...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } }) }, icon('camera', 22));
   const insertChatEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
-  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: keepFocus, onclick: () => { if (panel.isOpen) { panel.close(); stickBtn.classList.remove('on'); input.focus({ preventScroll: true }); } else { input.blur(); panel.open(); stickBtn.classList.add('on'); } } }, icon('smile', 25));
+  let panelOpenTimer = null;
+  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => {
+    clearTimeout(panelOpenTimer);
+    if (panel.isOpen) {
+      panel.close(); stickBtn.classList.remove('on');
+      input.focus({ preventScroll: true });
+    } else {
+      // Android hides the native IME asynchronously after blur; wait before showing our custom panel.
+      input.blur(); stickBtn.classList.add('on');
+      panelOpenTimer = setTimeout(() => { panelOpenTimer = null; if (!input.matches(':focus')) panel.open(); else stickBtn.classList.remove('on'); }, 260);
+    }
+  } }, icon('smile', 25));
   const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
-  input.addEventListener('pointerdown', () => { if (!panel.isOpen) return; panel.close(); stickBtn.classList.remove('on'); });
-  input.addEventListener('focus', () => { if (panel.isOpen) panel.close(); stickBtn.classList.remove('on'); });
+  const closePanelForKeyboard = () => {
+    clearTimeout(panelOpenTimer); panelOpenTimer = null;
+    if (panel.isOpen) panel.close();
+    stickBtn.classList.remove('on');
+    // Focus synchronously in the tap gesture so Android WebView opens its native keyboard.
+    if (!input.matches(':focus')) input.focus({ preventScroll: true });
+  };
+  input.addEventListener('pointerdown', () => { if (panel.isOpen || panelOpenTimer) closePanelForKeyboard(); });
+  input.addEventListener('focus', () => {
+    clearTimeout(panelOpenTimer); panelOpenTimer = null;
+    if (panel.isOpen) panel.close();
+    stickBtn.classList.remove('on');
+  });
   const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية (اضغط مطولاً)' }, icon('mic', 22));
   const recBar = h('div', { class: 'rec-bar', hidden: true });
   const statusEl = h('div', { class: 'chat-status muted small' });
