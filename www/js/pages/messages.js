@@ -431,31 +431,55 @@ export async function chatPage(root, params) {
   const attach = h('button', { class: 'icon-btn chat-attach-btn', type: 'button', 'aria-label': 'اختيار الصور والفيديو من المعرض', title: 'المعرض', onclick: () => fileIn.click() }, icon('image', 24));
   const camBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'الكاميرا', onclick: () => openCamera({ onSend: async (f) => { toast('جارٍ الرفع...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } }) }, icon('camera', 22));
   const insertChatEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
+  // Record the chat viewport before the native keyboard is opened. On Android WebView,
+  // the IME changes visualViewport/innerHeight; wait for that resize instead of guessing 260ms.
+  const imeViewportBaseline = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+  const waitForImeHidden = () => {
+    const height = () => Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+    if (height() >= imeViewportBaseline - 90) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      let settled = false;
+      let poll = null, timeout = null;
+      const viewport = window.visualViewport;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (poll) clearInterval(poll);
+        if (timeout) clearTimeout(timeout);
+        viewport?.removeEventListener('resize', check);
+        window.removeEventListener('resize', check);
+        resolve(ok);
+      };
+      const check = () => { if (height() >= imeViewportBaseline - 90) finish(true); };
+      viewport?.addEventListener('resize', check);
+      window.addEventListener('resize', check);
+      poll = setInterval(check, 50);
+      timeout = setTimeout(() => finish(false), 2200);
+      check();
+    });
+  };
   let panelOpenTimer = null;
-  let keyboardSwitchFromSticker = false;
+  let panelSwitchToken = 0;
   const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: (e) => {
     e.preventDefault();
+    const token = ++panelSwitchToken;
     clearTimeout(panelOpenTimer); panelOpenTimer = null;
     if (panel.isOpen) {
-      // Handle the return to the native IME inside the trusted touch event.
-      keyboardSwitchFromSticker = true;
       panel.close(); stickBtn.classList.remove('on');
       input.focus({ preventScroll: true });
     } else {
-      keyboardSwitchFromSticker = false;
       input.blur(); stickBtn.classList.add('on');
-      panelOpenTimer = setTimeout(() => {
+      panelOpenTimer = setTimeout(async () => {
         panelOpenTimer = null;
-        if (!input.matches(':focus')) panel.open();
-        else stickBtn.classList.remove('on');
-      }, 260);
+        const imeHidden = await waitForImeHidden();
+        if (token === panelSwitchToken && imeHidden && !input.matches(':focus')) await panel.open();
+        else if (token === panelSwitchToken) stickBtn.classList.remove('on');
+      }, 0);
     }
-  }, onclick: () => {
-    // The pointer handler already performed the switch; avoid toggling the panel twice.
-    if (keyboardSwitchFromSticker) keyboardSwitchFromSticker = false;
   } }, icon('smile', 25));
   const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
   const closePanelForKeyboard = () => {
+    ++panelSwitchToken;
     clearTimeout(panelOpenTimer); panelOpenTimer = null;
     if (panel.isOpen) panel.close();
     stickBtn.classList.remove('on');
@@ -465,6 +489,7 @@ export async function chatPage(root, params) {
     if (panel.isOpen || panelOpenTimer) closePanelForKeyboard();
   });
   input.addEventListener('focus', () => {
+    ++panelSwitchToken;
     clearTimeout(panelOpenTimer); panelOpenTimer = null;
     if (panel.isOpen) panel.close();
     stickBtn.classList.remove('on');
