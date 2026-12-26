@@ -240,6 +240,11 @@ export function stickerPanel({ onPick, onKeyboard }) {
   return Object.assign(el, {
     async open() {
       const token = ++openToken;
+      // Clear the explicit closed state before exposing the picker.
+      el.style.removeProperty('display');
+      el.style.removeProperty('visibility');
+      el.style.removeProperty('pointer-events');
+      el.setAttribute('aria-hidden', 'false');
       el.hidden = false;
       const ready = await ensure();
       if (!ready || token !== openToken || el.hidden) return;
@@ -248,7 +253,13 @@ export function stickerPanel({ onPick, onKeyboard }) {
     close() {
       ++openToken;
       ++renderToken;
+      // Force-hide inline so Android WebView cannot keep the flex panel
+      // painted above the native IME due to stylesheet specificity/caching.
       el.hidden = true;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      el.style.setProperty('pointer-events', 'none', 'important');
     },
     toggle() { if (el.hidden) this.open(); else this.close(); },
     get isOpen() { return !el.hidden; }
