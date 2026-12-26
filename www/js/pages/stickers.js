@@ -81,7 +81,7 @@ export function stickerPanel({ onPick }) {
   const fileInput = h('input', { type: 'file', accept: 'image/gif,image/webp,image/png', hidden: true });
   const el = h('section', { class: 'sticker-panel neon-sticker-panel', hidden: true, 'aria-label': 'لوحة الملصقات والإيموجي' }, tabs, head, grid, bottom, fileInput);
   let mode = 'stickers', tab = 'fav', emojiCategory = 'الكل', data = null, loaded = false, query = '';
-  let settings = { motion: true, labels: true };
+  let settings = { labels: true };
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem('nexora_sticker_settings') || '{}') }; } catch {}
   const recent = () => readRecent();
   const remember = (item) => writeRecent([item, ...recent().filter((x) => !(x.kind === item.kind && x.value === item.value))]);
@@ -110,9 +110,8 @@ export function stickerPanel({ onPick }) {
       toast('جارٍ إضافة الملف...');
       const url = await saveCustomSticker(file, file.type !== 'image/png');
       remember({ kind: 'url', value: url });
-      toast('تمت إضافة الملصق المتحرك', 'ok');
-      mode = 'stickers'; tab = 'fav'; paint();
-      choose({ kind: 'url', value: url });
+      toast('تمت إضافة الملصق المتحرك إلى حزمتك. اضغط عليه لإرساله.', 'ok');
+      mode = 'gif'; tab = 'fav'; paint();
     } catch (e) { toast(e.message || 'تعذر رفع الملف', 'err'); }
   });
   function paintTabs() {
