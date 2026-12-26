@@ -71,7 +71,7 @@ const RECENT_KEY = () => 'nexora_sticker_recent_' + (state.me?.id || 'guest');
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY()) || '[]').slice(0, 36); } catch { return []; } };
 const writeRecent = (v) => { try { localStorage.setItem(RECENT_KEY(), JSON.stringify(v.slice(0, 36))); } catch {} };
 
-export function stickerPanel({ onPick }) {
+export function stickerPanel({ onPick, onKeyboard }) {
   const tabs = h('div', { class: 'sp-main-tabs', role: 'tablist', 'aria-label': 'أنواع الملصقات' });
   const search = h('input', { class: 'sp-search-input', type: 'search', placeholder: 'ابحث عن ملصق أو إيموجي...', 'aria-label': 'بحث عن ملصق أو إيموجي', dir: 'rtl' });
   const searchWrap = h('div', { class: 'sp-search' }, icon('search', 18), search);
@@ -130,6 +130,7 @@ export function stickerPanel({ onPick }) {
       bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',17), h('span', null,'الأخيرة')));
       PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
     } else bottom.hidden = true;
+    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onclick: () => { if (typeof onKeyboard === 'function') onKeyboard(); } }, icon('keyboard', 17), h('span', null, 'لوحة المفاتيح')));
     bottom.hidden = mode === 'settings';
   }
   function tile(url, label = '') {
