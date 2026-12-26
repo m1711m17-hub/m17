@@ -183,7 +183,24 @@ CapApp?.addListener?.('backButton', () => {
   CapApp.minimizeApp?.();
 });
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.message) console.warn(e.reason); });
-boot();
+async function startNexora() {
+  // Complete Google OAuth PKCE in the browser before the normal session bootstrap.
+  // Capacitor continues to use the native deep-link handler above.
+  const isNative = !!window.Capacitor?.isNativePlatform?.();
+  const params = new URLSearchParams(location.search);
+  const hasOAuthResult = params.has('code') || params.has('error') || params.has('error_description');
+  if (!isNative && hasOAuthResult && localStorage.getItem('nexora.google.pkce')) {
+    try {
+      await sb.auth.handleOAuthCallback(location.href);
+      history.replaceState(null, '', location.pathname + location.hash);
+    } catch (e) {
+      history.replaceState(null, '', location.pathname + location.hash);
+      toast(e.message || 'تعذر إكمال تسجيل الدخول باستخدام Google', 'err');
+    }
+  }
+  await boot();
+}
+startNexora();
 // Check for a newer NEXORA release after the first screen has had time to load.
 setTimeout(() => checkForUpdates(), 6000);
 window.addEventListener('m17:resume', () => checkForUpdates());
