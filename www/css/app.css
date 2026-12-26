@@ -3274,3 +3274,5 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
   .neon-sticker-panel .neon-sticker-tile{min-height:46px!important}
   .neon-sticker-panel .neon-sticker-tile .sticker-img{width:44px!important;height:44px!important}
 }
+
+/* Chat sticker picker visibility is coordinated with Android IME viewport resize in chat pages. */
