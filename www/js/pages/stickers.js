@@ -68,6 +68,9 @@ const PICKER_EMOJI = [
   ['الرموز','🎉 🎊 🎁 🏆 ⚽ 🎮 🚀 💯 ✅ ❌ 💎 👑 💬 📌']
 ];
 const RECENT_KEY = () => 'nexora_sticker_recent_' + (state.me?.id || 'guest');
+const EMOJI_FAV_KEY = () => 'nexora_emoji_favorites_' + (state.me?.id || 'guest');
+const readEmojiFavorites = () => { try { return JSON.parse(localStorage.getItem(EMOJI_FAV_KEY()) || '[]').filter(x => typeof x === 'string').slice(0, 300); } catch { return []; } };
+const writeEmojiFavorites = (v) => { try { localStorage.setItem(EMOJI_FAV_KEY(), JSON.stringify(v.slice(0, 300))); } catch {} };
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY()) || '[]').slice(0, 36); } catch { return []; } };
 const writeRecent = (v) => { try { localStorage.setItem(RECENT_KEY(), JSON.stringify(v.slice(0, 36))); } catch {} };
 
@@ -82,7 +85,7 @@ export function stickerPanel({ onPick }) {
   const el = h('section', { class: 'sticker-panel neon-sticker-panel', hidden: true, 'aria-label': 'لوحة الملصقات والإيموجي' }, tabs, head, grid, bottom, fileInput);
   let renderToken = 0, openToken = 0;
   let mode = 'stickers', tab = 'fav', emojiCategory = 'الكل', data = null, loaded = false, query = '';
-  let settings = { labels: true };
+  let settings = { labels: true, motion: true };
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem('nexora_sticker_settings') || '{}') }; } catch {}
   const recent = () => readRecent();
   const remember = (item) => writeRecent([item, ...recent().filter((x) => !(x.kind === item.kind && x.value === item.value))]);
@@ -118,7 +121,7 @@ export function stickerPanel({ onPick }) {
   function paintTabs() {
     clear(tabs);
     const defs = [['stickers','الملصقات','sticker'],['emoji','الإيموجي','smile'],['gif','GIF','images'],['settings','الإعدادات','settings']];
-    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; query = ''; search.value = ''; paint(); } }, icon(ico, 17), h('span', null, label))));
+    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; tab = id === 'emoji' ? 'category' : 'fav'; if (id === 'emoji') emojiCategory = 'الكل'; query = ''; search.value = ''; paint(); } }, icon(ico, 17), h('span', null, label))));
     head.classList.toggle('settings-mode', mode === 'settings');
     searchWrap.hidden = mode === 'settings';
   }
@@ -127,7 +130,9 @@ export function stickerPanel({ onPick }) {
     if (mode === 'stickers' || mode === 'gif') {
       [['fav','المفضلة','star'],['recent','الأخيرة','clock'],['packs','الفئات','grid-3x3']].forEach(([id,label,ico]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === id ? ' on' : ''), type: 'button', onclick: () => { tab = id; paint(); } }, icon(ico,17), h('span', null,label))));
     } else if (mode === 'emoji') {
-      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { emojiCategory = label; paint(); } }, h('span', null,label))));
+      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'fav' ? ' on' : ''), type: 'button', onclick: () => { tab = 'fav'; paint(); } }, icon('star',17), h('span', null,'المفضلة')),
+        h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',17), h('span', null,'الأخيرة')));
+      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
     } else bottom.hidden = true;
     bottom.hidden = mode === 'settings';
   }
@@ -205,10 +210,23 @@ export function stickerPanel({ onPick }) {
     const q = query.toLocaleLowerCase();
     const cats = PICKER_EMOJI.filter(([name]) => emojiCategory === 'الكل' || name === emojiCategory);
     const all = cats.flatMap(([name,raw]) => raw.split(/\s+/).filter(Boolean).map(value=>({name,value})));
+    const favs = new Set(readEmojiFavorites());
     const recentEmoji = recent().filter(x=>x.kind==='emoji').map(x=>x.value);
-    const items = q ? all.filter(x=>x.value.includes(q)||x.name.toLocaleLowerCase().includes(q)) : emojiCategory==='الكل' && tab==='recent' ? recentEmoji.map(value=>({name:'الأخيرة',value})) : all;
-    if (!items.length) return grid.append(h('div',{class:'empty small'},'لا توجد نتائج مطابقة'));
-    items.forEach(({value})=>grid.append(h('button',{class:'emoji-tile',type:'button','aria-label':'إرسال '+value,onclick:()=>choose({kind:'emoji',value})},value)));
+    let items = tab === 'fav' ? all.filter(x=>favs.has(x.value)) : tab === 'recent' ? recentEmoji.map(value=>({name:'الأخيرة',value})) : all;
+    if (q) items = items.filter(x=>x.value.includes(q)||x.name.toLocaleLowerCase().includes(q));
+    if (!items.length) return grid.append(h('div',{class:'empty small'},tab === 'fav' ? 'لم تضف إيموجي إلى المفضلة بعد' : 'لا توجد نتائج مطابقة'));
+    items.forEach(({value}) => {
+      const pick = h('button',{class:'emoji-tile',type:'button','aria-label':'إرسال '+value,onclick:()=>choose({kind:'emoji',value})},value);
+      const isFav = favs.has(value);
+      const star = h('button',{class:'sp-star'+(isFav?' on':''),type:'button','aria-label':isFav?'إزالة من المفضلة':'إضافة للمفضلة',onclick:(e)=>{
+        e.stopPropagation();
+        const next = new Set(readEmojiFavorites());
+        if (next.has(value)) next.delete(value); else next.add(value);
+        writeEmojiFavorites([...next]);
+        if (tab === 'fav') paint(); else star.classList.toggle('on', next.has(value));
+      }},icon('star',14));
+      grid.append(h('div',{class:'sp-sticker-cell'},pick,star));
+    });
   }
   function paintSettings() {
     clear(grid);
@@ -224,6 +242,7 @@ export function stickerPanel({ onPick }) {
     renderToken++;
     if (!data && mode !== 'settings') return;
     paintTabs(); paintBottom();
+    el.classList.toggle('motion-off', settings.motion === false);
     if (mode === 'settings') paintSettings();
     else if (mode === 'emoji') paintEmoji();
     else paintStickers();
