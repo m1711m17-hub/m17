@@ -3276,3 +3276,9 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 }
 
 /* Chat sticker picker visibility is coordinated with Android IME viewport resize in chat pages. */
+
+
+/* Keyboard return action inside the sticker / emoji picker */
+.neon-sticker-panel .sp-keyboard-item{margin-inline-start:auto;color:#b9e5ff;border-color:rgba(37,158,255,.3);background:rgba(0,116,230,.12);}
+.neon-sticker-panel .sp-keyboard-item:active{background:rgba(0,145,255,.25);box-shadow:0 0 10px rgba(0,145,255,.18);}
+@media(max-width:390px){.neon-sticker-panel .sp-keyboard-item{padding-inline:7px;font-size:.68rem}}
