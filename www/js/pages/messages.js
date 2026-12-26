@@ -430,8 +430,9 @@ export async function chatPage(root, params) {
   const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال', onpointerdown: keepFocus }, icon('send', 22));
   const attach = h('button', { class: 'icon-btn chat-attach-btn', type: 'button', 'aria-label': 'اختيار الصور والفيديو من المعرض', title: 'المعرض', onclick: () => fileIn.click() }, icon('image', 24));
   const camBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'الكاميرا', onclick: () => openCamera({ onSend: async (f) => { toast('جارٍ الرفع...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } }) }, icon('camera', 22));
-  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: keepFocus, onclick: () => { input.blur(); panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 25));
-  const panel = stickerPanel({ onPick: (st) => { panel.close(); stickBtn.classList.remove('on'); send({ sticker: st.url ? 'u:' + st.url : `${st.emoji}|${st.label}|${st.color}` }); } });
+  const insertChatEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
+  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: keepFocus, onclick: () => { panel.toggle(); stickBtn.classList.toggle('on', panel.isOpen); } }, icon('smile', 25));
+  const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
   const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية (اضغط مطولاً)' }, icon('mic', 22));
   const recBar = h('div', { class: 'rec-bar', hidden: true });
   const statusEl = h('div', { class: 'chat-status muted small' });
