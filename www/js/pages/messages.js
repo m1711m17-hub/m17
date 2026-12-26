@@ -7,7 +7,7 @@ import { userRow } from './explore.js';
 import { blockUser, reportDialog } from './postcard.js';
 import { openMessageMedia, chatMediaTile } from '../lib/media-viewer.js';
 import { createRecorder, recorderSupported, voiceBubble, fmtDur, decodeWave } from '../lib/voice.js';
-import { stickerPanel, customStickerUrl, customStickerBubble } from './stickers.js';
+import { stickerPanel, bindStickerKeyboard, customStickerUrl, customStickerBubble } from './stickers.js';
 import { openCamera, cameraSupported } from './camera.js';
 import { groupAvatar, loadMyGroups, previewOf, openCreateGroup, openJoinGroup } from './groups.js';
 import { placeCall } from './calls.js';
@@ -431,74 +431,10 @@ export async function chatPage(root, params) {
   const attach = h('button', { class: 'icon-btn chat-attach-btn', type: 'button', 'aria-label': 'اختيار الصور والفيديو من المعرض', title: 'المعرض', onclick: () => fileIn.click() }, icon('image', 24));
   const camBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'الكاميرا', onclick: () => openCamera({ onSend: async (f) => { toast('جارٍ الرفع...'); const m = await whileSending(f.type.startsWith('video') ? 'video' : 'image', () => uploadMedia('chat', f)); await send({ media_url: m.url, media_type: m.type }); } }) }, icon('camera', 22));
   const insertChatEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
-  // Record the chat viewport before the native keyboard is opened. On Android WebView,
-  // the IME changes visualViewport/innerHeight; wait for that resize instead of guessing 260ms.
-  const imeViewportHeight = () => {
-    const inner = window.innerHeight || 0;
-    const visual = window.visualViewport && window.visualViewport.height || 0;
-    return inner && visual ? Math.min(inner, visual) : (inner || visual);
-  };
-  const imeViewportBaseline = imeViewportHeight();
-  const waitForImeHidden = () => {
-    const height = () => imeViewportHeight();
-    if (height() >= imeViewportBaseline - 90) return Promise.resolve(true);
-    return new Promise((resolve) => {
-      let settled = false;
-      let poll = null, timeout = null;
-      const viewport = window.visualViewport;
-      const finish = (ok) => {
-        if (settled) return;
-        settled = true;
-        if (poll) clearInterval(poll);
-        if (timeout) clearTimeout(timeout);
-        viewport?.removeEventListener('resize', check);
-        window.removeEventListener('resize', check);
-        resolve(ok);
-      };
-      const check = () => { if (height() >= imeViewportBaseline - 90) finish(true); };
-      viewport?.addEventListener('resize', check);
-      window.addEventListener('resize', check);
-      poll = setInterval(check, 50);
-      timeout = setTimeout(() => finish(false), 2200);
-      check();
-    });
-  };
-  let panelOpenTimer = null;
-  let panelSwitchToken = 0;
-  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات', onpointerdown: (e) => {
-    e.preventDefault();
-    const token = ++panelSwitchToken;
-    clearTimeout(panelOpenTimer); panelOpenTimer = null;
-    if (panel.isOpen) {
-      panel.close(); stickBtn.classList.remove('on');
-      input.focus({ preventScroll: true });
-    } else {
-      input.blur(); stickBtn.classList.add('on');
-      panelOpenTimer = setTimeout(async () => {
-        panelOpenTimer = null;
-        const imeHidden = await waitForImeHidden();
-        if (token === panelSwitchToken && imeHidden && !input.matches(':focus')) await panel.open();
-        else if (token === panelSwitchToken) stickBtn.classList.remove('on');
-      }, 0);
-    }
-  } }, icon('smile', 25));
-  const panel = stickerPanel({ onKeyboard: () => closePanelForKeyboard(), onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
-  const closePanelForKeyboard = () => {
-    ++panelSwitchToken;
-    clearTimeout(panelOpenTimer); panelOpenTimer = null;
-    if (panel.isOpen) panel.close();
-    stickBtn.classList.remove('on');
-    input.focus({ preventScroll: true });
-  };
-  input.addEventListener('pointerdown', () => {
-    if (panel.isOpen || panelOpenTimer) closePanelForKeyboard();
-  });
-  input.addEventListener('focus', () => {
-    ++panelSwitchToken;
-    clearTimeout(panelOpenTimer); panelOpenTimer = null;
-    if (panel.isOpen) panel.close();
-    stickBtn.classList.remove('on');
-  });
+  let keyboardBridge;
+  const stickBtn = h('button', { class: 'icon-btn chat-emoji-btn', type: 'button', 'aria-label': 'الإيموجي والملصقات' }, icon('smile', 25));
+  const panel = stickerPanel({ onKeyboard: () => keyboardBridge?.showKeyboard(), onPick: (st) => { if (st.emoji) { insertChatEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
+  keyboardBridge = bindStickerKeyboard(input, stickBtn, panel);
   const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية (اضغط مطولاً)' }, icon('mic', 22));
   const recBar = h('div', { class: 'rec-bar', hidden: true });
   const statusEl = h('div', { class: 'chat-status muted small' });
@@ -1036,6 +972,7 @@ export async function chatPage(root, params) {
   let n = 0;
   const iv = setInterval(() => { if (document.hidden) return; n++; if (!rtLive() || n % 7 === 0) poll(); if (n % 6 === 0) refreshPresence(); }, POLL_CHAT_MS);
   return () => {
+    keyboardBridge.destroy();
     stop = true; try { rec?.cancel(); } catch {} clearInterval(rtick); clearInterval(rstat); clearInterval(iv); clearTimeout(idleTimer); clearTimeout(peerKindTimer); clearTimeout(draftTimer);
     saveDraftNow(); sendStatus('idle'); chan?.unsubscribe(); unwatch();
     window.removeEventListener('pagehide', saveDraftNow);
