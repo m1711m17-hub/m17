@@ -192,7 +192,9 @@ export function createClient(url, key, loginDomain) {
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
         const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
         localStorage.setItem('nexora.google.pkce', verifier);
-        const redirectTo = 'com.m17.social://auth/callback';
+        const isNative = !!window.Capacitor?.isNativePlatform?.();
+        // Native APK returns through its app deep link; browsers must return to the current web origin.
+        const redirectTo = isNative ? 'com.m17.social://auth/callback' : `${location.origin}${location.pathname}`;
         const qs = new URLSearchParams({
           provider: 'google',
           redirect_to: redirectTo,
