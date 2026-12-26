@@ -184,10 +184,32 @@ export async function groupChatPage(root, params) {
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
   const attachBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق صورة أو فيديو', onclick: () => fileIn.click() }, icon('image', 22));
   const insertGroupEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
-  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => { if (panel.isOpen) { panel.close(); stickBtn.classList.remove('on'); input.focus({ preventScroll: true }); } else { input.blur(); panel.open(); stickBtn.classList.add('on'); } } }, icon('smile', 22));
+  let panelOpenTimer = null;
+  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => {
+    clearTimeout(panelOpenTimer);
+    if (panel.isOpen) {
+      panel.close(); stickBtn.classList.remove('on');
+      input.focus({ preventScroll: true });
+    } else {
+      // Android hides the native IME asynchronously after blur; wait before showing our custom panel.
+      input.blur(); stickBtn.classList.add('on');
+      panelOpenTimer = setTimeout(() => { panelOpenTimer = null; if (!input.matches(':focus')) panel.open(); else stickBtn.classList.remove('on'); }, 260);
+    }
+  } }, icon('smile', 22));
   const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertGroupEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
-  input.addEventListener('pointerdown', () => { if (!panel.isOpen) return; panel.close(); stickBtn.classList.remove('on'); });
-  input.addEventListener('focus', () => { if (panel.isOpen) panel.close(); stickBtn.classList.remove('on'); });
+  const closePanelForKeyboard = () => {
+    clearTimeout(panelOpenTimer); panelOpenTimer = null;
+    if (panel.isOpen) panel.close();
+    stickBtn.classList.remove('on');
+    // Focus synchronously in the tap gesture so Android WebView opens its native keyboard.
+    if (!input.matches(':focus')) input.focus({ preventScroll: true });
+  };
+  input.addEventListener('pointerdown', () => { if (panel.isOpen || panelOpenTimer) closePanelForKeyboard(); });
+  input.addEventListener('focus', () => {
+    clearTimeout(panelOpenTimer); panelOpenTimer = null;
+    if (panel.isOpen) panel.close();
+    stickBtn.classList.remove('on');
+  });
   const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية', onclick: startRec }, icon('mic', 22));
   const replyBar = h('div', { class: 'reply-bar', hidden: true });
   const memberCount = h('div', { class: 'muted small' }, memberRows.length + ' أعضاء');
