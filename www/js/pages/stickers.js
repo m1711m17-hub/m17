@@ -71,6 +71,101 @@ const RECENT_KEY = () => 'nexora_sticker_recent_' + (state.me?.id || 'guest');
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY()) || '[]').slice(0, 36); } catch { return []; } };
 const writeRecent = (v) => { try { localStorage.setItem(RECENT_KEY(), JSON.stringify(v.slice(0, 36))); } catch {} };
 
+// One keyboard/picker controller shared by direct and group chats.
+// Keep the largest viewport observed while the native keyboard is closed; Android
+// WebView may resize either innerHeight or visualViewport (and not always both).
+const chatViewportHeight = () => {
+  const inner = window.innerHeight || 0;
+  const visual = window.visualViewport?.height || 0;
+  return inner && visual ? Math.min(inner, visual) : (inner || visual);
+};
+export function bindStickerKeyboard(input, button, panel) {
+  let fullHeight = Math.max(chatViewportHeight(), document.documentElement.clientHeight || 0);
+  let openTimer = null, switchToken = 0, destroyed = false;
+  const clearOpenTimer = () => { if (openTimer) clearTimeout(openTimer); openTimer = null; };
+  const onViewportResize = () => {
+    const height = chatViewportHeight();
+    if (!input.matches(':focus') && height) fullHeight = Math.max(fullHeight, height);
+  };
+  const waitForKeyboardToHide = () => {
+    const height = chatViewportHeight();
+    if (!height || height >= fullHeight - 90) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      let settled = false, poll = null, timeout = null;
+      const viewport = window.visualViewport;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (poll) clearInterval(poll);
+        if (timeout) clearTimeout(timeout);
+        viewport?.removeEventListener('resize', check);
+        window.removeEventListener('resize', check);
+        resolve(ok);
+      };
+      const check = () => {
+        const current = chatViewportHeight();
+        if (current >= fullHeight - 90) finish(true);
+      };
+      viewport?.addEventListener('resize', check);
+      window.addEventListener('resize', check);
+      poll = setInterval(check, 50);
+      timeout = setTimeout(() => finish(chatViewportHeight() >= fullHeight - 120), 2400);
+      check();
+    });
+  };
+  const showKeyboard = () => {
+    ++switchToken;
+    clearOpenTimer();
+    if (panel.isOpen) panel.close();
+    button.classList.remove('on');
+    // Focus only after the picker has been removed from the chat layout.
+    input.focus({ preventScroll: true });
+  };
+  const onButtonPointerDown = async (event) => {
+    event.preventDefault();
+    const token = ++switchToken;
+    clearOpenTimer();
+    if (panel.isOpen) { showKeyboard(); return; }
+    input.blur();
+    button.classList.add('on');
+    openTimer = setTimeout(async () => {
+      openTimer = null;
+      const hidden = await waitForKeyboardToHide();
+      if (destroyed || token !== switchToken) return;
+      if (hidden && !input.matches(':focus')) await panel.open();
+      else button.classList.remove('on');
+    }, 0);
+  };
+  const onInputPointerDown = () => {
+    if (panel.isOpen || openTimer) showKeyboard();
+  };
+  const onInputFocus = () => {
+    ++switchToken;
+    clearOpenTimer();
+    if (panel.isOpen) panel.close();
+    button.classList.remove('on');
+  };
+  button.addEventListener('pointerdown', onButtonPointerDown);
+  input.addEventListener('pointerdown', onInputPointerDown);
+  input.addEventListener('focus', onInputFocus);
+  window.addEventListener('resize', onViewportResize);
+  window.visualViewport?.addEventListener('resize', onViewportResize);
+  return {
+    showKeyboard,
+    destroy() {
+      destroyed = true;
+      ++switchToken;
+      clearOpenTimer();
+      button.removeEventListener('pointerdown', onButtonPointerDown);
+      input.removeEventListener('pointerdown', onInputPointerDown);
+      input.removeEventListener('focus', onInputFocus);
+      window.removeEventListener('resize', onViewportResize);
+      window.visualViewport?.removeEventListener('resize', onViewportResize);
+      panel.close();
+    }
+  };
+}
+
 export function stickerPanel({ onPick, onKeyboard }) {
   const tabs = h('div', { class: 'sp-main-tabs', role: 'tablist', 'aria-label': 'أنواع الملصقات' });
   const search = h('input', { class: 'sp-search-input', type: 'search', placeholder: 'ابحث عن ملصق أو إيموجي...', 'aria-label': 'بحث عن ملصق أو إيموجي', dir: 'rtl' });
