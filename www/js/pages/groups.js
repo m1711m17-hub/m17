@@ -185,26 +185,38 @@ export async function groupChatPage(root, params) {
   const attachBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق صورة أو فيديو', onclick: () => fileIn.click() }, icon('image', 22));
   const insertGroupEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
   let panelOpenTimer = null;
-  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => e.preventDefault(), onclick: () => {
-    clearTimeout(panelOpenTimer);
+  let keyboardSwitchFromSticker = false;
+  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات', onpointerdown: (e) => {
+    e.preventDefault();
+    clearTimeout(panelOpenTimer); panelOpenTimer = null;
     if (panel.isOpen) {
+      // Handle the return to the native IME inside the trusted touch event.
+      keyboardSwitchFromSticker = true;
       panel.close(); stickBtn.classList.remove('on');
       input.focus({ preventScroll: true });
     } else {
-      // Android hides the native IME asynchronously after blur; wait before showing our custom panel.
+      keyboardSwitchFromSticker = false;
       input.blur(); stickBtn.classList.add('on');
-      panelOpenTimer = setTimeout(() => { panelOpenTimer = null; if (!input.matches(':focus')) panel.open(); else stickBtn.classList.remove('on'); }, 260);
+      panelOpenTimer = setTimeout(() => {
+        panelOpenTimer = null;
+        if (!input.matches(':focus')) panel.open();
+        else stickBtn.classList.remove('on');
+      }, 260);
     }
+  }, onclick: () => {
+    // The pointer handler already performed the switch; avoid toggling the panel twice.
+    if (keyboardSwitchFromSticker) keyboardSwitchFromSticker = false;
   } }, icon('smile', 22));
   const panel = stickerPanel({ onPick: (st) => { if (st.emoji) { insertGroupEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
   const closePanelForKeyboard = () => {
     clearTimeout(panelOpenTimer); panelOpenTimer = null;
     if (panel.isOpen) panel.close();
     stickBtn.classList.remove('on');
-    // Focus synchronously in the tap gesture so Android WebView opens its native keyboard.
-    if (!input.matches(':focus')) input.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
   };
-  input.addEventListener('pointerdown', () => { if (panel.isOpen || panelOpenTimer) closePanelForKeyboard(); });
+  input.addEventListener('pointerdown', () => {
+    if (panel.isOpen || panelOpenTimer) closePanelForKeyboard();
+  });
   input.addEventListener('focus', () => {
     clearTimeout(panelOpenTimer); panelOpenTimer = null;
     if (panel.isOpen) panel.close();
