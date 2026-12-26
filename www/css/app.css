@@ -3307,3 +3307,13 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
  .neon-sticker-panel.mode-stickers .neon-sticker-tile,.neon-sticker-panel.mode-gif .neon-sticker-tile{min-height:55px!important}
  .neon-sticker-panel.mode-stickers .neon-sticker-tile .sticker-img,.neon-sticker-panel.mode-gif .neon-sticker-tile .sticker-img{width:42px!important;height:42px!important}
 }
+
+
+/* Critical: keep the sticker picker hidden while the native Android IME is visible.
+   This must override the panel's display:flex!important rule above. */
+.neon-sticker-panel[hidden],
+.sticker-panel.neon-sticker-panel[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
