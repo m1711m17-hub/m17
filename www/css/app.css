@@ -3235,3 +3235,42 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 
 /* Keep the sticker picker genuinely hidden even though its open state uses flex. */
 .neon-sticker-panel[hidden]{display:none!important}
+
+/* WhatsApp-like emoji size and transparent sticker canvas */
+.neon-sticker-panel .sp-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+.neon-sticker-panel .neon-sticker-tile{
+  min-height:54px!important;
+  padding:2px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.neon-sticker-panel .neon-sticker-tile:active{
+  background:rgba(30,145,255,.09)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.neon-sticker-panel .neon-sticker-tile .sticker-img{
+  width:50px!important;height:50px!important;
+  object-fit:contain!important;
+  background:transparent!important;
+}
+.neon-sticker-panel .emoji-tile{
+  min-height:39px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:1.35rem!important;
+  line-height:1!important;
+}
+.neon-sticker-panel .emoji-tile:active{background:rgba(30,145,255,.09)!important;box-shadow:none!important}
+.neon-sticker-panel .sp-sticker-cell{background:transparent!important}
+@media(max-width:390px){
+  .neon-sticker-panel .sp-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:2px!important;padding:5px 6px!important}
+  .neon-sticker-panel .emoji-tile{min-height:37px!important;font-size:1.28rem!important}
+  .neon-sticker-panel .neon-sticker-tile{min-height:46px!important}
+  .neon-sticker-panel .neon-sticker-tile .sticker-img{width:44px!important;height:44px!important}
+}
