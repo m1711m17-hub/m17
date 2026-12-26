@@ -115,6 +115,26 @@ jobs:
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"$V\"/" $G
           grep -n "versionCode\|versionName" $G
+      - name: Configure Maven Central mirror and retries
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-mirror.gradle" <<'GRADLE'
+          allprojects {
+            repositories {
+              maven {
+                name = "GoogleMavenCentralMirror"
+                url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+              }
+            }
+          }
+          GRADLE
+          cat > "$HOME/.gradle/gradle.properties" <<'PROPS'
+          org.gradle.internal.http.connectionTimeout=60000
+          org.gradle.internal.http.socketTimeout=60000
+          org.gradle.internal.repository.max.retries=5
+          org.gradle.internal.repository.initial.backoff=2000
+          org.gradle.parallel=false
+          PROPS
       - run: npx cap sync android
       - name: Configure permanent NEXORA signing
         env:
