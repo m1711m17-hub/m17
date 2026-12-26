@@ -186,9 +186,14 @@ export async function groupChatPage(root, params) {
   const insertGroupEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
   // Record the chat viewport before the native keyboard is opened. On Android WebView,
   // the IME changes visualViewport/innerHeight; wait for that resize instead of guessing 260ms.
-  const imeViewportBaseline = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+  const imeViewportHeight = () => {
+    const inner = window.innerHeight || 0;
+    const visual = window.visualViewport && window.visualViewport.height || 0;
+    return inner && visual ? Math.min(inner, visual) : (inner || visual);
+  };
+  const imeViewportBaseline = imeViewportHeight();
   const waitForImeHidden = () => {
-    const height = () => Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+    const height = imeViewportHeight();
     if (height() >= imeViewportBaseline - 90) return Promise.resolve(true);
     return new Promise((resolve) => {
       let settled = false;
