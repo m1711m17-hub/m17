@@ -205,7 +205,7 @@ export function stickerPanel({ onPick }) {
     clear(grid);
     const q = query.toLocaleLowerCase();
     const cats = PICKER_EMOJI.filter(([name]) => emojiCategory === 'الكل' || name === emojiCategory);
-    const all = cats.flatMap(([name,raw]) => raw.split(/\\s+/).filter(Boolean).map(value=>({name,value})));
+    const all = cats.flatMap(([name,raw]) => raw.split(/\s+/).filter(Boolean).map(value=>({name,value})));
     const recentEmoji = recent().filter(x=>x.kind==='emoji').map(x=>x.value);
     let items = tab === 'recent' ? recentEmoji.map(value=>({name:'الأخيرة',value})) : all;
     if (q) items = items.filter(x=>x.value.includes(q)||x.name.toLocaleLowerCase().includes(q));
