@@ -68,9 +68,6 @@ const PICKER_EMOJI = [
   ['الرموز','🎉 🎊 🎁 🏆 ⚽ 🎮 🚀 💯 ✅ ❌ 💎 👑 💬 📌']
 ];
 const RECENT_KEY = () => 'nexora_sticker_recent_' + (state.me?.id || 'guest');
-const EMOJI_FAV_KEY = () => 'nexora_emoji_favorites_' + (state.me?.id || 'guest');
-const readEmojiFavorites = () => { try { return JSON.parse(localStorage.getItem(EMOJI_FAV_KEY()) || '[]').filter(x => typeof x === 'string').slice(0, 300); } catch { return []; } };
-const writeEmojiFavorites = (v) => { try { localStorage.setItem(EMOJI_FAV_KEY(), JSON.stringify(v.slice(0, 300))); } catch {} };
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY()) || '[]').slice(0, 36); } catch { return []; } };
 const writeRecent = (v) => { try { localStorage.setItem(RECENT_KEY(), JSON.stringify(v.slice(0, 36))); } catch {} };
 
@@ -130,8 +127,7 @@ export function stickerPanel({ onPick }) {
     if (mode === 'stickers' || mode === 'gif') {
       [['fav','المفضلة','star'],['recent','الأخيرة','clock'],['packs','الفئات','grid-3x3']].forEach(([id,label,ico]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === id ? ' on' : ''), type: 'button', onclick: () => { tab = id; paint(); } }, icon(ico,17), h('span', null,label))));
     } else if (mode === 'emoji') {
-      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'fav' ? ' on' : ''), type: 'button', onclick: () => { tab = 'fav'; paint(); } }, icon('star',17), h('span', null,'المفضلة')),
-        h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',17), h('span', null,'الأخيرة')));
+      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',17), h('span', null,'الأخيرة')));
       PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
     } else bottom.hidden = true;
     bottom.hidden = mode === 'settings';
@@ -209,23 +205,14 @@ export function stickerPanel({ onPick }) {
     clear(grid);
     const q = query.toLocaleLowerCase();
     const cats = PICKER_EMOJI.filter(([name]) => emojiCategory === 'الكل' || name === emojiCategory);
-    const all = cats.flatMap(([name,raw]) => raw.split(/\s+/).filter(Boolean).map(value=>({name,value})));
-    const favs = new Set(readEmojiFavorites());
+    const all = cats.flatMap(([name,raw]) => raw.split(/\\s+/).filter(Boolean).map(value=>({name,value})));
     const recentEmoji = recent().filter(x=>x.kind==='emoji').map(x=>x.value);
-    let items = tab === 'fav' ? all.filter(x=>favs.has(x.value)) : tab === 'recent' ? recentEmoji.map(value=>({name:'الأخيرة',value})) : all;
+    let items = tab === 'recent' ? recentEmoji.map(value=>({name:'الأخيرة',value})) : all;
     if (q) items = items.filter(x=>x.value.includes(q)||x.name.toLocaleLowerCase().includes(q));
-    if (!items.length) return grid.append(h('div',{class:'empty small'},tab === 'fav' ? 'لم تضف إيموجي إلى المفضلة بعد' : 'لا توجد نتائج مطابقة'));
+    if (!items.length) return grid.append(h('div',{class:'empty small'},tab === 'recent' ? 'ستظهر هنا الإيموجيات التي استخدمتها مؤخراً.' : 'لا توجد نتائج مطابقة'));
     items.forEach(({value}) => {
       const pick = h('button',{class:'emoji-tile',type:'button','aria-label':'إرسال '+value,onclick:()=>choose({kind:'emoji',value})},value);
-      const isFav = favs.has(value);
-      const star = h('button',{class:'sp-star'+(isFav?' on':''),type:'button','aria-label':isFav?'إزالة من المفضلة':'إضافة للمفضلة',onclick:(e)=>{
-        e.stopPropagation();
-        const next = new Set(readEmojiFavorites());
-        if (next.has(value)) next.delete(value); else next.add(value);
-        writeEmojiFavorites([...next]);
-        if (tab === 'fav') paint(); else star.classList.toggle('on', next.has(value));
-      }},icon('star',14));
-      grid.append(h('div',{class:'sp-sticker-cell'},pick,star));
+      grid.append(pick);
     });
   }
   function paintSettings() {
