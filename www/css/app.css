@@ -3125,3 +3125,96 @@ body.reels-on .reel-video.reel-video-wide{object-fit:contain!important;backgroun
 @media(min-width:600px){.neon-sticker-panel{max-height:440px}.neon-sticker-panel .sp-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 .sp-sticker-cell{position:relative;min-width:0}.sp-sticker-cell>.sticker-tile{width:100%;height:100%}.sp-sticker-cell .sp-star{z-index:2;top:3px;inset-inline-start:3px;width:25px;height:25px;border-radius:9px;background:rgba(2,9,20,.65);color:#7f98ba;display:grid;place-items:center}.sp-sticker-cell .sp-star.on{color:#ffd34e}
+
+
+/* NEXORA sticker picker: compact keyboard-sized layout, lightweight rendering */
+.neon-sticker-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  height:42dvh!important;
+  min-height:0!important;
+  max-height:42dvh!important;
+  overflow:hidden!important;
+  background:#080f1d!important;
+  box-shadow:none!important;
+  isolation:auto!important;
+}
+.neon-sticker-panel:before{display:none!important}
+.neon-sticker-panel .sp-main-tabs{
+  flex:none!important;
+  gap:3px!important;
+  padding:6px 8px!important;
+  background:#0b1628!important;
+}
+.neon-sticker-panel .sp-main-tab{
+  padding:7px 2px!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+}
+.neon-sticker-panel .sp-main-tab.on{
+  background:#12345a!important;
+  border-color:#2368a8!important;
+  box-shadow:none!important;
+}
+.neon-sticker-panel .sp-head{flex:none!important;padding:6px 9px 4px!important}
+.neon-sticker-panel .sp-search{
+  height:36px!important;
+  border-radius:10px!important;
+  background:#101e32!important;
+  box-shadow:none!important;
+}
+.neon-sticker-panel .sp-search:focus-within{box-shadow:none!important}
+.neon-sticker-panel .sp-grid{
+  display:grid!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  gap:6px!important;
+  padding:7px 8px!important;
+  scrollbar-width:none!important;
+}
+.neon-sticker-panel .sp-grid::-webkit-scrollbar{display:none!important}
+.neon-sticker-panel .neon-sticker-tile,
+.neon-sticker-panel .emoji-tile{
+  min-height:58px!important;
+  padding:4px!important;
+  border-radius:10px!important;
+  background:#101d30!important;
+  border:1px solid rgba(100,150,205,.14)!important;
+  box-shadow:none!important;
+  transition:none!important;
+}
+.neon-sticker-panel .neon-sticker-tile:active,
+.neon-sticker-panel .emoji-tile:active{
+  transform:none!important;
+  box-shadow:none!important;
+}
+.neon-sticker-panel .neon-sticker-tile .sticker-img{
+  width:42px!important;height:42px!important;
+}
+.neon-sticker-panel .neon-sticker-tile .se{font-size:1.75rem!important}
+.neon-sticker-panel .emoji-tile{min-height:48px!important;font-size:1.65rem!important}
+.neon-sticker-panel .sp-bottom-nav{
+  flex:none!important;
+  min-height:42px!important;
+  padding:3px 6px calc(3px + env(safe-area-inset-bottom,0px))!important;
+  background:#0b1628!important;
+}
+.neon-sticker-panel .sp-bottom-item{
+  padding:6px 9px!important;
+  border-radius:9px!important;
+  text-shadow:none!important;
+}
+.neon-sticker-panel .sp-bottom-item.on{
+  background:#12345a!important;
+  border-color:#2368a8!important;
+  text-shadow:none!important;
+}
+@media(max-width:390px){
+  .neon-sticker-panel .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+  .neon-sticker-panel .neon-sticker-tile{min-height:54px!important}
+}
+@media(min-width:600px){
+  .neon-sticker-panel{height:42dvh!important;max-height:420px!important}
+}

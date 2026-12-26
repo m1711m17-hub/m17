@@ -93,7 +93,7 @@ export function stickerPanel({ onPick }) {
   async function ensure() {
     if (loaded) return true;
     clear(grid).append(h('div', { class: 'empty small' }, 'جارٍ تحميل الملصقات...'));
-    try { data = await loadStickers(true); loaded = true; return true; }
+    try { data = await loadStickers(); loaded = true; return true; }
     catch (e) { clear(grid).append(h('div', { class: 'empty small' }, e.message || 'تعذر تحميل الملصقات')); return false; }
   }
   function createSticker() {
