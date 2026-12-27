@@ -34,7 +34,11 @@ export function createRecorder() {
     get paused() { return !running; },
     async start() {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      const mime = mimes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+      // isTypeSupported is optional in some older WebKit implementations; when absent,
+      // let MediaRecorder choose its native default container instead of throwing here.
+      const mime = typeof MediaRecorder.isTypeSupported === 'function'
+        ? (mimes.find((t) => MediaRecorder.isTypeSupported(t)) || '')
+        : '';
       mr = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 24000 }); // ~3KB/s: small files, fine for voice
       chunks = []; levels = []; acc = 0;
       mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
