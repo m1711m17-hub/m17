@@ -11,6 +11,7 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 - Android-only `AudioRoute` is no longer registered by the shared JS layer on iOS; iOS uses the system/WebRTC audio route.
 - The explicit speaker-route toggle is shown only on Android because the current `AudioRoute` bridge has no iOS implementation; iPhone audio routing remains system-managed.
 - Voice-note recording now prefers the MIME type reported by the actual MediaRecorder chunks when Safari leaves `MediaRecorder.mimeType` empty, avoiding an incorrect WebM label for iOS recordings.
+- Voice-note recording also feature-detects `MediaRecorder.isTypeSupported`; if an older WebKit build omits that optional method, recording falls back to the browser-selected default instead of failing before capture starts.
 - iOS push registration currently captures the APNs token locally only, skips Android-only notification channels/custom sounds, and deliberately avoids writing APNs tokens into the FCM-only database table.
 
 ## iOS build automation
