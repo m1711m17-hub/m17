@@ -194,7 +194,7 @@ export async function groupChatPage(root, params) {
   const title = h('a', { class: 'group-title', href: '#/group/' + params.id + '/info' }, h('b', null, group.name), memberCount);
   const moreBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'معلومات المجموعة', onclick: () => { location.hash = '#/group/' + params.id + '/info'; } }, icon('more', 22));
   const chatBar = h('div', { class: 'chat-bar' }, attachBtn, stickBtn, input, sendBtn, micBtn, fileIn);
-  root.append(headerBar(h('a', { class: 'row gap', href: '#/group/' + params.id + '/info' }, groupAvatar(group, 38), title), { back: true, right: [moreBtn] }), messages, panel, replyBar, chatBar);
+  root.append(headerBar(h('a', { class: 'row gap', href: '#/group/' + params.id + '/info' }, groupAvatar(group, 38), title), { back: true, right: [moreBtn] }), messages, replyBar, chatBar, panel);
   applyTheme(root, params.id); // bubble colour + wallpaper chosen in group info (saved on this device)
 
   const seen = new Map(); const els = new Map();
