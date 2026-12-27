@@ -161,8 +161,39 @@ main.wrap,footer{width:min(960px,calc(100% - 300px));margin-left:24px;margin-rig
 <section class="card nx-final-cta"><h2>ابدأ رحلتك مع NEXORA PRO</h2><p class="muted">نزّل ملف APK من رابط الإصدار الرسمي، ثم ثبّته على جهاز Android.</p><a class="btn" href="app/">فتح NEXORA PRO من المتصفح</a><a class="btn secondary" href="download.html">تحميل تطبيق Android</a><a class="btn secondary" href="updates.html">عرض التحديثات</a></section>
 <section><h2>تحتاج إلى مساعدة؟</h2><p class="muted">اطّلع على دليل الاستخدام والأسئلة الشائعة أو تواصل مع فريق الدعم.</p><a class="btn secondary" href="support.html">مركز الدعم</a><a class="btn secondary" href="faq.html">الأسئلة الشائعة</a></section>
 
-</main><footer><div>© NEXORA PRO · الموقع الرسمي للتطبيق</div><div class="footlinks"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">الشروط والأحكام</a><a href="contact.html">الدعم والتواصل</a></div></footer><script>document.getElementById('menuBtn')?.addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));</script><!-- NEXORA PRO Pages deployment refresh -->
-<script>(function(){document.body.classList.add('cs-collapsed');const t=document.getElementById('csToggle');if(t)t.addEventListener('click',()=>{document.body.classList.toggle('cs-collapsed');t.textContent=document.body.classList.contains('cs-collapsed')?'›':'‹'});const s=document.getElementById('csSearch');if(s)s.addEventListener('input',()=>{const q=s.value.trim().toLowerCase();document.querySelectorAll('#csLinks .cs-link').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'flex':'none')});})();</script><script>
-<script src="nexora-analytics.js?v=1" defer></script><script src="nexora-site.js?v=1" defer></script><script>
-(()=>{const data={messages:{kicker:"STAY CONNECTED",title:"محادثاتك أقرب إليك",text:"مساحة تجمع محادثاتك وتساعدك على متابعة التواصل ومشاركة اللحظات مع أصدقائك.",image:"nexora-messages-visual.svg",alt:"واجهة الرسائل في NEXORA PRO"},reels:{kicker:"DISCOVER MORE",title:"اكتشف مقاطع تلهمك",text:"انتقل إلى تجربة الفيديوهات القصيرة واستكشف محتوى وحسابات جديدة.",image:"nexora-reels-visual.svg",alt:"واجهة الريلز في NEXORA PRO"},profile:{kicker:"YOUR SPACE",title:"مساحتك وهويتك",text:"عرّف الآخرين بك، واعرض محتواك ومعلومات حسابك ضمن ملفك الشخصي.",image:"nexora-profile-visual.svg",alt:"الملف الشخصي في NEXORA PRO"},groups:{kicker:"TOGETHER",title:"اجمع أصدقاءك بمكان واحد",text:"تصميم مساحة للمجموعات ومشاركة النقاشات واللحظات مع أكثر من شخص.",image:"nexora-group-visual.svg",alt:"واجهة المجموعات في NEXORA PRO"}};const tabs=document.querySelectorAll(".nx-exp-tab");if(!tabs.length)return;const set=(key)=>{const d=data[key];if(!d)return;document.getElementById("nxExpKicker").textContent=d.kicker;document.getElementById("nxExpTitle").textContent=d.title;document.getElementById("nxExpText").textContent=d.text;const img=document.getElementById("nxExpImage");img.src=d.image;img.alt=d.alt;tabs.forEach(t=>{const active=t.dataset.view===key;t.classList.toggle("is-active",active);t.setAttribute("aria-selected",String(active))})};tabs.forEach(t=>t.addEventListener("click",()=>set(t.dataset.view)));})();
-</script></body></html>
+</main><footer><div>© NEXORA PRO · الموقع الرسمي للتطبيق</div><div class="footlinks"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">الشروط والأحكام</a><a href="contact.html">الدعم والتواصل</a></div></footer><script>
+(()=> {
+  document.body.classList.add('cs-collapsed');
+  const toggle=document.getElementById('csToggle');
+  if(toggle){
+    const sync=()=>{const collapsed=document.body.classList.contains('cs-collapsed');toggle.textContent=collapsed?'›':'‹';toggle.setAttribute('aria-expanded',String(!collapsed));};
+    toggle.addEventListener('click',()=>{document.body.classList.toggle('cs-collapsed');sync();});
+    sync();
+  }
+  const search=document.getElementById('csSearch');
+  const links=document.querySelectorAll('#csLinks .cs-link');
+  if(search) search.addEventListener('input',()=>{
+    const q=search.value.trim().toLocaleLowerCase();
+    links.forEach(link=>{link.hidden=!!q&&!link.textContent.toLocaleLowerCase().includes(q);});
+  });
+  const data={
+    messages:{kicker:"STAY CONNECTED",title:"محادثاتك أقرب إليك",text:"مساحة تجمع محادثاتك وتساعدك على متابعة التواصل ومشاركة اللحظات مع أصدقائك.",image:"nexora-messages-visual.svg",alt:"واجهة الرسائل في NEXORA PRO"},
+    reels:{kicker:"DISCOVER MORE",title:"اكتشف مقاطع تلهمك",text:"انتقل إلى تجربة الفيديوهات القصيرة واستكشف محتوى وحسابات جديدة.",image:"nexora-reels-visual.svg",alt:"واجهة الريلز في NEXORA PRO"},
+    profile:{kicker:"YOUR SPACE",title:"مساحتك وهويتك",text:"عرّف الآخرين بك، واعرض محتواك ومعلومات حسابك ضمن ملفك الشخصي.",image:"nexora-profile-visual.svg",alt:"الملف الشخصي في NEXORA PRO"},
+    groups:{kicker:"TOGETHER",title:"اجمع أصدقاءك بمكان واحد",text:"تصميم مساحة للمجموعات ومشاركة النقاشات واللحظات مع أكثر من شخص.",image:"nexora-group-visual.svg",alt:"واجهة المجموعات في NEXORA PRO"}
+  };
+  const tabs=document.querySelectorAll(".nx-exp-tab");
+  const setView=key=>{
+    const d=data[key]; if(!d)return;
+    const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    put("nxExpKicker",d.kicker);put("nxExpTitle",d.title);put("nxExpText",d.text);
+    const img=document.getElementById("nxExpImage");if(img){img.src=d.image;img.alt=d.alt;}
+    tabs.forEach(tab=>{const active=tab.dataset.view===key;tab.classList.toggle("is-active",active);tab.setAttribute("aria-selected",String(active));});
+  };
+  tabs.forEach(tab=>tab.addEventListener("click",()=>setView(tab.dataset.view)));
+})();
+</script>
+<script src="nexora-analytics.js?v=2" defer></script>
+<script src="nexora-cms.js?v=1" defer></script>
+<script src="nexora-site.js?v=2" defer></script>
+</body></html>
