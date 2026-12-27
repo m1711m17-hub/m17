@@ -91,10 +91,19 @@
    <p class="muted">هذه لوحة اختصارات وإرشادات؛ لا تقرأ بيانات Google تلقائياً ولا تدّعي أن الصفحات مفهرسة قبل ظهور ذلك في Search Console.</p>
   </article>
 
+
+  <article class="panel glass" id="nexoraBackupPanel" style="display:grid;gap:12px;margin:14px 0">
+   <div class="panel-head"><div><h3>نسخ NEXORA الاحتياطي</h3><small class="muted">تصدير تشغيلي لبيانات لوحة التحكم مع بصمة تحقق SHA-256.</small></div><span class="pill" id="backupState">جاهز</span></div>
+   <div class="toolbar"><button class="btn" id="createBackupButton" type="button">إنشاء وتنزيل نسخة احتياطية</button><label class="btn ghost" for="backupValidateFile">فحص ملف نسخة</label><input id="backupValidateFile" type="file" accept=".json,application/json" hidden><button class="btn ghost" id="nexoraLiveTestButton" type="button">اختبار التشغيل المباشر</button></div>
+   <div class="stats"><article class="stat"><label>نوع النسخة</label><strong style="font-size:15px">تشغيلية</strong><small>إعدادات ومؤشرات وسجلات الإدارة</small></article><article class="stat"><label>حماية البيانات</label><strong style="font-size:15px">محدودة</strong><small>لا تشمل كلمات المرور أو الجلسات أو الرسائل الخاصة أو الوسائط</small></article><article class="stat"><label>التحقق</label><strong style="font-size:15px">SHA-256</strong><small>فحص سلامة ملف JSON قبل الاحتفاظ به</small></article></div>
+   <p class="status" id="backupStatus">النسخ الاحتياطي متاح للمالك الأساسي. اختبار التشغيل يفحص API وقاعدة البيانات والخدمات.</p><p class="muted" id="backupDetails">هذه نسخة تشغيلية جزئية وليست نسخة كاملة من قاعدة بيانات التطبيق، ولا تنفذ استعادة تلقائية. احتفظ بالملف في مكان خاص وآمن.</p>
+   <div id="nexoraLiveResults" class="stats"></div>
+  </article>
+
   <article class="panel glass" id="nexoraTwentyCommandSystems" style="display:grid;gap:14px;margin-top:14px">
-   <div class="panel-head"><div><h3>10 · NEXORA COMMAND SYSTEMS</h3><small class="muted">10 منظومات قيادية، داخل كل منظومة 5 أقسام تشغيلية مستقلة للتنظيم والمتابعة.</small></div><span class="pill">50 قسم فرعي</span></div>
+   <div class="panel-head"><div><h3>20 · NEXORA COMMAND SYSTEMS</h3><small class="muted">20 منظومة قيادية، داخل كل منظومة 5 أقسام تشغيلية مستقلة مرتبطة بمؤشرات النظام.</small></div><span class="pill">50 قسم فرعي</span></div>
    <p class="muted">هذه البنية تنظّم وظائف كل منظومة. لا تعرض أي قسم على أنه خدمة آلية عاملة قبل ربط مصدر بياناته واختباره.</p>
-   <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center"><input id="nexoraSystemsSearch" type="search" placeholder="ابحث باسم المنظومة أو أحد أقسامها الخمسة..." aria-label="بحث في منظومات NEXORA" style="width:100%;min-width:0"><span class="pill" id="nexoraSystemsCount">20 منظومة</span></div>
+   <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center"><button class="btn ghost" id="refreshTwentySystems" type="button">تحديث المنظومات العشرين</button><input id="nexoraSystemsSearch" type="search" placeholder="ابحث باسم المنظومة أو أحد أقسامها الخمسة..." aria-label="بحث في منظومات NEXORA" style="width:100%;min-width:0"><span class="pill" id="nexoraSystemsCount">20 منظومة</span></div>
    <div id="nexoraTwentySystemsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px"></div>
    <p class="muted" id="nexoraSystemsNoResults" hidden>لا توجد منظومة أو أقسام مطابقة لعبارة البحث.</p>
   </article>
@@ -616,4 +625,5 @@ if(nexoraTwentyGrid){
 }
 const token=sessionStorage.getItem(tokenKey);if(token)call({action:"verify",token}).then(openDashboard).catch(logout);
 })();
-</script></body></html>
+</script><script src="nexora-control-enhancements.js?v=1" defer></script>
+</body></html>
