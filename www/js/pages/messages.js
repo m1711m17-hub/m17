@@ -459,9 +459,9 @@ export async function chatPage(root, params) {
       { label: 'حظر المستخدم', icon: 'block', danger: true, run: async () => { if (await blockUser(peer)) location.hash = '#/messages'; } },
     ]) }, icon('more', 22))),
     msgs,
-    panel,
     replyBar,
-    chatBar = h('div', { class: 'chat-bar m17-chat-composer' }, stickBtn, input, camBtn, attach, sendBtn, micBtn, recBar, fileIn));
+    chatBar = h('div', { class: 'chat-bar m17-chat-composer' }, stickBtn, input, camBtn, attach, sendBtn, micBtn, recBar, fileIn),
+    panel);
 
   // ---- status line: typing / recording / online / last seen ----
   const KINDS = { typing: ['typing', 'يكتب الآن'], recording: ['rec', '🎙️ يسجل مقطعاً صوتياً'], image: ['sendk', '📷 يرسل صورة'], video: ['sendk', '🎬 يرسل فيديو'], sending: ['sendk', 'يرسل رسالة'] };
