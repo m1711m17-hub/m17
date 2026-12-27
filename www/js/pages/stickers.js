@@ -216,20 +216,30 @@ export function stickerPanel({ onPick, onKeyboard }) {
   });
   function paintTabs() {
     clear(tabs);
+    const recentTab = h('button', { class: 'sp-main-tab sp-main-recent' + (mode === 'stickers' && tab === 'recent' ? ' on' : ''), type: 'button', 'aria-label': 'الأخيرة', title: 'الأخيرة', onclick: () => { mode = 'stickers'; tab = 'recent'; query = ''; search.value = ''; paint(); } }, icon('clock', 25));
+    tabs.append(recentTab);
     const defs = [['stickers','الملصقات','sticker'],['emoji','الإيموجي','smile'],['gif','GIF','images'],['settings','الإعدادات','settings']];
-    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; tab = id === 'emoji' ? 'category' : 'fav'; if (id === 'emoji') emojiCategory = 'الكل'; query = ''; search.value = ''; paint(); } }, icon(ico, 17), h('span', null, label))));
+    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; tab = id === 'emoji' ? 'category' : 'fav'; if (id === 'emoji') emojiCategory = 'الكل'; query = ''; search.value = ''; paint(); } }, h('span', null, label))));
     head.classList.toggle('settings-mode', mode === 'settings');
     searchWrap.hidden = mode === 'settings';
   }
   function paintBottom() {
     clear(bottom);
     if (mode === 'stickers' || mode === 'gif') {
-      [['fav','المفضلة','star'],['recent','الأخيرة','clock'],['packs','الفئات','grid-3x3']].forEach(([id,label,ico]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === id ? ' on' : ''), type: 'button', onclick: () => { tab = id; paint(); } }, icon(ico,17), h('span', null,label))));
+      const items = [
+        ['packs','الملصقات','sticker',() => { mode = 'stickers'; tab = 'packs'; paint(); }],
+        ['fav','المفضلة','star',() => { tab = 'fav'; paint(); }],
+        ['recent','الأخيرة','clock',() => { tab = 'recent'; paint(); }],
+        ['trending','الرائجة','flame',() => { mode = 'stickers'; tab = 'packs'; paint(); }],
+        ['cats','حزمتي','cat',() => { mode = 'stickers'; tab = 'packs'; paint(); }]
+      ];
+      items.forEach(([id,label,ico,run]) => bottom.append(h('button', { class: 'sp-bottom-item' + ((id === 'packs' ? tab === 'packs' : tab === id) ? ' on' : ''), type: 'button', 'aria-label': label, title: label, onclick: run }, icon(ico,22))));
+      bottom.append(h('button', { class: 'sp-bottom-item sp-add-bottom', type: 'button', 'aria-label': 'إنشاء ملصق', title: 'إنشاء ملصق', onclick: createSticker }, icon('plus',26)));
     } else if (mode === 'emoji') {
-      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',17), h('span', null,'الأخيرة')));
-      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
+      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', 'aria-label': 'الأخيرة', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',22)));
+      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', 'aria-label': label, onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
     } else bottom.hidden = true;
-    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onpointerdown: (e) => { e.preventDefault(); if (typeof onKeyboard === 'function') onKeyboard(); } }, icon('keyboard', 17), h('span', null, 'لوحة المفاتيح')));
+    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onpointerdown: (e) => { e.preventDefault(); if (typeof onKeyboard === 'function') onKeyboard(); } }, icon('keyboard', 22)));
     bottom.hidden = mode === 'settings';
   }
   function tile(url, label = '') {
