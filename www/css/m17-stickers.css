@@ -27,3 +27,82 @@
 /* stickers sit directly on the chat background: no bubble fill, border or shadow (beats the neon-glass bubble rules) */
 .bubble.bare,.bubble.me.bare,.bubble.them.bare{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .bubble.bare .b-meta{color:var(--muted);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+
+
+/* ===== Reference-matched NEXORA sticker picker layout ===== */
+.neon-sticker-panel{
+  flex:0 0 auto;
+  width:100%;
+  max-height:min(62dvh,560px);
+  min-height:300px;
+  overflow:hidden;
+  border:1px solid rgba(43,145,255,.34);
+  border-radius:28px 28px 0 0;
+  background:linear-gradient(180deg,#050d20 0%,#020817 100%);
+  box-shadow:0 -8px 34px rgba(0,105,255,.16),inset 0 1px 0 rgba(80,170,255,.14);
+  direction:rtl;
+}
+.neon-sticker-panel .sp-head{display:none!important}
+.neon-sticker-panel .sp-main-tabs{
+  order:0;flex:0 0 58px;min-height:58px;display:flex;align-items:stretch;justify-content:space-around;
+  gap:4px;padding:0 10px;border-bottom:1px solid rgba(54,139,255,.18);
+  background:linear-gradient(180deg,rgba(8,20,43,.98),rgba(4,12,29,.96));
+}
+.neon-sticker-panel .sp-main-tab{
+  position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:0 5px;color:#a9b8dc;font-size:clamp(14px,3.8vw,21px);font-weight:700;white-space:nowrap;
+}
+.neon-sticker-panel .sp-main-tab.on{color:#35d9ff;text-shadow:0 0 12px rgba(35,210,255,.48)}
+.neon-sticker-panel .sp-main-tab.on:after{
+  content:"";position:absolute;bottom:0;left:8%;right:8%;height:4px;border-radius:5px 5px 0 0;
+  background:#19cfff;box-shadow:0 0 12px #16cfff;
+}
+.neon-sticker-panel .sp-main-recent{flex:0 0 54px;color:#26d9ff}
+.neon-sticker-panel .sp-grid{
+  order:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;
+  gap:8px;padding:14px 10px 12px;
+}
+.neon-sticker-panel .sticker-tile,.neon-sticker-panel .emoji-tile{
+  width:100%;min-width:0;aspect-ratio:1/1;min-height:0;padding:5px;border-radius:22px;
+  display:grid;place-items:center;overflow:hidden;
+  border:1px solid rgba(45,133,255,.22);
+  background:linear-gradient(145deg,rgba(10,27,56,.96),rgba(3,12,29,.98));
+  box-shadow:inset 0 0 12px rgba(28,120,255,.07);
+}
+.neon-sticker-panel .sticker-tile .se,.neon-sticker-panel .emoji-tile{font-size:clamp(28px,8vw,48px);line-height:1.1}
+.neon-sticker-panel .sticker-tile .sticker-img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.neon-sticker-panel .sticker-tile .sl{position:absolute;bottom:3px;left:3px;right:3px;font-size:clamp(9px,2.5vw,13px);font-weight:800;text-align:center;text-shadow:0 2px 4px #000}
+.neon-sticker-panel .sp-sticker-cell{position:relative;min-width:0}
+.neon-sticker-panel .sp-sticker-cell .sticker-tile{height:100%}
+.neon-sticker-panel .sp-star{top:5px;left:5px;color:#a7b6d9}
+.neon-sticker-panel .sp-bottom-nav{
+  order:2;flex:0 0 62px;min-height:62px;display:flex;align-items:center;justify-content:space-around;
+  gap:2px;padding:4px 8px calc(4px + var(--safe-b));
+  border-top:1px solid rgba(45,130,255,.2);
+  background:linear-gradient(180deg,#06132c,#030a1b);
+}
+.neon-sticker-panel .sp-bottom-item{
+  flex:1;min-width:0;height:52px;display:flex;align-items:center;justify-content:center;
+  color:#8799c2;border-radius:16px;position:relative;
+}
+.neon-sticker-panel .sp-bottom-item.on{color:#25dfff;filter:drop-shadow(0 0 8px rgba(28,205,255,.72))}
+.neon-sticker-panel .sp-bottom-item.on:after{
+  content:"";position:absolute;bottom:-4px;left:10%;right:10%;height:3px;border-radius:4px;
+  background:#18d4ff;box-shadow:0 0 10px #18d4ff;
+}
+.neon-sticker-panel .sp-add-bottom{border:1px solid rgba(41,140,255,.32);border-radius:50%;max-width:54px}
+.neon-sticker-panel .sp-keyboard-item{display:none!important}
+.neon-sticker-panel .sp-section-title{grid-column:1/-1;color:#5ddfff;font-weight:800;padding:2px 5px}
+.chat-root>.m17-chat-composer,.chat-root>.chat-bar{
+  order:2;flex:0 0 auto;position:relative;z-index:3;
+  border-top:1px solid rgba(47,145,255,.28);
+  background:linear-gradient(180deg,#071329,#030a18);
+}
+.chat-root>.neon-sticker-panel{order:3}
+@media(max-width:420px){
+  .neon-sticker-panel{max-height:60dvh;min-height:270px}
+  .neon-sticker-panel .sp-main-tabs{flex-basis:54px;min-height:54px}
+  .neon-sticker-panel .sp-grid{gap:6px;padding:10px 7px}
+  .neon-sticker-panel .sticker-tile,.neon-sticker-panel .emoji-tile{border-radius:17px}
+}
