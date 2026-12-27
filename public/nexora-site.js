@@ -1,1 +1,12 @@
-(()=>{const sidebar=document.querySelector('.cs-sidebar');if(!sidebar)return;const toggle=document.getElementById('csToggle');if(toggle)toggle.addEventListener('click',()=>{const mobile=window.matchMedia('(max-width:760px)').matches;const cls=mobile?'cs-mobile-expanded':'cs-collapsed';document.body.classList.toggle(cls);toggle.setAttribute('aria-expanded',String(document.body.classList.contains(cls)))});const search=document.getElementById('csSearch'),links=document.getElementById('csLinks');if(search&&links)search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();links.querySelectorAll('.cs-link').forEach(link=>{link.hidden=!!q&&!link.textContent.toLocaleLowerCase().includes(q)})})})();
+(()=>{
+  const parts=location.pathname.split('/').filter(Boolean);
+  let file=parts.length?parts[parts.length-1]:'index';
+  if(file.endsWith('.html'))file=file.slice(0,-5);
+  document.querySelectorAll('.cs-link[href]').forEach(link=>{
+    let target=(link.getAttribute('href')||'').split('/').pop()||'index';
+    if(target.endsWith('.html'))target=target.slice(0,-5);
+    const active=target===file||(file===''&&target==='index');
+    link.classList.toggle('active',active);
+    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  });
+})();
