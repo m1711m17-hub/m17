@@ -44,7 +44,7 @@
 }
 .neon-sticker-panel .sp-head{display:none!important}
 .neon-sticker-panel .sp-main-tabs{
-  order:0;flex:0 0 58px;min-height:58px;display:flex;align-items:stretch;justify-content:space-around;
+  direction:ltr;order:0;flex:0 0 58px;min-height:58px;display:flex;align-items:stretch;justify-content:space-around;
   gap:4px;padding:0 10px;border-bottom:1px solid rgba(54,139,255,.18);
   background:linear-gradient(180deg,rgba(8,20,43,.98),rgba(4,12,29,.96));
 }
@@ -52,6 +52,7 @@
   position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;
   padding:0 5px;color:#a9b8dc;font-size:clamp(14px,3.8vw,21px);font-weight:700;white-space:nowrap;
 }
+.neon-sticker-panel .sp-main-tab span{direction:rtl}
 .neon-sticker-panel .sp-main-tab.on{color:#35d9ff;text-shadow:0 0 12px rgba(35,210,255,.48)}
 .neon-sticker-panel .sp-main-tab.on:after{
   content:"";position:absolute;bottom:0;left:8%;right:8%;height:4px;border-radius:5px 5px 0 0;
@@ -77,7 +78,7 @@
 .neon-sticker-panel .sp-sticker-cell .sticker-tile{height:100%}
 .neon-sticker-panel .sp-star{top:5px;left:5px;color:#a7b6d9}
 .neon-sticker-panel .sp-bottom-nav{
-  order:2;flex:0 0 62px;min-height:62px;display:flex;align-items:center;justify-content:space-around;
+  direction:ltr;order:2;flex:0 0 62px;min-height:62px;display:flex;align-items:center;justify-content:space-around;
   gap:2px;padding:4px 8px calc(4px + var(--safe-b));
   border-top:1px solid rgba(45,130,255,.2);
   background:linear-gradient(180deg,#06132c,#030a1b);
