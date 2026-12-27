@@ -27,6 +27,7 @@
    <button data-page="homepage"><span class="ico">⌂</span>الصفحة الرئيسية</button>
    <button data-page="announcement"><span class="ico">◈</span>الإعلانات والتنبيهات</button>
    <button data-page="pages"><span class="ico">▤</span>إدارة الصفحات</button>
+   <button data-page="support"><span class="ico">✉</span>رسائل الزوار</button>
   </nav>
   <div class="side-bottom"><a href="./" target="_blank" rel="noopener">فتح الموقع ↗</a><button id="logoutButton" type="button">تسجيل الخروج</button></div>
  </aside>
@@ -78,6 +79,10 @@
     <div class="field full"><label for="pageDescription">وصف الصفحة</label><textarea id="pageDescription" maxlength="1200"></textarea><span id="pageSavedAt" class="hint"></span></div>
    </div>
    <div class="actions"><button id="savePage" class="btn" type="button">حفظ تخصيص الصفحة</button><span id="pageStatus" class="status"></span></div></article>
+  </section>
+  <section id="page-support" class="page">
+   <div class="page-head"><h2>رسائل وطلبات الزوار</h2><p>تابع طلبات الدعم، وغيّر حالتها وأولويتها من لوحة الإدارة.</p></div>
+   <article class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h3>صندوق الوارد</h3><p class="sub">آخر الطلبات المسجلة في الموقع</p></div><button id="refreshSupport" class="btn secondary" type="button">تحديث ↻</button></div><div id="supportList" class="support-list">جارٍ تحميل الطلبات…</div></article>
   </section>
  </main>
 </div>
