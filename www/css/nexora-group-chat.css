@@ -1,0 +1,157 @@
+/* ================================================================
+   NEXORA group chat — neon design (crown header, glowing pills,
+   neon bubbles, date chips, shared-post video card).
+   Everything is scoped to .group-chat-root / .nx-pcard so private
+   chats and the rest of the app keep their own look.
+   ================================================================ */
+.group-chat-root{background:#000}
+.group-chat-root .gx-ic{display:block;flex:none}
+
+/* ---------- header: black strip + glowing pill + crown ---------- */
+.gx-top{position:relative;flex:none;z-index:25;direction:rtl;background:#000;padding:calc(var(--safe-t) + 2px) 3px 7px}
+.gx-crown{display:block;width:29px;height:17px;margin:0 auto -4px;position:relative;z-index:3;filter:drop-shadow(0 0 4px rgba(40,200,255,.95)) drop-shadow(0 0 10px rgba(10,143,255,.75))}
+.gx-crown .gx-ic{width:29px;height:17px}
+.gx-pill,.gx-comp{position:relative;display:flex;align-items:center;direction:rtl;border:2px solid #2aa6ff;
+  background:linear-gradient(180deg,#030c1b 0%,#000612 52%,#00112f 100%);
+  box-shadow:0 0 0 1px rgba(8,112,198,.7),0 0 10px 2px rgba(24,146,255,.85),0 0 26px 4px rgba(0,100,255,.5),inset 0 0 0 1px rgba(120,214,255,.35),inset 0 0 15px rgba(0,125,255,.45)}
+.gx-pill{height:58.5px;border-radius:29.25px;padding:0 3px}
+
+/* round / pill buttons inside the neon bars */
+.gx-btn{flex:none;display:grid;place-items:center;margin:0;padding:0;height:42px;border-radius:21px;color:#fff;font:inherit;
+  border:1.5px solid rgba(24,104,222,.62);background:linear-gradient(180deg,#010e26,#010a1d);
+  box-shadow:inset 0 0 9px rgba(0,100,255,.24),0 0 7px rgba(0,100,255,.16);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.gx-btn:active{transform:scale(.94)}
+.gx-btn.on{border-color:#3fb0ff;box-shadow:inset 0 0 12px rgba(0,140,255,.5),0 0 10px rgba(30,140,255,.55)}
+.gx-btn[hidden],.gx-comp>[hidden]{display:none!important}
+.gx-more{width:45px;height:44px;border-radius:20px}
+.gx-search{width:41px;margin-inline-end:4.5px}
+.gx-calls{display:flex;align-items:center;width:88px;padding:0;margin-inline-end:8px;border-radius:21px}
+.gx-calls button{flex:1;height:100%;display:grid;place-items:center;margin:0;padding:0;border:0;background:none;color:#4fdcff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gx-calls button:first-child{color:#17b3ff}
+.gx-calls button .gx-ic{filter:drop-shadow(0 0 4px rgba(40,190,255,.65))}
+.gx-vsep{flex:none;display:block;width:1.3px;height:28px;border-radius:1px;background:#3a58ad}
+.gx-vsep.tall{height:34px;margin-inline-end:15px}
+.gx-search .gx-ic{filter:drop-shadow(0 0 3px rgba(255,255,255,.35))}
+.gx-av{flex:none;display:block;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.92);overflow:hidden;box-shadow:0 0 10px rgba(40,150,255,.6);margin-inline-end:12px;box-sizing:border-box}
+.gx-av .avatar{width:100%!important;height:100%!important;border-radius:50%}
+.gx-av img{width:100%;height:100%;object-fit:cover;display:block}
+.gx-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;color:#fff;text-decoration:none;text-align:start}
+.gx-title b{font-size:18px;font-weight:800;line-height:1.25;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-count{display:flex;gap:8px;font-size:13.5px;font-weight:600;color:#9aa9d9;line-height:1.2}
+
+/* ---------- date chip ---------- */
+.group-chat-root .day-sep{align-self:center;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;margin:9px 0 5px;border-radius:17px;
+  font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(180deg,#010b1f,#01132f);border:1.5px solid #4cc4f6;
+  box-shadow:0 0 0 1px rgba(10,110,230,.55),0 0 13px rgba(20,130,255,.6),inset 0 0 10px rgba(0,120,255,.3)}
+.group-chat-root .day-sep .gx-ic{filter:drop-shadow(0 0 3px rgba(40,160,255,.7))}
+
+/* ---------- messages ---------- */
+.group-chat-root .chat-msgs{padding:4px 9px 10px;gap:5px}
+.group-chat-root .chat-msgs>.bubble{backdrop-filter:none;-webkit-backdrop-filter:none}
+.group-chat-root .bubble{max-width:86%}
+.group-chat-root .bubble.me:not(.media-only):not(.bare):not(.card-only),
+.gi2-prev .bubble.me:not(.media-only):not(.bare){
+  color:#fff;border:1px solid var(--gc-rim,#b4f6ff);border-radius:14px;padding:10px 14px 8px 10px;
+  background:linear-gradient(180deg,var(--gc-a,#0a96fb) 0%,var(--gc-b,#0457c9) 20%,var(--gc-c,#001a46) 64%,var(--gc-b,#0457c9) 150%);
+  box-shadow:inset 0 0 0 1.5px var(--gc-a,#0a96fb),inset 0 0 14px 1px var(--gc-glow,rgba(0,125,255,.5)),0 0 11px var(--gc-glow,rgba(0,125,255,.5));
+  border-end-start-radius:14px}
+.group-chat-root .bubble.them:not(.media-only):not(.bare):not(.card-only){
+  color:#eef4ff;border:1px solid rgba(70,150,255,.55);border-radius:14px;padding:10px 14px 8px 10px;
+  background:linear-gradient(180deg,#071a44 0%,#030f2c 60%,#05163a 100%);
+  box-shadow:inset 0 0 12px rgba(30,110,255,.2),0 0 9px rgba(20,100,230,.22)}
+.group-chat-root .b-text{font-size:16px;line-height:1.4}
+.group-chat-root .group-sender{color:#5fd7ff;text-shadow:0 0 8px rgba(40,170,255,.35)}
+.group-chat-root .bubble:not(.media-only)>.b-meta,.gi2-prev .bubble>.b-meta{display:flex;align-items:center;justify-content:flex-start;gap:4px;direction:rtl;
+  font-size:12.5px;font-weight:600;line-height:14px;color:#d5e6f5;opacity:1;margin-top:0;text-align:start}
+.gx-tick{display:inline-flex;align-items:center;color:#8db4d8}
+.gx-tick.read{color:#2fc0ff;filter:drop-shadow(0 0 3px rgba(40,190,255,.75))}
+.gx-tick .gx-ic{width:14.5px;height:10px}
+/* the time over a picture / card also shows the tick */
+.group-chat-root .chat-media .b-meta{display:inline-flex;align-items:center;gap:5px}
+.group-chat-root .chat-media .b-meta .gx-tick{color:#d4ecff}
+.group-chat-root .chat-media .b-meta .gx-tick.read{color:#4fd0ff}
+
+/* ---------- composer: glowing pill ---------- */
+/* the doubled selector beats the shared `.chat-root>.chat-bar` skin of the sticker-picker layout (m17-stickers.css) */
+.group-chat-root>.chat-bar.gx-bar{flex:none;direction:rtl;background:#000;border:0;padding:7px 3px calc(6px + var(--safe-b));gap:0;display:block;position:relative;z-index:25}
+.gx-comp{min-height:58.5px;border-radius:29.25px;padding:0 4px;gap:0}
+.gx-comp .gx-round{width:44px;height:44px;border-radius:50%;color:#fff}
+.gx-comp .gx-round .gx-ic{filter:drop-shadow(0 0 3px rgba(255,255,255,.25))}
+.gx-comp .gx-mic{width:46px;height:46px;color:#2f9bff;margin-inline-start:4px}
+.gx-comp .gx-mic .gx-ic{filter:drop-shadow(0 0 5px rgba(40,150,255,.8))}
+.gx-comp .gx-send{width:45px;height:45px;border-radius:50%;margin-inline-start:6px;color:#fff;border-color:#6fd0ff;background:linear-gradient(145deg,#22b0ff,#0560de);box-shadow:0 0 14px rgba(20,140,255,.8),inset 0 0 8px rgba(255,255,255,.25)}
+.gx-comp .gx-send .gx-ic{transform:translateX(-1px) rotate(-8deg)}
+.gx-comp>.gx-vsep{margin:0 3px;background:#4b6199}
+.gx-comp .chat-input{flex:1;min-width:0;width:0;margin:0 8px 0 6px;padding:11px 14px;min-height:46px;max-height:120px;line-height:1.4;font-size:16px;color:#fff;
+  background:linear-gradient(180deg,#010a20,#02112d);border:1px solid rgba(46,82,170,.55);border-radius:15px;box-shadow:inset 0 1px 0 rgba(120,160,255,.1);resize:none;outline:0}
+.gx-comp .chat-input:focus{border-color:rgba(60,140,255,.85);box-shadow:0 0 0 2px rgba(30,120,255,.25)}
+.gx-comp .chat-input::placeholder{color:#8c97bd;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-comp.rec>:not(.rec-bar){display:none!important}
+.gx-comp .rec-bar.grp{display:flex;align-items:center;gap:10px;flex:1;padding:0 6px;color:#fff}
+.gx-comp .rec-bar .icon-btn{color:#fff}
+.group-chat-root .reply-bar{margin:0 6px;border-radius:14px 14px 0 0;background:#030c1f;border:1px solid rgba(25,110,225,.5);border-bottom:0}
+
+/* member picker for the call buttons */
+.gx-call-row{width:100%;text-align:start;background:none;border:0;color:inherit;display:flex;align-items:center;gap:12px;padding:10px 4px;cursor:pointer}
+.gx-call-row .gx-ic{color:#4fdcff}
+
+/* ---------- shared post card (private + group chats) ---------- */
+.bubble.has-pcard{max-width:none}
+.bubble.has-pcard.card-only{padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.group-chat-root .bubble.has-pcard.card-only{margin-inline-end:5px}
+.bubble.has-pcard:not(.card-only) .nx-pcard{margin:2px 0 6px}
+.bubble.has-pcard:not(.card-only){max-width:92%}
+.nx-pcard{position:relative;width:263px;max-width:74vw;box-sizing:border-box;padding:0 2px 2px;border-radius:16px;border:2.5px solid #2d8dff;direction:rtl;
+  background:linear-gradient(180deg,#020c26,#00061a);overflow:hidden;
+  box-shadow:0 0 0 1px rgba(10,110,230,.6),0 0 14px 2px rgba(20,136,255,.8),0 0 26px 3px rgba(0,100,255,.4),inset 0 0 12px rgba(0,110,255,.4)}
+.nx-pc-head{display:block;padding:8px 8px 0 8px;min-height:67px;box-sizing:border-box}
+.nx-pcard.text-only .nx-pc-head{min-height:0;padding-bottom:2px}
+.nx-pc-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nx-pc-cap{margin:2px 6px 0;height:19px;font-size:13px;line-height:19px;color:#c3d1f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-pc-cap:empty{visibility:hidden}
+.nx-pc-user{display:flex;align-items:center;gap:10px;min-width:0;flex:1;margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx-pc-user .avatar{flex:none;box-shadow:none}
+.nx-pc-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nx-pc-txt b{display:flex;align-items:center;gap:4px;font-size:16px;font-weight:800;line-height:1.25;color:#fff;overflow:hidden;white-space:nowrap}
+.nx-pc-txt small{font-size:12.5px;line-height:1.25;color:#9aa9d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-pc-more{flex:none;display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx-pc-media{position:relative;display:block;width:100%;height:0;padding:0 0 100%;margin:0;border:0;border-top:1px solid rgba(60,140,255,.75);border-radius:0 0 12px 12px;overflow:hidden;background:#0b1224;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx-pc-media video,.nx-pc-media img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;background:#0b1224}
+.nx-pc-media.bad::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 50% 45%,#16254a,#070d1f)}
+.nx-pc-play{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(24,24,28,.78);border:2.5px solid rgba(255,255,255,.92);box-shadow:0 2px 12px rgba(0,0,0,.45);z-index:2}
+.nx-pc-play .gx-ic{margin-left:3px}
+.nx-pc-dur{position:absolute;left:6px;bottom:7px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px 0 8px;border-radius:11px;direction:ltr;
+  background:rgba(18,18,22,.8);color:#fff;font-size:12.5px;font-weight:700;line-height:1}
+.nx-pc-dur[hidden]{display:none}
+.nx-pc-dur i{font-style:normal}
+.nx-pc-meta{position:absolute;right:6px;bottom:7px;z-index:2;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:rgba(14,14,18,.66);color:#e6f0ff;font-size:11.5px}
+.nx-pc-meta .b-meta{display:inline-flex;align-items:center;gap:5px;margin:0;padding:0;font-size:11.5px;color:inherit;opacity:1}
+.nx-pc-meta.static{position:static;align-self:flex-end;margin:6px 8px 4px auto;width:max-content}
+.nx-pc-text{display:flex;flex-direction:column;gap:8px;width:100%;margin:0;padding:12px 12px 10px;border:0;background:none;color:#eaf2ff;font:inherit;font-size:15px;line-height:1.5;text-align:start;cursor:pointer}
+.nx-pc-text>span:first-child{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.nx-pc-gone{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 14px 20px;color:#c9d8ff;text-decoration:none;text-align:center}
+.nx-pc-gone b{font-size:15px}.nx-pc-gone small{color:#8f9dc7;font-size:12.5px}
+.nx-pc-gone-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(40,110,230,.2);color:#6fb9ff;margin-bottom:4px}
+/* loading skeleton keeps the final size so the chat does not jump */
+.nx-pcard.loading .nx-pc-media{background:linear-gradient(110deg,#0b1224 30%,#14203f 50%,#0b1224 70%);background-size:200% 100%;animation:nxpcsk 1.3s linear infinite}
+.nx-pc-sk-av{display:block;width:40px;height:40px;border-radius:50%;background:#14203f;flex:none;margin-inline-end:10px}
+.nx-pcard.loading .nx-pc-row{justify-content:flex-start}
+.nx-pc-sk-l{display:block;width:110px;height:11px;border-radius:6px;background:#14203f}
+.nx-pc-sk-l.s{width:76px;height:9px;margin-top:6px}
+@keyframes nxpcsk{to{background-position:-200% 0}}
+
+/* private chats: the card is the whole message, same neon frame */
+.chat-msgs>.bubble.has-pcard.card-only{padding:0;background:none!important;border:0!important;box-shadow:none!important;max-width:none}
+
+/* ---------- small phones ---------- */
+@media(max-width:370px){
+  .gx-av{margin-inline-end:9px}.gx-vsep.tall{margin-inline-end:9px}
+  .gx-calls{width:78px;margin-inline-end:5px}.gx-search{width:36px;margin-inline-end:4px}.gx-more{width:40px}
+  .gx-title b{font-size:15.5px}.gx-count{font-size:12px;gap:5px}
+  .gx-comp .gx-round{width:40px;height:40px}.gx-comp .gx-mic,.gx-comp .gx-send{width:42px;height:42px}
+  .gx-comp .chat-input{margin:0 6px 0 4px;padding:10px 10px;font-size:15px}
+}
+
+/* share sheet: a group sits next to the people, marked with a small group badge */
+.share-item.share-group::before{content:'👥';position:absolute;top:34px;inset-inline-end:6px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;background:#0a1230;border:1.5px solid #2d8dff}

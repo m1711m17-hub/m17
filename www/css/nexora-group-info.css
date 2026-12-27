@@ -115,6 +115,5 @@ body.gi2-on .invite-code{background:#1b222b;color:#fff}
 .gi2-wp.add span{background:none;padding:0;width:auto}
 
 /* ===== applying the chosen look inside the group chat (chat root or the preview boxes) ===== */
-[data-gcb] .bubble.me:not(.media-only):not(.bare){background:var(--gc-me);border-color:var(--gc-edge);box-shadow:0 5px 18px var(--gc-glow)}
 .group-chat-root[data-gcw] .chat-msgs{background-image:var(--gc-wall);background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
 .group-sender .group-nick{margin-inline-start:6px;color:#9fb4d6;font-weight:600;font-size:.72rem}

@@ -3,14 +3,15 @@
 const KEY = 'nx.gchat.';
 
 export const BUBBLES = [
-  { id: 'default', name: 'الأصلي', me: 'linear-gradient(130deg,#12bddc,#286dff 60%,#8033df)', edge: 'rgba(126,222,255,.35)', glow: 'rgba(34,120,255,.22)' },
-  { id: 'ocean', name: 'محيط', me: 'linear-gradient(130deg,#38bdf8,#0ea5e9 45%,#1d4ed8)', edge: 'rgba(125,211,252,.4)', glow: 'rgba(14,165,233,.28)' },
-  { id: 'violet', name: 'بنفسجي', me: 'linear-gradient(130deg,#a78bfa,#7c3aed 55%,#5b21b6)', edge: 'rgba(196,181,253,.4)', glow: 'rgba(124,58,237,.3)' },
-  { id: 'pink', name: 'وردي', me: 'linear-gradient(130deg,#fb7185,#ec4899 55%,#be185d)', edge: 'rgba(251,182,206,.4)', glow: 'rgba(236,72,153,.28)' },
-  { id: 'green', name: 'أخضر', me: 'linear-gradient(130deg,#34d399,#16a34a 55%,#166534)', edge: 'rgba(134,239,172,.4)', glow: 'rgba(22,163,74,.28)' },
-  { id: 'gold', name: 'ذهبي', me: 'linear-gradient(130deg,#fbbf24,#f59e0b 50%,#c2410c)', edge: 'rgba(253,224,71,.4)', glow: 'rgba(245,158,11,.28)' },
-  { id: 'red', name: 'أحمر', me: 'linear-gradient(130deg,#f87171,#ef4444 55%,#991b1b)', edge: 'rgba(252,165,165,.4)', glow: 'rgba(239,68,68,.28)' },
-  { id: 'mono', name: 'رمادي', me: 'linear-gradient(130deg,#6b7280,#374151 60%,#1f2937)', edge: 'rgba(209,213,219,.32)', glow: 'rgba(0,0,0,.3)' },
+  // a = bright top-left, b = mid tone, c = deep body, rim = outer edge light, glow = halo.  `me` is only the swatch in the picker.
+  { id: 'default', name: 'الأصلي', me: 'linear-gradient(150deg,#12b0ff,#0457c9 52%,#021d52)', a: '#0a96fb', b: '#0457c9', c: '#001a46', rim: '#b4f6ff', glow: 'rgba(0,125,255,.5)' },
+  { id: 'ocean', name: 'محيط', me: 'linear-gradient(150deg,#46c8ff,#0e7fc4 52%,#04213a)', a: '#38bdf8', b: '#0e7fc4', c: '#04213a', rim: '#c4ecff', glow: 'rgba(14,165,233,.5)' },
+  { id: 'violet', name: 'بنفسجي', me: 'linear-gradient(150deg,#b69cff,#6d28d9 52%,#1e0b4a)', a: '#a78bfa', b: '#6d28d9', c: '#1e0b4a', rim: '#e6dcff', glow: 'rgba(124,58,237,.5)' },
+  { id: 'pink', name: 'وردي', me: 'linear-gradient(150deg,#ff8aa0,#db2777 52%,#450a24)', a: '#fb7185', b: '#db2777', c: '#450a24', rim: '#ffd3e2', glow: 'rgba(236,72,153,.5)' },
+  { id: 'green', name: 'أخضر', me: 'linear-gradient(150deg,#45e0a8,#15803d 52%,#052e1a)', a: '#34d399', b: '#15803d', c: '#052e1a', rim: '#ccffe2', glow: 'rgba(22,163,74,.5)' },
+  { id: 'gold', name: 'ذهبي', me: 'linear-gradient(150deg,#ffcf45,#d97706 52%,#3b1d03)', a: '#fbbf24', b: '#d97706', c: '#3b1d03', rim: '#fff2b8', glow: 'rgba(245,158,11,.5)' },
+  { id: 'red', name: 'أحمر', me: 'linear-gradient(150deg,#ff8585,#dc2626 52%,#3b0a0a)', a: '#f87171', b: '#dc2626', c: '#3b0a0a', rim: '#ffd3d3', glow: 'rgba(239,68,68,.5)' },
+  { id: 'mono', name: 'رمادي', me: 'linear-gradient(150deg,#a3aab6,#4b5563 52%,#111827)', a: '#9ca3af', b: '#4b5563', c: '#111827', rim: '#e5e7eb', glow: 'rgba(120,130,150,.4)' },
 ];
 
 export const WALLS = [
@@ -47,8 +48,9 @@ export function setTheme(gid, patch) {
 export function applyTheme(el, gid) {
   const t = getTheme(gid);
   const b = BUBBLES.find((x) => x.id === t.bubble);
-  if (t.bubble === 'default') { el.removeAttribute('data-gcb'); ['--gc-me', '--gc-edge', '--gc-glow'].forEach((p) => el.style.removeProperty(p)); }
-  else { el.setAttribute('data-gcb', t.bubble); el.style.setProperty('--gc-me', b.me); el.style.setProperty('--gc-edge', b.edge); el.style.setProperty('--gc-glow', b.glow); }
+  const VARS = ['--gc-a', '--gc-b', '--gc-c', '--gc-rim', '--gc-glow'];
+  if (t.bubble === 'default') { el.removeAttribute('data-gcb'); VARS.forEach((p) => el.style.removeProperty(p)); }
+  else { el.setAttribute('data-gcb', t.bubble); VARS.forEach((p, i) => el.style.setProperty(p, [b.a, b.b, b.c, b.rim, b.glow][i])); }
   if (t.wall === 'default') { el.removeAttribute('data-gcw'); el.style.removeProperty('--gc-wall'); }
   else {
     let css;

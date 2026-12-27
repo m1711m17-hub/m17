@@ -13,6 +13,7 @@ import { groupAvatar, loadMyGroups, previewOf, openCreateGroup, openJoinGroup } 
 import { placeCall } from './calls.js';
 import { openWatch } from './live.js';
 import { postLinkRe, postIdOfMatch, rawMediaRe, isVideoUrl, friendlyBody } from '../lib/postlink.js';
+import { sharedPostOf, sharedPostCard } from '../lib/chat-post-card.js';
 import { openExternal } from '../update.js';
 import { loadStoryGroups, storyBar } from './stories.js';
 
@@ -608,7 +609,7 @@ export async function chatPage(root, params) {
     const liveShare = readLiveShare(m.body);
     const call = readCallEvent(m.body);
     const meta = h('div', { class: 'b-meta' }, pending ? '…' : hhmm(m.created_at), mine ? (m.read_at ? ' ✓✓' : m.delivered_at ? ' ✓' : '') : '');
-    let mediaOnly = false;
+    let mediaOnly = false, cardOnly = false, hasCard = false;
     if (m.deleted_all) {
       kids.push(h('div', { class: 'b-text deleted-note' }, '🚫 تم حذف هذه الرسالة'));
       kids.push(h('div', { class: 'b-meta' }, hhmm(m.created_at)));
@@ -652,10 +653,16 @@ export async function chatPage(root, params) {
         mediaOnly = !m.body && !m.reply_to && !m.audio_url && !m.sticker && !m.story_id && !m.story_preview;
         kids.push(chatMediaTile(m, { open: () => openMessageMedia([...seen.values()], m, nameOf), meta: mediaOnly ? meta : null, onLoad: onMediaLoad }));
       }
-      if (m.body) kids.push(h('div', { class: 'b-text' }, ...bodyParts(m.body)));
+      // a post / video that was shared in the chat is shown as a real video card (like TikTok / Instagram), not as a text link
+      const shared = !m.media_url && !m.audio_url && !m.sticker && !m.story_id && !m.story_preview && m.body ? sharedPostOf(m.body) : null;
+      if (shared) {
+        hasCard = true; cardOnly = !shared.text && !m.reply_to && !m.forwarded;
+        kids.push(sharedPostCard(shared.id, { meta: cardOnly ? meta : null, onLoad: onMediaLoad }));
+        if (shared.text) kids.push(h('div', { class: 'b-text' }, ...bodyParts(shared.text)));
+      } else if (m.body) kids.push(h('div', { class: 'b-text' }, ...bodyParts(m.body)));
     }
-    if (!mediaOnly) kids.push(meta);
-    return h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (call ? ' call-event' : '') + (m.sticker ? ' bare' : '') + (mediaOnly ? ' media-only' : '') + (m.audio_url ? ' has-voice' : '') + (pending ? ' pending' : ''), 'data-id': m.id }, ...kids);
+    if (!mediaOnly && !cardOnly) kids.push(meta);
+    return h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (call ? ' call-event' : '') + (m.sticker ? ' bare' : '') + (mediaOnly ? ' media-only' : '') + (m.audio_url ? ' has-voice' : '') + (hasCard ? ' has-pcard' + (cardOnly ? ' card-only' : '') : '') + (pending ? ' pending' : ''), 'data-id': m.id }, ...kids);
   }
 
   // ---- message actions: long-press menu, reply, forward, delete, copy, multi-select ----
@@ -710,7 +717,10 @@ export async function chatPage(root, params) {
       if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); return; }
       if (selMode) { e.preventDefault(); e.stopPropagation(); toggleSel(m.id); return; }
       // with a mouse, Chrome sends the click to the element that captured the pointer (this bubble): pass it on to the photo / video that was pressed
-      if (e.target === el && downTarget?.closest) { const tile = downTarget.closest('.chat-media'); if (tile && el.contains(tile)) { e.stopPropagation(); tile.__open?.(); } }
+      if (e.target === el && downTarget?.closest) {
+        const tile = downTarget.closest('.chat-media'); if (tile && el.contains(tile)) { e.stopPropagation(); tile.__open?.(); return; }
+        const btn = downTarget.closest('.nx-pcard button, .nx-pcard a'); if (btn && el.contains(btn)) { e.stopPropagation(); btn.click(); }
+      }
     }, true);
   }
   function openMenu(m) {

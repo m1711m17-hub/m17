@@ -38,11 +38,15 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
       const shown = list.filter((p) => !q || (p.display_name || '').toLowerCase().includes(q) || (p.username || '').toLowerCase().includes(q));
       if (!shown.length) return people.append(h('div', { class: 'muted small' }, list.length ? 'لا نتائج' : 'تابع أشخاصاً لتتمكن من إرسال المنشورات إليهم مباشرة'));
       shown.forEach((p) => {
-        const btn = h('button', { class: 'share-item', type: 'button' }, avatar(p, 54), h('span', { class: 'share-name' }, p.display_name || p.username));
+        // a group is listed next to the people: the post lands in the group chat as a video card, just like in a private chat
+        const isGroup = p._group === true;
+        const btn = h('button', { class: 'share-item' + (isGroup ? ' share-group' : ''), type: 'button', title: isGroup ? 'مجموعة' : null }, avatar(isGroup ? { display_name: p.display_name, username: p.id, avatar_url: p.avatar_url } : p, 54), h('span', { class: 'share-name' }, p.display_name || p.username));
         btn.onclick = async () => {
           if (btn.dataset.sent) return; btn.disabled = true;
           try {
-            await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: `${post.media_type === 'video' ? '🎬' : '📝'} ${shareUrl}\n${post.body ? post.body.slice(0, 100) : ''}`.trim() });
+            const msg = `${post.media_type === 'video' ? '🎬' : '📝'} ${shareUrl}\n${post.body ? post.body.slice(0, 100) : ''}`.trim();
+            if (isGroup) await sb.from('group_messages').insert({ group_id: p.id, sender_id: state.me.id, body: msg });
+            else await sb.from('messages').insert({ sender_id: state.me.id, receiver_id: p.id, body: msg });
             btn.dataset.sent = '1'; btn.classList.add('sent'); toast('تم الإرسال إلى ' + (p.display_name || p.username), 'ok'); count();
           } catch (e) { toast(e.message, 'err'); }
           btn.disabled = false;
@@ -52,16 +56,21 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
     };
     search.addEventListener('input', paintPeople);
     (async () => {
+      const rows = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : []); // supabase-lite returns plain arrays
       try {
         const [foRes, frRes] = await Promise.all([
           sb.from('follows').select('following_id').eq('follower_id', state.me.id).limit(60),
           sb.from('follows').select('follower_id').eq('following_id', state.me.id).limit(60),
         ]);
-        const rows = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : []); // supabase-lite returns plain arrays
         const fo = rows(foRes), fr = rows(frRes);
         const ids = [...new Set([...fo.map((r) => r.following_id), ...fr.map((r) => r.follower_id)])].filter((i) => i && i !== state.me.id).slice(0, 60);
         list = ids.length ? rows(await sb.from('profiles').select(PROFILE_MINI).in('id', ids).limit(60)) : [];
       } catch { list = []; }
+      try {
+        const mine = rows(await sb.from('group_members').select('group_id').eq('user_id', state.me.id).limit(100)).map((r) => r.group_id).filter(Boolean);
+        const gs = mine.length ? rows(await sb.from('groups').select('id,name,avatar_url').in('id', mine).limit(30)) : [];
+        list = [...list, ...gs.map((g) => ({ id: g.id, display_name: g.name, username: '', avatar_url: g.avatar_url, _group: true }))];
+      } catch { /* groups are optional here: people still work */ }
       paintPeople();
     })();
 
@@ -105,6 +114,6 @@ export function sharePostSheet(post, { onShared, onHidden } = {}) {
       post.author_id !== state.me.id ? act('إبلاغ', icon('flag', 24), () => { close(); reportDialog('post', post.id); }) : null);
 
     const searchBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'بحث عن شخص', onclick: () => { search.hidden = !search.hidden; if (!search.hidden) search.focus(); } }, icon('search', 20));
-    body.append(h('div', { class: 'row between' }, h('span', { class: 'muted small' }, 'أرسل إلى أصدقائك داخل NEXORA'), searchBtn), search, people, h('div', { class: 'muted small share-sep' }, 'مشاركة عبر'), apps, actions);
+    body.append(h('div', { class: 'row between' }, h('span', { class: 'muted small' }, 'أرسل إلى أصدقائك ومجموعاتك داخل NEXORA'), searchBtn), search, people, h('div', { class: 'muted small share-sep' }, 'مشاركة عبر'), apps, actions);
   });
 }

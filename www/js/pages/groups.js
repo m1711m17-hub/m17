@@ -6,7 +6,14 @@ import { stickerPanel, bindStickerKeyboard, customStickerUrl, customStickerBubbl
 import { openMessageMedia, chatMediaTile } from '../lib/media-viewer.js';
 import { createRecorder, recorderSupported, voiceBubble, fmtDur } from '../lib/voice.js';
 import { applyTheme } from '../lib/chat-theme.js';
-import { fetchMembers, nickOf } from '../lib/group-features.js';
+import { fetchMembers, nickOf, features, fetchReadMarks, markGroupRead } from '../lib/group-features.js';
+import { gx } from '../lib/gx-icons.js';
+import { sharedPostOf, sharedPostCard } from '../lib/chat-post-card.js';
+import { friendlyBody } from '../lib/postlink.js';
+import { placeCall } from './calls.js';
+
+// 24-hour HH:MM (no AM/PM suffix) — unambiguous and matches the neon design's compact bubble footer.
+const hm24 = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 export function groupAvatar(group, size = 50) {
   return avatar({ display_name: group.name, username: group.id, avatar_url: group.avatar_url }, size);
@@ -24,7 +31,7 @@ export function previewOf(m) {
   if (m.sticker) return '🙂 ملصق';
   if (m.audio_url) return '🎙️ رسالة صوتية';
   if (m.media_url) return m.media_type === 'video' ? '🎬 فيديو' : '🖼️ صورة';
-  return (m.body || '').slice(0, 80);
+  return friendlyBody(m.body || '').slice(0, 80);
 }
 
 // Join a group with an invite code. Resolves with {status: joined|pending|already, group_id, name}.
@@ -180,21 +187,33 @@ export async function groupChatPage(root, params) {
   messages.addEventListener('scroll', () => { stick = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 140; }, { passive: true });
   const onMediaLoad = () => { if (stick) messages.scrollTop = messages.scrollHeight; };
   const input = h('textarea', { class: 'input chat-input', rows: 1, maxlength: 2000, placeholder: 'اكتب رسالة للمجموعة...' });
-  const sendBtn = h('button', { class: 'icon-btn accent', type: 'button', 'aria-label': 'إرسال الرسالة', onclick: () => send() }, icon('send', 22));
+  const sendBtn = h('button', { class: 'gx-btn gx-send', type: 'button', 'aria-label': 'إرسال الرسالة', onpointerdown: (e) => e.preventDefault(), onclick: () => send() }, gx('send', 22));
   const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, 'data-gallery-label': 'إرسال', style: { display: 'none' } });
-  const attachBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إرفاق صورة أو فيديو', onclick: () => fileIn.click() }, icon('image', 22));
+  const attachBtn = h('button', { class: 'gx-btn gx-round', type: 'button', 'aria-label': 'إرفاق صورة أو فيديو', onclick: () => fileIn.click() }, gx('image', 28));
   const insertGroupEmoji = (value) => { const start = input.selectionStart ?? input.value.length; const end = input.selectionEnd ?? start; input.setRangeText(value, start, end, 'end'); input.dispatchEvent(new Event('input', { bubbles: true })); };
   let keyboardBridge;
-  const stickBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ملصقات' }, icon('smile', 22));
+  // The shared keyboard/picker controller (stickers.js) owns this button: it toggles the picker and the `.on` state.
+  const stickBtn = h('button', { class: 'gx-btn gx-round', type: 'button', 'aria-label': 'ملصقات' }, gx('smile', 28));
   const panel = stickerPanel({ onKeyboard: () => keyboardBridge?.showKeyboard(), onPick: (st) => { if (st.emoji) { insertGroupEmoji(st.emoji); return; } panel.close(); stickBtn.classList.remove('on'); send({ sticker: 'u:' + st.url }); } });
   keyboardBridge = bindStickerKeyboard(input, stickBtn, panel);
-  const micBtn = h('button', { class: 'icon-btn accent mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية', onclick: startRec }, icon('mic', 22));
+  const micBtn = h('button', { class: 'gx-btn gx-round gx-mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية', onclick: startRec }, gx('mic', 30));
   const replyBar = h('div', { class: 'reply-bar', hidden: true });
-  const memberCount = h('div', { class: 'muted small' }, memberRows.length + ' أعضاء');
-  const title = h('a', { class: 'group-title', href: '#/group/' + params.id + '/info' }, h('b', null, group.name), memberCount);
-  const moreBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'معلومات المجموعة', onclick: () => { location.hash = '#/group/' + params.id + '/info'; } }, icon('more', 22));
-  const chatBar = h('div', { class: 'chat-bar' }, attachBtn, stickBtn, input, sendBtn, micBtn, fileIn);
-  root.append(headerBar(h('a', { class: 'row gap', href: '#/group/' + params.id + '/info' }, groupAvatar(group, 38), title), { back: true, right: [moreBtn] }), messages, replyBar, chatBar, panel);
+  const memberCount = h('span', { class: 'gx-count' });
+  const paintCount = () => { const n = memberRows.length; clear(memberCount); memberCount.append(h('span', null, String(n)), h('span', null, n === 1 ? 'عضو' : 'أعضاء')); };
+  paintCount();
+  const goInfo = () => { location.hash = '#/group/' + params.id + '/info'; };
+  const moreBtn = h('button', { class: 'gx-btn gx-more', type: 'button', 'aria-label': 'معلومات المجموعة', onclick: goInfo }, gx('dots', 24));
+  const searchBtn = h('button', { class: 'gx-btn gx-search', type: 'button', 'aria-label': 'بحث في المحادثة', onclick: () => openGroupSearch(params.id, people) }, gx('search', 24));
+  const phoneBtn = h('button', { type: 'button', 'aria-label': 'مكالمة صوتية', onclick: () => callSheet('audio') }, gx('phone', 24));
+  const videoBtn = h('button', { type: 'button', 'aria-label': 'مكالمة فيديو', onclick: () => callSheet('video') }, gx('video', 26));
+  const calls = h('div', { class: 'gx-btn gx-calls' }, phoneBtn, h('i', { class: 'gx-vsep' }), videoBtn);
+  const title = h('a', { class: 'gx-title', href: '#/group/' + params.id + '/info' }, h('b', null, group.name), memberCount);
+  const av = h('a', { class: 'gx-av', href: '#/group/' + params.id + '/info', 'aria-label': 'معلومات المجموعة' }, groupAvatar(group, 38));
+  const top = h('header', { class: 'gx-top' }, h('span', { class: 'gx-crown', 'aria-hidden': 'true' }, gx('crown', 29, 17)),
+    h('div', { class: 'gx-pill' }, searchBtn, calls, h('i', { class: 'gx-vsep tall' }), av, title, moreBtn));
+  const comp = h('div', { class: 'gx-comp' }, attachBtn, h('i', { class: 'gx-vsep' }), stickBtn, input, h('i', { class: 'gx-vsep' }), sendBtn, micBtn);
+  const chatBar = h('div', { class: 'chat-bar gx-bar' }, comp, fileIn);
+  root.append(top, messages, replyBar, chatBar, panel); // picker sits under the composer (shared keyboard/picker layout)
   applyTheme(root, params.id); // bubble colour + wallpaper chosen in group info (saved on this device)
 
   const seen = new Map(); const els = new Map();
@@ -216,6 +235,42 @@ export async function groupChatPage(root, params) {
     el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
   }
 
+  // ---- ticks: one = sent; two = every other member has read up to this message (needs the optional DB column) ----
+  const readState = (m) => {
+    if (!features.extras) return 'sent';
+    const others = memberRows.filter((r) => r.user_id !== state.me.id);
+    if (!others.length) return 'sent';
+    const t = new Date(m.created_at).getTime();
+    return others.every((r) => r.last_read_at && new Date(r.last_read_at).getTime() >= t) ? 'read' : 'sent';
+  };
+  function paintTick(el, m) {
+    const st = readState(m); el.className = 'gx-tick ' + st; el.setAttribute('aria-label', st === 'read' ? 'تمت القراءة' : 'تم الإرسال');
+    clear(el); el.append(gx(st === 'read' ? 'ticks' : 'tick', 17, 12));
+  }
+  function tickEl(m) { const el = h('span', { 'data-tick': m.id }); paintTick(el, m); return el; }
+  async function refreshReads() {
+    const marks = await fetchReadMarks(params.id); if (!marks || stopped) return;
+    const by = new Map(marks.map((r) => [r.user_id, r.last_read_at]));
+    memberRows.forEach((r) => { if (by.has(r.user_id)) r.last_read_at = by.get(r.user_id); });
+    els.forEach((el, id) => { const m = seen.get(id); if (m && m.sender_id === state.me.id) el.querySelectorAll('[data-tick]').forEach((t) => paintTick(t, m)); });
+  }
+  let lastMark = 0;
+  function markRead(force) {
+    if (document.hidden || stopped || Date.now() - lastMark < (force ? 1500 : 8000)) return; // forced = opening the chat; still never twice within 1.5 s
+    lastMark = Date.now(); markGroupRead(params.id, state.me.id);
+  }
+
+  // ---- header call buttons: NEXORA calls are one-to-one, so pick the member to call ----
+  function callSheet(kind) {
+    const others = memberRows.map((r) => people.get(r.user_id)).filter((p) => p && p.id !== state.me.id);
+    if (!others.length) return toast('لا يوجد أعضاء آخرون للاتصال بهم');
+    sheet(kind === 'video' ? 'مكالمة فيديو' : 'مكالمة صوتية', (body, close) => {
+      body.append(h('div', { class: 'muted small' }, 'مكالمات NEXORA بين شخصين: اختر العضو الذي تريد الاتصال به'),
+        h('div', { class: 'card-list' }, others.map((p) => h('button', { class: 'user-row gx-call-row', type: 'button', onclick: () => { close(); placeCall(p, kind); } },
+          avatar(p, 44), h('div', { class: 'grow' }, h('b', null, p.display_name || p.username), h('div', { class: 'muted small' }, '@' + p.username)), gx(kind === 'video' ? 'video' : 'phone', 22)))));
+    });
+  }
+
   function bubbleFor(m) {
     const mine = m.sender_id === state.me.id; const sender = people.get(m.sender_id);
     const kids = [];
@@ -231,11 +286,17 @@ export async function groupChatPage(root, params) {
     if (m.audio_url) kids.push(voiceBubble(m, { mine }));
     // a message that is only a photo / video has no bubble: the tile sits on the wallpaper with the time over the picture
     const mediaOnly = !!m.media_url && !m.body && !m.reply_to && !m.audio_url && !m.sticker;
-    const meta = h('div', { class: 'b-meta' }, hhmm(m.created_at));
+    // a post / video that was shared into the group is shown as a real card (video frame + play), not as a link
+    const shared = !m.media_url && !m.audio_url && !m.sticker && m.body ? sharedPostOf(m.body) : null;
+    const cardOnly = !!shared && !shared.text && !m.reply_to;
+    const meta = h('div', { class: 'b-meta' }, h('span', { class: 'b-time' }, hm24(m.created_at)), mine ? tickEl(m) : null);
     if (m.media_url) kids.push(chatMediaTile(m, { open: () => openMessageMedia([...seen.values()], m, nameOfRow), meta: mediaOnly ? meta : null, onLoad: onMediaLoad }));
-    if (m.body) kids.push(h('div', { class: 'b-text' }, m.body));
-    if (!mediaOnly) kids.push(meta);
-    const el = h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (m.sticker ? ' bare' : '') + (mediaOnly ? ' media-only' : '') + (m.audio_url ? ' has-voice' : ''), 'data-id': m.id }, ...kids);
+    if (shared) {
+      kids.push(sharedPostCard(shared.id, { onLoad: onMediaLoad })); // like the design: a card alone has no time / ticks over it
+      if (shared.text) kids.push(h('div', { class: 'b-text' }, shared.text));
+    } else if (m.body) kids.push(h('div', { class: 'b-text' }, m.body));
+    if (!mediaOnly && !cardOnly) kids.push(meta);
+    const el = h('div', { class: 'bubble ' + (mine ? 'me' : 'them') + (m.sticker ? ' bare' : '') + (mediaOnly ? ' media-only' : '') + (m.audio_url ? ' has-voice' : '') + (shared ? ' has-pcard' + (cardOnly ? ' card-only' : '') : ''), 'data-id': m.id }, ...kids);
     // long press = message menu; the click that follows the release must not also open the picture
     let pt = null, fired = false, px = 0, py = 0;
     const stopPress = () => { clearTimeout(pt); pt = null; };
@@ -272,10 +333,11 @@ export async function groupChatPage(root, params) {
     rows.forEach((m) => {
       if (!m || els.has(m.id)) return;
       const day = dayLabel(m.created_at);
-      if (day !== lastDay) { lastDay = day; messages.append(h('div', { class: 'day-sep' }, day)); }
+      if (day !== lastDay) { lastDay = day; messages.append(h('div', { class: 'day-sep' }, gx('calendar', 19), h('span', null, day))); }
       const el = bubbleFor(m); els.set(m.id, el); messages.append(el); added = true;
     });
     if (added && (nearBottom || first)) messages.scrollTop = messages.scrollHeight;
+    if (added && rows.some((m) => m && m.sender_id !== state.me.id)) markRead();
   }
 
   async function poll() {
@@ -314,12 +376,12 @@ export async function groupChatPage(root, params) {
 
   // ---- voice message: tap mic -> record -> send / delete ----
   let rec = null, recTimer = null;
-  function endRec() { clearInterval(recTimer); recTimer = null; rec = null; micBtn.hidden = false; [attachBtn, stickBtn, input].forEach((e) => (e.hidden = false)); document.querySelector('.rec-bar.grp')?.remove(); syncBtns(); }
+  function endRec() { clearInterval(recTimer); recTimer = null; rec = null; micBtn.hidden = false; [attachBtn, stickBtn, input].forEach((e) => (e.hidden = false)); comp.classList.remove('rec'); document.querySelector('.rec-bar.grp')?.remove(); syncBtns(); }
   async function startRec() {
     if (rec) return;
     rec = createRecorder();
     try { await rec.start(); } catch { rec = null; return toast('لم يُسمح باستخدام الميكروفون', 'err'); }
-    [attachBtn, stickBtn, input, sendBtn, micBtn].forEach((e) => (e.hidden = true));
+    [attachBtn, stickBtn, input, sendBtn, micBtn].forEach((e) => (e.hidden = true)); comp.classList.add('rec');
     const time = h('span', { class: 'rec-time' }, '0:00');
     const bar = h('div', { class: 'rec-bar grp' },
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'حذف التسجيل', onclick: () => { rec?.cancel(); endRec(); } }, icon('trash', 22)),
@@ -334,7 +396,7 @@ export async function groupChatPage(root, params) {
           await send({ audio_url: url, audio_ms: r.ms, audio_wave: r.wave });
         } catch (error) { toast(groupError(error), 'err'); }
       } }, icon('send', 22)));
-    chatBar.append(bar);
+    comp.append(bar);
     recTimer = setInterval(() => { time.textContent = fmtDur(rec?.elapsed || 0); if ((rec?.elapsed || 0) > 5 * 60000) bar.querySelector('.accent').click(); }, 250);
   }
 
@@ -347,9 +409,9 @@ export async function groupChatPage(root, params) {
       .onPg('INSERT', 'group_messages', (d) => { if (d.record?.group_id === params.id) addRows([d.record]); }).onReady(poll).subscribe();
   }
   attachRealtime(); bus.addEventListener('rt:ready', attachRealtime);
-  await poll();
+  await poll(); markRead(true); refreshReads();
   let ticks = 0;
-  const timer = setInterval(() => { if (document.hidden) return; ticks++; if (!channel?.ready || ticks % 4 === 0) poll(); }, 5000);
+  const timer = setInterval(() => { if (document.hidden) return; ticks++; if (!channel?.ready || ticks % 4 === 0) poll(); if (ticks % 3 === 0) { refreshReads(); markRead(); } }, 5000);
 
-  return () => { keyboardBridge.destroy(); stopped = true; clearInterval(timer); rec?.cancel(); clearInterval(recTimer); bus.removeEventListener('rt:ready', attachRealtime); channel?.unsubscribe(); root.classList.remove('chat-root', 'group-chat-root'); };
+  return () => { keyboardBridge.destroy(); stopped = true; markGroupRead(params.id, state.me.id); clearInterval(timer); rec?.cancel(); clearInterval(recTimer); bus.removeEventListener('rt:ready', attachRealtime); channel?.unsubscribe(); root.classList.remove('chat-root', 'group-chat-root'); };
 }
