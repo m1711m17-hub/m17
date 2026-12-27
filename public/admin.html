@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a17"><meta name="robots" content="noindex,nofollow">
+<title>لوحة إدارة NEXORA PRO</title>
+<link rel="stylesheet" href="nexora-admin.css?v=1">
+</head>
+<body>
+<section id="loginView" class="login-wrap">
+ <form id="loginForm" class="login" autocomplete="on">
+  <div class="brand"><div class="brand-mark">N</div><div><b>NEXORA PRO</b><small>ADMIN CONTROL CENTER</small></div></div>
+  <h1>تسجيل دخول الإدارة</h1><p>سجّل الدخول بحساب إدارة الموقع الحالي. لا تستخدم حساب التطبيق العادي.</p>
+  <div class="field"><label for="loginUsername">اسم المستخدم</label><input id="loginUsername" name="username" autocomplete="username" required maxlength="80" placeholder="اسم مسؤول الموقع"></div>
+  <div class="field"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="كلمة مرور الإدارة"></div>
+  <button id="loginButton" class="btn" type="submit">دخول آمن إلى اللوحة</button>
+  <div id="loginStatus" class="status" role="status"></div>
+  <p>الجلسة تحفظ داخل تبويب المتصفح الحالي وتنتهي وفق مدة صلاحية الخادم.</p>
+ </form>
+</section>
+<div id="appView" class="shell hidden">
+ <aside class="sidebar">
+  <div class="brand"><div class="brand-mark">N</div><div><b>NEXORA PRO</b><small>ADMIN CONTROL CENTER</small></div></div>
+  <div class="admin-chip"><strong id="adminName">المسؤول</strong><span id="adminRole">المالك</span></div>
+  <nav class="nav" aria-label="أقسام لوحة الإدارة">
+   <button class="active" data-page="overview"><span class="ico">▦</span>نظرة عامة</button>
+   <button data-page="homepage"><span class="ico">⌂</span>الصفحة الرئيسية</button>
+   <button data-page="announcement"><span class="ico">◈</span>الإعلانات والتنبيهات</button>
+   <button data-page="pages"><span class="ico">▤</span>إدارة الصفحات</button>
+  </nav>
+  <div class="side-bottom"><a href="./" target="_blank" rel="noopener">فتح الموقع ↗</a><button id="logoutButton" type="button">تسجيل الخروج</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><h1 id="currentTitle">نظرة عامة</h1><p>إدارة موقع NEXORA PRO من مكان واحد</p></div><div class="top-actions"><button id="refreshButton" class="btn secondary" type="button">تحديث البيانات ↻</button></div></header>
+  <section id="page-overview" class="page active">
+   <div class="page-head"><h2>ملخص أداء الموقع</h2><p>إحصائيات الزيارات الفعلية المسجلة في قاعدة البيانات.</p></div>
+   <div class="cards">
+    <article class="stat"><small>إجمالي الزيارات بالفترة</small><strong id="statTotal">—</strong><em id="periodLabel">آخر 7 أيام</em></article>
+    <article class="stat"><small>الزوار المميزون</small><strong id="statUnique">—</strong><em>حسب معرّف المتصفح</em></article>
+    <article class="stat"><small>زيارات اليوم</small><strong id="statToday">—</strong><em>منذ بداية اليوم UTC</em></article>
+    <article class="stat"><small>صفحات تمت زيارتها</small><strong id="statPages">—</strong><em>ضمن الفترة المحددة</em></article>
+   </div>
+   <div class="overview-grid">
+    <article class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h3>حركة الزيارات</h3><p class="sub">عدد الزيارات اليومية</p></div><select id="periodSelect" aria-label="الفترة" style="background:#061329;color:#fff;border:1px solid var(--line);border-radius:10px;padding:8px"><option value="7">7 أيام</option><option value="14">14 يوماً</option><option value="30">30 يوماً</option><option value="90">90 يوماً</option></select></div><div id="visitsChart" class="chart"></div></article>
+    <article class="panel"><h3>أكثر الصفحات زيارة</h3><p class="sub">مرتبة حسب عدد الزيارات</p><div id="topPages" class="list">جارٍ التحميل…</div></article>
+   </div>
+  </section>
+  <section id="page-homepage" class="page">
+   <div class="page-head"><h2>تحرير الواجهة الرئيسية</h2><p>تظهر التعديلات على الصفحة الرئيسية بعد حفظها وتحديث الموقع.</p></div>
+   <article class="panel"><h3>محتوى القسم الرئيسي</h3><p class="sub">يمكنك تغيير النصوص دون تعديل ملفات الموقع.</p>
+    <div class="form-grid">
+     <div class="field"><label for="homeEyebrow">النص الصغير أعلى العنوان</label><input id="homeEyebrow" maxlength="100" placeholder="WELCOME TO NEXORA"></div>
+     <div class="field"><label for="homeButton">نص زر الإجراء</label><input id="homeButton" maxlength="80" placeholder="حمّل التطبيق الآن"></div>
+     <div class="field full"><label for="homeTitle">العنوان الرئيسي</label><input id="homeTitle" maxlength="160" placeholder="NEXORA PRO"></div>
+     <div class="field full"><label for="homeDescription">الوصف</label><textarea id="homeDescription" maxlength="1200" placeholder="اكتب وصفاً قصيراً للموقع…"></textarea></div>
+    </div>
+    <div class="actions"><button id="saveHomepage" class="btn" type="button">حفظ الصفحة الرئيسية</button><span id="homepageStatus" class="status"></span></div>
+   </article>
+  </section>
+  <section id="page-announcement" class="page">
+   <div class="page-head"><h2>الإعلانات والتنبيهات</h2><p>أرسل شريط إعلان يظهر أعلى الموقع للزوار.</p></div>
+   <article class="panel"><h3>إعداد الإعلان العام</h3><p class="sub">اترك الرابط فارغاً إذا لم ترغب بإضافة رابط داخل الإعلان.</p>
+    <div class="form-grid">
+     <div class="field full"><label class="switch-row"><input id="announcementEnabled" type="checkbox" checked><span>تفعيل عرض الإعلان للزوار</span></label></div>
+     <div class="field full"><label for="announcementMessage">نص الإعلان</label><textarea id="announcementMessage" maxlength="700" placeholder="اكتب التنبيه الذي سيظهر أعلى صفحات الموقع…"></textarea></div>
+     <div class="field"><label for="announcementLink">الرابط (اختياري)</label><input id="announcementLink" type="url" maxlength="500" placeholder="https://…"></div>
+     <div class="field"><label for="announcementLabel">نص الرابط</label><input id="announcementLabel" maxlength="80" placeholder="اعرف المزيد"></div>
+    </div>
+    <div class="actions"><button id="saveAnnouncement" class="btn" type="button">حفظ الإعلان</button><span id="announcementStatus" class="status"></span></div>
+   </article>
+  </section>
+  <section id="page-pages" class="page">
+   <div class="page-head"><h2>إدارة الصفحات الداخلية</h2><p>تخصيص عنوان ووصف الصفحات المتاحة دون تغيير هيكلها.</p></div>
+   <article class="panel"><div class="form-grid">
+    <div class="field full"><label for="pageSelect">اختر الصفحة</label><select id="pageSelect"><option value="features">المميزات</option><option value="download">التحميل</option><option value="gallery">المعرض</option><option value="explore">الاستكشاف</option><option value="support">الدعم</option><option value="updates">التحديثات</option><option value="faq">الأسئلة الشائعة</option><option value="about">من نحن</option><option value="contact">اتصل بنا</option><option value="social">حسابات التواصل</option><option value="privacy">الخصوصية</option><option value="terms">الشروط</option></select></div>
+    <div class="field"><label for="pageEyebrow">النص الصغير</label><input id="pageEyebrow" maxlength="100"></div>
+    <div class="field"><label for="pageTitle">عنوان الصفحة</label><input id="pageTitle" maxlength="160"></div>
+    <div class="field full"><label for="pageDescription">وصف الصفحة</label><textarea id="pageDescription" maxlength="1200"></textarea><span id="pageSavedAt" class="hint"></span></div>
+   </div>
+   <div class="actions"><button id="savePage" class="btn" type="button">حفظ تخصيص الصفحة</button><span id="pageStatus" class="status"></span></div></article>
+  </section>
+ </main>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="nexora-admin.js?v=1" defer></script>
+</body></html>
