@@ -460,7 +460,7 @@ export async function chatPage(root, params) {
     ]) }, icon('more', 22))),
     msgs,
     replyBar,
-    chatBar = h('div', { class: 'chat-bar m17-chat-composer' }, stickBtn, input, camBtn, attach, sendBtn, micBtn, recBar, fileIn),
+    chatBar = h('div', { class: 'chat-bar m17-chat-composer' }, attach, stickBtn, input, camBtn, sendBtn, micBtn, recBar, fileIn),
     panel);
 
   // ---- status line: typing / recording / online / last seen ----
