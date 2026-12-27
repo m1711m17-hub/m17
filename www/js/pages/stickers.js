@@ -79,17 +79,24 @@ const chatViewportHeight = () => {
   const visual = window.visualViewport?.height || 0;
   return inner && visual ? Math.min(inner, visual) : (inner || visual);
 };
+// screen.height remains stable when Android resizes the WebView for its IME.
+const closedChatHeight = () => Math.max(
+  chatViewportHeight(),
+  document.documentElement.clientHeight || 0,
+  window.screen?.height || 0,
+  window.screen?.availHeight || 0
+);
 export function bindStickerKeyboard(input, button, panel) {
-  let fullHeight = Math.max(chatViewportHeight(), document.documentElement.clientHeight || 0);
+  let fullHeight = closedChatHeight();
   let openTimer = null, switchToken = 0, destroyed = false;
   const clearOpenTimer = () => { if (openTimer) clearTimeout(openTimer); openTimer = null; };
   const onViewportResize = () => {
     const height = chatViewportHeight();
-    if (!input.matches(':focus') && height) fullHeight = Math.max(fullHeight, height);
+    if (!input.matches(':focus') && height) fullHeight = Math.max(fullHeight, height, closedChatHeight());
   };
   const waitForKeyboardToHide = () => {
     const height = chatViewportHeight();
-    if (!height || height >= fullHeight - 90) return Promise.resolve(true);
+    if (!height || height >= fullHeight - 150) return Promise.resolve(true);
     return new Promise((resolve) => {
       let settled = false, poll = null, timeout = null;
       const viewport = window.visualViewport;
@@ -104,12 +111,12 @@ export function bindStickerKeyboard(input, button, panel) {
       };
       const check = () => {
         const current = chatViewportHeight();
-        if (current >= fullHeight - 90) finish(true);
+        if (current >= fullHeight - 150) finish(true);
       };
       viewport?.addEventListener('resize', check);
       window.addEventListener('resize', check);
       poll = setInterval(check, 50);
-      timeout = setTimeout(() => finish(chatViewportHeight() >= fullHeight - 120), 2400);
+      timeout = setTimeout(() => finish(chatViewportHeight() >= fullHeight - 150), 3200);
       check();
     });
   };
