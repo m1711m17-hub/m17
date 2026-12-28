@@ -601,18 +601,32 @@ export function openRecorder({ onLive, onClose } = {}) {
     if (!window.MediaRecorder || !canvas.captureStream) return toast('تسجيل الفيديو غير مدعوم على هذا الجهاز', 'err');
     const out = canvas.captureStream(30);
     const a = recordingAudioTrack(); if (a) out.addTrack(a);
-    const mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    // Older WebKit may expose MediaRecorder without isTypeSupported.
+    // Let the browser choose its default container in that case.
+    const mime = typeof MediaRecorder.isTypeSupported === 'function'
+      ? (['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '')
+      : '';
     const long = mode === 'v3m';
     chunks = []; discard = false;
-    try { rec = new MediaRecorder(out, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: long ? 1_300_000 : 2_000_000, audioBitsPerSecond: 96000 }); }
-    catch { rec = null; return toast('تعذّر بدء التسجيل على هذا الجهاز', 'err'); }
+    try {
+      const options = { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: long ? 1_300_000 : 2_000_000, audioBitsPerSecond: 96000 };
+      try { rec = new MediaRecorder(out, options); }
+      catch {
+        // Some encoders reject bitrate hints although recording itself is supported.
+        rec = new MediaRecorder(out, mime ? { mimeType: mime } : undefined);
+      }
+    } catch { rec = null; return toast('تعذّر بدء التسجيل على هذا الجهاز', 'err'); }
     rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
     rec.onstop = () => {
       clearInterval(tickT); setRecUi(false); ring.classList.remove('rec'); stopTele(); music?.el.pause();
-      const type = (rec?.mimeType || 'video/webm').split(';')[0]; const blob = new Blob(chunks, { type }); rec = null; recState = 'idle'; chunks = [];
+      // Prefer the actual type returned by the recorder/chunks; never label an MP4 as WebM.
+      const recordedType = rec?.mimeType || chunks.find((chunk) => chunk.type)?.type || mime || 'application/octet-stream';
+      const type = recordedType.split(';')[0];
+      const blob = new Blob(chunks, { type: recordedType }); rec = null; recState = 'idle'; chunks = [];
       if (discard || closed) return;
       if (blob.size < 500) { toast('الفيديو قصير جداً، أعد المحاولة', 'err'); return; }
-      showResult(new File([blob], `video_${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}`, { type }), { durationMs: activeMs, fromGallery: false });
+      const ext = type.includes('mp4') ? 'mp4' : type.includes('webm') ? 'webm' : 'bin';
+      showResult(new File([blob], `video_${Date.now()}.${ext}`, { type }), { durationMs: activeMs, fromGallery: false });
     };
     rec.start(500); recState = 'recording'; activeMs = 0; tickAt = performance.now();
     setRecUi(true); ring.classList.add('rec'); pauseBtn.replaceChildren(icon('pause', 22));
