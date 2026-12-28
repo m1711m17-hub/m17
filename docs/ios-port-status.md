@@ -10,6 +10,7 @@ This branch prepares the shared web application for a Capacitor 6 iOS target whi
 - Custom in-app gallery interception and the `NexoraGallery` bridge are Android-only. Camera, story, and other `pickFromGallery` flows use the iOS system photo/file picker and return selected `File` objects to the existing upload flow.
 - Android-only `AudioRoute` is no longer registered by the shared JS layer on iOS; iOS uses the system/WebRTC audio route.
 - The explicit speaker-route toggle is shown only on Android because the current `AudioRoute` bridge has no iOS implementation; iPhone audio routing remains system-managed.
+- Camera video recording now checks whether `MediaRecorder.isTypeSupported` exists, retries without bitrate hints when an encoder rejects them, and derives the saved MIME/extension from the actual recorder or data-chunk type rather than assuming WebM. This is a compatibility hardening change, not a verified physical-iPhone test.
 - Voice-note recording now prefers the MIME type reported by the actual MediaRecorder chunks when Safari leaves `MediaRecorder.mimeType` empty, avoiding an incorrect WebM label for iOS recordings.
 - Voice-note recording also feature-detects `MediaRecorder.isTypeSupported`; if an older WebKit build omits that optional method, recording falls back to the browser-selected default instead of failing before capture starts.
 - iOS push registration currently captures the APNs token locally only, skips Android-only notification channels/custom sounds, and deliberately avoids writing APNs tokens into the FCM-only database table.
