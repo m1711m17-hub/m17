@@ -2,7 +2,10 @@ import { h, icon, clear, toast, actionSheet } from '../lib/dom.js';
 import { sb, state } from '../api.js';
 import { SUPABASE_URL } from '../config.js';
 import { openStickerMaker } from './sticker-maker.js';
-import { Keyboard } from '@capacitor/keyboard';
+// This app ships without a bundler (see audio-route.js / push.js): native plugins come from the Capacitor runtime
+// injected into the WebView. A bare `import … from '@capacitor/keyboard'` cannot be resolved by the WebView and
+// stops the whole module graph, so the app would never start.
+const Keyboard = { hide: () => window.Capacitor?.Plugins?.Keyboard?.hide?.() };
 
 let cache = null;
 export async function loadStickers(force = false) {
