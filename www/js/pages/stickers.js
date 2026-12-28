@@ -360,7 +360,7 @@ export function stickerPanel({ onPick, onKeyboard }) {
     else paintStickers();
   }
   search.addEventListener('input', () => { query = search.value.trim(); paint(); });
-  return Object.assign(el, {
+  Object.assign(el, {
     async open() {
       const token = ++openToken;
       if (!el.isConnected && mountParent) {
@@ -393,7 +393,11 @@ export function stickerPanel({ onPick, onKeyboard }) {
         el.remove();
       }
     },
-    toggle() { if (el.hidden) this.open(); else this.close(); },
-    get isOpen() { return !el.hidden; }
+    toggle() { if (el.hidden) this.open(); else this.close(); }
   });
+  // `isOpen` has to stay a live getter. Inside Object.assign a getter is evaluated once and its value copied
+  // (always false, the panel starts hidden), so the keyboard/picker controller never saw an open picker and
+  // tapping the text field or the smiley again left the picker on screen.
+  Object.defineProperty(el, 'isOpen', { get: () => !el.hidden, configurable: true });
+  return el;
 }
