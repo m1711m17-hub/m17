@@ -2,7 +2,6 @@ import { h, icon, clear, toast, actionSheet } from '../lib/dom.js';
 import { sb, state } from '../api.js';
 import { SUPABASE_URL } from '../config.js';
 import { openStickerMaker } from './sticker-maker.js';
-import { Keyboard } from '@capacitor/keyboard';
 
 let cache = null;
 export async function loadStickers(force = false) {
@@ -140,7 +139,7 @@ export function bindStickerKeyboard(input, button, panel) {
       openTimer = null;
       // Ask Android's native InputMethodManager to dismiss the IME.
       // DOM blur alone is not reliable in some Android WebView/keyboard combinations.
-      try { await Keyboard.hide(); } catch {}
+      try { await window.Capacitor?.Plugins?.Keyboard?.hide?.(); } catch {}
       const hidden = await waitForKeyboardToHide();
       if (destroyed || token !== switchToken) return;
       if (hidden && !input.matches(':focus')) await panel.open();
