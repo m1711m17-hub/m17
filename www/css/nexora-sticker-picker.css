@@ -1,0 +1,165 @@
+/* NEXORA sticker picker — matches the reference mock-up:
+   tab pill (clock · الملصقات · الايموجي · GIF · gear) → 5-column glass tiles → bottom pill (sticker · star · clock · flame · cat · +).
+   Loaded last; the earlier layers (app.css, m17-stickers.css) use !important a lot, so every rule here repeats
+   `section.sticker-panel.neon-sticker-panel` (higher specificity) and the same !important. */
+
+section.sticker-panel.neon-sticker-panel{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;box-sizing:border-box;
+  height:calc(322px + var(--safe-b,0px))!important;min-height:0!important;max-height:58vh!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:radial-gradient(120% 70% at 50% 0%,#04112c 0%,#020813 55%,#01040b 100%)!important;
+  box-shadow:none!important;overflow:hidden!important;direction:rtl;
+}
+section.sticker-panel.neon-sticker-panel:before{display:none!important}
+section.sticker-panel.neon-sticker-panel[hidden],
+section.sticker-panel.neon-sticker-panel.neon-sticker-panel[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-height:640px){section.sticker-panel.neon-sticker-panel{height:calc(262px + var(--safe-b,0px))!important}}
+
+/* ---- tab pill ---- */
+section.sticker-panel.neon-sticker-panel .sp-head{display:none!important}
+section.sticker-panel.neon-sticker-panel .sp-main-tabs{
+  order:0;flex:0 0 auto!important;box-sizing:border-box;position:relative;
+  display:flex!important;direction:ltr!important;align-items:stretch!important;justify-content:space-between!important;
+  height:42px;min-height:42px!important;margin:8px 8px 0!important;padding:0 6px!important;gap:0!important;
+  border:1px solid rgba(50,150,255,.46)!important;border-radius:22px!important;
+  background:linear-gradient(180deg,rgba(10,26,56,.94),rgba(3,11,28,.97))!important;
+  box-shadow:0 0 14px rgba(0,112,255,.24),inset 0 0 14px rgba(0,100,255,.10)!important;
+}
+section.sticker-panel.neon-sticker-panel .sp-main-tab{
+  position:relative;box-sizing:border-box;flex:1 1 0!important;min-width:0;height:100%;
+  display:flex!important;align-items:center;justify-content:center;
+  margin:0!important;padding:0 4px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#9fb1e6!important;font-size:15px!important;font-weight:800!important;line-height:1;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+section.sticker-panel.neon-sticker-panel .sp-main-tab span{direction:rtl}
+section.sticker-panel.neon-sticker-panel .sp-main-recent,
+section.sticker-panel.neon-sticker-panel .sp-main-gear{flex:0 0 40px!important;color:#2fc8ff!important;filter:drop-shadow(0 0 5px rgba(30,190,255,.55))}
+section.sticker-panel.neon-sticker-panel .sp-main-recent.on,
+section.sticker-panel.neon-sticker-panel .sp-main-gear.on{
+  height:34px;align-self:center;border-radius:50%!important;
+  background:rgba(32,160,255,.18)!important;box-shadow:0 0 12px rgba(30,170,255,.45)!important;
+}
+section.sticker-panel.neon-sticker-panel .sp-main-label{flex:1.25 1 0!important}
+section.sticker-panel.neon-sticker-panel .sp-main-label.on{color:#32d8ff!important;text-shadow:0 0 12px rgba(35,210,255,.6)}
+section.sticker-panel.neon-sticker-panel .sp-main-label.on:after{
+  content:"";position:absolute;bottom:-1px;left:50%;width:84px;max-width:92%;height:3px;margin-left:-42px;transform:none;
+  border-radius:3px;background:#1bd0ff;box-shadow:0 0 10px #1bd0ff,0 0 3px #7ff0ff;
+}
+
+/* ---- grid ---- */
+section.sticker-panel.neon-sticker-panel .sp-grid{
+  order:1;flex:1 1 auto!important;min-height:0!important;box-sizing:border-box;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto;
+  align-content:start!important;gap:7px!important;padding:10px 7px 12px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  background:transparent!important;scrollbar-width:none!important;
+}
+section.sticker-panel.neon-sticker-panel .sp-grid::-webkit-scrollbar{display:none!important}
+section.sticker-panel.neon-sticker-panel .sp-section-title,
+section.sticker-panel.neon-sticker-panel .empty{grid-column:1/-1}
+section.sticker-panel.neon-sticker-panel .empty{padding:26px 14px;text-align:center;color:#7f93c4;font-size:13px;line-height:1.7}
+section.sticker-panel.neon-sticker-panel .sp-section-title{padding:2px 4px;color:#5fdcff;font-size:12px;font-weight:800}
+
+section.sticker-panel.neon-sticker-panel .sticker-tile,
+section.sticker-panel.neon-sticker-panel .neon-sticker-tile{
+  position:relative;box-sizing:border-box;width:100%!important;height:62px!important;min-height:62px!important;
+  display:grid!important;place-items:center;padding:0!important;overflow:hidden;
+  border:1px solid rgba(48,124,255,.28)!important;border-radius:11px!important;
+  background:linear-gradient(150deg,rgba(14,33,68,.95),rgba(4,12,30,.98))!important;
+  box-shadow:inset 0 0 14px rgba(20,100,255,.09)!important;
+  -webkit-tap-highlight-color:transparent;
+}
+section.sticker-panel.neon-sticker-panel .sticker-tile:active,
+section.sticker-panel.neon-sticker-panel .neon-sticker-tile:active{
+  transform:scale(.94);border-color:rgba(70,196,255,.85)!important;box-shadow:0 0 14px rgba(0,150,255,.38),inset 0 0 14px rgba(20,120,255,.18)!important;
+}
+section.sticker-panel.neon-sticker-panel .sticker-tile .se{font-size:38px!important;line-height:1!important;display:block}
+section.sticker-panel.neon-sticker-panel .sticker-tile .sticker-img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;padding:4px;box-sizing:border-box;object-fit:contain!important;background:transparent!important}
+section.sticker-panel.neon-sticker-panel .sticker-tile .sl{
+  position:absolute;left:2px;right:2px;bottom:2px;font-size:10px!important;font-weight:800;text-align:center;color:#dfeaff;text-shadow:0 1px 3px #000;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+section.sticker-panel.neon-sticker-panel .sticker-tile .se:not(:last-child){margin-top:-9px}
+section.sticker-panel.neon-sticker-panel .sp-sticker-cell{position:relative;min-width:0;background:transparent!important}
+section.sticker-panel.neon-sticker-panel .sp-sticker-cell>.sticker-tile,
+section.sticker-panel.neon-sticker-panel .sp-sticker-cell>.emoji-tile{width:100%!important;height:62px!important}
+section.sticker-panel.neon-sticker-panel .sp-sticker-cell .sp-star{
+  position:absolute;z-index:2;top:1px!important;left:1px!important;right:auto!important;inset-inline-start:auto!important;
+  width:22px!important;height:22px!important;display:grid;place-items:center;padding:0;border:0;border-radius:8px!important;
+  background:transparent!important;color:rgba(160,184,236,.36)!important;
+}
+section.sticker-panel.neon-sticker-panel .sp-sticker-cell .sp-star.on{color:#ffd34e!important}
+section.sticker-panel.neon-sticker-panel .sp-sticker-cell .sp-star.on svg{fill:currentColor}
+
+/* user-made / saved sticker actions */
+section.sticker-panel.neon-sticker-panel .sp-pack-actions{grid-column:1/-1;display:flex;gap:8px;margin:0 0 2px}
+section.sticker-panel.neon-sticker-panel .sp-add-pack{
+  flex:1;min-height:40px!important;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px!important;
+  border:1px solid rgba(50,150,255,.5)!important;border-radius:20px!important;
+  background:linear-gradient(180deg,rgba(14,40,86,.9),rgba(5,16,40,.95))!important;color:#bfeaff!important;font-size:12.5px!important;font-weight:800;
+}
+section.sticker-panel.neon-sticker-panel .sp-add-pack.secondary{border-color:rgba(100,120,220,.4)!important;color:#b9c6f2!important}
+
+/* ---- emoji mode: dense borderless grid ---- */
+section.sticker-panel.neon-sticker-panel.mode-emoji .sp-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:2px 0!important;padding:8px 6px 10px!important}
+section.sticker-panel.neon-sticker-panel.mode-emoji .emoji-tile{
+  width:100%!important;height:42px!important;min-height:42px!important;padding:0!important;display:grid;place-items:center;
+  font-size:26px!important;line-height:1!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;
+}
+section.sticker-panel.neon-sticker-panel.mode-emoji .emoji-tile:active{background:rgba(40,150,255,.16)!important}
+section.sticker-panel.neon-sticker-panel.mode-stickers .sp-grid,
+section.sticker-panel.neon-sticker-panel.mode-gif .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;padding:10px 7px 12px!important}
+@media(max-width:340px){
+  section.sticker-panel.neon-sticker-panel.mode-stickers .sp-grid,
+  section.sticker-panel.neon-sticker-panel.mode-gif .sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+
+/* ---- bottom pill ---- */
+section.sticker-panel.neon-sticker-panel .sp-bottom-nav[hidden]{display:none!important}
+section.sticker-panel.neon-sticker-panel .sp-bottom-nav{
+  order:2;flex:0 0 auto!important;box-sizing:border-box;position:relative;
+  display:flex!important;direction:ltr!important;align-items:stretch!important;justify-content:space-between!important;
+  height:48px;min-height:48px!important;margin:0 8px calc(8px + var(--safe-b,0px))!important;padding:0 6px!important;gap:0!important;
+  border:1px solid rgba(50,150,255,.46)!important;border-radius:24px!important;
+  background:linear-gradient(180deg,rgba(10,26,56,.94),rgba(3,11,28,.97))!important;
+  box-shadow:0 0 14px rgba(0,112,255,.24),inset 0 0 14px rgba(0,100,255,.10)!important;
+  overflow:visible!important;
+}
+section.sticker-panel.neon-sticker-panel .sp-bottom-item{
+  position:relative;box-sizing:border-box;flex:1 1 0!important;min-width:0;height:100%!important;
+  display:flex!important;align-items:center;justify-content:center;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:#93a4d8!important;-webkit-tap-highlight-color:transparent;
+}
+section.sticker-panel.neon-sticker-panel .sp-bottom-item.on{color:#2ad8ff!important;filter:drop-shadow(0 0 6px rgba(25,200,255,.7))}
+section.sticker-panel.neon-sticker-panel .sp-bottom-item.on:after{
+  content:"";position:absolute;bottom:-1px;left:50%;width:44px;max-width:88%;height:3px;margin-left:-22px;
+  border-radius:3px;background:#1bd0ff;box-shadow:0 0 10px #1bd0ff,0 0 3px #7ff0ff;
+}
+section.sticker-panel.neon-sticker-panel .sp-bottom-item.sp-add-bottom{
+  flex:0 0 38px!important;width:38px;height:38px!important;align-self:center;margin:0 1px!important;
+  border:1px solid rgba(70,150,255,.55)!important;border-radius:50%!important;
+  background:rgba(12,34,76,.78)!important;color:#d6e8ff!important;filter:none;
+}
+section.sticker-panel.neon-sticker-panel .sp-bottom-item.sp-add-bottom:active{background:rgba(30,110,255,.35)!important}
+section.sticker-panel.neon-sticker-panel .sp-bottom-item.sp-keyboard-item{display:none!important}
+
+/* emoji mode: categories scroll sideways, right-to-left like the Arabic labels */
+section.sticker-panel.neon-sticker-panel.mode-emoji .sp-bottom-nav{direction:rtl!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}
+section.sticker-panel.neon-sticker-panel.mode-emoji .sp-bottom-nav::-webkit-scrollbar{display:none}
+section.sticker-panel.neon-sticker-panel.mode-emoji .sp-bottom-item{flex:0 0 auto!important;padding:0 13px!important;font-size:13.5px!important;font-weight:800;white-space:nowrap}
+section.sticker-panel.neon-sticker-panel.mode-emoji .sp-bottom-item.on:after{bottom:2px;width:60%;margin-left:-30%;height:2.5px}
+
+/* ---- gear tab ---- */
+section.sticker-panel.neon-sticker-panel .sp-setting-row{
+  grid-column:1/-1;border:1px solid rgba(50,150,255,.32)!important;border-radius:16px!important;
+  background:linear-gradient(180deg,rgba(11,29,62,.9),rgba(4,13,32,.95))!important;
+}
+section.sticker-panel.neon-sticker-panel.motion-off .sticker-tile,
+section.sticker-panel.neon-sticker-panel.motion-off .emoji-tile{transition:none!important}
+
+/* the private-chat composer keeps its own look; just make the strip meet the panel without a gap */
+.chat-root>.neon-sticker-panel{order:3}

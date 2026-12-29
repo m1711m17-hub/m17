@@ -2,6 +2,7 @@ import { h, icon, clear, toast, actionSheet } from '../lib/dom.js';
 import { sb, state } from '../api.js';
 import { SUPABASE_URL } from '../config.js';
 import { openStickerMaker } from './sticker-maker.js';
+import { nx } from '../lib/nx-icons.js';
 // This app ships without a bundler (see audio-route.js / push.js): native plugins come from the Capacitor runtime
 // injected into the WebView. A bare `import … from '@capacitor/keyboard'` cannot be resolved by the WebView and
 // stops the whole module graph, so the app would never start.
@@ -74,6 +75,19 @@ const PICKER_EMOJI = [
 const RECENT_KEY = () => 'nexora_sticker_recent_' + (state.me?.id || 'guest');
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY()) || '[]').slice(0, 36); } catch { return []; } };
 const writeRecent = (v) => { try { localStorage.setItem(RECENT_KEY(), JSON.stringify(v.slice(0, 36))); } catch {} };
+// «الأكثر استخداماً» (flame tab): how many times this device's user sent each sticker / emoji. Local only.
+const USAGE_KEY = () => 'nexora_sticker_usage_' + (state.me?.id || 'guest');
+const usageId = (item) => item.kind + '\u0001' + item.value;
+const readUsage = () => { try { const v = JSON.parse(localStorage.getItem(USAGE_KEY()) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const bumpUsage = (item) => {
+  try {
+    const u = readUsage(); const id = usageId(item); u[id] = (u[id] || 0) + 1;
+    const keep = {};
+    Object.entries(u).sort((a, b) => b[1] - a[1]).slice(0, 120).forEach(([k, n]) => { keep[k] = n; });
+    localStorage.setItem(USAGE_KEY(), JSON.stringify(keep));
+  } catch {}
+};
+const topUsed = (limit = 60) => Object.entries(readUsage()).sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => { const [kind, value] = id.split('\u0001'); return { kind, value }; }).filter((x) => x.kind && x.value);
 
 // One keyboard/picker controller shared by direct and group chats.
 // Keep the largest viewport observed while the native keyboard is closed; Android
@@ -194,11 +208,13 @@ export function stickerPanel({ onPick, onKeyboard }) {
   // the chat layout. This prevents Android WebView/IME from painting it above
   // the native keyboard even if CSS visibility state is stale.
   let mountParent = null, mountBefore = null;
-  let mode = 'stickers', tab = 'fav', emojiCategory = 'الكل', data = null, loaded = false, query = '';
-  let settings = { labels: true, motion: true };
+  // tab (stickers): all | fav | recent | top | mine — gif: all | recent — emoji: category | recent
+  let mode = 'stickers', tab = 'all', emojiCategory = 'الكل', data = null, loaded = false, query = '';
+  // Tiles are art-only like the reference; the sticker names come back with the toggle in the gear tab.
+  let settings = { labels: false, motion: true };
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem('nexora_sticker_settings') || '{}') }; } catch {}
   const recent = () => readRecent();
-  const remember = (item) => writeRecent([item, ...recent().filter((x) => !(x.kind === item.kind && x.value === item.value))]);
+  const remember = (item) => { bumpUsage(item); writeRecent([item, ...recent().filter((x) => !(x.kind === item.kind && x.value === item.value))]); };
   const choose = (item) => {
     remember(item);
     if (item.kind === 'url') onPick({ url: item.value });
@@ -225,35 +241,36 @@ export function stickerPanel({ onPick, onKeyboard }) {
       const url = await saveCustomSticker(file, file.type !== 'image/png');
       remember({ kind: 'url', value: url });
       toast('تمت إضافة الملصق المتحرك إلى حزمتك. اضغط عليه لإرساله.', 'ok');
-      mode = 'gif'; tab = 'fav'; paint();
+      mode = 'gif'; tab = 'all'; paint();
     } catch (e) { toast(e.message || 'تعذر رفع الملف', 'err'); }
   });
   function paintTabs() {
     clear(tabs);
-    const recentTab = h('button', { class: 'sp-main-tab sp-main-recent' + (mode === 'stickers' && tab === 'recent' ? ' on' : ''), type: 'button', 'aria-label': 'الأخيرة', title: 'الأخيرة', onclick: () => { mode = 'stickers'; tab = 'recent'; query = ''; search.value = ''; paint(); } }, icon('clock', 25));
-    tabs.append(recentTab);
-    const defs = [['stickers','الملصقات','sticker'],['emoji','الإيموجي','smile'],['gif','GIF','images'],['settings','الإعدادات','settings']];
-    defs.forEach(([id,label,ico]) => tabs.append(h('button', { class: 'sp-main-tab' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: () => { mode = id; tab = id === 'emoji' ? 'category' : 'fav'; if (id === 'emoji') emojiCategory = 'الكل'; query = ''; search.value = ''; paint(); } }, h('span', null, label))));
+    const go = (m, t) => () => { mode = m; tab = t; query = ''; search.value = ''; if (m === 'emoji') emojiCategory = 'الكل'; paint(); };
+    // left → right (the strip is forced LTR in CSS): clock · الملصقات · الايموجي · GIF · gear
+    tabs.append(h('button', { class: 'sp-main-tab sp-main-recent' + (mode === 'stickers' && tab === 'recent' ? ' on' : ''), type: 'button', 'aria-label': 'الأخيرة', title: 'الأخيرة', onclick: go('stickers', 'recent') }, nx('clock', 24)));
+    [['stickers', 'الملصقات', 'all'], ['emoji', 'الايموجي', 'category'], ['gif', 'GIF', 'all']].forEach(([id, label, first]) => tabs.append(h('button', { class: 'sp-main-tab sp-main-label' + (mode === id ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === id ? 'true' : 'false', onclick: go(id, first) }, h('span', null, label))));
+    tabs.append(h('button', { class: 'sp-main-tab sp-main-gear' + (mode === 'settings' ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': mode === 'settings' ? 'true' : 'false', 'aria-label': 'الإعدادات', title: 'الإعدادات', onclick: go('settings', 'settings') }, nx('gear', 24)));
     head.classList.toggle('settings-mode', mode === 'settings');
     searchWrap.hidden = mode === 'settings';
   }
   function paintBottom() {
     clear(bottom);
-    if (mode === 'stickers' || mode === 'gif') {
-      const items = [
-        ['packs','الملصقات','sticker',() => { mode = 'stickers'; tab = 'packs'; paint(); }],
-        ['fav','المفضلة','star',() => { tab = 'fav'; paint(); }],
-        ['recent','الأخيرة','clock',() => { tab = 'recent'; paint(); }],
-        ['trending','الرائجة','flame',() => { mode = 'stickers'; tab = 'packs'; paint(); }],
-        ['cats','حزمتي','cat',() => { mode = 'stickers'; tab = 'packs'; paint(); }]
-      ];
-      items.forEach(([id,label,ico,run]) => bottom.append(h('button', { class: 'sp-bottom-item' + ((id === 'packs' ? tab === 'packs' : tab === id) ? ' on' : ''), type: 'button', 'aria-label': label, title: label, onclick: run }, icon(ico,22))));
-      bottom.append(h('button', { class: 'sp-bottom-item sp-add-bottom', type: 'button', 'aria-label': 'إنشاء ملصق', title: 'إنشاء ملصق', onclick: createSticker }, icon('plus',26)));
+    const item = (id, label, ico, run, on) => h('button', { class: 'sp-bottom-item' + (on ? ' on' : ''), type: 'button', 'aria-label': label, title: label, onclick: run }, nx(ico, 24));
+    const addBtn = (label, run, ico = 'plus') => h('button', { class: 'sp-bottom-item sp-add-bottom', type: 'button', 'aria-label': label, title: label, onclick: run }, nx(ico, 24));
+    if (mode === 'stickers') {
+      [['all', 'كل الملصقات', 'sticker'], ['fav', 'المفضلة', 'star'], ['recent', 'الأخيرة', 'clock'], ['top', 'الأكثر استخداماً', 'flame'], ['mine', 'حزمتي', 'cat']]
+        .forEach(([id, label, ico]) => bottom.append(item(id, label, ico, () => { tab = id; paint(); }, tab === id)));
+      bottom.append(addBtn('إنشاء ملصق', createSticker));
+    } else if (mode === 'gif') {
+      [['all', 'كل ملفات GIF', 'images'], ['recent', 'الأخيرة', 'clock']]
+        .forEach(([id, label, ico]) => bottom.append(item(id, label, ico, () => { tab = id; paint(); }, tab === id)));
+      bottom.append(addBtn('استيراد ملف GIF', importGif));
     } else if (mode === 'emoji') {
-      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', 'aria-label': 'الأخيرة', onclick: () => { tab = 'recent'; paint(); } }, icon('clock',22)));
-      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', 'aria-label': label, onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null,label))));
-    } else bottom.hidden = true;
-    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onpointerdown: (e) => { e.preventDefault(); if (typeof onKeyboard === 'function') onKeyboard(); } }, icon('keyboard', 22)));
+      bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'recent' ? ' on' : ''), type: 'button', 'aria-label': 'الأخيرة', onclick: () => { tab = 'recent'; paint(); } }, nx('clock', 22)));
+      PICKER_EMOJI.forEach(([label]) => bottom.append(h('button', { class: 'sp-bottom-item' + (tab === 'category' && emojiCategory === label ? ' on' : ''), type: 'button', 'aria-label': label, onclick: () => { tab = 'category'; emojiCategory = label; paint(); } }, h('span', null, label))));
+    }
+    if (mode !== 'settings') bottom.append(h('button', { class: 'sp-bottom-item sp-keyboard-item', type: 'button', 'aria-label': 'العودة إلى لوحة المفاتيح', onpointerdown: (e) => { e.preventDefault(); if (typeof onKeyboard === 'function') onKeyboard(); } }, nx('keyboard', 22)));
     bottom.hidden = mode === 'settings';
   }
   function tile(url, label = '') {
@@ -263,39 +280,45 @@ export function stickerPanel({ onPick, onKeyboard }) {
   function paintStickers() {
     clear(grid);
     const packs = data.packs || [], stickers = data.stickers || [], customs = data.customs || [];
-    const packOf = new Map(packs.map((p) => [p.id,p]));
+    const packOf = new Map(packs.map((p) => [p.id, p]));
+    const packIndex = new Map(packs.map((p, i) => [p.id, i]));
     const q = query.toLocaleLowerCase();
-    let list = [];
+    const stickerItem = (s) => ({ kind: 'emoji', value: s.emoji, label: s.label || '', id: s.id, pack_id: s.pack_id });
+    const customItem = (c) => ({ kind: 'url', value: c.url, label: '', custom: true });
+    let list = [], emptyText = '';
     if (mode === 'gif') {
-      list = customs.filter((c) => c.animated || isAnimated(c.url)).map((c) => ({ kind:'url', value:c.url, label:'GIF' }));
-      if (tab === 'recent') list = recent().filter((x) => x.kind === 'url' && isAnimated(x.value)).map((x) => ({ ...x, label:'GIF' }));
+      if (tab === 'recent') {
+        list = recent().filter((x) => x.kind === 'url' && isAnimated(x.value)).map((x) => ({ ...x, label: 'GIF' }));
+        emptyText = 'ستظهر هنا ملفات GIF التي أرسلتها مؤخراً.';
+      } else {
+        list = customs.filter((c) => c.animated || isAnimated(c.url)).map((c) => ({ kind: 'url', value: c.url, label: 'GIF' }));
+        emptyText = 'لا توجد ملفات GIF بعد. استورد ملف GIF من جهازك لإرساله.';
+      }
     } else if (tab === 'fav') {
-      list = stickers.filter((s) => data.favs.has(s.id) && packOf.has(s.pack_id)).map((s) => ({ kind:'emoji', value:s.emoji, label:s.label || '', id:s.id, pack_id:s.pack_id }));
+      list = [...customs.map(customItem), ...stickers.filter((s) => data.favs.has(s.id) && packOf.has(s.pack_id)).map(stickerItem)];
+      emptyText = 'اضغط النجمة على أي ملصق ليظهر هنا.';
     } else if (tab === 'recent') {
-      list = recent().map((x) => ({ ...x, label:'' }));
+      list = recent().map((x) => ({ ...x, label: '' }));
+      emptyText = 'ستظهر هنا الملصقات والإيموجي التي استخدمتها مؤخراً.';
+    } else if (tab === 'top') {
+      list = topUsed();
+      emptyText = 'ستظهر هنا الملصقات والإيموجي الأكثر استخداماً عندك.';
+    } else if (tab === 'mine') {
+      grid.append(h('div', { class: 'sp-pack-actions' },
+        h('button', { class: 'sp-add-pack', type: 'button', onclick: createSticker }, nx('plus', 18), 'إضافة ملصق إلى حزمتك'),
+        h('button', { class: 'sp-add-pack secondary', type: 'button', onclick: importGif }, nx('upload', 18), 'استيراد GIF')));
+      list = customs.filter((c) => c.made_by_me).map(customItem);
+      emptyText = 'لم تنشئ ملصقات بعد. اضغط + لإنشاء ملصقك الأول.';
     } else {
-      const selected = tab === 'packs' ? null : tab;
-      list = stickers.filter((s) => !selected || s.pack_id === selected).map((s) => ({ kind:'emoji', value:s.emoji, label:s.label || '', id:s.id, pack_id:s.pack_id }));
+      // every sticker of every active pack, pack by pack (the reference shows one continuous grid)
+      list = stickers.map((s, i) => ({ s, i })).filter(({ s }) => packOf.has(s.pack_id))
+        .sort((x, y) => (packIndex.get(x.s.pack_id) - packIndex.get(y.s.pack_id)) || (x.i - y.i)).map(({ s }) => stickerItem(s));
+      emptyText = 'لا توجد ملصقات متاحة حالياً.';
     }
-    if (tab === 'packs' && mode === 'stickers') {
-      grid.append(h('div', { class:'sp-pack-actions' },
-        h('button', { class:'sp-add-pack', type:'button', onclick:createSticker }, icon('plus',18), 'إضافة ملصق إلى حزمتك'),
-        h('button', { class:'sp-add-pack secondary', type:'button', onclick:importGif }, icon('upload',18), 'استيراد GIF')));
-      packs.forEach((p) => grid.append(h('button', { class:'sp-pack-card', type:'button', onclick:() => { tab=p.id; paint(); } },
-        h('span',{class:'sp-pack-icon'},p.icon || '✨'), h('span',{class:'sp-pack-name'},p.name || 'حزمة ملصقات'),
-        h('span',{class:'sp-pack-count'}, stickers.filter(s=>s.pack_id===p.id).length + ' ملصق'))));
-      grid.append(h('button', { class:'sp-pack-card my-pack', type:'button', onclick:() => { tab='fav'; paint(); } }, h('span',{class:'sp-pack-icon'},'💙'),h('span',{class:'sp-pack-name'},'حزمتي'),h('span',{class:'sp-pack-count'},customs.length+' ملصق')));
-      return;
-    }
-    if (mode === 'stickers' && tab === 'fav') {
-      list = [...customs.map(c=>({kind:'url',value:c.url,label:'',custom:true})), ...list];
-      grid.append(h('div',{class:'sp-section-title'},'المفضلة'));
-    }
-    if (mode === 'gif' && tab === 'fav') list = customs.filter(c=>c.animated || isAnimated(c.url)).map(c=>({kind:'url',value:c.url,label:'GIF'}));
-    if (q) list = list.filter(x => (x.label || '').toLocaleLowerCase().includes(q) || (x.value || '').toLocaleLowerCase().includes(q));
+    if (q) list = list.filter((x) => (x.label || '').toLocaleLowerCase().includes(q) || (x.value || '').toLocaleLowerCase().includes(q));
     if (!list.length) {
-      grid.append(h('div',{class:'empty small'}, mode === 'gif' ? 'لا توجد ملفات GIF بعد. استورد ملف GIF من جهازك لإرساله.' : tab === 'recent' ? 'ستظهر هنا الملصقات والإيموجي التي استخدمتها مؤخراً.' : 'لا توجد نتائج. جرّب كلمة بحث أخرى.'));
-      if (mode === 'gif') grid.append(h('button',{class:'sp-add-pack',type:'button',onclick:importGif},icon('upload',18),'استيراد ملف GIF'));
+      grid.append(h('div', { class: 'empty small' }, q ? 'لا توجد نتائج. جرّب كلمة بحث أخرى.' : emptyText));
+      if (mode === 'gif') grid.append(h('button', { class: 'sp-add-pack', type: 'button', onclick: importGif }, nx('upload', 18), 'استيراد ملف GIF'));
       return;
     }
     const stickerById = new Map(stickers.map((s) => [s.id, s]));
@@ -312,7 +335,7 @@ export function stickerPanel({ onPick, onKeyboard }) {
         e.stopPropagation(); const was=data.favs.has(item.id); was?data.favs.delete(item.id):data.favs.add(item.id); star.classList.toggle('on',!was);
         try { if(was) await sb.from('sticker_favorites').delete().eq('user_id',state.me.id).eq('sticker_id',item.id); else await sb.from('sticker_favorites').insert({user_id:state.me.id,sticker_id:item.id}); if(tab==='fav') paint(); }
         catch(er){ was?data.favs.add(item.id):data.favs.delete(item.id); star.classList.toggle('on',was); toast(er.message,'err'); }
-      }},icon('star',14));
+      }},nx('star',13));
       return h('div',{class:'sp-sticker-cell'},pick,star);
     };
     const token = ++renderToken;

@@ -1,0 +1,85 @@
+/* NEXORA story editor — layout of the reference screens (dark rounded canvas, tool column on the left,
+   back arrow on the right, pills «قصتك» / «الأصدقاء المقربون» at the bottom). */
+.se-screen{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:#000;color:#fff;direction:rtl;overflow:hidden;
+  font-family:system-ui,'Noto Sans Arabic','Noto Naskh Arabic',Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.se-screen button{font-family:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.se-screen ~ .sheet-back{z-index:160}
+.se-screen ~ .sheet-back.center{z-index:170}
+
+/* ---- canvas ---- */
+.se-stage{position:relative;flex:1 1 auto;min-height:0;margin:36px 0 0;border-radius:18px;background:#0d0d0d}
+.se-clip{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.se-mbox{position:relative;flex:none;width:100%;height:100%}
+.se-mbox>img,.se-mbox>video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:block;background:#000;-webkit-user-drag:none}
+.se-stage .sv-overlay.se-text{pointer-events:auto;z-index:3;cursor:pointer;word-break:break-word}
+.se-stage .se-text[hidden]{display:none}
+
+/* ---- back arrow (right) and tool column (left) ---- */
+.se-back{position:absolute;z-index:6;top:-14px;right:8px;width:54px;height:54px;display:grid;place-items:center;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+.se-tools{position:absolute;z-index:6;top:-8px;left:10px;display:flex;flex-direction:column;align-items:flex-start;direction:ltr}
+.se-tool{height:52px;min-width:46px;display:flex;align-items:center;gap:14px;padding:0 4px;direction:ltr;filter:drop-shadow(0 1px 5px rgba(0,0,0,.65))}
+.se-tool .se-ic{width:30px;height:30px;display:grid;place-items:center;flex:none}
+.se-tool .se-lbl{display:none;font-size:15px;font-weight:800;line-height:1;white-space:nowrap;direction:rtl}
+.se-tools.open .se-lbl{display:block}
+.se-tool.off{opacity:.42}
+.se-more{height:46px;width:46px;margin:0 0 0 0;align-self:center;display:grid;place-items:center;filter:drop-shadow(0 1px 5px rgba(0,0,0,.65))}
+.se-tools.open .se-more{align-self:flex-start;margin-left:62px}
+
+/* ---- bottom pills ---- */
+.se-bottom{flex:none;display:flex;gap:9px;padding:40px 12px calc(12px + var(--safe-b,0px));direction:rtl}
+.se-pill{flex:1 1 0;min-width:0;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px;box-sizing:border-box;overflow:hidden;font-size:16.5px;font-weight:800;line-height:1;white-space:nowrap}
+.se-pill>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.se-pill.story{background:#fff;color:#000}
+.se-pill.close{background:#2b2b2b;color:#fff}
+.se-pill:active{transform:scale(.98);filter:brightness(.92)}
+@media(max-width:360px){.se-pill{font-size:14.5px;gap:7px;padding:0 6px}}
+.se-ava{width:34px;height:34px;border-radius:50%;padding:3px;box-sizing:border-box;background:linear-gradient(135deg,#27e3ff,#2f6bff);display:grid;place-items:center;flex:none}
+.se-ava-in{width:100%;height:100%;border-radius:50%;background:#fff;padding:1.5px;box-sizing:border-box;display:grid;place-items:center;overflow:hidden}
+.se-ava-in .avatar{border-radius:50%}
+.se-star{width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,#9a62ff,#4a6bff);display:grid;place-items:center;color:#fff;flex:none}
+
+/* ---- layers: drawers and the text screen ---- */
+.se-layer{position:absolute;left:0;right:0;top:0;bottom:0;z-index:15}
+.se-scrim{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.35)}
+.se-drawer{position:absolute;left:0;right:0;bottom:0;background:rgba(9,12,22,.97);border-radius:20px 20px 0 0;padding:12px 14px calc(16px + var(--safe-b,0px));border-top:1px solid rgba(255,255,255,.08);animation:se-up .22s ease-out}
+.se-drawer.se-drawer-stickers{padding:0;background:transparent;border-top:0;border-radius:0}
+@keyframes se-up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.se-dh{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:16px}
+.se-done{height:34px;padding:0 18px!important;border-radius:17px;background:#fff!important;color:#000!important;font-size:14px;font-weight:800}
+.se-linkbtn{padding:8px 4px!important;color:#7fd6ff!important;font-size:14px;font-weight:700}
+.se-hint{margin:10px 2px 0;color:#9aa4bb;font-size:12.5px;line-height:1.6}
+.se-bigbtn{width:100%;height:50px;border-radius:14px;background:#1a2236!important;border:1px solid rgba(80,150,255,.35)!important;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:800}
+.se-musicrow{display:flex;align-items:center;gap:10px}
+.se-roundbtn{width:42px;height:42px;border-radius:50%;background:#1a2236!important;display:grid;place-items:center;flex:none}
+.se-input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#10172a;color:#fff;padding:0 12px;font:inherit;font-size:15px;outline:0}
+.se-fxrow{display:flex;gap:10px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.se-fxrow::-webkit-scrollbar{display:none}
+.se-fx{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.se-fx-thumb{width:62px;height:62px;border-radius:14px;overflow:hidden;border:2px solid transparent;display:block;background:#000}
+.se-fx-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.se-fx.on .se-fx-thumb{border-color:#27d8ff;box-shadow:0 0 12px rgba(39,216,255,.55)}
+.se-fx-name{font-size:12px;font-weight:700;color:#cdd6ea}
+.se-fx.on .se-fx-name{color:#27d8ff}
+.se-textmode{background:rgba(0,0,0,.8);display:flex;flex-direction:column;z-index:25}
+.se-textbar{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0;direction:ltr}
+.se-textarea{flex:1;width:100%;box-sizing:border-box;margin:0;padding:24px 22px;border:0;outline:0;resize:none;background:transparent;color:#fff;text-align:center;font:inherit;font-size:26px;font-weight:800;line-height:1.5;-webkit-user-select:text;user-select:text}
+.se-textarea::placeholder{color:#7a8296}
+
+/* ---- stickers placed on a photo ---- */
+.se-stk{position:absolute;z-index:4;transform:translate(-50%,-50%);touch-action:none;cursor:grab;line-height:1;outline:0}
+.se-stk-emoji{display:block;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none}
+.se-stk img{display:block;object-fit:contain;pointer-events:none}
+.se-stk.sel{outline:1.5px dashed rgba(255,255,255,.85);outline-offset:4px;border-radius:6px}
+.se-stk-ctl{display:none;position:absolute;left:50%;top:-50px;transform:translateX(-50%);gap:6px;direction:ltr}
+.se-stk.sel .se-stk-ctl{display:flex}
+.se-stk-ctl button{width:34px;height:34px;border-radius:50%;background:rgba(20,24,36,.92)!important;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.se-stk-ctl button.del{color:#ff7a8a}
+
+/* ---- publishing overlay ---- */
+.se-busy{display:none;position:absolute;left:0;right:0;top:0;bottom:0;z-index:40;background:rgba(0,0,0,.72);flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.se-screen.busy .se-busy{display:flex}
+.se-busy-label{font-size:16px;font-weight:800}
+.se-spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#27d8ff;animation:se-rot .8s linear infinite}
+@keyframes se-rot{to{transform:rotate(360deg)}}
+.se-progress{width:200px;height:5px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.se-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27e3ff,#2f6bff);transition:width .25s}

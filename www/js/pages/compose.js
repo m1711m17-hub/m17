@@ -4,6 +4,7 @@ import { headerBar } from './home.js';
 import { pending } from './quickcompose.js';
 import { STORY_BGS, bgCss, VIS_LABEL } from './stories.js';
 import { pickPeople } from './people.js';
+import { openStoryEditor } from './story-editor.js';
 import { inspectCapCutExport } from '../lib/capcut-metadata.js';
 import { suggestCapCutSearch } from '../lib/capcut-visual-match.js';
 
@@ -173,7 +174,8 @@ export function composePage(root, params) {
   }
   storyBox.append(h('div', { class: 'seg' }, kMedia, kText), textBox, musicBox, visBox);
   if (mode === 'story') { tabP.hidden = true; tabS.hidden = true; publish.textContent = 'إضافة القصة'; }
-  directStory = mode === 'story' && !!pending.story && !!pending.file && vis !== 'custom' && feature('stories');
+  // A photo/video picked for a story (home "+", camera «قصتك», gallery) opens the story editor instead of publishing blindly.
+  directStory = mode === 'story' && !!pending.story && !!pending.file && feature('stories');
   if (mode === 'story') pending.story = false;
   root.append(headerBar(mode === 'story' ? 'إضافة قصة' : 'نشر', { right: [publish] }),
     h('div', { class: 'page' }, h('div', { class: 'seg', hidden: mode === 'story' }, tabP, tabS), storyBox,
@@ -181,7 +183,8 @@ export function composePage(root, params) {
       h('p', { class: 'muted small' }, 'الصور حتى 15 ميغابايت، والفيديو حتى 50 ميغابايت.')));
   paintMusic(); paintVis(); paintBg(); set(mode);
   if (pending.file) { file = pending.file; pending.file = null; sKind = 'media'; setKind('media'); previewUrl = URL.createObjectURL(file); paintPrev(); }
-  if (directStory) { root.hidden = true; submit(); }
+  let editor = null;
+  if (directStory) { root.hidden = true; editor = openStoryEditor({ file }); }
 
-  return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
+  return () => { if (editor) editor.destroy(); if (previewUrl) URL.revokeObjectURL(previewUrl); };
 }
