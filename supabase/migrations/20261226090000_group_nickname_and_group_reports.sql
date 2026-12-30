@@ -1,4 +1,4 @@
--- NEXORA group extras (needs the owner's approval before it is run):
+-- NEXORA group extras (approved by the owner; applied to the live database on 2026-12-30 together with the story editor extras):
 --   1) «اللقب في هذه المجموعة»: an optional nickname per member, editable only by that member.
 --   2) «إبلاغ» on the group info screen: reports may target a whole group.
 --   3) double blue ticks (✓✓) in the group chat: when each member last opened the chat, written by that member only.

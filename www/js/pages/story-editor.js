@@ -4,45 +4,52 @@ import { nx } from '../lib/nx-icons.js';
 import { VIS_LABEL } from './stories.js';
 import { pickPeople } from './people.js';
 import { stickerPanel } from './stickers.js';
+import { FILTERS, filterCss, TEMPLATES, tplById, createFxBox, drawFramed, FRAME_W, FRAME_H, EMOJI_FONT, MAX_STK } from '../lib/story-fx.js';
 
 // Story editor shown right after a photo/video is chosen for a story (home "+", camera «قصتك», gallery).
 // Layout follows the reference screens: dark rounded canvas, tool column on the left (collapsible, with labels),
 // back arrow on the right, and two pills at the bottom: «قصتك» and «الأصدقاء المقربون».
 // Every tool does something real with the data the app already has — see the comments on each tool.
+//   photos : filter, template and stickers are baked into the uploaded JPEG
+//   videos : a phone cannot re-encode a video, so the choice is stored in stories.overlay_data and the viewer draws it live
 
-// Photo filters (same CSS strings as the camera's colour filters).
-const FILTERS = [
-  { id: 'natural', name: 'طبيعي', css: 'none' },
-  { id: 'soft', name: 'ناعم', css: 'brightness(1.08) contrast(.92) saturate(1.08)' },
-  { id: 'rose', name: 'وردي', css: 'sepia(.18) hue-rotate(-32deg) saturate(1.45) brightness(1.03)' },
-  { id: 'vivid', name: 'زاهي', css: 'saturate(1.55) contrast(1.1) brightness(1.02)' },
-  { id: 'cool', name: 'بارد', css: 'saturate(1.08) hue-rotate(16deg) brightness(1.03) contrast(1.04)' },
-  { id: 'warm', name: 'دافئ', css: 'sepia(.28) saturate(1.3) hue-rotate(-12deg) brightness(1.03)' },
-  { id: 'cinematic', name: 'سينمائي', css: 'contrast(1.18) saturate(.82) sepia(.18) brightness(.94) hue-rotate(-6deg)' },
-  { id: 'fade', name: 'باهت', css: 'contrast(.88) brightness(1.1) saturate(.78)' },
-  { id: 'bw', name: 'أبيض وأسود', css: 'grayscale(1) contrast(1.12)' },
-];
 const CAN_FILTER = (() => { try { const c = document.createElement('canvas').getContext('2d'); return !!c && 'filter' in c; } catch { return false; } })();
 const NATIVE = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const MAX_MUSIC = 10 * 1024 * 1024;
-const VIDEO_NOTE = 'الملصقات والفلاتر متاحة للصور حالياً';
-
-const CF_KEY = () => 'nexora_close_friends_' + (state.me?.id || 'guest');
-const readCloseFriends = () => { try { const v = JSON.parse(localStorage.getItem(CF_KEY()) || '[]'); return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []); } catch { return new Set(); } };
-const writeCloseFriends = (set) => { try { localStorage.setItem(CF_KEY(), JSON.stringify([...set])); } catch { /* storage blocked */ } };
+const AUDIENCES = Object.entries(VIS_LABEL).concat([['close', 'الأصدقاء المقربون']]);
+const NO_TABLE = /close_friends|schema cache|does not exist|relation/i;
 
 const loadImg = (src, cors) => new Promise((resolve, reject) => {
   const i = new Image(); if (cors) i.crossOrigin = 'anonymous';
   i.onload = () => resolve(i); i.onerror = () => reject(new Error('تعذر تحميل الصورة')); i.src = src;
 });
+// First frame of a video as a small picture (used for the filter / template thumbnails). null = could not be decoded.
+function posterOf(src) {
+  return new Promise((resolve) => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    let fin = false;
+    const done = (val) => { if (fin) return; fin = true; clearTimeout(timer); try { v.removeAttribute('src'); v.load(); } catch { /* */ } resolve(val); };
+    const timer = setTimeout(() => done(null), 5000);
+    v.addEventListener('loadeddata', () => { try { v.currentTime = Math.min(0.1, (v.duration || 1) / 2); } catch { /* */ } });
+    v.addEventListener('seeked', () => {
+      try {
+        const k = 200 / Math.max(v.videoWidth, v.videoHeight, 1), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k));
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); done(c.toDataURL('image/jpeg', 0.72));
+      } catch { done(null); }
+    });
+    v.addEventListener('error', () => done(null));
+    v.src = src;
+  });
+}
 
 export function openStoryEditor({ file, onExit } = {}) {
   const isVideo = /^video\//.test(file.type);
   const url = URL.createObjectURL(file);
-  let filterId = 'natural', overlayText = '', music = null, musicAudio = null;
+  let filterId = 'natural', tplId = 'none', overlayText = '', music = null, musicAudio = null;
   let vis = ['everyone', 'followers', 'custom'].includes(state.me?.story_default) ? state.me.story_default : 'everyone';
-  let allowed = new Set();
-  let stickers = [], selected = null, stkSeq = 0;
+  let allowed = new Set(), closeSet = null;
+  let stickers = [], selected = null, stkSeq = 0, posterP = null;
   let busy = false, destroyed = false, expanded = false;
   let layer = null;   // the open drawer / text overlay (only one at a time)
 
@@ -51,28 +58,25 @@ export function openStoryEditor({ file, onExit } = {}) {
     ? h('video', { src: url, autoplay: true, loop: true, muted: true, playsinline: true, 'webkit-playsinline': true })
     : h('img', { src: url, alt: '', draggable: false });
   if (isVideo) { media.muted = true; media.setAttribute('muted', ''); }
-  const mbox = h('div', { class: 'se-mbox' }, media);
+  const fx = createFxBox(media, { stickerLayer: false });
+  const mbox = fx.box; mbox.classList.add('se-mbox');
   const clip = h('div', { class: 'se-clip' }, mbox);
   const textEl = h('div', { class: 'sv-overlay se-text', hidden: true, role: 'button', 'aria-label': 'تعديل النص', onclick: () => openText() });
   const stage = h('div', { class: 'se-stage' }, clip, textEl);
   const fit = () => {
-    const sw = clip.clientWidth, sh = clip.clientHeight;
-    const nw = media.naturalWidth || media.videoWidth, nh = media.naturalHeight || media.videoHeight;
-    if (!sw || !sh || !nw || !nh) return;
-    const k = Math.min(sw / nw, sh / nh);
-    mbox.style.width = Math.round(nw * k) + 'px'; mbox.style.height = Math.round(nh * k) + 'px';
-    stickers.forEach(paintSticker);
+    const w = fx.layout(clip.clientWidth, clip.clientHeight, media.naturalWidth || media.videoWidth, media.naturalHeight || media.videoHeight, tplById(tplId));
+    if (w) stickers.forEach(paintSticker);
   };
   media.addEventListener(isVideo ? 'loadedmetadata' : 'load', fit);
   window.addEventListener('resize', fit);
-  stage.addEventListener('pointerdown', (e) => { if (e.target === stage || e.target === clip || e.target === mbox || e.target === media) select(null); });
-  const cssOf = (id) => (FILTERS.find((f) => f.id === id) || FILTERS[0]).css;
-  const applyFilter = () => { const c = cssOf(filterId); media.style.filter = c === 'none' ? '' : c; };
+  stage.addEventListener('pointerdown', (e) => { if (e.target === stage || e.target === clip || e.target === mbox || e.target === fx.holder || e.target === media) select(null); });
+  const applyFilter = () => fx.setFilter(filterCss(filterId));
+  const applyTemplate = () => { fx.setBlur(!!tplById(tplId).blur && !isVideo, url); applyFilter(); fit(); };
 
   // ---------- text (stored as stories.overlay_text, shown by the viewer exactly like this) ----------
   function paintText() { textEl.hidden = !overlayText; textEl.textContent = overlayText; }
 
-  // ---------- stickers (photos only: they are drawn into the picture when publishing) ----------
+  // ---------- stickers: photos get them baked in, videos get them drawn live by the viewer ----------
   function select(id) {
     selected = id;
     stickers.forEach((s) => s.el && s.el.classList.toggle('sel', s.id === id));
@@ -86,6 +90,7 @@ export function openStoryEditor({ file, onExit } = {}) {
     if (s.kind === 'url') { art.style.width = px + 'px'; art.style.height = px + 'px'; } else { art.style.fontSize = px + 'px'; }
   }
   function addSticker(item) {
+    if (stickers.length >= MAX_STK) return toast('الحد الأقصى ' + MAX_STK + ' ملصقاً للقصة الواحدة', 'err');
     const s = { id: ++stkSeq, kind: item.url ? 'url' : 'emoji', value: item.url || item.emoji, x: 0.5, y: 0.5, size: item.url ? 0.34 : 0.26, el: null };
     const art = s.kind === 'url' ? h('img', { src: s.value, alt: '', draggable: false }) : h('span', { class: 'se-stk-emoji' }, s.value);
     const resize = (f) => (ev) => { ev.stopPropagation(); s.size = Math.max(0.08, Math.min(0.8, s.size * f)); paintSticker(s); };
@@ -134,18 +139,45 @@ export function openStoryEditor({ file, onExit } = {}) {
     const cleanup = build(body);
     if (typeof cleanup === 'function') layer.cleanup = cleanup;
   }
+  const thumbSrc = () => { if (!isVideo) return Promise.resolve(url); posterP = posterP || posterOf(url); return posterP; };
   function openFilters() {
-    if (isVideo) return toast(VIDEO_NOTE);
-    if (!CAN_FILTER) return toast('الفلاتر غير مدعومة على هذا الجهاز', 'err');
+    if (!isVideo && !CAN_FILTER) return toast('الفلاتر غير مدعومة على هذا الجهاز', 'err');
     openDrawer('filters', (body) => {
-      const row = h('div', { class: 'se-fxrow' }, FILTERS.map((f) => h('button', { type: 'button', class: 'se-fx' + (f.id === filterId ? ' on' : ''), 'aria-label': 'فلتر ' + f.name, onclick: (e) => {
-        filterId = f.id; applyFilter(); row.querySelectorAll('.se-fx').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on');
-      } }, h('span', { class: 'se-fx-thumb' }, h('img', { src: url, alt: '', style: { filter: f.css === 'none' ? '' : f.css } })), h('span', { class: 'se-fx-name' }, f.name))));
+      const imgs = [];
+      const row = h('div', { class: 'se-fxrow' }, FILTERS.map((f) => {
+        const im = h('img', { alt: '', style: { filter: f.css === 'none' ? '' : f.css } }); imgs.push(im);
+        return h('button', { type: 'button', class: 'se-fx' + (f.id === filterId ? ' on' : ''), 'aria-label': 'فلتر ' + f.name, onclick: (e) => {
+          filterId = f.id; applyFilter(); row.querySelectorAll('.se-fx').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on');
+        } }, h('span', { class: 'se-fx-thumb' }, im), h('span', { class: 'se-fx-name' }, f.name));
+      }));
+      thumbSrc().then((src) => { if (src && row.isConnected) imgs.forEach((im) => { im.src = src; }); });
       body.append(h('div', { class: 'se-dh' }, h('b', null, 'الفلاتر'), h('button', { type: 'button', class: 'se-done', onclick: closeLayer }, 'تم')), row);
     });
   }
+  function miniFrame(t, src) {
+    const im = h('img', { src, alt: '', draggable: false });
+    const f = createFxBox(im, { stickerLayer: false });
+    if (t.id === 'none') { f.box.style.width = '54px'; f.box.style.height = '96px'; f.box.style.background = '#0d0d0d'; im.style.objectFit = 'contain'; }
+    else { f.setBlur(!!t.blur, src); f.layout(54, 96, FRAME_W, FRAME_H, t); }
+    return f.box;
+  }
+  function openTemplates() {
+    openDrawer('templates', (body) => {
+      const list = TEMPLATES.filter((t) => !(isVideo && t.photoOnly));
+      const row = h('div', { class: 'se-fxrow' });
+      const btns = list.map((t) => {
+        const thumb = h('span', { class: 'se-tpl-thumb' });
+        const b = h('button', { type: 'button', class: 'se-tpl' + (t.id === tplId ? ' on' : ''), 'data-tpl': t.id, 'aria-label': 'قالب ' + t.name, onclick: () => {
+          tplId = t.id; applyTemplate(); row.querySelectorAll('.se-tpl').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+        } }, thumb, h('span', { class: 'se-fx-name' }, t.name));
+        b.thumb = thumb; b.tpl = t; return b;
+      });
+      row.append(...btns);
+      thumbSrc().then((src) => { if (src && row.isConnected) btns.forEach((b) => b.thumb.append(miniFrame(b.tpl, src))); });
+      body.append(h('div', { class: 'se-dh' }, h('b', null, 'القوالب'), h('button', { type: 'button', class: 'se-done', onclick: closeLayer }, 'تم')), row);
+    });
+  }
   function openStickers() {
-    if (isVideo) return toast(VIDEO_NOTE);
     openDrawer('stickers', (body) => {
       const panel = stickerPanel({ onKeyboard: () => {}, onPick: (st) => { addSticker(st); closeLayer(); } });
       body.classList.add('se-drawer-stickers'); body.append(panel); panel.open();
@@ -184,6 +216,36 @@ export function openStoryEditor({ file, onExit } = {}) {
     setTimeout(() => { try { area.focus(); area.setSelectionRange(area.value.length, area.value.length); } catch { /* */ } }, 60);
   }
 
+  // ---------- close friends: the real list lives in the close_friends table (only its owner can read it) ----------
+  async function loadCloseFriends() {
+    if (closeSet) return closeSet;
+    const rows = await sb.from('close_friends').select('friend_id').eq('owner_id', state.me.id).limit(5000);
+    closeSet = new Set(rows.map((r) => r.friend_id));
+    return closeSet;
+  }
+  async function saveCloseFriends(next) {
+    const prev = await loadCloseFriends();
+    const add = [...next].filter((x) => !prev.has(x)), del = [...prev].filter((x) => !next.has(x));
+    if (add.length) await sb.from('close_friends').insert(add.map((f) => ({ owner_id: state.me.id, friend_id: f })));
+    if (del.length) await sb.from('close_friends').delete().eq('owner_id', state.me.id).in('friend_id', del);
+    closeSet = new Set(next);
+  }
+  const cfError = (e) => toast(NO_TABLE.test((e && e.message) || '') ? 'قائمة الأصدقاء المقربين غير جاهزة على الخادم بعد' : ((e && e.message) || 'تعذر الوصول لقائمة الأصدقاء المقربين'), 'err');
+  async function editCloseFriends() {
+    let cur;
+    try { cur = await loadCloseFriends(); } catch (e) { cfError(e); return false; }
+    const r = await pickPeople('الأصدقاء المقربون', new Set(cur));
+    if (!r) return false;
+    try { await saveCloseFriends(r); toast('تم حفظ قائمة الأصدقاء المقربين', 'ok'); return true; } catch (e) { cfError(e); return false; }
+  }
+  // true when there is a non-empty list to publish to (asks the owner to pick the first friends when it is empty)
+  async function ensureCloseList() {
+    try { await loadCloseFriends(); } catch (e) { cfError(e); return false; }
+    if (!closeSet.size) { if (!(await editCloseFriends())) return false; }
+    if (!closeSet.size) { toast('اختر صديقاً واحداً على الأقل', 'err'); return false; }
+    return true;
+  }
+
   // ---------- audience ----------
   function openSettings() {
     closeLayer();
@@ -192,34 +254,41 @@ export function openStoryEditor({ file, onExit } = {}) {
       const paint = () => {
         clear(box);
         box.append(h('div', { class: 'muted small' }, 'من يستطيع رؤية القصة؟'),
-          h('div', { class: 'chips' }, Object.entries(VIS_LABEL).map(([k, l]) => h('button', { type: 'button', class: 'chip' + (vis === k ? ' on' : ''), onclick: async () => {
-            vis = k;
+          h('div', { class: 'chips' }, AUDIENCES.map(([k, l]) => h('button', { type: 'button', class: 'chip' + (vis === k ? ' on' : ''), 'data-vis': k, onclick: async () => {
+            const prev = vis; vis = k;
             if (k === 'custom') { const r = await pickPeople('اختر من يرى القصة', allowed); if (r) allowed = r; if (!allowed.size) toast('اختر شخصاً واحداً على الأقل', 'err'); }
+            if (k === 'close' && !(await ensureCloseList())) vis = prev;
             paint();
-          } }, l + (k === 'custom' && allowed.size ? ` (${allowed.size})` : '')))),
+          } }, l + (k === 'custom' && allowed.size ? ` (${allowed.size})` : '') + (k === 'close' && closeSet && closeSet.size ? ` (${closeSet.size})` : '')))),
+          vis === 'close' ? h('button', { type: 'button', class: 'se-linkbtn', onclick: async () => { await editCloseFriends(); paint(); } }, 'تعديل قائمة الأصدقاء المقربين') : null,
           h('div', { class: 'muted small' }, 'يمكنك إخفاء قصصك عن أشخاص محددين من الإعدادات ← خصوصية الحالات.'));
       };
       paint(); body.append(box);
     });
   }
 
-  // ---------- baking (photos): filter + stickers become part of the uploaded picture ----------
-  const needsBake = () => !isVideo && (filterId !== 'natural' || stickers.length > 0);
+  // ---------- baking (photos): filter + template + stickers become part of the uploaded picture ----------
+  const needsBake = () => !isVideo && (filterId !== 'natural' || tplId !== 'none' || stickers.length > 0);
   async function bakeImage() {
     const img = await loadImg(url);
-    const k = Math.min(1, 1440 / Math.max(img.naturalWidth, img.naturalHeight));
-    const W = Math.max(1, Math.round(img.naturalWidth * k)), H = Math.max(1, Math.round(img.naturalHeight * k));
+    const tpl = tplById(tplId), framed = tpl.id !== 'none';
+    let W, H;
+    if (framed) { W = FRAME_W; H = FRAME_H; }
+    else {
+      const k = Math.min(1, 1440 / Math.max(img.naturalWidth, img.naturalHeight));
+      W = Math.max(1, Math.round(img.naturalWidth * k)); H = Math.max(1, Math.round(img.naturalHeight * k));
+    }
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    const css = cssOf(filterId);
-    if (css !== 'none') g.filter = css;
-    g.drawImage(img, 0, 0, W, H); g.filter = 'none';
+    const css = filterCss(filterId);
+    if (framed) drawFramed(g, W, H, tpl, img, css);
+    else { if (css !== 'none') g.filter = css; g.drawImage(img, 0, 0, W, H); g.filter = 'none'; }
     for (const s of stickers) {
       const px = s.size * W;
       if (s.kind === 'url') {
         try { const im = await loadImg(s.value, true); g.drawImage(im, s.x * W - px / 2, s.y * H - px / 2, px, px); } catch { toast('تعذر إضافة أحد الملصقات المصوّرة', 'err'); }
       } else {
-        g.font = Math.round(px) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+        g.font = Math.round(px) + 'px ' + EMOJI_FONT;
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(s.value, s.x * W, s.y * H + px * 0.06);
       }
@@ -227,6 +296,14 @@ export function openStoryEditor({ file, onExit } = {}) {
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92));
     if (!blob) throw new Error('تعذر تجهيز الصورة');
     return new File([blob], 'story.jpg', { type: 'image/jpeg' });
+  }
+  // What the viewer must draw over a VIDEO story (null = nothing to draw).
+  const r3 = (n) => Math.round(n * 1000) / 1000;
+  function overlayPayload() {
+    if (!isVideo) return null;
+    const stk = stickers.map((s) => (s.kind === 'url' ? { u: s.value, x: r3(s.x), y: r3(s.y), s: r3(s.size) } : { e: s.value, x: r3(s.x), y: r3(s.y), s: r3(s.size) }));
+    if (filterId === 'natural' && tplId === 'none' && !stk.length) return null;
+    return { v: 1, filter: filterId, tpl: tplId, stk };
   }
 
   // ---------- save to device (only where the platform can really do it) ----------
@@ -241,7 +318,7 @@ export function openStoryEditor({ file, onExit } = {}) {
       }
       const a = h('a', { href: URL.createObjectURL(f), download: 'NEXORA_story.' + (f.type.indexOf('video') === 0 ? (f.type.split('/')[1] || 'mp4').split(';')[0].replace('quicktime', 'mov') : 'jpg') });
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      toast('تم تجهيز الملف للحفظ', 'ok');
+      toast(isVideo && overlayPayload() ? 'حُفظ الفيديو الأصلي. الفلاتر والملصقات تظهر داخل القصة فقط' : 'تم تجهيز الملف للحفظ', 'ok');
     } catch (e) { toast(e.message || 'تعذر الحفظ', 'err'); }
   }
 
@@ -253,6 +330,7 @@ export function openStoryEditor({ file, onExit } = {}) {
   async function publish(visibility, audience) {
     if (busy) return;
     if (!feature('stories')) return toast('الحالات متوقفة حالياً', 'err');
+    if (visibility === 'close' && !(audience && audience.size)) { toCloseFriends(); return; }
     if (visibility === 'custom' && !audience.size) { toast('اختر الأشخاص الذين يرون القصة', 'err'); openSettings(); return; }
     closeLayer(); busy = true; screen.classList.add('busy'); progress('جارٍ التجهيز…', 8);
     try {
@@ -261,6 +339,7 @@ export function openStoryEditor({ file, onExit } = {}) {
       progress('جارٍ رفع القصة…', 30);
       const up = await uploadMedia('stories', upload, { onProgress: (f) => progress('جارٍ رفع القصة…', 30 + Math.round(f * 45)) });
       const row = { author_id: state.me.id, visibility, kind: 'media', media_url: up.url, media_type: up.type, caption: '', overlay_text: overlayText || null };
+      const ov = overlayPayload(); if (ov) row.overlay_data = ov;
       if (music) {
         progress('جارٍ رفع الصوت…', 78);
         const ext = (music.file.type.split('/')[1] || 'mp3').replace('mpeg', 'mp3').replace('x-m4a', 'm4a').split(';')[0];
@@ -278,19 +357,21 @@ export function openStoryEditor({ file, onExit } = {}) {
       busy = false; screen.classList.remove('busy');
     }
   }
-  // «الأصدقاء المقربون»: the app has no stored close-friends list, so this uses the existing "specific people" audience.
-  // The chosen list is remembered on this device and always shown before publishing, so you see who will get the story.
+  // «الأصدقاء المقربون»: publishes to the saved close-friends list (visibility 'close' — the server checks the list itself).
   async function toCloseFriends() {
     if (busy) return;
-    const r = await pickPeople('الأصدقاء المقربون', readCloseFriends());
-    if (!r) return;
-    if (!r.size) return toast('اختر صديقاً واحداً على الأقل', 'err');
-    writeCloseFriends(r);
-    publish('custom', r);
+    if (!(await ensureCloseList())) return;
+    sheet('الأصدقاء المقربون', (body, close) => {
+      body.append(h('div', { class: 'se-cf' },
+        h('div', { class: 'se-cf-ico' }, nx('starfill', 26)),
+        h('p', null, `ستُنشر القصة لـ ${closeSet.size} من أصدقائك المقربين فقط.`),
+        h('button', { type: 'button', class: 'btn primary', 'data-act': 'publish', onclick: () => { close(); publish('close', closeSet); } }, 'نشر الآن'),
+        h('button', { type: 'button', class: 'btn ghost', 'data-act': 'edit', onclick: async () => { close(); if ((await editCloseFriends()) && closeSet.size) toCloseFriends(); } }, 'تعديل القائمة')));
+    });
   }
 
   // ---------- leaving ----------
-  const dirty = () => !!(overlayText || music || stickers.length || filterId !== 'natural');
+  const dirty = () => !!(overlayText || music || stickers.length || filterId !== 'natural' || tplId !== 'none');
   async function leave() {
     if (busy) return;
     if (layer) { closeLayer(); return; }
@@ -306,19 +387,21 @@ export function openStoryEditor({ file, onExit } = {}) {
   const moreBtn = h('button', { type: 'button', class: 'se-more', 'aria-label': 'عرض الأدوات', 'aria-expanded': 'false', onclick: () => { expanded = !expanded; paintTools(); } });
   function paintTools() {
     clear(tools); tools.classList.toggle('open', expanded);
+    // like the reference: five tools while collapsed; «القوالب» and «حفظ» show up next to their names once expanded
     tools.append(
       tool('settings', 'الإعدادات', 'sun', openSettings),
       tool('text', 'نص', 'aa', () => openText()),
-      tool('stickers', 'ملصقات', 'sticker', openStickers, { off: isVideo }),
+      tool('stickers', 'ملصقات', 'sticker', openStickers),
       tool('music', 'الأصوات', 'note', openMusic),
-      tool('filters', 'فلاتر', 'filters', openFilters, { off: isVideo || !CAN_FILTER }),
+      tool('filters', 'فلاتر', 'filters', openFilters, { off: !isVideo && !CAN_FILTER }),
+      expanded ? tool('templates', 'القوالب', 'templates', openTemplates) : null,
       expanded && canSave() ? tool('save', 'حفظ', 'download', saveToDevice) : null);
     clear(moreBtn).append(nx(expanded ? 'chevu' : 'chevd', 28));
     moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false'); moreBtn.setAttribute('aria-label', expanded ? 'إخفاء أسماء الأدوات' : 'عرض أسماء الأدوات');
     tools.append(moreBtn);
   }
   const back = h('button', { type: 'button', class: 'se-back', 'aria-label': 'رجوع', onclick: leave }, nx('arrowr', 30));
-  const storyPill = h('button', { type: 'button', class: 'se-pill story', 'aria-label': 'نشر في قصتك', onclick: () => publish(vis, allowed) },
+  const storyPill = h('button', { type: 'button', class: 'se-pill story', 'aria-label': 'نشر في قصتك', onclick: () => publish(vis, vis === 'close' ? closeSet : allowed) },
     h('span', { class: 'se-ava' }, h('span', { class: 'se-ava-in' }, avatar(state.me, 26))), h('span', null, 'قصتك'));
   const cfPill = h('button', { type: 'button', class: 'se-pill close', 'aria-label': 'نشر للأصدقاء المقربين', onclick: toCloseFriends },
     h('span', { class: 'se-star' }, nx('starfill', 17)), h('span', null, 'الأصدقاء المقربون'));

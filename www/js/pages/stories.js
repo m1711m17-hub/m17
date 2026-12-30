@@ -2,6 +2,8 @@ import { h, icon, avatar, timeAgo, confirmBox, toast, clear, verifiedBadge } fro
 import { sb, state, PROFILE_MINI, rt } from '../api.js';
 import { pickFromGallery } from './gallery.js';
 import { pending } from './quickcompose.js';
+import { nx } from '../lib/nx-icons.js';
+import { cleanOverlay, hasFx, mountFx } from '../lib/story-fx.js';
 
 export const STORY_BGS = {
   g1: 'linear-gradient(135deg,#22e0ff,#2f6bff 50%,#8b5cf6)', g2: 'linear-gradient(135deg,#ff4fa3,#ffb340)', g3: 'linear-gradient(135deg,#8b5cf6,#ff4fa3)',
@@ -9,6 +11,8 @@ export const STORY_BGS = {
 };
 export const bgCss = (k) => STORY_BGS[k] || STORY_BGS.g1;
 export const VIS_LABEL = { everyone: 'الجميع', followers: 'المتابعون', custom: 'أشخاص محددون' };
+// VIS_LABEL feeds the audience pickers (settings, composer), so the close-friends audience gets its own label for display only.
+const VIS_SHOWN = { ...VIS_LABEL, close: 'الأصدقاء المقربون' };
 
 // groups: [{author, items:[story], allViewed}]
 export async function loadStoryGroups(followIds) {
@@ -63,14 +67,14 @@ export function storyBar(groups, onChange, { createLabel = 'حالتي' } = {}) 
 export function openViewer(groups, gi, onChange) {
   const me = state.me.id;
   let g = gi, i = Math.max(0, groups[gi].items.findIndex((s) => !s.viewed && s.author_id !== me)), closed = false, anim = null, held = false, panelOpen = false, typing = false;
-  let media = null, audio = null, ch = null, poller = null, refreshPanel = null;
+  let media = null, audio = null, ch = null, poller = null, refreshPanel = null, fxh = null;
   const root = h('div', { class: 'story-view' });
   document.body.append(root);
   document.addEventListener('keydown', key);
   root.addEventListener('m17:back', () => (panelOpen ? closePanel() : close()));
 
   function key(e) { if (e.key === 'Escape') (panelOpen ? closePanel() : close()); }
-  function teardown() { anim?.cancel(); anim = null; try { ch?.unsubscribe(); } catch {} ch = null; clearInterval(poller); poller = null; if (audio) { audio.pause(); audio = null; } media = null; refreshPanel = null; }
+  function teardown() { anim?.cancel(); anim = null; try { ch?.unsubscribe(); } catch {} ch = null; clearInterval(poller); poller = null; if (audio) { audio.pause(); audio = null; } if (fxh) { fxh.destroy(); fxh = null; } media = null; refreshPanel = null; }
   function close() { if (closed) return; closed = true; teardown(); root.remove(); document.removeEventListener('keydown', key); onChange?.(); }
   function next() { const grp = groups[g]; if (i < grp.items.length - 1) { i++; show(); } else if (g < groups.length - 1) { g++; i = 0; show(); } else close(); }
   function prev() { if (i > 0) { i--; show(); } else if (g > 0) { g--; i = 0; show(); } else show(); }
@@ -126,7 +130,11 @@ export function openViewer(groups, gi, onChange) {
       media = h('video', { src: s.media_url, autoplay: true, playsinline: true });
       media.onloadedmetadata = () => begin(Math.min(30000, (media.duration || 8) * 1000));
       media.onerror = () => begin(3000);
-      stage = h('div', { class: 'sv-stage' }, media, s.overlay_text && h('div', { class: 'sv-overlay' }, s.overlay_text));
+      // filter / stickers / template chosen in the story editor for a video are drawn live over it (videos can't be re-encoded on the phone)
+      const fxo = cleanOverlay(s.overlay_data);
+      stage = h('div', { class: 'sv-stage' }, hasFx(fxo) ? null : media);
+      if (hasFx(fxo)) fxh = mountFx(stage, media, fxo);
+      if (s.overlay_text) stage.append(h('div', { class: 'sv-overlay' }, s.overlay_text));
     } else {
       const img = h('img', { src: s.media_url, alt: '' }); img.onload = () => begin(5000); img.onerror = () => begin(3000);
       stage = h('div', { class: 'sv-stage' }, img, s.overlay_text && h('div', { class: 'sv-overlay' }, s.overlay_text));
@@ -160,7 +168,7 @@ export function openViewer(groups, gi, onChange) {
       refresh(); poller = setInterval(refresh, 8000);
       if (rt) ch = rt.channel('sv-' + s.id, { pg: [{ event: 'INSERT', table: 'story_views', filter: 'story_id=eq.' + s.id }, { event: 'INSERT', table: 'story_likes', filter: 'story_id=eq.' + s.id }] })
         .onPg('INSERT', 'story_views', refresh).onPg('INSERT', 'story_likes', refresh).subscribe();
-      footer = h('div', { class: 'sv-footer mine' }, viewsBtn, likesBtn, h('span', { class: 'sv-vis' }, icon('lock', 14), VIS_LABEL[s.visibility] || 'الجميع'),
+      footer = h('div', { class: 'sv-footer mine' }, viewsBtn, likesBtn, h('span', { class: 'sv-vis' }, icon('lock', 14), VIS_SHOWN[s.visibility] || 'الجميع'),
         h('button', { class: 'sv-stat danger', 'aria-label': 'حذف', onclick: async () => {
           pause(); if (!(await confirmBox('حذف هذه الحالة؟', 'حذف', true))) { resume(); return; }
           try {
@@ -195,7 +203,8 @@ export function openViewer(groups, gi, onChange) {
 
     root.append(bars,
       h('div', { class: 'sv-head' },
-        h('button', { class: 'row gap sv-user', onclick: () => { const u = grp.author.username; close(); location.hash = '#/u/' + u; } }, avatar(grp.author, 36), h('b', null, grp.author.display_name || grp.author.username, verifiedBadge(grp.author.is_verified)), h('span', { class: 'muted small' }, timeAgo(s.created_at))),
+        h('button', { class: 'row gap sv-user', onclick: () => { const u = grp.author.username; close(); location.hash = '#/u/' + u; } }, avatar(grp.author, 36), h('b', null, grp.author.display_name || grp.author.username, verifiedBadge(grp.author.is_verified)), h('span', { class: 'muted small' }, timeAgo(s.created_at)),
+          s.visibility === 'close' && h('span', { class: 'sv-closechip' }, nx('starfill', 11), 'الأصدقاء المقربون')),
         h('div', { class: 'row' }, s.music_url && h('span', { class: 'sv-music' }, icon('music', 14), h('span', { class: 'ellipsis' }, s.music_title || 'موسيقى')),
           h('button', { class: 'icon-btn', 'aria-label': 'إغلاق', onclick: close }, icon('close', 22)))),
       stage, s.caption && h('div', { class: 'sv-caption' }, s.caption), touch, footer, panel);

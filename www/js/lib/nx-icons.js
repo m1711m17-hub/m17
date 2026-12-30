@@ -22,6 +22,8 @@ const G = {
   sticker: { b: '<path d="M20.4 12.3V7.2a3.7 3.7 0 0 0-3.7-3.7H7.2a3.7 3.7 0 0 0-3.7 3.7v9.6a3.7 3.7 0 0 0 3.7 3.7h5.1c.5 0 1-.2 1.3-.6l6.2-6.2c.5-.5.7-.9.7-1.4z"/><path d="M13 20.4v-3.6a3.1 3.1 0 0 1 3.1-3.1h4.2"/><circle cx="8.9" cy="9.4" r=".7" fill="currentColor"/><circle cx="14.3" cy="9.4" r=".7" fill="currentColor"/><path d="M8.2 12.6c1 1.2 2.7 1.6 4.2.7"/>', sw: 1.9 },
   note: { b: '<path d="M9 18.2V6.4l11-2v11.4M9 10.2l11-2"/><circle cx="6.2" cy="18.2" r="2.8"/><circle cx="17.2" cy="15.8" r="2.8"/>', sw: 2 },
   filters: { b: '<circle cx="12" cy="8" r="4.7"/><circle cx="7.7" cy="15.5" r="4.7"/><circle cx="16.3" cy="15.5" r="4.7"/>', sw: 2 },
+  templates: { b: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="3.6"/><path d="M10.4 3.2v17.6M10.4 11.8h10.4"/>', sw: 2 },
+  userplus: { b: '<circle cx="9.4" cy="8.2" r="3.7"/><path d="M2.8 20.4a6.6 6.6 0 0 1 13.2 0M19 8.4v6M16 11.4h6"/>', sw: 2 },
   download: { b: '<path d="M12 3.5v11.5m0 0-4.6-4.6M12 15l4.6-4.6M4 20.5h16"/>', sw: 2.1 },
   arrowr: { b: '<path d="M3.5 12h17M14 5.5l6.5 6.5-6.5 6.5"/>', sw: 2.2 },
   chevd: { b: '<path d="m5.5 9 6.5 6.5L18.5 9"/>', sw: 2.4 },
