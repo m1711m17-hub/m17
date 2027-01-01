@@ -116,7 +116,24 @@ async function boot() {
   stopRealtime(); clearInterval(badgeTimer); cleanup?.(); cleanup = null; nav++;
   let err = '';
   let slow = false;
-  try { if (sb.session) await Promise.race([loadMe(), new Promise((_, rej) => setTimeout(() => { slow = true; rej(new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.')); }, 12000))]); } catch (e) { err = e.message; state.me = null; }
+  try {
+    if (sb.session) {
+      let loadTimer;
+      try {
+        await Promise.race([
+          loadMe(),
+          new Promise((_, rej) => {
+            loadTimer = setTimeout(() => {
+              slow = true;
+              rej(new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.'));
+            }, 12000);
+          }),
+        ]);
+      } finally {
+        clearTimeout(loadTimer);
+      }
+    }
+  } catch (e) { err = e.message; state.me = null; }
   if (slow && sb.session) { // signed in but the network is down/slow: keep the session, offer a retry instead of throwing the user to the login page
     document.getElementById('splash')?.remove(); clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة'))); return;
   }
