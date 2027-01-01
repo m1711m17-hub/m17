@@ -137,7 +137,8 @@ async function boot() {
   await route();
   // Daily, dismissible security reminder; it never blocks navigation or login.
   maybeShowDailyRecoveryReminder(state.me.id);
-  refreshBadges();
+  // Let the home screen settle before background badge queries compete for the connection.
+  setTimeout(() => { if (state.me && !document.hidden) refreshBadges(); }, 2000);
   // Defer push setup until the first screen is visible; it is not required to render the UI.
   setTimeout(() => import('./push.js').then((m) => m.initPush()).catch((e) => console.warn('Push setup failed', e)), 1200);
   import('./pages/groups.js').then((m) => m.initGroupAlerts()).catch((e) => console.warn(e)); try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
