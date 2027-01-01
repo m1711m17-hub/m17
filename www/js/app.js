@@ -59,6 +59,23 @@ const ROUTES = [
 let view = null, cleanup = null, nav = 0, tabbar = null, badgeTimer = null;
 const ctx = { rerender: () => boot() };
 
+// Preload the most-used secondary page modules while the first screen is already visible.
+// This removes the first-tap module fetch/parse delay without executing page code early.
+let routeModulesPreloaded = false;
+function preloadCommonRoutes() {
+  if (routeModulesPreloaded) return;
+  routeModulesPreloaded = true;
+  for (const path of ['./pages/reels.js', './pages/profile.js', './pages/notifications.js', './pages/groups.js', './pages/settings.js']) {
+    const href = new URL(path, import.meta.url).href;
+    if (document.querySelector(`link[rel="modulepreload"][href="${href}"]`)) continue;
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = href;
+    link.crossOrigin = 'anonymous';
+    document.head.append(link);
+  }
+}
+
 function parseHash() {
   const raw = (location.hash || '#/home').slice(1);
   const [path, qs] = raw.split('?');
@@ -152,6 +169,8 @@ async function boot() {
   // The call overlay is mounted on document.body, so it stays above the app shell.
   startRealtime(); initCalls();
   await route();
+  // Warm common destinations after the first screen is mounted so the first navigation feels immediate.
+  setTimeout(preloadCommonRoutes, 150);
   // Daily, dismissible security reminder; it never blocks navigation or login.
   maybeShowDailyRecoveryReminder(state.me.id);
   // Let the home screen settle before background badge queries compete for the connection.
