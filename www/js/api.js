@@ -22,11 +22,16 @@ export const POST_SELECT = `*,author:profiles!posts_author_id_fkey(${PROFILE_MIN
 export async function loadMe() {
   const id = sb.userId;
   if (!id) { state.me = null; return null; }
-  const me = await sb.from('profiles').select('*').eq('id', id).one();
+  // Profile, permissions, and feature flags are independent reads; fetch them together
+  // to remove one network round-trip from the signed-in startup path.
+  const [me, perms, flags] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', id).one(),
+    sb.rpc('my_permissions'),
+    sb.from('feature_flags').select('*'),
+  ]);
   if (!me) { await sb.auth.signOut(); return null; }
   if (me.is_disabled) { await sb.auth.signOut(); state.me = null; throw new Error('هذا الحساب معطّل من قبل الإدارة'); }
   state.me = me;
-  const [perms, flags] = await Promise.all([sb.rpc('my_permissions'), sb.from('feature_flags').select('*')]);
   state.perms = perms || [];
   state.flags = Object.fromEntries((flags || []).map((f) => [f.key, f.enabled]));
   return me;
