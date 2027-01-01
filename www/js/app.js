@@ -1,5 +1,4 @@
 import { h, icon, clear, toast } from './lib/dom.js';
-import { initPush } from './push.js';
 import { sb, state, loadMe, refreshBadges, bus, emit, rt, startRealtime, stopRealtime, touchPresence, goOffline, PROFILE_MINI } from './api.js';
 import { POLL_BADGE_MS } from './config.js';
 import { authPage } from './pages/auth.js';
@@ -139,7 +138,8 @@ async function boot() {
   // Daily, dismissible security reminder; it never blocks navigation or login.
   maybeShowDailyRecoveryReminder(state.me.id);
   refreshBadges();
-  initPush();
+  // Defer push setup until the first screen is visible; it is not required to render the UI.
+  setTimeout(() => import('./push.js').then((m) => m.initPush()).catch((e) => console.warn('Push setup failed', e)), 1200);
   import('./pages/groups.js').then((m) => m.initGroupAlerts()).catch((e) => console.warn(e)); try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
   badgeTimer = setInterval(() => { if (!document.hidden) refreshBadges(); }, POLL_BADGE_MS);
 }
