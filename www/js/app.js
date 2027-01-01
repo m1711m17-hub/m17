@@ -1,40 +1,60 @@
 import { h, icon, clear, toast } from './lib/dom.js';
-import { initPush } from './push.js';
 import { sb, state, loadMe, refreshBadges, bus, emit, rt, startRealtime, stopRealtime, touchPresence, goOffline, PROFILE_MINI } from './api.js';
 import { POLL_BADGE_MS } from './config.js';
 import { authPage } from './pages/auth.js';
 import { homePage } from './pages/home.js';
-import { aiPage } from './pages/ai.js';
-import { explorePage } from './pages/explore.js';
-import { reelsPage } from './pages/reels.js';
-import { peopleSearchPage } from './pages/people-search.js';
-import { messagesPage, chatPage } from './pages/messages.js';
-import { groupsPage, groupChatPage, joinRoute, initGroupAlerts } from './pages/groups.js';
-import { groupInfoPage } from './pages/group-info.js';
-import { notificationsPage, followersPage, activityPage, systemNotificationsPage } from './pages/notifications.js';
-import { profilePage } from './pages/profile.js';
-import { settingsPage } from './pages/settings.js';
-import { adminPage } from './pages/admin.js';
-import { postPage } from './pages/postpage.js';
-import { callsPage, initCalls, stopCalls, inCall } from './pages/calls.js';
+
+
+
+
+import { messagesPage } from './pages/messages.js';
+
+
+
+
+
+
+
+import { initCalls, stopCalls, inCall } from './pages/calls.js';
 import { openLive, endLiveOnExit, initInvites, liveLinkPage } from './pages/live.js';
 import { checkForUpdates } from './update.js';
 import { maybeShowDailyRecoveryReminder } from './pages/recovery.js';
 import { friendlyBody } from './lib/postlink.js';
-import { storePage } from './pages/store.js';
-import { visitsPage } from './pages/visits.js';
-import { dashboardPage } from './pages/dashboard.js';
-import { composePage } from './pages/compose.js';
+
+
+
+
 import { installGallery } from './lib/gallery.js';
 installGallery(); // WhatsApp-style in-app gallery instead of the system file picker (Android app only)
 
 const root = document.getElementById('root');
 const ROUTES = [
-  [/^\/home$/, 'home', homePage], [/^\/reels$/, 'reels', reelsPage], [/^\/explore$/, 'reels', explorePage], [/^\/people-search$/, 'none', peopleSearchPage], [/^\/ai$/, 'none', aiPage],
-  [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
-  [/^\/notifications$/, 'none', notificationsPage], [/^\/followers$/, 'none', followersPage], [/^\/activity$/, 'none', activityPage], [/^\/system-notifications$/, 'none', systemNotificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage], [/^\/dashboard$/, 'profile', dashboardPage],
-  [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
-  [/^\/admin$/, 'profile', adminPage], [/^\/story-create$/, 'none', (root) => composePage(root, { story: true })], [/^\/store$/, 'none', storePage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']], [/^\/live\/([0-9a-f-]{36})$/, 'none', liveLinkPage, ['id']],
+  [/^\/home$/, 'home', homePage],
+  [/^\/reels$/, 'reels', async (root, args, ctx) => (await import('./pages/reels.js')).reelsPage(root, args, ctx)],
+  [/^\/explore$/, 'reels', async (root, args, ctx) => (await import('./pages/explore.js')).explorePage(root, args, ctx)],
+  [/^\/people-search$/, 'none', async (root, args, ctx) => (await import('./pages/people-search.js')).peopleSearchPage(root, args, ctx)],
+  [/^\/ai$/, 'none', async (root, args, ctx) => (await import('./pages/ai.js')).aiPage(root, args, ctx)],
+  [/^\/messages$/, 'messages', messagesPage],
+  [/^\/groups$/, 'messages', async (root, args, ctx) => (await import('./pages/groups.js')).groupsPage(root, args, ctx)],
+  [/^\/group\/([0-9a-f-]{36})$/, 'messages', async (root, args, ctx) => (await import('./pages/groups.js')).groupChatPage(root, args, ctx), ['id']],
+  [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', async (root, args, ctx) => (await import('./pages/group-info.js')).groupInfoPage(root, args, ctx), ['id']],
+  [/^\/join\/([a-z0-9]{6,20})$/, 'messages', async (root, args, ctx) => (await import('./pages/groups.js')).joinRoute(root, args, ctx), ['code']],
+  [/^\/chat\/([a-z0-9_]+)$/, 'messages', async (root, args, ctx) => (await import('./pages/messages.js')).chatPage(root, args, ctx), ['username']],
+  [/^\/notifications$/, 'none', async (root, args, ctx) => (await import('./pages/notifications.js')).notificationsPage(root, args, ctx)],
+  [/^\/followers$/, 'none', async (root, args, ctx) => (await import('./pages/notifications.js')).followersPage(root, args, ctx)],
+  [/^\/activity$/, 'none', async (root, args, ctx) => (await import('./pages/notifications.js')).activityPage(root, args, ctx)],
+  [/^\/system-notifications$/, 'none', async (root, args, ctx) => (await import('./pages/notifications.js')).systemNotificationsPage(root, args, ctx)],
+  [/^\/profile$/, 'profile', async (root, args, ctx) => (await import('./pages/profile.js')).profilePage(root, args, ctx)],
+  [/^\/visits$/, 'profile', async (root, args, ctx) => (await import('./pages/visits.js')).visitsPage(root, args, ctx)],
+  [/^\/dashboard$/, 'profile', async (root, args, ctx) => (await import('./pages/dashboard.js')).dashboardPage(root, args, ctx)],
+  [/^\/u\/([a-z0-9_]+)$/, 'profile', async (root, args, ctx) => (await import('./pages/profile.js')).profilePage(root, args, ctx), ['username']],
+  [/^\/settings$/, 'profile', async (root, args, ctx) => (await import('./pages/settings.js')).settingsPage(root, args, ctx)],
+  [/^\/admin$/, 'profile', async (root, args, ctx) => (await import('./pages/admin.js')).adminPage(root, args, ctx)],
+  [/^\/story-create$/, 'none', async (root, args, ctx) => (await import('./pages/compose.js')).composePage(root, { ...args, story: true }, ctx)],
+  [/^\/store$/, 'none', async (root, args, ctx) => (await import('./pages/store.js')).storePage(root, args, ctx)],
+  [/^\/calls$/, 'messages', async (root, args, ctx) => (await import('./pages/calls.js')).callsPage(root, args, ctx)],
+  [/^\/post\/([0-9a-f-]{36})$/, 'none', async (root, args, ctx) => (await import('./pages/postpage.js')).postPage(root, args, ctx), ['id']],
+  [/^\/live\/([0-9a-f-]{36})$/, 'none', liveLinkPage, ['id']],
 ];
 let view = null, cleanup = null, nav = 0, tabbar = null, badgeTimer = null;
 const ctx = { rerender: () => boot() };
@@ -96,7 +116,24 @@ async function boot() {
   stopRealtime(); clearInterval(badgeTimer); cleanup?.(); cleanup = null; nav++;
   let err = '';
   let slow = false;
-  try { if (sb.session) await Promise.race([loadMe(), new Promise((_, rej) => setTimeout(() => { slow = true; rej(new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.')); }, 12000))]); } catch (e) { err = e.message; state.me = null; }
+  try {
+    if (sb.session) {
+      let loadTimer;
+      try {
+        await Promise.race([
+          loadMe(),
+          new Promise((_, rej) => {
+            loadTimer = setTimeout(() => {
+              slow = true;
+              rej(new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.'));
+            }, 12000);
+          }),
+        ]);
+      } finally {
+        clearTimeout(loadTimer);
+      }
+    }
+  } catch (e) { err = e.message; state.me = null; }
   if (slow && sb.session) { // signed in but the network is down/slow: keep the session, offer a retry instead of throwing the user to the login page
     document.getElementById('splash')?.remove(); clear(root).append(h('div', { class: 'boot-retry' }, h('p', null, err), h('button', { class: 'btn primary', type: 'button', onclick: () => boot() }, 'إعادة المحاولة'))); return;
   }
@@ -117,9 +154,11 @@ async function boot() {
   await route();
   // Daily, dismissible security reminder; it never blocks navigation or login.
   maybeShowDailyRecoveryReminder(state.me.id);
-  refreshBadges();
-  initPush();
-  try { initGroupAlerts(); } catch (e) { console.warn(e); } try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
+  // Let the home screen settle before background badge queries compete for the connection.
+  setTimeout(() => { if (state.me && !document.hidden) refreshBadges(); }, 2000);
+  // Defer push setup until the first screen is visible; it is not required to render the UI.
+  setTimeout(() => import('./push.js').then((m) => m.initPush()).catch((e) => console.warn('Push setup failed', e)), 1200);
+  import('./pages/groups.js').then((m) => m.initGroupAlerts()).catch((e) => console.warn(e)); try { initInvites(); } catch (e) { console.warn(e); } touchPresence();
   badgeTimer = setInterval(() => { if (!document.hidden) refreshBadges(); }, POLL_BADGE_MS);
 }
 
