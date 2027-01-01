@@ -1,7 +1,7 @@
 name: Build M17 APK
 on:
   push:
-    branches: [main, google-on-53]
+    branches: [main, google-on-53, reels-neon-performance]
     paths-ignore:
       - 'public/**'
       - 'tools/**'
