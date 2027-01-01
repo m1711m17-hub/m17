@@ -1,10 +1,12 @@
 name: Build M17 APK
 on:
   push:
-    branches: [main, google-on-53]
+    branches: [main, google-on-53, reels-neon-performance]
     paths-ignore:
       - 'public/**'
       - 'tools/**'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,6 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Bundle render-blocking app stylesheets
+        run: node native/bundle-css.mjs
+      - name: Check app entry syntax
+        run: node --check www/js/app.js
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
@@ -110,7 +116,7 @@ jobs:
           grep -n "IncomingCallActivity" $M
       - name: Version stamp (so installed apps can detect newer builds)
         run: |
-          V="1.0.5806"
+          V="1.0.5807"
           echo "APP_VERSION=$V" >> $GITHUB_ENV
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"$V\"/" $G
