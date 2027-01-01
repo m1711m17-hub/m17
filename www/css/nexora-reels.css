@@ -1,114 +1,145 @@
-/* NEXORA Reels full-screen visual layer adapted from the supplied ZIP */
-body.reels-on{--rtab:calc(76px + var(--safe-b));background:#000;overflow:hidden}
-.view.reels-view{padding:0!important;min-height:0!important;animation:none!important}
-.reels-page{position:fixed;inset:0;z-index:5;background:#000;overflow:hidden}
-.reels-host-full{position:absolute;inset:0 0 var(--rtab) 0;overflow:hidden}
-.reels-page .reels-shell{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#000!important}
-.reels-page .reels-topbar,.reels-page .reels-shell .reels-topbar,.reels-page .reels-top-tabs,.reels-page .reels-top-tab,.reels-page .reels-search-panel,.reels-page .reels-bottom-nav{display:none!important}
-body.reels-on .reels-page .reels{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;border-radius:0!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-snap-type:y mandatory!important;overscroll-behavior-y:contain!important}
-body.reels-on .reels-page .reel{position:relative!important;height:100%!important;min-height:100%!important;max-height:100%!important;flex:0 0 100%!important;scroll-snap-align:start!important;background:#000!important}
-body.reels-on .reels-page .reel-video,body.reels-on .reels-page .reel-video-wide{width:100%!important;height:100%!important;object-fit:cover!important;background:#000}
-.reels-head{position:absolute;top:0;inset-inline:0;z-index:25;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:calc(9px + var(--safe-t)) 10px 22px;background:linear-gradient(#000c,#0000);pointer-events:none;min-width:0}
-.reels-head>*{pointer-events:auto;min-width:0}
-.reels-logo{font-weight:800;font-size:1.1rem;letter-spacing:.2px;color:#fff;line-height:1;display:flex;align-items:flex-end;flex:none;text-shadow:0 0 14px #1e7bff88}
-.reels-logo b{font-size:1.75rem;font-style:italic;color:#2f9bff;text-shadow:0 0 12px #2f9bff,0 0 26px #1e6bff;margin-inline-end:1px;line-height:.9}
-.reels-tabs{direction:rtl;display:flex;gap:5px;align-items:center;min-width:0}
-.reels-tab{position:relative;padding:9px 13px;border-radius:22px;border:1.5px solid transparent;background:rgba(18,22,34,.78);color:#e9f0ff;font-weight:800;font-size:.92rem;white-space:nowrap;backdrop-filter:blur(10px)}
-.reels-tab.on{border-color:#2f8cff;color:#fff;background:rgba(8,26,70,.7);box-shadow:0 0 16px #1e6bffaa,inset 0 0 12px #1e6bff55}
-.reels-tab.on:after{content:"";position:absolute;left:50%;bottom:-10px;width:32px;height:3px;margin-left:-16px;border-radius:3px;background:#2f9bff;box-shadow:0 0 10px #2f9bff}
-.reels-search{width:36px;height:40px;flex:none;display:grid;place-items:center;color:#fff;background:transparent;border:0}
-.reels-page .reel-side{left:auto!important;right:10px!important;bottom:22px!important;gap:15px!important;z-index:20}
-.reels-page .reel-act{font-size:.9rem;font-weight:700;gap:3px;color:#fff}
-.reels-page .reel-act.on{color:#ff3b6b}
-.reel-av-wrap{position:relative;width:54px;height:54px;margin-bottom:8px}
-.reel-av{display:block;width:54px;height:54px;border-radius:50%;border:2px solid #3fd2ff;box-shadow:0 0 14px #1e90ffcc;overflow:hidden;background:#06122b}
-.reel-av .avatar{width:100%!important;height:100%!important;border-radius:50%}
-.reels-page .reel-plus{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:25px;height:25px;min-width:25px;padding:0;border-radius:50%;background:#ff2f6d;color:#fff;display:grid;place-items:center;border:0}
-.reels-page .reel-plus[hidden]{display:none}
-.reels-page .reel-meta{position:absolute;left:12px;right:86px;bottom:18px;z-index:6;direction:ltr;color:#fff;text-shadow:0 1px 6px #000c;pointer-events:none;padding:0;background:linear-gradient(transparent,#0000)}
-.reel-user-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;pointer-events:auto}
-.reels-page .reel-user{display:flex;align-items:center;gap:9px;color:#fff;min-width:0;text-decoration:none}
-.reels-page .reel-user .avatar{border:2px solid #3fd2ff;flex:none}
-.reels-page .reel-user b{font-size:1.05rem;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-.reels-page .reel-meta .btn{flex:none;border:1px solid #2f8cff;background:#102b55aa;color:#fff;border-radius:999px;padding:6px 15px;font-size:.82rem}
-.reels-page .reel-cap{margin:0 0 6px;font-size:1rem;line-height:1.5;max-height:3.1em;overflow:hidden;pointer-events:auto}
-.reel-tags{display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px;font-weight:700;font-size:.95rem;color:#3aa0ff}
-.reel-music{display:flex;align-items:center;gap:7px;font-size:.9rem;color:#fff;max-width:100%}
-.reel-music span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reels-page .reel-mute{top:calc(76px + var(--safe-t));left:12px}
-.reels-page .reel-full:after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,#000b);pointer-events:none;z-index:1}
-.reels-page .reel-ad-info{right:0;left:0;padding-inline-end:84px}
-.tabbar{direction:ltr}
-body.reels-on .tabbar{inset-inline:0;bottom:0;max-width:none;width:100%;height:var(--rtab);padding:6px 6px var(--safe-b);border-radius:0;background:#05070d;border:0;border-top:1px solid rgba(70,130,255,.28);box-shadow:none;backdrop-filter:none;align-items:center;margin:0}
-body.reels-on .tabbar .tab{color:#eef3ff;font-weight:700;font-size:.78rem;gap:3px;background:none}
-body.reels-on .tabbar .tab:before{display:none}
-body.reels-on .tabbar .tab .ico{width:28px;height:28px}
-body.reels-on .tabbar .tab.on{color:#2f9bff;background:none;text-shadow:0 0 12px #1e6bffaa}
-body.reels-on .tabbar .tab-fab{flex:0 0 60px;width:60px;height:60px;margin:-23px 4px 0;border-radius:50%;background:#050a1a;color:#fff;border:2px solid #2f8cff;box-shadow:0 0 0 5px #05070d,0 0 18px #1e6bffcc,inset 0 0 14px #1e6bff77}
-body.reels-on .tabbar .tab-fab .fab-dot{display:none}
-body.reels-on .tabbar .tab-fab .fab-tv{display:block;margin:0 auto;color:#e6f1ff}
-body.reels-on .tabbar .tab-fab span{font-size:.75rem;font-weight:900}
-body.reels-on .tabbar .dot{background:#ff2a3d;top:-7px;inset-inline-end:-12px;min-width:20px;height:20px}
-@media(max-width:370px){.reels-tab{padding:8px 10px;font-size:.84rem}.reels-logo{font-size:1rem}.reels-logo b{font-size:1.55rem}.reels-page .reel-meta{right:76px}.reels-search{width:30px}}
+/* NEXORA Reels — page layout: black header (logo · «أتابعه» «لك» · search) / full-height video feed / black bottom bar.
+   Everything on this page uses the `rv-` prefix, so the older `.reel*` / `.reels*` / `body.reels-on …` rules in app.css (many are !important)
+   never touch it. Sizes follow the supplied reference screenshot (393 css px wide). */
+body.rv-on{background:#000;overflow:hidden}
+.view.rv-view{padding:0!important;min-height:0!important;animation:none!important}
+/* the bottom of the page is left free for the app's own (unchanged) tab bar: --rv-bar is measured in reels.js */
+.rv-page{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding-bottom:calc(var(--rv-bar,calc(82px + var(--safe-b))) + 4px);background:#000;color:#fff;overflow:hidden;direction:rtl;font-family:system-ui,'Noto Sans Arabic','Noto Naskh Arabic',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.rv-page button{font-family:inherit}
+.rv-page [hidden]{display:none!important}
 
-/* Final mobile header and caption spacing correction */
-.reels-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto 36px!important;align-items:center!important;gap:8px!important}
-.reels-logo{justify-self:start!important}
-.reels-tabs{justify-self:center!important;gap:7px!important}
-.reels-search{justify-self:end!important}
-.reels-page .reel-meta{bottom:28px!important;z-index:8!important;color:#fff!important;text-shadow:0 2px 8px #000!important;background:linear-gradient(transparent,rgba(0,0,0,.48))!important;padding:10px 0 8px!important}
-.reels-page .reel-cap,.reels-page .reel-music,.reels-page .reel-user-row{color:#fff!important}
-@media(max-width:390px){.reels-head{grid-template-columns:minmax(0,1fr) auto 30px!important;gap:4px!important}.reels-tabs{gap:4px!important}.reels-tab{padding-inline:10px!important}.reels-logo{font-size:1rem!important}.reels-logo b{font-size:1.5rem!important}}
+/* ---------- header ---------- */
+.rv-head{position:relative;z-index:4;flex:none;height:calc(48px + var(--safe-t));padding:var(--safe-t) 12.5px 4.6px 16px;display:flex;align-items:center;justify-content:space-between;background:#000}
+.rv-logo{display:flex;align-items:baseline;color:#fff;font:800 21px/1 system-ui,'Noto Sans Arabic',sans-serif;letter-spacing:.5px;direction:ltr;text-decoration:none;text-shadow:0 0 12px rgba(47,155,255,.5)}
+.rv-logo b{font-size:30px;font-weight:900;font-style:italic;color:#2f9bff;margin-inline-end:1px;text-shadow:0 0 9px #2f9bff,0 0 22px #1e6bff}
+.rv-tabs{position:absolute;left:47.7%;top:var(--safe-t);height:43.4px;transform:translateX(-50%);display:flex;align-items:center;gap:37px;direction:rtl;white-space:nowrap}
+.rv-tab{position:relative;height:43.4px;padding:0;border:0;background:none;color:rgb(202,196,199);font-size:16px;font-weight:700;line-height:43.4px;cursor:pointer}
+.rv-tab.on{color:#fff}
+.rv-tab.on::after{content:"";position:absolute;left:50%;bottom:2.2px;width:28px;height:3px;margin-left:-14px;border-radius:2px;background:#fff}
+.rv-dot{position:absolute;left:-11px;top:13.8px;width:7.5px;height:7.5px;border-radius:50%;background:#f11668}
+.rv-search{display:grid;place-items:center;width:40px;height:44px;margin-left:-8.8px;padding:0;border:0;background:none;color:#fff;cursor:pointer}
 
-/* Keep creator details and action rail clear of the fixed bottom navigation */
-.reels-page .reel-meta{
-  bottom:112px!important;
-  padding:14px 10px 12px!important;
-  left:12px!important;
-  right:88px!important;
-  z-index:9!important;
-  background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.42) 24%,rgba(0,0,0,.78) 100%)!important;
-  border-radius:14px!important;
+/* ---------- video area ---------- */
+.rv-host{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#000}
+.rv-shell{position:absolute;inset:0}
+.rv-feed{position:absolute;inset:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:#000}
+.rv-feed::-webkit-scrollbar{display:none}
+.rv-item{position:relative;flex:0 0 100%;height:100%;overflow:hidden;background:#000;scroll-snap-align:start;scroll-snap-stop:always}
+.rv-item.bad::after{content:"تعذّر تشغيل الفيديو";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.6);pointer-events:none}
+.rv-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.rv-video-wide{object-fit:contain}
+.rv-shade{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.4));pointer-events:none}
+.rv-pause{position:absolute;inset:0;z-index:5;display:grid;place-items:center;color:rgba(255,255,255,.88);pointer-events:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.rv-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.rv-loading i,.rv-sheet-wait i{display:block;width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;animation:rv-spin .8s linear infinite}
+.rv-sheet-wait{display:grid;place-items:center;padding:30px 0}
+.rv-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 28px;text-align:center;color:#fff}
+.rv-empty .ico{color:#2f9bff}
+.rv-empty h3{font-size:1.15rem}
+.rv-empty p{color:rgba(255,255,255,.7)}
+
+/* LIVE pill (top-left) and, under it, the sound button */
+.rv-live{position:absolute;z-index:12;left:16px;top:18px;display:flex;align-items:center;gap:5.5px;height:33px;padding:0 8px;box-sizing:border-box;direction:ltr;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font-size:13px;font-weight:800;letter-spacing:.3px;line-height:1;cursor:pointer}
+.rv-live b{font-weight:800}
+.rv-mute{position:absolute;z-index:12;left:16px;top:57px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
+
+/* ---------- action rail (right) ---------- */
+.rv-rail{position:absolute;z-index:8;right:9px;bottom:16.5px;width:52px;display:flex;flex-direction:column;align-items:center}
+.rv-av-wrap{position:relative;width:52px;height:52px}
+.rv-av{display:block;width:52px;height:52px;box-sizing:border-box;border:1.6px solid #fff;border-radius:50%;overflow:hidden;background:#111}
+.rv-av .avatar{width:100%!important;height:100%!important;border-radius:50%;font-size:20px!important}
+.rv-follow{position:absolute;left:50%;bottom:-12.5px;width:23px;height:23px;margin-left:-11.5px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#f11a63;color:#fff;cursor:pointer}
+.rv-follow.following{background:#fff;color:#f11a63}
+.rv-act{display:flex;flex-direction:column;align-items:center;width:52px;height:51.5px;margin-top:13.5px;padding:0;border:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.rv-act:disabled{opacity:.6}
+.rv-act:active .rv-ic{transform:scale(.88)}
+.rv-share:active .rv-ic{transform:translateY(-1px) scale(.88)}
+.rv-like{margin-top:38.1px}
+.rv-share{margin-top:11.7px}
+.rv-share .rv-ic{transform:translateY(-1px)}
+.rv-ic{display:flex;align-items:center;justify-content:center;height:30px;transition:transform .15s,color .15s}
+.rv-n{margin-top:5.5px;font-size:12.5px;font-weight:700;line-height:16px;letter-spacing:.1px}
+.rv-like.on .rv-ic{color:#ff2d55}
+.rv-save.on .rv-ic{color:#ffc928}
+.rv-disc{position:relative;width:45px;height:45px;margin-top:18.2px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.rv-disc-in{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 72% 80%,rgba(255,255,255,.1),transparent 42%),repeating-radial-gradient(circle,#050505 0 1.5px,#101010 1.5px 3px);box-shadow:0 0 0 1px rgba(255,255,255,.07);animation:rv-spin 6s linear infinite;animation-play-state:paused}
+.rv-item.playing .rv-disc-in{animation-play-state:running}
+.rv-label{display:block;width:22.7px;height:22.7px;border-radius:50%;overflow:hidden;background:#111}
+.rv-label .avatar{width:100%!important;height:100%!important;border-radius:50%;font-size:10px!important}
+.rv-disc-note{position:absolute;left:50%;top:50%;width:13px;height:13.3px;margin:-6.7px 0 0 -6.5px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.rv-disc.muted .rv-disc-note{opacity:.45}
+.rv-disc.muted::after{content:"";position:absolute;left:50%;top:50%;width:25px;height:2px;margin:-1px 0 0 -12.5px;border-radius:1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);transform:rotate(-45deg)}
+
+/* ---------- creator info (bottom-left) ---------- */
+.rv-info{position:absolute;z-index:7;left:16px;right:76px;bottom:18px;display:flex;flex-direction:column;align-items:flex-start;direction:ltr;text-align:left;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none}
+.rv-info>*{pointer-events:auto}
+.rv-name{display:flex;align-items:center;gap:6px;max-width:100%;margin-bottom:7.4px;color:#fff;text-decoration:none;line-height:24px}
+.rv-name b{min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-name .verified-badge{width:14px;height:14px;margin:0;flex:none;vertical-align:baseline}
+.rv-name .role-badge{margin:0}
+.rv-cap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;margin-bottom:10.8px;font-size:15px;line-height:22px;word-break:break-word}
+.rv-cap.open{display:block;max-height:34vh;overflow-y:auto}
+.rv-tag{font-weight:700}
+.rv-sound{display:flex;align-items:center;gap:9px;max-width:100%;height:18px;font-size:14.5px;font-weight:500;line-height:18px}
+.rv-sound .nx-ic{flex:none}
+.rv-sound span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* double-tap heart */
+.rv-burst{position:fixed;z-index:30;display:grid;place-items:center;width:96px;height:96px;color:#ff2d55;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.25);filter:drop-shadow(0 5px 18px rgba(255,35,90,.65))}
+.rv-burst.show{animation:rv-heart-pop .72s cubic-bezier(.18,.8,.25,1) both}
+@keyframes rv-heart-pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  42%{transform:translate(-50%,-50%) scale(.92)}
+  68%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}
 }
-.reels-page .reel-user-row{margin-bottom:10px!important}
-.reels-page .reel-cap{font-size:1rem!important;line-height:1.55!important;max-height:4.65em!important}
-.reels-page .reel-tags{margin-top:5px!important}
-.reels-page .reel-side{bottom:72px!important;gap:13px!important}
-@media(max-width:390px){
-  .reels-page .reel-meta{bottom:108px!important;right:78px!important;left:8px!important;padding:12px 8px!important}
-  .reels-page .reel-side{bottom:68px!important;right:7px!important}
+@keyframes rv-spin{to{transform:rotate(360deg)}}
+
+/* ---------- sponsored reel ---------- */
+.rv-ad{background:#05070d}
+.rv-ad-top{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);padding:6px 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(0,0,0,.48);backdrop-filter:blur(10px);font-size:11px;font-weight:800;color:#fff;white-space:nowrap}
+.rv-ad-info{right:130px}
+.rv-ad-label{display:inline-flex;align-items:center;margin-bottom:7px;padding:4px 8px;border-radius:6px;background:#f3b93b;color:#17120a;font-size:10px;font-weight:900;text-shadow:none}
+.rv-ad-brand{display:block;margin-bottom:4px;font-size:15px}
+.rv-ad-cta{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:10px 16px;border-radius:12px;background:linear-gradient(120deg,#20c9ff,#315dff);color:#fff;font-size:12px;font-weight:900;text-decoration:none;text-shadow:none;box-shadow:0 5px 20px #126cff66}
+.rv-ad-skip{position:absolute;z-index:8;right:14px;bottom:18px;padding:9px 13px;border:1px solid rgba(255,255,255,.65);border-radius:9px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:800;backdrop-filter:blur(10px);cursor:pointer}
+
+/* ---------- LIVE list (bottom sheet) ---------- */
+.rv-live-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 10px 16px;color:var(--muted)}
+.rv-live-empty .nx-ic{color:#2f9bff}
+.rv-live-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 6px;border:0;border-radius:14px;background:none;color:inherit;text-align:start;cursor:pointer}
+.rv-live-row:active{background:var(--surface)}
+.rv-live-who{display:flex;flex-direction:column;flex:1;min-width:0}
+.rv-live-who b{display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-live-who small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-live-tag{padding:3px 9px;border-radius:7px;background:#e11d48;color:#fff;font-size:11px;font-weight:900;letter-spacing:.4px}
+.rv-golive{width:100%;margin-top:12px}
+
+/* short screens (small phones, landscape): keep every rail button on the video and reachable */
+@media(max-height:600px){
+  .rv-rail{bottom:12px}
+  .rv-act{margin-top:7px}
+  .rv-like{margin-top:24px}
+  .rv-share{margin-top:6px}
+  .rv-disc{margin-top:10px}
+}
+@media(max-height:460px){
+  .rv-rail{bottom:6px}
+  .rv-av-wrap,.rv-av{width:36px;height:36px}
+  .rv-follow{width:20px;height:20px;margin-left:-10px;bottom:-10px}
+  .rv-act{height:40px;margin-top:3px}
+  .rv-like{margin-top:12px}
+  .rv-share{margin-top:3px}
+  .rv-ic{height:22px}
+  .rv-n{margin-top:2px;font-size:11px;line-height:14px}
+  .rv-disc{display:none}
 }
 
-/* Immersive Reels: no bottom navigation bar (owner request). The video fills the whole screen;
-   the logo (home), search, creator info and the action rail stay as in the supplied design. Back button / logo leave the page. */
-body.reels-on{--rtab:0px}
-body.reels-on .tabbar,
-body.reels-on .reels-page .reels-bottom-nav,
-body.reels-on .reels-shell .reels-bottom-nav{display:none!important}
-.reels-host-full{inset:0!important}
-.reels-logo{text-decoration:none}
-.reels-page .reel-meta{bottom:calc(18px + var(--safe-b))!important}
-.reels-page .reel-side{bottom:calc(26px + var(--safe-b))!important}
-@media(max-width:390px){
-  .reels-page .reel-meta{bottom:calc(16px + var(--safe-b))!important}
-  .reels-page .reel-side{bottom:calc(22px + var(--safe-b))!important}
+@media(max-width:350px){
+  .rv-tabs{gap:26px}
+  .rv-tab{font-size:15px}
+  .rv-logo{font-size:18px}
+  .rv-logo b{font-size:26px}
+  .rv-info{right:68px}
 }
-/* the follow badge on the creator avatar: the "+" was missing (the button is emptied by the follow sync) */
-.reels-page .reel-plus{font-size:0!important;line-height:1!important;border:2px solid #05070d!important;box-shadow:0 0 10px #ff2f6d88}
-.reels-page .reel-plus::before{content:"+";font-size:19px;font-weight:700;line-height:1;color:#fff;display:block;margin-top:-1px}
-.reels-page .reel-plus.following{background:#1b2a4a!important;box-shadow:0 0 10px #2f8cff88}
-.reels-page .reel-plus.following::before{content:"✓";font-size:14px;color:#6fd0ff}
-/* Look closer to the supplied design: creator info sits directly on the video (soft fade, no dark panel), dark round music disc */
-.reels-page .reel-meta{
-  background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.34) 38%,rgba(0,0,0,.62) 100%)!important;
-  border-radius:0!important;padding:34px 8px 6px!important;
-}
-.reels-page .reel-disc{
-  width:48px;height:48px;min-width:48px;border-radius:50%;display:grid;place-items:center;padding:0;color:#fff;
-  background:radial-gradient(circle,#1a1f2c 0 40%,#05070d 42%);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 0 12px rgba(30,123,255,.35);
-}
-.reels-page .reel-meta{left:0!important;right:0!important;padding:34px 88px 8px 12px!important}
-@media(max-width:390px){.reels-page .reel-meta{padding:30px 78px 6px 8px!important}}
-/* fade reaches the very bottom edge (no strip under the creator info) */
-.reels-page .reel-meta{bottom:0!important;padding-bottom:calc(18px + var(--safe-b))!important}
-@media(max-width:390px){.reels-page .reel-meta{bottom:0!important;padding-bottom:calc(16px + var(--safe-b))!important}}
