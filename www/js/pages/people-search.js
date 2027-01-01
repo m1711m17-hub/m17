@@ -32,7 +32,7 @@ export async function peopleSearchPage(root) {
     try {
       let q = sb.from('profiles').select(PROFILE_MINI).neq('id', state.me.id).limit(6);
       if (term) {
-        const safe = term.replace(/[%*,()\\]/g, ' ').trim();
+        const safe = term.replace(/[^a-z0-9_\u0600-\u06FF\s]/gi, ' ').replace(/\s+/g, ' ').trim();
         if (!safe) { peopleStatus.textContent = 'اكتب اسم الشخص للبحث'; return; }
         q = sb.from('profiles').select(PROFILE_MINI).or(`username.ilike.*${safe}*,display_name.ilike.*${safe}*`).neq('id', state.me.id).limit(6);
       } else q = q.order('created_at', { ascending: false });
