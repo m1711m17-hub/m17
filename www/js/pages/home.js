@@ -19,10 +19,21 @@ export function bellButton() {
 
 export async function homePage(root) {
   const feed = h('div', { class: 'feed' });
-  const storiesBox = h('div'); const lives = liveStrip();
-  const more = h('button', { class: 'btn ghost block', style: { display: 'none' } }, 'عرض المزيد');
-  root.append(headerBar(h('span', { class: 'logo-text' }, 'NEXORA'), { right: [h('button', { class: 'icon-btn', 'aria-label': 'المتجر', onclick: () => (location.hash = '#/store') }, icon('shopping-bag', 22)), isStaff() ? h('button', { class: 'icon-btn', 'aria-label': 'الإدارة', onclick: () => (location.hash = '#/admin') }, icon('shield', 23)) : null, bellButton()] }),
-    h('div', { class: 'page' }, lives, storiesBox, feed, more));
+  const storiesBox = h('div', { class: 'home-stories' });
+  const lives = liveStrip();
+  const more = h('button', { class: 'btn ghost block home-more', style: { display: 'none' } }, 'عرض المزيد');
+  const header = headerBar(h('span', { class: 'logo-text' }, 'NEXORA'), { right: [
+    h('button', { class: 'icon-btn', 'aria-label': 'البحث', onclick: () => (location.hash = '#/people-search') }, icon('search', 24)),
+    h('button', { class: 'icon-btn', 'aria-label': 'صندوق الوارد', onclick: () => (location.hash = '#/messages') }, icon('message-circle', 23)),
+    isStaff() ? h('button', { class: 'icon-btn', 'aria-label': 'الإدارة', onclick: () => (location.hash = '#/admin') }, icon('shield', 22)) : null,
+    bellButton()
+  ] });
+  header.classList.add('home-topbar');
+  const composer = h('button', { class: 'home-composer', type: 'button', onclick: () => (location.hash = '#/compose') },
+    h('span', { class: 'home-composer-avatar' }, h('span', { class: 'avatar' }, state.me.display_name?.slice(0, 1) || state.me.username?.slice(0, 1) || 'N')),
+    h('span', { class: 'home-composer-text' }, 'ماذا في بالك؟'),
+    h('span', { class: 'home-composer-edit' }, icon('pencil', 21)));
+  root.append(header, h('div', { class: 'page home-page' }, lives, storiesBox, composer, feed, more));
   let ids = [], before = null, loading = false;
   const PAGE = 15;
 
