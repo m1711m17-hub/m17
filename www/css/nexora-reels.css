@@ -67,8 +67,6 @@ body.rv-on{background:#000;overflow:hidden}
 .rv-label{display:block;width:22.7px;height:22.7px;border-radius:50%;overflow:hidden;background:#111}
 .rv-label .avatar{width:100%!important;height:100%!important;border-radius:50%;font-size:10px!important}
 .rv-disc-note{position:absolute;left:50%;top:50%;width:13px;height:13.3px;margin:-6.7px 0 0 -6.5px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
-.rv-disc.muted .rv-disc-note{opacity:.45}
-.rv-disc.muted::after{content:"";position:absolute;left:50%;top:50%;width:25px;height:2px;margin:-1px 0 0 -12.5px;border-radius:1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);transform:rotate(-45deg)}
 
 /* ---------- creator info (bottom-left) ---------- */
 .rv-info{position:absolute;z-index:7;left:16px;right:76px;bottom:18px;display:flex;flex-direction:column;align-items:flex-start;direction:ltr;text-align:left;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none}
@@ -80,7 +78,8 @@ body.rv-on{background:#000;overflow:hidden}
 .rv-cap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;margin-bottom:10.8px;font-size:15px;line-height:22px;word-break:break-word}
 .rv-cap.open{display:block;max-height:34vh;overflow-y:auto}
 .rv-tag{font-weight:700}
-.rv-sound{display:flex;align-items:center;gap:9px;max-width:100%;height:18px;font-size:14.5px;font-weight:500;line-height:18px}
+.rv-sound{display:flex;align-items:center;gap:9px;max-width:100%;height:18px;margin:0;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:14.5px;font-weight:500;line-height:18px;text-align:left;text-shadow:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rv-sound:active{opacity:.7}
 .rv-sound .nx-ic{flex:none}
 .rv-sound span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 

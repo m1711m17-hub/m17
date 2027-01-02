@@ -9,6 +9,8 @@ import { pickFromGallery } from './gallery.js';
 import { requestCameraAccess } from './camera.js';
 import { pending } from './quickcompose.js';
 import { openPublish } from './publish.js';
+import { openSoundPicker, openSoundTrim } from '../lib/sound-picker.js';
+import { soundLine, soundCleanTitle, soundPreview } from '../lib/sound-lib.js';
 import { EFFECTS, LandmarkSmoother, buildFrame, drawEffect, drawBeauty, drawGlobalBeauty, hasBeauty, renderPreview } from '../lib/face-fx.js';
 
 // Resolve recorder assets safely in both browser and Capacitor WebView contexts.
@@ -84,8 +86,9 @@ const saveBeauty = (b) => { try { localStorage.setItem(BEAUTY_KEY, JSON.stringif
 
 /**
  * يفتح شاشة التصوير. onLive: العودة لشاشة البث؛ onClose: عند الإغلاق. يرجع دالة close().
+ * sound: صوت من مكتبة الأصوات يبدأ به التسجيل (زر «استخدم الصوت» في صفحة الصوت)؛ onPublished: بعد نجاح النشر.
  */
-export function openRecorder({ onLive, onClose } = {}) {
+export function openRecorder({ onLive, onClose, sound = null, onPublished } = {}) {
   let hasTorch = false, stream = null, raf = 0, closed = false, facing = 'user', fi = 0, torch = false, timerIdx = 0;
   let mode = 'v15', rec = null, chunks = [], recState = 'idle', activeMs = 0, tickAt = 0, tickT = 0, discard = false, countT = null;
   let result = null, resultMeta = { durationMs: 0, fromGallery: false }, publishClose = null, resultUrl = null, music = null, script = '', speedIdx = 1, teleRaf = 0, thumbT = 0;
@@ -512,30 +515,46 @@ export function openRecorder({ onLive, onClose } = {}) {
     }
   }
 
-  // ---------- sound (ملف صوتي من الجهاز) ----------
+  // ---------- sound: مكتبة الأصوات (public.sounds) أو ملف صوتي من الجهاز ----------
+  // music = { file, url, el, title, sound, start, durationMs, node, dest }
+  //   file  : ملف من الجهاز (رابط blob)      sound : صف من مكتبة الأصوات (ملفه على الإنترنت)
+  //   start : من أي ثانية يبدأ الصوت داخل الفيديو («قص الصوت»)
   function clearMusic() {
-    if (music) { try { music.el.pause(); } catch { /* */ } URL.revokeObjectURL(music.url); }
+    if (music) { try { music.el.pause(); } catch { /* */ } if (music.file) URL.revokeObjectURL(music.url); }
     music = null; soundTitle.textContent = 'إضافة صوت'; soundX.hidden = true; soundPill.classList.remove('has');
   }
-  function setMusic(file) {
+  function installMusic(m) {
     clearMusic();
-    const url = URL.createObjectURL(file); const el2 = new Audio(url); el2.loop = true; el2.preload = 'auto';
-    music = { file, url, el: el2, title: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'صوت' };
-    soundTitle.textContent = music.title; soundX.hidden = false; soundPill.classList.add('has');
+    const el2 = new Audio(); el2.preload = 'auto'; el2.loop = false;
+    if (!m.file) el2.crossOrigin = 'anonymous'; // لدمج ملف من الخادم داخل التسجيل يلزم CORS (الخادم يرسله)
+    el2.src = m.url;
+    const mine = { start: 0, durationMs: 0, ...m, el: el2 }; music = mine;
+    // أثناء التسجيل يتكرر الصوت من نقطة البداية المختارة
+    el2.addEventListener('ended', () => { if (music === mine && recState === 'recording') { try { el2.currentTime = mine.start || 0; el2.play().catch(() => {}); } catch { /* */ } } });
+    el2.addEventListener('loadedmetadata', () => { if (isFinite(el2.duration) && el2.duration > 0) mine.durationMs = Math.round(el2.duration * 1000); });
+    el2.addEventListener('error', () => { if (music === mine && recState === 'idle') { toast('تعذّر تحميل هذا الصوت', 'err'); clearMusic(); } });
+    soundTitle.textContent = mine.title; soundX.hidden = false; soundPill.classList.add('has');
   }
+  function setMusic(file) { installMusic({ file, url: URL.createObjectURL(file), title: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'صوت', sound: null }); }
+  function setSound(s) { installMusic({ file: null, url: s.audio_url, title: soundCleanTitle(soundLine(s)).slice(0, 40), sound: s, durationMs: s.duration_ms || 0 }); }
   audioIn.onchange = () => {
     const f = audioIn.files[0]; audioIn.value = ''; if (!f) return;
     if (!/^audio\//.test(f.type)) return toast('اختر ملفاً صوتياً', 'err');
     if (f.size > MAX_AUDIO) return toast('حجم الملف الصوتي كبير (الحد 10 ميغابايت)', 'err');
     setMusic(f); toast('تمت إضافة الصوت: سيُسجَّل مع الفيديو بدل الميكروفون', 'ok');
   };
+  // الضغط على شريط «إضافة صوت»: ورقة الأصوات (المشهور / اختارنا لك / المفضلات / الأحدث + بحث + حفظ + قص)
   function openSound() {
     if (!isVideo()) return toast('الصوت متاح عند تصوير الفيديو', 'err');
-    sheet('إضافة صوت', (body, done) => {
-      body.append(
-        h('p', { class: 'muted small' }, 'مكتبة الأصوات الجاهزة غير متوفرة حالياً. اختر ملفاً صوتياً من جهازك (حتى 10 ميغابايت)، وسيُسجَّل مع الفيديو بدل صوت الميكروفون.'),
-        h('button', { class: 'btn primary block lg', type: 'button', onclick: () => { done(); audioIn.click(); } }, icon('music', 20), music ? 'تغيير الملف الصوتي' : 'اختيار من الجهاز'),
-        music ? h('button', { class: 'btn ghost block', type: 'button', onclick: () => { clearMusic(); done(); } }, 'إزالة الصوت: ' + music.title) : null);
+    if (recState !== 'idle' || countT) return;
+    openSoundPicker({
+      currentId: music && music.sound ? music.sound.id : null,
+      onPick: (s) => setSound(s),
+      onUpload: () => audioIn.click(),
+      onTrim: (s) => openSoundTrim({
+        sound: s, start: music && music.sound && music.sound.id === s.id ? music.start : 0,
+        onDone: (v) => { if (music && music.sound && music.sound.id === s.id) music.start = v; },
+      }),
     });
   }
   function recordingAudioTrack() {
@@ -616,7 +635,8 @@ export function openRecorder({ onLive, onClose } = {}) {
     };
     rec.start(500); recState = 'recording'; activeMs = 0; tickAt = performance.now();
     setRecUi(true); ring.classList.add('rec'); pauseBtn.replaceChildren(icon('pause', 22));
-    if (music) { try { music.el.currentTime = 0; music.el.play(); } catch { /* */ } }
+    soundPreview.stop();
+    if (music) { try { music.el.currentTime = music.start || 0; music.el.play().catch(() => {}); } catch { /* */ } }
     startTele();
     clearInterval(tickT);
     tickT = setInterval(() => {
@@ -648,10 +668,14 @@ export function openRecorder({ onLive, onClose } = {}) {
     if (story) { pending.file = result; pending.story = true; close(); location.hash = '#/story-create'; return; }
     // «التالي»: شاشة النشر بأسلوب تيك توك فوق المعاينة؛ الرجوع منها يعيدك للمعاينة، والنشر الناجح يغلق كل شيء.
     pvMedia.querySelector('video')?.pause();
+    // الصوت المختار يُربط بالمنشور فقط إذا سُجّل الفيديو معه (لا فيديو من المعرض ولا صورة)
+    const soundInfo = music && !resultMeta.fromGallery && /^video\//.test(result.type)
+      ? (music.sound ? { id: music.sound.id } : { file: music.file, title: music.title, durationMs: music.durationMs })
+      : null;
     publishClose = openPublish({
-      file: result, durationMs: resultMeta.durationMs, fromGallery: resultMeta.fromGallery,
+      file: result, durationMs: resultMeta.durationMs, fromGallery: resultMeta.fromGallery, sound: soundInfo,
       onBack: () => { publishClose = null; pvMedia.querySelector('video')?.play?.().catch(() => {}); },
-      onDone: () => { publishClose = null; close(); location.hash = '#/home'; },
+      onDone: () => { publishClose = null; close(); onPublished?.(); location.hash = '#/home'; },
     });
   }
 
@@ -703,6 +727,7 @@ export function openRecorder({ onLive, onClose } = {}) {
   ring.classList.toggle('photo', mode === 'photo');
   paintTools(); paintTele();
   requestAnimationFrame(centerMode);
+  if (sound && sound.audio_url) setSound(sound); // opened from «استخدم الصوت»
   start(); loadRecent();
   if (beautyOn()) ensureEngine();
   return close;

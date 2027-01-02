@@ -5,6 +5,8 @@ import { VIS_LABEL } from './stories.js';
 import { pickPeople } from './people.js';
 import { stickerPanel } from './stickers.js';
 import { FILTERS, filterCss, TEMPLATES, tplById, createFxBox, drawFramed, FRAME_W, FRAME_H, EMOJI_FONT, MAX_STK } from '../lib/story-fx.js';
+import { soundLine, soundCleanTitle } from '../lib/sound-lib.js';
+import { openSoundPicker } from '../lib/sound-picker.js';
 
 // Story editor shown right after a photo/video is chosen for a story (home "+", camera «قصتك», gallery).
 // Layout follows the reference screens: dark rounded canvas, tool column on the left (collapsible, with labels),
@@ -43,10 +45,14 @@ function posterOf(src) {
   });
 }
 
-export function openStoryEditor({ file, onExit } = {}) {
+// `sound`: a sound of the library (public.sounds row) to start with — used by «النشر إلى قصة» on the sound page.
+// music = { file, title } for a file from the phone, or { file: null, url, title } for a library sound (its file is already online).
+export function openStoryEditor({ file, onExit, onPublished, sound = null } = {}) {
   const isVideo = /^video\//.test(file.type);
   const url = URL.createObjectURL(file);
-  let filterId = 'natural', tplId = 'none', overlayText = '', music = null, musicAudio = null;
+  let filterId = 'natural', tplId = 'none', overlayText = '', musicAudio = null;
+  let music = sound && sound.audio_url ? { file: null, url: sound.audio_url, title: soundCleanTitle(soundLine(sound)), sound } : null;
+  const presetMusic = music; // arriving with a sound is not an "edit": leaving with only that sound chosen does not ask to confirm
   let vis = ['everyone', 'followers', 'custom'].includes(state.me?.story_default) ? state.me.story_default : 'everyone';
   let allowed = new Set(), closeSet = null;
   let stickers = [], selected = null, stkSeq = 0, posterP = null;
@@ -184,22 +190,38 @@ export function openStoryEditor({ file, onExit } = {}) {
       return () => { try { panel.close(); } catch { /* */ } };
     });
   }
+  // the sounds library (same sheet as the camera): picking a sound sets it as the story's music
+  function openLibrary() {
+    openSoundPicker({
+      currentId: music && music.sound ? music.sound.id : null,
+      onPick: (s) => { stopMusic(); music = { file: null, url: s.audio_url, title: soundCleanTitle(soundLine(s)), sound: s }; },
+      onUpload: () => musicIn.click(),
+      onClose: () => { if (!destroyed && music && layer && layer.kind === 'music') openMusic(); },
+    });
+  }
   function openMusic() {
     openDrawer('music', (body) => {
       body.append(h('div', { class: 'se-dh' }, h('b', null, 'الأصوات'), h('button', { type: 'button', class: 'se-done', onclick: closeLayer }, 'تم')));
       if (!music) {
-        body.append(h('button', { type: 'button', class: 'se-bigbtn', onclick: () => musicIn.click() }, nx('note', 22), 'اختيار ملف صوتي من جهازك'), h('p', { class: 'se-hint' }, 'يُشغَّل الصوت مع القصة. الحد الأقصى 10 ميغابايت.'));
+        body.append(h('button', { type: 'button', class: 'se-bigbtn', 'data-act': 'library', onclick: openLibrary }, nx('note', 22), 'مكتبة الأصوات'),
+          h('button', { type: 'button', class: 'se-linkbtn', 'data-act': 'device', onclick: () => musicIn.click() }, 'أو اختيار ملف صوتي من جهازك'),
+          h('p', { class: 'se-hint' }, 'يُشغَّل الصوت مع القصة. الحد الأقصى لملف الجهاز 10 ميغابايت.'));
         return;
       }
       const title = h('input', { class: 'se-input', value: music.title, maxlength: 60, placeholder: 'اسم المقطع', oninput: () => { music.title = title.value; } });
       const playBtn = h('button', { type: 'button', class: 'se-roundbtn', 'aria-label': 'تشغيل المعاينة' }, nx('play', 20));
       playBtn.addEventListener('click', () => {
         if (musicAudio && !musicAudio.paused) { musicAudio.pause(); clear(playBtn).append(nx('play', 20)); return; }
-        if (!musicAudio) { const u = URL.createObjectURL(music.file); musicAudio = new Audio(u); musicAudio.dataset.u = u; musicAudio.onended = () => clear(playBtn).append(nx('play', 20)); }
+        if (!musicAudio) {
+          const u = music.file ? URL.createObjectURL(music.file) : music.url;
+          musicAudio = new Audio(u); if (music.file) musicAudio.dataset.u = u;
+          musicAudio.onended = () => clear(playBtn).append(nx('play', 20));
+        }
         musicAudio.play().then(() => clear(playBtn).append(nx('pause', 20))).catch(() => toast('تعذر تشغيل الملف', 'err'));
       });
       body.append(h('div', { class: 'se-musicrow' }, playBtn, title, h('button', { type: 'button', class: 'se-roundbtn', 'aria-label': 'إزالة الصوت', onclick: () => { stopMusic(); music = null; openMusic(); } }, nx('trash', 20))),
-        h('button', { type: 'button', class: 'se-linkbtn', onclick: () => musicIn.click() }, 'تغيير الملف'));
+        h('button', { type: 'button', class: 'se-linkbtn', 'data-act': 'library', onclick: openLibrary }, 'تغيير الصوت من المكتبة'),
+        h('button', { type: 'button', class: 'se-linkbtn', 'data-act': 'device', onclick: () => musicIn.click() }, 'اختيار ملف من جهازك'));
       return () => stopMusic();
     });
   }
@@ -341,9 +363,12 @@ export function openStoryEditor({ file, onExit } = {}) {
       const row = { author_id: state.me.id, visibility, kind: 'media', media_url: up.url, media_type: up.type, caption: '', overlay_text: overlayText || null };
       const ov = overlayPayload(); if (ov) row.overlay_data = ov;
       if (music) {
-        progress('جارٍ رفع الصوت…', 78);
-        const ext = (music.file.type.split('/')[1] || 'mp3').replace('mpeg', 'mp3').replace('x-m4a', 'm4a').split(';')[0];
-        row.music_url = await uploadAudio('stories', music.file, ext); row.music_title = music.title || null;
+        if (music.file) {
+          progress('جارٍ رفع الصوت…', 78);
+          const ext = (music.file.type.split('/')[1] || 'mp3').replace('mpeg', 'mp3').replace('x-m4a', 'm4a').split(';')[0];
+          row.music_url = await uploadAudio('stories', music.file, ext);
+        } else row.music_url = music.url; // a library sound is already online
+        row.music_title = (music.title || '').slice(0, 80) || null;
       }
       progress('جارٍ النشر…', 90);
       const created = await sb.from('stories').insert(row).select('id');
@@ -351,7 +376,7 @@ export function openStoryEditor({ file, onExit } = {}) {
       if (visibility === 'custom' && sid) await sb.from('story_allowed').insert([...audience].map((u) => ({ story_id: sid, user_id: u })));
       progress('تم', 100);
       toast('تمت إضافة الحالة', 'ok');
-      destroy(); location.hash = '#/home';
+      destroy(); if (onPublished) onPublished(); location.hash = '#/home';
     } catch (e) {
       toast((e && e.message) || 'تعذر نشر القصة', 'err');
       busy = false; screen.classList.remove('busy');
@@ -371,7 +396,7 @@ export function openStoryEditor({ file, onExit } = {}) {
   }
 
   // ---------- leaving ----------
-  const dirty = () => !!(overlayText || music || stickers.length || filterId !== 'natural' || tplId !== 'none');
+  const dirty = () => !!(overlayText || (music && music !== presetMusic) || (presetMusic && !music) || stickers.length || filterId !== 'natural' || tplId !== 'none');
   async function leave() {
     if (busy) return;
     if (layer) { closeLayer(); return; }
@@ -408,6 +433,7 @@ export function openStoryEditor({ file, onExit } = {}) {
   const bottom = h('div', { class: 'se-bottom' }, storyPill, cfPill);
   stage.append(back, tools);
   const screen = h('div', { class: 'se-screen', role: 'dialog', 'aria-label': 'محرر القصة' }, stage, bottom, busyEl, musicIn);
+  screen.addEventListener('m17:back', () => { if (!destroyed) leave(); }); // Android back button = the arrow (app.js picks the top-most screen)
   document.body.append(screen);
   paintTools(); paintText(); applyFilter();
   // The pill labels must never be cut off, whatever Arabic font the phone uses: shrink the text until it fits.

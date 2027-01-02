@@ -7,6 +7,7 @@ import { sb, state, uploadMedia, feature, MAX_VID } from '../api.js';
 import { inspectCapCutExport } from '../lib/capcut-metadata.js';
 import { suggestCapCutSearch } from '../lib/capcut-visual-match.js';
 import { listDrafts, putDraft, deleteDraft, draftFile, MAX_DRAFTS } from '../lib/drafts.js';
+import { createUploadSound } from '../lib/sound-lib.js';
 
 const MAX_TEXT = 2000;
 const fmtDur = (ms) => { const s = Math.round(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
@@ -17,10 +18,11 @@ const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now() 
 /**
  * يفتح شاشة النشر فوق المسجّل.
  *  file: الصورة/الفيديو، durationMs: مدة التسجيل (إن عُرفت)، fromGallery: الملف جاء من المعرض (قد يكون تصدير CapCut)
+ *  sound: الصوت الذي سُجّل به الفيديو — { id } لصوت من المكتبة، أو { file, title, durationMs } لملف من الجهاز (يُضاف للمكتبة عند النشر)
  *  onBack: عند الرجوع للمعاينة، onDone: بعد نجاح النشر. يرجع دالة close().
  */
-export function openPublish({ file, durationMs = 0, fromGallery = false, draftId = null, caption = '', onBack, onDone } = {}) {
-  let cur = { file, durationMs, fromGallery, draftId };
+export function openPublish({ file, durationMs = 0, fromGallery = false, draftId = null, caption = '', sound = null, onBack, onDone } = {}) {
+  let cur = { file, durationMs, fromGallery, draftId, sound };
   let busy = false, closed = false, urls = [], pvEl = null;
 
   const text = h('textarea', { class: 'pb-text', maxlength: MAX_TEXT, rows: 6, placeholder: 'اكتب وصفاً لمنشورك… اضغط # لإضافة هاشتاغ' });
@@ -56,7 +58,7 @@ export function openPublish({ file, durationMs = 0, fromGallery = false, draftId
       const dur = h('span', { class: 'pb-dur', hidden: true });
       const show = (ms) => { if (ms > 0 && isFinite(ms)) { dur.textContent = fmtDur(ms); dur.hidden = false; } };
       if (cur.durationMs > 0) show(cur.durationMs);
-      else v.addEventListener('loadedmetadata', () => show(v.duration * 1000), { once: true });
+      else v.addEventListener('loadedmetadata', () => { show(v.duration * 1000); if (!(cur.durationMs > 0) && v.duration > 0 && isFinite(v.duration)) cur.durationMs = Math.round(v.duration * 1000); }, { once: true });
       thumb.append(v, dur);
     } else thumb.append(h('img', { src: u, alt: '' }));
     note.className = 'pb-note' + (tooBig() ? ' bad' : '');
@@ -94,7 +96,7 @@ export function openPublish({ file, durationMs = 0, fromGallery = false, draftId
     const id = cur.draftId || newId();
     const all = await listDrafts(state.me.id);
     if (!cur.draftId && all.length >= MAX_DRAFTS) throw new Error(`وصلت للحد الأقصى (${MAX_DRAFTS} مشاريع). احذف مشروعاً أولاً.`);
-    await putDraft({ id, uid: state.me.id, file: cur.file, caption: text.value, durationMs: cur.durationMs, fromGallery: cur.fromGallery, created: all.find((d) => d.id === id)?.created });
+    await putDraft({ id, uid: state.me.id, file: cur.file, caption: text.value, durationMs: cur.durationMs, fromGallery: cur.fromGallery, soundId: cur.sound && cur.sound.id ? cur.sound.id : null, created: all.find((d) => d.id === id)?.created });
     cur.draftId = id;
   }
   function openDrafts() {
@@ -129,12 +131,24 @@ export function openPublish({ file, durationMs = 0, fromGallery = false, draftId
     });
   }
   function openDraft(d) {
-    cur = { file: draftFile(d), durationMs: d.durationMs || 0, fromGallery: !!d.fromGallery, draftId: d.id };
+    cur = { file: draftFile(d), durationMs: d.durationMs || 0, fromGallery: !!d.fromGallery, draftId: d.id, sound: d.soundId ? { id: d.soundId } : null };
     text.value = d.caption || ''; paintCount(); paintMedia();
     toast('تم فتح المشروع', 'ok');
   }
 
   // ---------- النشر ----------
+  // «الصوت الأصلي» الذي ينشئه الخادم للفيديو الجديد لا يعرف مدته: نسجّلها (مرة واحدة، لصاحبه فقط). محاولة اختيارية وصامتة.
+  function noteSoundDuration(mediaUrl) {
+    const ms = Math.round(cur.durationMs || (cur.sound && cur.sound.durationMs) || 0);
+    if (!(ms > 0)) return;
+    (async () => {
+      try {
+        const rows = await sb.from('posts').select('sound_id').eq('author_id', state.me.id).eq('media_url', mediaUrl).limit(1);
+        const sid = rows && rows[0] && rows[0].sound_id;
+        if (sid) await sb.rpc('set_sound_duration', { p_sound_id: sid, p_ms: ms });
+      } catch { /* لا يؤثر على النشر */ }
+    })();
+  }
   function setBusy(on, pct = 0) {
     busy = on; el.classList.toggle('busy', on); bar.hidden = !on; bar.firstChild.style.width = pct + '%';
     publishBtn.querySelector('span').textContent = on ? (pct ? `جارٍ النشر ${pct}%` : 'جارٍ النشر…') : 'نشر';
@@ -158,7 +172,24 @@ export function openPublish({ file, durationMs = 0, fromGallery = false, draftId
       }
       const media = await uploadMedia('posts', f, { onProgress: (p) => { if (!closed) setBusy(true, 5 + Math.round(p * 85)); } });
       if (!closed) setBusy(true, 95);
-      await sb.from('posts').insert({ author_id: state.me.id, body, media_url: media.url, media_type: media.type, capcut_template_url: capUrl, capcut_search_query: capQuery });
+      // صوت الفيديو: صوت من المكتبة (id) أو ملف من الجهاز يُضاف أولاً للمكتبة. أي فشل هنا لا يمنع النشر.
+      let soundId = null;
+      if (media.type === 'video' && cur.sound) {
+        if (cur.sound.id) soundId = cur.sound.id;
+        else if (cur.sound.file) {
+          try { soundId = await createUploadSound({ file: cur.sound.file, title: cur.sound.title, durationMs: cur.sound.durationMs }); }
+          catch (e) { toast('تعذّر إضافة الصوت إلى المكتبة، سيُنشر الفيديو بدونه', 'err'); }
+        }
+      }
+      const row = { author_id: state.me.id, body, media_url: media.url, media_type: media.type, capcut_template_url: capUrl, capcut_search_query: capQuery };
+      if (soundId) row.sound_id = soundId;
+      try { await sb.from('posts').insert(row); }
+      catch (e) {
+        // قاعدة بيانات بلا عمود sound_id بعد (قبل تطبيق ملف المكتبة): ننشر الفيديو بدون ربطه بالصوت بدل أن يفشل النشر
+        if (row.sound_id && /sound_id|schema cache|column/i.test(String((e && e.message) || '') + String((e && e.raw && e.raw.message) || ''))) { delete row.sound_id; await sb.from('posts').insert(row); }
+        else throw e;
+      }
+      if (media.type === 'video' && !soundId) noteSoundDuration(media.url); // only the video's own «الصوت الأصلي» (its audio is the video itself)
       if (cur.draftId) { try { await deleteDraft(cur.draftId); } catch { /* */ } }
       toast('تم نشر المنشور', 'ok');
       closeAll(); onDone?.();

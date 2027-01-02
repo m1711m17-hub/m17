@@ -4,6 +4,8 @@ import { sb, state, enrichPosts, POST_SELECT, PROFILE_MINI, followingIds } from 
 import { openComments } from './postcard.js';
 import { sharePostSheet, hiddenReels } from './share.js';
 import { openLive, openWatch } from './live.js';
+import { openSoundPage } from './sound.js';
+import { soundLine } from '../lib/sound-lib.js';
 
 // NEXORA Reels: CapCut integration is disabled.
 // Build metadata: keep the user-facing release label at 1.0.483.
@@ -16,7 +18,12 @@ const SEEN_KEY = 'nx.reels.following.seen';
 const WEEK = 7 * 24 * 3600 * 1000;
 const readSeen = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch { return ''; } };
 const writeSeen = (v) => { try { localStorage.setItem(SEEN_KEY, v); } catch { /* private mode / blocked storage */ } };
-const OVERLAYS = '.rc-screen,.live-screen,.pb-screen,.se-screen'; // full-screen layers appended to <body> (camera, live, publish, story editor)
+const OVERLAYS = '.rc-screen,.live-screen,.pb-screen,.se-screen,.sd-screen,.sdv-screen,.snp-screen'; // full-screen layers appended to <body> (camera, live, publish, story editor, sound page / its viewer / sound picker)
+
+// Every reel shows its sound under the name. The embed needs public.sounds (database/sounds_library.sql); a database without it
+// still works: the first failed request turns the embed off for the rest of the session and the old text is used.
+const SOUND_EMBED = ',sound:sounds!posts_sound_id_fkey(id,title,artist,kind,created_by)';
+let soundEmbedOk = true;
 
 // The caption keeps its hashtags inline (bold), like the supplied design.
 function captionNodes(text) {
@@ -43,8 +50,10 @@ export function reelsView(host, opts = {}) {
   let followIds = null;
   const savedPostIds = new Set();
   const loadedPosts = new Map(); // id → post object of every reel on screen (to keep the saved counts right when a video is removed from the list)
+  // opts.posts: a fixed list of reels (the viewer of the sound page) — no paging, no ads; opts.startId: the reel to open on
+  const fixed = Array.isArray(opts.posts) ? opts.posts : null;
   const PAGE = 8;
-  const AD_EVERY = 5;
+  const AD_EVERY = fixed || opts.noAds ? Infinity : 5;
   let organicCount = 0;
   const shownAds = new Set();
 
@@ -118,7 +127,14 @@ export function reelsView(host, opts = {}) {
     return el;
   }
 
-  const overlayOpen = () => !!document.querySelector(OVERLAYS);
+  // A feed on the page itself stops while ANY full-screen layer is open. A feed that lives inside a layer (the sound page viewer)
+  // stops only when another layer was opened on top of it.
+  const mine = host.closest ? host.closest(OVERLAYS) : null;
+  const overlayOpen = () => {
+    const all = document.querySelectorAll(OVERLAYS);
+    if (!mine) return all.length > 0;
+    return [...all].some((o) => o !== mine && (mine.compareDocumentPosition(o) & 4)); // 4 = DOCUMENT_POSITION_FOLLOWING
+  };
   let heldByOverlay = null;
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
@@ -143,7 +159,6 @@ export function reelsView(host, opts = {}) {
 
   function syncMute() {
     feed.querySelectorAll('video').forEach((v) => (v.muted = muted));
-    feed.querySelectorAll('.rv-disc').forEach((b) => b.classList.toggle('muted', muted));
     opts.onMuteChange?.(muted);
   }
   const toggleMute = () => { muted = !muted; syncMute(); };
@@ -246,8 +261,10 @@ export function reelsView(host, opts = {}) {
         .catch(() => { railFollowing = false; followRail.disabled = false; syncFollow(false); });
     }
 
-    // the record at the bottom of the rail: the creator's picture on the label, tap = mute / unmute
-    const disc = h('button', { class: 'rv-disc' + (muted ? ' muted' : ''), type: 'button', 'aria-label': 'الصوت الأصلي — كتم أو تشغيل الصوت', onclick: (e) => { e.stopPropagation(); toggleMute(); } },
+    // the record at the bottom of the rail (the creator's picture on the label) and the sound line under the name:
+    // tap = the sound page (save it, see the videos made with it, use it). Muting is the round button at the top of the page.
+    const openSound = (e) => { e.preventDefault(); e.stopPropagation(); if (opts.onSoundTap) opts.onSoundTap(post); else openSoundPage({ post }); };
+    const disc = h('button', { class: 'rv-disc', type: 'button', 'aria-label': 'صفحة الصوت', onclick: openSound },
       h('span', { class: 'rv-disc-in' }, h('span', { class: 'rv-label' }, avatar(a, 23))),
       nx('rvNote', 12, 'rv-disc-note'));
 
@@ -260,11 +277,16 @@ export function reelsView(host, opts = {}) {
     const captionText = String(post.body || '').trim();
     const cap = captionText ? h('div', { class: 'rv-cap', dir: 'auto' }, captionNodes(captionText)) : null;
     if (cap) cap.addEventListener('click', () => cap.classList.toggle('open'));
-    const soundText = post.sound_title || post.audio_title || ('الصوت الأصلي - ' + (a.display_name || a.username));
+    // «الصوت الأصلي - محمد» (the sound's creator is shown by his live name when he is the author of this very reel)
+    const sd = post.sound;
+    const soundText = sd && sd.id
+      ? soundLine(sd.created_by === a.id ? { ...sd, creator_name: a.display_name, creator_username: a.username } : sd)
+      : (post.sound_title || post.audio_title || ('الصوت الأصلي - ' + (a.display_name || a.username)));
+    const soundRow = h('button', { class: 'rv-sound', type: 'button', 'aria-label': 'صفحة الصوت: ' + soundText, onclick: openSound }, nx('note', 17), h('span', { dir: 'auto' }, soundText));
     const info = h('div', { class: 'rv-info' },
       h('a', { class: 'rv-name', href: '#/u/' + a.username }, h('b', { dir: 'auto' }, a.display_name || a.username), badge(a.role), verifiedBadge(a.is_verified)),
       cap,
-      h('div', { class: 'rv-sound' }, nx('note', 17), h('span', { dir: 'auto' }, soundText)));
+      soundRow);
 
     const el = h('section', { class: 'rv-item' }, v, h('div', { class: 'rv-shade' }), playIcon,
       h('div', { class: 'rv-rail' },
@@ -299,10 +321,39 @@ export function reelsView(host, opts = {}) {
     return el;
   }
 
+  // One page of reels, each with its sound. A database without public.sounds (database/sounds_library.sql not applied yet) refuses the embed:
+  // then the reels are requested without it, for the rest of the session.
+  const pageQuery = (select) => {
+    let q = sb.from('posts').select(select).eq('media_type', 'video').order('created_at', { ascending: false }).limit(PAGE);
+    if (mode === 'following') q = q.in('author_id', followIds);
+    if (before) q = q.lt('created_at', before);
+    return q;
+  };
+  async function fetchPage() {
+    if (soundEmbedOk) {
+      try { return await enrichPosts(await pageQuery(POST_SELECT + SOUND_EMBED)); }
+      catch (e) {
+        const why = String((e && e.message) || '') + ' ' + String((e && e.raw && (e.raw.message || e.raw.details || e.raw.code)) || '');
+        if (!/relationship|schema cache|sounds|sound_id|PGRST200|PGRST204|42P01|42703/i.test(why)) throw e;
+        soundEmbedOk = false;
+      }
+    }
+    return enrichPosts(await pageQuery(POST_SELECT));
+  }
+
   async function loadMore() {
-    if (loading || done || stopped) return; loading = true;
+    if (loading || done || stopped) return;
+    if (fixed) { // the viewer of the sound page: exactly the videos it was given, opened on the one that was tapped
+      done = true; loader.hidden = true;
+      const hid = hiddenReels();
+      const list = fixed.filter((p) => p.media_url && p.author && !hid.has(p.id));
+      list.forEach((p) => feed.append(reel(p)));
+      if (!list.length) feed.append(h('div', { class: 'rv-empty' }, icon('video', 46), h('h3', null, 'لا توجد فيديوهات'), h('p', null, 'لا توجد فيديوهات متاحة لهذا الصوت.')));
+      else if (opts.startId) { const at = feed.children[list.findIndex((p) => p.id === opts.startId)]; if (at) feed.scrollTop = at.offsetTop; }
+      return;
+    }
+    loading = true;
     try {
-      let q = sb.from('posts').select(POST_SELECT).eq('media_type', 'video').order('created_at', { ascending: false }).limit(PAGE);
       if (mode === 'following') {
         if (followIds === null) followIds = (await followingIds()).filter(Boolean);
         if (!followIds.length) {
@@ -312,10 +363,8 @@ export function reelsView(host, opts = {}) {
           }
           return;
         }
-        q = q.in('author_id', followIds);
       }
-      if (before) q = q.lt('created_at', before);
-      const rows = await enrichPosts(await q);
+      const rows = await fetchPage();
       if (stopped) return;
       const hid = hiddenReels();
       rows.filter((p) => p.media_url && p.author && !hid.has(p.id)).forEach((p) => {

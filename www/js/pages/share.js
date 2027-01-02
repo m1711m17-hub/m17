@@ -8,7 +8,7 @@ const APK = 'https://github.com/m1711m17-hub/m17/releases/latest/download/NEXORA
 const hiddenKey = 'nexora.reels.hidden';
 export function hiddenReels() { try { return new Set(JSON.parse(localStorage.getItem(hiddenKey) || '[]')); } catch { return new Set(); } }
 function hideReel(id) { try { const s = hiddenReels(); s.add(id); localStorage.setItem(hiddenKey, JSON.stringify([...s].slice(-500))); } catch {} }
-async function copyText(text) {
+export async function copyText(text) {
   const nativeClipboard = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('NativeClipboard') : null;
   if (nativeClipboard?.write) { await nativeClipboard.write({ text }); return; }
   if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return; }

@@ -56,6 +56,15 @@ const G = {
   rvSearch: { vb: '2.2 2.2 20 20', b: '<circle cx="10.7" cy="10.7" r="7"/><path d="m16.1 16.1 5 5"/>', sw: 2.4 },
   rvPlus: { b: '<path d="M12 5v14M5 12h14"/>', sw: 2.9 },
   rvCheck: { b: '<path d="m5 12.6 4.4 4.4L19 7.4"/>', sw: 3 },
+
+  // ---- Sound page / sound picker ----
+  sdScissors: { b: '<circle cx="6" cy="6.4" r="2.8"/><circle cx="6" cy="17.6" r="2.8"/><path d="M8.3 8 20.4 18.6M8.3 16 20.4 5.4"/>', sw: 2 },
+  sdBookmark: { b: '<path d="M6.6 3.6h10.8a1 1 0 0 1 1 1v16.1l-6.4-4.5-6.4 4.5V4.6a1 1 0 0 1 1-1z"/>', sw: 2.1 },
+  sdBookmarkOn: { b: '<path fill="currentColor" d="M6.6 3.6h10.8a1 1 0 0 1 1 1v16.1l-6.4-4.5-6.4 4.5V4.6a1 1 0 0 1 1-1z"/>', sw: 2.1 },
+  sdShare: { b: '<path d="M14.4 4.4 21 10.9l-6.6 6.5v-3.5c-4.7 0-8 1.6-10.6 5.4.6-6.1 4-9.8 10.6-10.3z"/>', sw: 1.9 },
+  sdPlay: { vb: '5 3 16 18', b: '<path fill="currentColor" stroke="none" d="M7.4 4.9v14.2c0 1 1.1 1.6 1.9 1l11-7.1c.7-.5.7-1.5 0-2L9.3 3.9c-.8-.6-1.9 0-1.9 1z"/>', sw: 0 },
+  sdCover: { b: '<path d="M9 18.2V6.4l11-2v11.4M9 10.2l11-2"/><circle cx="6.2" cy="18.2" r="2.8"/><circle cx="17.2" cy="15.8" r="2.8"/>', sw: 1.7 },
+  sdCamera: { b: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9.2 4.2 7.8 6.3H5.6A2.6 2.6 0 0 0 3 8.9v8.5A2.6 2.6 0 0 0 5.6 20h12.8a2.6 2.6 0 0 0 2.6-2.6V8.9a2.6 2.6 0 0 0-2.6-2.6h-2.2l-1.4-2.1zM12 9.6a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>', sw: 0 },
 };
 
 export function nx(name, size = 24, extra = '') {
