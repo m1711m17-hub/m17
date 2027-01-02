@@ -5,6 +5,23 @@ import { sb, state, PROFILE_MINI, POST_SELECT, enrichPosts } from '../api.js';
 export async function peopleSearchPage(root) {
   document.body.classList.add('people-search-on');
   let stopped = false, timer = null, seq = 0;
+  const videoObservers = [];
+  const videoSources = new WeakMap();
+  const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      const source = videoSources.get(video);
+      if (!source || stopped) return;
+      if (entry.isIntersecting) {
+        if (!source.loaded) {
+          video.src = source.url;
+          video.load();
+          source.loaded = true;
+        }
+        video.play().catch(() => {});
+      } else video.pause();
+    });
+  }, { rootMargin: '160px 0px' }) : null;
   const back = h('button', { class: 'ps-back', type: 'button', 'aria-label': 'رجوع', onclick: () => { location.hash = '#/reels'; } }, icon('arrow-right', 22));
   const input = h('input', { class: 'ps-input', type: 'search', placeholder: 'ابحث عن الأشخاص بالاسم أو اسم المستخدم...', autocomplete: 'off' });
   const people = h('div', { class: 'ps-people-grid' });
@@ -53,17 +70,24 @@ export async function peopleSearchPage(root) {
       clear(videos);
       if (!shuffled.length) { videos.append(h('div', { class: 'ps-empty' }, 'لا توجد فيديوهات حالياً')); return; }
       shuffled.forEach((p) => {
-        const video = h('video', { class: 'ps-video-preview', src: p.media_url, muted: true, autoplay: true, loop: true, playsinline: true, preload: 'auto' });
+        const video = h('video', { class: 'ps-video-preview', muted: true, loop: true, playsinline: true, preload: 'none' });
         const fallback = h('div', { class: 'ps-video-fallback', hidden: true }, icon('video', 32));
         const card = h('a', { class: 'ps-video-card', href: '#/post/' + p.id }, video, fallback,
           h('span', null, p.author?.display_name || p.author?.username || 'M17'));
         video.addEventListener('error', () => { video.hidden = true; fallback.hidden = false; });
-        video.play().catch(() => {});
+        if (videoObserver) {
+          videoSources.set(video, { url: p.media_url, loaded: false });
+          videoObserver.observe(video);
+        } else {
+          video.src = p.media_url;
+          video.load();
+          video.play().catch(() => {});
+        }
         videos.append(card);
       });
     } catch { if (!stopped) videos.append(h('div', { class: 'ps-empty' }, 'تعذّر تحميل الفيديوهات')); }
   }
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => searchPeople(input.value.trim()), 280); });
   await Promise.all([searchPeople(), loadRandomVideos()]);
-  return () => { stopped = true; ++seq; clearTimeout(timer); document.body.classList.remove('people-search-on'); videos.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); page.remove(); };
+  return () => { stopped = true; ++seq; clearTimeout(timer); videoObserver?.disconnect(); document.body.classList.remove('people-search-on'); videos.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); page.remove(); };
 }
