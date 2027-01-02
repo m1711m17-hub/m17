@@ -31,7 +31,7 @@ installGallery(); // WhatsApp-style in-app gallery instead of the system file pi
 const root = document.getElementById('root');
 const ROUTES = [
   [/^\/home$/, 'home', homePage], [/^\/reels$/, 'reels', reelsPage], [/^\/explore$/, 'reels', explorePage], [/^\/people-search$/, 'none', peopleSearchPage], [/^\/ai$/, 'none', aiPage],
-  [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
+  [/^\/compose$/, 'none', composePage], [/^\/messages$/, 'messages', messagesPage], [/^\/groups$/, 'messages', groupsPage], [/^\/group\/([0-9a-f-]{36})$/, 'messages', groupChatPage, ['id']], [/^\/group\/([0-9a-f-]{36})\/info$/, 'messages', groupInfoPage, ['id']], [/^\/join\/([a-z0-9]{6,20})$/, 'messages', joinRoute, ['code']], [/^\/chat\/([a-z0-9_]+)$/, 'messages', chatPage, ['username']],
   [/^\/notifications$/, 'none', notificationsPage], [/^\/followers$/, 'none', followersPage], [/^\/activity$/, 'none', activityPage], [/^\/system-notifications$/, 'none', systemNotificationsPage], [/^\/profile$/, 'profile', profilePage], [/^\/visits$/, 'profile', visitsPage], [/^\/dashboard$/, 'profile', dashboardPage],
   [/^\/u\/([a-z0-9_]+)$/, 'profile', profilePage, ['username']], [/^\/settings$/, 'profile', settingsPage],
   [/^\/admin$/, 'profile', adminPage], [/^\/story-create$/, 'none', (root) => composePage(root, { story: true })], [/^\/store$/, 'none', storePage], [/^\/calls$/, 'messages', callsPage], [/^\/post\/([0-9a-f-]{36})$/, 'none', postPage, ['id']], [/^\/live\/([0-9a-f-]{36})$/, 'none', liveLinkPage, ['id']],
@@ -48,9 +48,9 @@ function parseHash() {
 function buildTabbar() {
   const tab = (key, ic, label, href) => h('a', { class: 'tab', 'data-tab': key, href }, h('span', { class: 'tab-ico' }, icon(ic, 24), h('span', { class: 'dot', 'data-badge': key })), h('span', null, label));
   return h('nav', { class: 'tabbar' },
-    tab('home', 'home', 'الصفحة الرئيسية', '#/home'), tab('reels', 'video', 'ريلز', '#/reels'),
+    tab('profile', 'user', 'الملف الشخصي', '#/profile'), tab('messages', 'chat', 'صندوق الوارد', '#/messages'),
     h('a', { class: 'tab-fab tab-live', href: '#/home', 'aria-label': 'بث مباشر', onclick: (e) => { e.preventDefault(); openLive(); } }, h('i', { class: 'fab-dot' }), h('span', null, 'LIVE')),
-    tab('messages', 'chat', 'صندوق الوارد', '#/messages'), tab('profile', 'user', 'الملف الشخصي', '#/profile'));
+    tab('reels', 'video', 'ريلز', '#/reels'), tab('home', 'home', 'الصفحة الرئيسية', '#/home'));
 }
 function paintBadges() {
   const set = (k, n) => { const d = tabbar?.querySelector(`[data-badge="${k}"]`); if (d) { d.style.display = n ? 'flex' : 'none'; d.textContent = n > 9 ? '9+' : n; } };
@@ -111,11 +111,8 @@ async function boot() {
   tabbar = buildTabbar();
   root.append(h('div', { class: 'shell' }, tabbar));
   if (!location.hash || location.hash === '#/') location.hash = restoreRoute() || '#/home';
-  // Recover an answered native incoming call before rendering the restored/home route.
-  // The call overlay is mounted on document.body, so it stays above the app shell.
   startRealtime(); initCalls();
   await route();
-  // Daily, dismissible security reminder; it never blocks navigation or login.
   maybeShowDailyRecoveryReminder(state.me.id);
   refreshBadges();
   initPush();
@@ -126,7 +123,6 @@ async function boot() {
 window.addEventListener('hashchange', route);
 sb.onAuth((s) => { if (!s && state.me) { stopCalls(); state.me = null; stopRealtime(); boot(); } });
 
-// presence heartbeat + app resume
 setInterval(() => { if ((!document.hidden || inCall()) && state.me) touchPresence(); }, 30000);
 let offTimer = null;
 document.addEventListener('visibilitychange', () => {
@@ -138,7 +134,6 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => { endLiveOnExit(); if (state.me && !inCall()) goOffline(); });
 window.addEventListener('online', () => { rt?.reconnectNow(); emit('m17:resume'); });
 
-// in-app banner for new messages / notifications while not looking at that chat
 const nameCache = new Map();
 async function senderOf(id) { if (!nameCache.has(id)) { try { nameCache.set(id, await sb.from('profiles').select(PROFILE_MINI).eq('id', id).one()); } catch { return null; } } return nameCache.get(id); }
 bus.addEventListener('rt:message', async (e) => {
@@ -150,7 +145,6 @@ bus.addEventListener('rt:message', async (e) => {
 });
 bus.addEventListener('rt:notification', () => refreshBadges());
 
-// Android hardware back button: close overlays first, then navigate, never just kill the app
 const CapApp = window.Capacitor?.Plugins?.App;
 async function handleOAuthDeepLink(url) {
   const lm = /^com\.m17\.social:\/\/live\/([0-9a-f-]{36})/i.exec(url || '');
@@ -161,7 +155,7 @@ async function handleOAuthDeepLink(url) {
   if (um) { location.hash = '#/u/' + um[1].toLowerCase(); return; }
   if (!url || !url.startsWith('com.m17.social://auth/callback')) return;
   try {
-    const login = await sb.auth.handleOAuthCallback(url);
+    await sb.auth.handleOAuthCallback(url);
     try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch {}
     await loadMe();
     await boot();
@@ -184,8 +178,6 @@ CapApp?.addListener?.('backButton', () => {
 });
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.message) console.warn(e.reason); });
 async function startNexora() {
-  // Complete Google OAuth PKCE in the browser before the normal session bootstrap.
-  // Capacitor continues to use the native deep-link handler above.
   const isNative = !!window.Capacitor?.isNativePlatform?.();
   const params = new URLSearchParams(location.search);
   const hasOAuthResult = params.has('code') || params.has('error') || params.has('error_description');
@@ -201,6 +193,5 @@ async function startNexora() {
   await boot();
 }
 startNexora();
-// Check for a newer NEXORA release after the first screen has had time to load.
 setTimeout(() => checkForUpdates(), 6000);
 window.addEventListener('m17:resume', () => checkForUpdates());
