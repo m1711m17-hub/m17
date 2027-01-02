@@ -1,0 +1,35 @@
+/* NEXORA home refresh — inspired by the approved neon home reference */
+.home-topbar{min-height:68px;padding-inline:14px;gap:8px;background:linear-gradient(105deg,rgba(3,10,30,.97),rgba(12,5,35,.96));border-bottom:1px solid rgba(55,153,255,.38);box-shadow:0 5px 24px rgba(0,70,255,.12),0 0 18px rgba(130,35,255,.08)}
+.home-topbar .topbar-title{display:flex;align-items:center;justify-content:center}
+.home-topbar .logo-text{font-size:1.55rem;letter-spacing:.5px;text-shadow:0 0 16px rgba(25,166,255,.7)}
+.home-topbar .icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(60,142,255,.32);background:rgba(7,19,49,.72);box-shadow:inset 0 0 12px rgba(40,100,255,.12),0 0 10px rgba(20,100,255,.12)}
+.home-page{padding:10px 12px 24px;max-width:680px}
+.home-page .stories-bar{gap:12px;padding:8px 2px 16px;margin:0 -2px}
+.home-page .story-item{width:76px;gap:7px;color:#f1f4ff;font-size:.76rem;font-weight:650}
+.home-page .story-ring{padding:4px;background:conic-gradient(from 210deg,#20dfff,#286aff 42%,#a13cff 76%,#20dfff);box-shadow:0 0 12px rgba(31,119,255,.32)}
+.home-page .story-ring .avatar{border:3px solid #05091b}
+.home-page .story-ring.seen{filter:saturate(.55);opacity:.75}
+.home-page .story-plus{width:26px;height:26px;bottom:-1px;inset-inline-end:-1px;border:2px solid #05091b;box-shadow:0 0 12px rgba(40,150,255,.8)}
+.home-composer{width:100%;min-height:76px;margin:0 0 16px;padding:9px 14px;display:flex;align-items:center;gap:12px;text-align:start;border:1.5px solid transparent;border-radius:25px;background:linear-gradient(#070d25,#070d25) padding-box,linear-gradient(110deg,#148dff,#345cff 52%,#a32cff) border-box;box-shadow:0 0 12px rgba(0,113,255,.23),0 0 18px rgba(142,35,255,.13),inset 0 0 18px rgba(70,80,255,.08)}
+.home-composer-avatar{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#1a9fff,#843bff);padding:2px}
+.home-composer-avatar .avatar{width:100%;height:100%;background:#13254a;border:2px solid #070d25;font-size:1.1rem}
+.home-composer-text{flex:1;color:#b9c9ed;font-size:1.05rem}
+.home-composer-edit{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;color:#d8e8ff;background:linear-gradient(135deg,rgba(31,91,255,.22),rgba(124,35,255,.25));border:1px solid rgba(103,103,255,.35)}
+.home-page .feed{gap:16px}
+.home-page .post{border:1.5px solid rgba(48,119,255,.72);border-radius:25px;background:linear-gradient(155deg,rgba(5,13,38,.97),rgba(8,5,30,.98));box-shadow:0 0 10px rgba(0,115,255,.22),0 0 18px rgba(111,39,255,.13),inset 0 0 18px rgba(34,88,255,.05)}
+.home-page .p-head{padding:13px 14px 7px}
+.home-page .p-user .avatar{box-shadow:0 0 0 2px rgba(37,134,255,.75),0 0 12px rgba(37,134,255,.25)}
+.home-page .p-name{font-size:1rem;font-weight:800}
+.home-page .p-body{padding:8px 16px 13px;font-size:1.02rem;line-height:1.75;color:#f1f4ff}
+.home-page .p-media{max-height:460px;object-fit:cover}
+.home-page .p-actions{align-items:center;gap:8px;padding:8px 10px 10px;border-top:1px solid rgba(49,118,255,.4)}
+.home-page .act{padding:7px 11px;color:#d9e4ff}
+.home-page .act.like.on{color:#ff2d83}
+.home-page .home-more{margin:14px 0}
+.home-page .empty{border:1px solid rgba(60,130,255,.3);border-radius:22px;background:rgba(7,16,42,.72)}
+.tabbar{height:76px!important;inset-inline:10px!important;max-width:680px!important;border-radius:28px!important;border:1.5px solid rgba(31,145,255,.9)!important;background:linear-gradient(105deg,rgba(4,24,57,.97),rgba(10,5,39,.98))!important;box-shadow:0 0 15px rgba(0,132,255,.48),0 0 25px rgba(128,40,255,.22),inset 0 0 14px rgba(31,129,255,.15)!important}
+.tabbar .tab{flex:1;min-width:0;font-size:.66rem;font-weight:750;color:#c4d0ef;gap:2px}
+.tabbar .tab .ico{width:25px;height:25px}
+.tabbar .tab.on{color:#25e4ff!important;text-shadow:0 0 12px rgba(34,224,255,.75)}
+.tabbar .tab-fab{width:62px;height:62px;flex:0 0 62px;border-radius:50%;margin:-24px 4px 0!important;font-weight:900;color:#06152b!important;box-shadow:0 0 0 5px #05091a,0 0 22px rgba(28,187,255,.82),0 0 28px rgba(147,39,255,.6)!important}
+@media(max-width:380px){.home-page{padding-inline:9px}.home-page .p-body{font-size:.96rem}.tabbar .tab{font-size:.59rem}.home-topbar .icon-btn{width:38px;height:38px}}
