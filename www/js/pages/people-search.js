@@ -5,7 +5,6 @@ import { sb, state, PROFILE_MINI, POST_SELECT, enrichPosts } from '../api.js';
 export async function peopleSearchPage(root) {
   document.body.classList.add('people-search-on');
   let stopped = false, timer = null, seq = 0;
-  const videoObservers = [];
   const videoSources = new WeakMap();
   const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
